@@ -1,5 +1,6 @@
 import * as pc from 'playcanvas';
 import { createVehiclePhysics } from './vehicle-physics.js';
+import { DISTRICT_VEHICLE_PROFILES } from './district-vehicle-traffic.js';
 
 const BASE = import.meta.env.BASE_URL || '/';
 const assetUrl = name => new URL('assets/vehicles/' + name, new URL(BASE, window.location.origin)).href;
@@ -76,6 +77,12 @@ export async function createVehicleSystem({
   let carAsset = null;
   let carVisual = null;
   let wheelRoots = [];
+  let sedanWheelRoots = [];
+  let districtTraffic = null;
+  let activeTrafficRecord = null;
+  let trafficVisualClone = null;
+  let activeVehicleType = 'saloon';
+  let activeVehicleName = 'Naija City Sedan';
   let driverDoor = null;
   let driverWindow = null;
   let passengerDoor = null;
@@ -203,6 +210,9 @@ export async function createVehicleSystem({
     playerPhysics?.setStaticColliderEnabled?.(playerCarColliderOwner,0,enabled);
     return true;
   }
+  sedanWheelRoots = wheelRoots.slice();
+  const sedanStartPosition = vehiclePhysics.getPosition();
+  const sedanStartYaw = vehiclePhysics.getYaw();
   syncPlayerSedanCollider(true);
   onStatus('Naija City sedan is ready · walk to the driver door and tap INTERACT');
 
@@ -217,6 +227,66 @@ export async function createVehicleSystem({
     steerRightHeld = false;
     throttle = 0;
     brake = false;
+  }
+
+  function prepareDistrictTrafficVehicle(candidate) {
+    const record = candidate?.record;
+    if (!record || activeTrafficRecord || occupied || entering) return false;
+    const profile = DISTRICT_VEHICLE_PROFILES[record.type];
+    if (!profile?.car || !record.entity?.clone) return false;
+    const position = candidate.position || record.entity.getPosition().toArray();
+    const yaw = Number.isFinite(candidate.yaw) ? candidate.yaw : record.entity.getEulerAngles().y;
+    if (!districtTraffic?.setPlayerControlled?.(record, true)) return false;
+    try {
+      trafficVisualClone = record.entity.clone();
+      trafficVisualClone.name = `player-controlled-${record.id}`;
+      car.addChild(trafficVisualClone);
+      trafficVisualClone.setLocalPosition(0, 0, 0);
+      trafficVisualClone.setLocalEulerAngles(0, 0, 0);
+      trafficVisualClone.setLocalScale(1, 1, 1);
+      const prefix = record.entity.name + '-';
+      const names = ['front-left', 'front-right', 'rear-left', 'rear-right'];
+      const clonedWheels = names.map(name => trafficVisualClone.findByName(prefix + name));
+      if (clonedWheels.some(wheel => !wheel)) throw new Error(`Traffic ${record.type} is missing its four drivable wheel nodes.`);
+      wheelRoots = clonedWheels;
+      carVisual.enabled = false;
+      record.entity.enabled = false;
+      activeTrafficRecord = record;
+      activeVehicleType = record.type;
+      activeVehicleName = `${record.paint} ${record.type.replace(/-/g, ' ')}`;
+      vehiclePhysics.setPositionForSmoke(position.map((value, index) => index === 1 ? .94 : value), yaw);
+      syncPlayerSedanCollider(true);
+      onStatus(`${activeVehicleName} selected · approach the driver side`);
+      return true;
+    } catch (error) {
+      trafficVisualClone?.destroy?.();
+      trafficVisualClone = null;
+      carVisual.enabled = true;
+      record.entity.enabled = true;
+      districtTraffic.setPlayerControlled(record, false, position, yaw);
+      activeTrafficRecord = null;
+      wheelRoots = sedanWheelRoots.slice();
+      activeVehicleType = 'saloon';
+      activeVehicleName = 'Naija City Sedan';
+      console.warn('Could not prepare district traffic vehicle:', error);
+      return false;
+    }
+  }
+
+  function restoreDistrictTrafficVehicle(position, yaw) {
+    if (!activeTrafficRecord) return false;
+    const record = activeTrafficRecord;
+    trafficVisualClone?.destroy?.();
+    trafficVisualClone = null;
+    carVisual.enabled = true;
+    wheelRoots = sedanWheelRoots.slice();
+    activeTrafficRecord = null;
+    activeVehicleType = 'saloon';
+    activeVehicleName = 'Naija City Sedan';
+    vehiclePhysics.setPositionForSmoke(sedanStartPosition, sedanStartYaw);
+    districtTraffic?.setPlayerControlled?.(record, false, position, yaw);
+    syncPlayerSedanCollider(true);
+    return true;
   }
 
   function enter(force = false, playerState = playerController.getState()) {
@@ -294,7 +364,7 @@ export async function createVehicleSystem({
       if(t>=1){state.phase='door';state.elapsed=0;state.activeAnimation='Ara_DoorOpen';
         playerController.setPosition?.(state.doorPosition,state.approachYaw);
         playerController.playAnimation?.('Ara_DoorOpen',state.doorDuration);
-        if(driverDoor){driverDoorTarget=74.48;driverDoorCloseDelay=0;}}
+        if(driverDoor && !activeTrafficRecord){driverDoorTarget=74.48;driverDoorCloseDelay=0;}}
       return true;
     }
     if(state.phase==='door'){
@@ -317,9 +387,9 @@ export async function createVehicleSystem({
         playerController.setVisible?.(false);
         audioSystem?.startVehicleEngine?.();audioSystem?.updateVehicleEngine?.(0,.14);
         cameraYaw=vehiclePhysics.getYaw()*Math.PI/180;cameraInitialized=false;
-        if(driverDoor){driverDoorTarget=74.48;driverDoorCloseDelay=.58;}
+        if(driverDoor && !activeTrafficRecord){driverDoorTarget=74.48;driverDoorCloseDelay=.58;}
         setVehicleUi(true);
-        onStatus('Entered the sedan · steer left/right, hold accelerate or brake');
+        onStatus('Entered the ' + activeVehicleName + ' · steer left/right, hold accelerate or brake');
       }
       return true;
     }
@@ -329,6 +399,7 @@ export async function createVehicleSystem({
   function exit() {
     if (!occupied || destroyed) return false;
     const p=vehiclePhysics.getPosition(),yaw=vehiclePhysics.getYaw(),radians=yaw*Math.PI/180;
+    const exitingVehicleName = activeVehicleName;
     const driverX=-Math.cos(radians),driverZ=Math.sin(radians);
     const driverCandidate=[p[0]+driverX*2.05,p[2]+driverZ*2.05];
     const passengerCandidate=[p[0]-driverX*2.05,p[2]-driverZ*2.05];
@@ -343,17 +414,21 @@ export async function createVehicleSystem({
     playerController.setVisible?.(true);
     playerController.setControlEnabled?.(true);
     playerController.playAnimation?.('Ara_ExitVehicle',.72);
-    syncPlayerSedanCollider(true);
-    if(driverDoor){driverDoorTarget=74.48;driverDoorCloseDelay=.58;}
+    if(activeTrafficRecord) restoreDistrictTrafficVehicle(p,yaw);
+    else syncPlayerSedanCollider(true);
+    if(driverDoor && !activeTrafficRecord){driverDoorTarget=74.48;driverDoorCloseDelay=.58;}
     setVehicleUi(false);
     playerController.resetCameraAfterVehicle?.();
-    onStatus('Exited the sedan');
+    onStatus('Exited the ' + exitingVehicleName);
     return true;
   }
 
   function toggle(playerState) {
     if(entering)return true;
-    return occupied ? exit() : enter(false, playerState);
+    if (occupied) return exit();
+    const nearest = districtTraffic?.getNearestEnterableVehicle?.(playerState?.position, 6.5);
+    if (nearest && prepareDistrictTrafficVehicle(nearest)) return enter(false, playerState);
+    return enter(false, playerState);
   }
 
   function onAccelerateDown(event) {
@@ -551,6 +626,10 @@ export async function createVehicleSystem({
       stage: '10-vehicle',
       occupied,
       entering,
+      vehicleType: activeVehicleType,
+      vehicleName: activeVehicleName,
+      trafficVehicleId: activeTrafficRecord?.id || null,
+      trafficVehicleDistrict: activeTrafficRecord?.district || null,
       entryPhase:entryTransition?.phase||null,
       entryAnimation:entryTransition?.activeAnimation||null,
       entryElapsed:Number((entryTransition?.elapsed||0).toFixed(2)),
@@ -558,12 +637,12 @@ export async function createVehicleSystem({
       vehicleControlsMode:window.__NAIJA_RPG_UI__?.getVehicleControlsMode?.()||'two-handed',
       playerCarColliderReady,
       modelSource,
-      modelReady: Boolean(carVisual || wheelRoots.length),
+      modelReady: Boolean((activeTrafficRecord ? trafficVisualClone : carVisual) || wheelRoots.length),
       wheelCount: wheelRoots.length,
       wheelAlignmentMaxError: Number.isFinite(wheelAlignmentMaxError) ? Number(wheelAlignmentMaxError.toFixed(4)) : null,
       modelParts: {
-        driverDoor: Boolean(driverDoor),
-        driverWindow: Boolean(driverWindow),
+        driverDoor: Boolean(driverDoor && !activeTrafficRecord),
+        driverWindow: Boolean(driverWindow && !activeTrafficRecord),
         passengerDoor: Boolean(passengerDoor),
         passengerWindow: Boolean(passengerWindow),
         steeringWheel: Boolean(steeringWheel),
@@ -593,6 +672,11 @@ export async function createVehicleSystem({
       playerController.setControlEnabled?.(true);
       occupied = false; entering = false; entryTransition = null;
       syncPlayerSedanCollider(true);
+    }
+    if (activeTrafficRecord) {
+      const p = vehiclePhysics?.getPosition?.() || activeTrafficRecord.entity.getPosition().toArray();
+      const yaw = vehiclePhysics?.getYaw?.() ?? activeTrafficRecord.entity.getEulerAngles().y;
+      restoreDistrictTrafficVehicle(p, yaw);
     }
     destroyed = true;
     clearInput();
@@ -629,6 +713,7 @@ export async function createVehicleSystem({
 
   return {
     car, enter, exit, toggle, update, destroy,
+    setDistrictTrafficSystem: system => { districtTraffic = system || null; return Boolean(districtTraffic); },
     addStaticColliders: (items, ownerId) => vehiclePhysics?.addStaticColliders?.(items, ownerId) || 0,
     removeStaticColliders: ownerId => vehiclePhysics?.removeStaticColliders?.(ownerId) || 0,
     debugSetPositionForSmoke: (position, yaw) => vehiclePhysics?.setPositionForSmoke?.(position, yaw) || false,

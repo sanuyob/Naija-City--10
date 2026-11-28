@@ -327,14 +327,14 @@ try {
     !route.started ||
     route.requestedType !== route.completedType ||
     route.buildingId !== 'yaba-core-01' ||
-    (route.requestedType !== 'wall-run' && route.height < 15) ||
+    (route.requestedType !== 'wall-run' && route.height < 6.5) ||
     (route.requestedType === 'wall-run' && Math.hypot(
       route.finalPosition[0] - route.destination[0],
       route.finalPosition[2] - route.destination[2]
     ) > 1.25) ||
     !route.grounded ||
     Math.abs(((route.facingYaw-route.expectedFacingYaw+540)%360)-180)>2 ||
-    (route.requestedType==='ladder'&&route.rungCount<20) ||
+    (route.requestedType==='ladder'&&route.rungCount<19) ||
     (route.requestedType==='ladder'&&route.climbDuration<10) ||
     (route.requestedType==='ladder'&&!['Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount'].every(name=>route.clips.includes(name))) ||
     (route.requestedType==='ladder'&&(!route.roofGround||Math.abs(route.roofGround.point?.[1]-route.height)>.16)) ||

@@ -217,7 +217,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       );
       const yaw = Math.atan2(route.ux * direction, route.uz * direction) * 180 / Math.PI;
       entity.setEulerAngles(0, yaw, 0);
-      const record = { district, type, paint: paintName, entity, route, progress, direction, speed: DISTRICT_VEHICLE_PROFILES[type].speed * (0.88 + (index % 4) * 0.055), updates: 0 };
+      const record = { id: `${district}-${type}-${index + 1}`, district, type, paint: paintName, entity, route, progress, direction, speed: DISTRICT_VEHICLE_PROFILES[type].speed * (0.88 + (index % 4) * 0.055), updates: 0, playerControlled: false };
       records.push(record); all.push(record);
     });
     fleets[district] = { root, records, center: spec.center.slice(), active: false };
@@ -235,6 +235,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       if (!enabled || step <= 0) continue;
       active.push(district);
       for (const vehicle of fleet.records) {
+        if (vehicle.playerControlled) continue;
         const route = vehicle.route;
         vehicle.progress += vehicle.speed * step * vehicle.direction;
         if (vehicle.progress >= route.length) vehicle.progress -= route.length;
@@ -251,6 +252,42 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       }
     }
     return { activeDistricts: active, activeVehicleCount: active.reduce((sum, key) => sum + fleets[key].records.length, 0) };
+  }
+
+  function getNearestEnterableVehicle(position, radiusMetres = 6.5) {
+    if (!Array.isArray(position) || position.length < 3 || !position.slice(0, 3).every(Number.isFinite)) return null;
+    const radius = Math.max(1, Math.min(12, Number(radiusMetres) || 6.5));
+    let nearest = null;
+    for (const vehicle of all) {
+      if (vehicle.playerControlled || !fleets[vehicle.district]?.active || !DISTRICT_VEHICLE_PROFILES[vehicle.type]?.car) continue;
+      const p = vehicle.entity.getPosition();
+      const distance = Math.hypot(position[0] - p.x, position[2] - p.z);
+      if (distance <= radius && (!nearest || distance < nearest.distance)) {
+        nearest = { record: vehicle, id: vehicle.id, type: vehicle.type, district: vehicle.district,
+          paint: vehicle.paint, position: [p.x, p.y, p.z], yaw: vehicle.entity.getEulerAngles().y,
+          distance: Number(distance.toFixed(2)) };
+      }
+    }
+    return nearest;
+  }
+
+  function setPlayerControlled(recordOrId, controlled, position = null, yaw = null) {
+    const record = typeof recordOrId === 'string' ? all.find(item => item.id === recordOrId) : recordOrId;
+    if (!record || !all.includes(record)) return false;
+    record.playerControlled = Boolean(controlled);
+    if (!controlled && Array.isArray(position) && position.length >= 3 && position.slice(0, 3).every(Number.isFinite)) {
+      const route = record.route;
+      const direction = record.direction || 1;
+      const baseX = position[0] - route.px * route.lane * direction;
+      const baseZ = position[2] - route.pz * route.lane * direction;
+      let progress = (baseX - route.start[0]) * route.ux + (baseZ - route.start[1]) * route.uz;
+      progress = ((progress % route.length) + route.length) % route.length;
+      record.progress = progress;
+      record.entity.setPosition(position[0], 0, position[2]);
+      if (Number.isFinite(yaw)) record.entity.setEulerAngles(0, yaw, 0);
+    }
+    record.entity.enabled = true;
+    return true;
   }
 
   function getNearbyActivity(position, radiusMetres = 64) {
@@ -273,7 +310,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     const byDistrict = {};
     const byType = {};
     for (const [district, fleet] of Object.entries(fleets)) {
-      byDistrict[district] = { count: fleet.records.length, active: fleet.active, types: fleet.records.reduce((out, vehicle) => { out[vehicle.type] = (out[vehicle.type] || 0) + 1; return out; }, {}), vehicles: fleet.records.map(vehicle => ({ type: vehicle.type, position: vehicle.entity.getPosition().toArray(), updates: vehicle.updates })) };
+      byDistrict[district] = { count: fleet.records.length, active: fleet.active, types: fleet.records.reduce((out, vehicle) => { out[vehicle.type] = (out[vehicle.type] || 0) + 1; return out; }, {}), vehicles: fleet.records.map(vehicle => ({ id: vehicle.id, type: vehicle.type, playerControlled: vehicle.playerControlled, position: vehicle.entity.getPosition().toArray(), updates: vehicle.updates })) };
       for (const vehicle of fleet.records) byType[vehicle.type] = (byType[vehicle.type] || 0) + 1;
     }
     const carCount = all.filter(item => DISTRICT_VEHICLE_PROFILES[item.type]?.car).length;
@@ -285,5 +322,5 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     for (const material of materials.values()) material.destroy?.();
   }
 
-  return { update, getNearbyActivity, getState, destroy };
+  return { update, getNearbyActivity, getNearestEnterableVehicle, setPlayerControlled, getState, destroy };
 }

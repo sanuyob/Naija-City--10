@@ -632,6 +632,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   const districtVehicleTraffic=createDistrictVehicleTraffic({
     app, districtRoots:stage08L.districtRoots, districtSpecs:stage08L.districts, lowMemoryDevice
   });
+  vehicleSystem?.setDistrictTrafficSystem?.(districtVehicleTraffic);
   policePatrolSystem=createPolicePatrolSystem({app,playerPhysics,lowMemoryDevice,onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message)});
   const stage08FProfiler = createStage08FDeviceProfiler({ app, canvas, device, stage08E });
   window.__NAIJA_STAGE08F_PROFILE__ = stage08FProfiler;
@@ -807,6 +808,9 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       return {frames:limit,dt:step,player:playerController.getState(),animation:playerController.getAnimationState(),ragdollTrace,facial:playerController.getFacialAnimationState?.()||null};
     };
     gameApi.debugEnterVehicleForSmoke=()=>vehicleSystem?.debugEnter?.()||false;
+    gameApi.debugUpdateDistrictTrafficForSmoke=(position)=>districtVehicleTraffic.update(1/60,position||playerController.getState().position,null);
+    gameApi.debugFindNearbyTrafficCarForSmoke=(position)=>{const found=districtVehicleTraffic.getNearestEnterableVehicle(position,12);return found?{id:found.id,type:found.type,district:found.district,position:found.position,yaw:found.yaw,distance:found.distance}:null;};
+    gameApi.debugEnterNearestTrafficCarForSmoke=()=>vehicleSystem?.toggle?.(playerController.getState())||false;
     gameApi.debugExitVehicleForSmoke=()=>vehicleSystem?.debugExit?.()||false;
     gameApi.debugSetVehicleInputForSmoke=(steering=0,accelerate=false,brake=false)=>vehicleSystem?.debugSetInput?.(steering,accelerate,brake)||null;
     gameApi.debugAdvanceVehicleForSmoke=(maxFrames=300,target=null,dt=1/60)=>{

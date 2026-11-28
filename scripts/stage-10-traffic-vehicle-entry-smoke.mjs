@@ -1,0 +1,64 @@
+import { spawn } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+import { chromium } from 'playwright';
+
+const port = 4198;
+const origin = `http://127.0.0.1:${port}`;
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
+let browser;
+try {
+  let ready = false;
+  for (let i = 0; i < 100; i++) {
+    try { if ((await fetch(origin)).ok) { ready = true; break; } } catch {}
+    await delay(250);
+  }
+  if (!ready) throw new Error('Vite server did not become ready.');
+  browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader'] });
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(origin + '?smoke=traffic-car-entry', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__NAIJA_GAME__?.ready && window.__NAIJA_GAME__?.getVehicleState?.()?.modelReady, null, { timeout: 120000 });
+  const results = await page.evaluate(() => {
+    const game = window.__NAIJA_GAME__;
+    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-suv']);
+    const initial = game.getDistrictVehicleTrafficState();
+    const targets = Object.entries(initial.byDistrict).flatMap(([district, fleet]) => fleet.vehicles
+      .filter(vehicle => carTypes.has(vehicle.type)).map(vehicle => ({ district, ...vehicle })));
+    const checked = [];
+    for (const target of targets) {
+      game.debugUpdateDistrictTrafficForSmoke(target.position);
+      const approach = [target.position[0] + 3.0, 0.12, target.position[2]];
+      game.debugSetPlayerForSmoke(approach, 90);
+      const candidate = game.debugFindNearbyTrafficCarForSmoke(approach);
+      if (!candidate || candidate.id !== target.id) throw new Error(`Selection failed for ${target.id}: ${JSON.stringify(candidate)}`);
+      if (!game.debugEnterNearestTrafficCarForSmoke()) throw new Error(`Entry did not start for ${target.id}`);
+      const transition = game.debugAdvanceVehicleForSmoke(100, null, 0.05);
+      const driving = transition.vehicle;
+      if (!driving?.occupied || driving.trafficVehicleId !== target.id || driving.vehicleType !== target.type) {
+        throw new Error(`Control transfer failed for ${target.id}: ${JSON.stringify(driving)}`);
+      }
+      const during = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
+      if (!during?.playerControlled) throw new Error(`AI did not pause for ${target.id}`);
+      game.debugSetVehicleInputForSmoke(0, true, false);
+      const drive = game.debugAdvanceVehicleForSmoke(30, null, 0.05);
+      game.debugClearVehicleInputForSmoke();
+      if (Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]) < 0.1) {
+        throw new Error(`Player input did not move ${target.id}`);
+      }
+      if (!game.debugExitVehicleForSmoke()) throw new Error(`Exit failed for ${target.id}`);
+      const after = game.getVehicleState();
+      const resumed = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
+      if (after.occupied || after.trafficVehicleId || !resumed || resumed.playerControlled) {
+        throw new Error(`Player/AI ownership was not restored for ${target.id}: ${JSON.stringify({after,resumed})}`);
+      }
+      checked.push({ id: target.id, type: target.type, district: target.district, movedMetres: Number(Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]).toFixed(2)), speedKmh: drive.vehicle.speedKmh });
+    }
+    return { result: 'PASS', enterableTrafficCarsChecked: checked.length, districts: [...new Set(checked.map(item => item.district))], vehicleTypes: [...new Set(checked.map(item => item.type))], checked };
+  });
+  if (errors.length) throw new Error('Browser errors: ' + errors.join('; '));
+  console.log(JSON.stringify({ ...results, browserErrors: errors }, null, 2));
+} finally {
+  await browser?.close();
+  server.kill('SIGTERM');
+}

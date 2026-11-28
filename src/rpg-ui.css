@@ -555,3 +555,5 @@
   #rpg-interface .cctv-discovery{top:calc(63px + var(--safe-top,0px));width:min(320px,calc(100vw - 22px));padding:7px 8px}
   #rpg-interface .cctv-discovery-copy>b{font-size:9px}
 }
+
+#rpg-interface .vehicle-readout>#vehicle-name{display:block;max-width:190px;overflow:hidden;color:#e6c98e;font:700 7px ui-monospace,monospace;letter-spacing:.1em;text-overflow:ellipsis;white-space:nowrap}

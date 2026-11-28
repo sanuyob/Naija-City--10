@@ -104,6 +104,7 @@ export function mountRPGInterface() {
     </section>
     <section class="vehicle-controls" id="vehicle-controls" aria-label="Vehicle driving controls" hidden>
       <div class="vehicle-readout" id="vehicle-status">
+        <small id="vehicle-name">NAIJA CITY SEDAN</small>
         <b id="vehicle-speed">0 km/h</b>
         <span id="vehicle-temp">ENGINE 77°C</span>
         <span id="vehicle-fuel">FUEL 100%</span>
@@ -747,8 +748,10 @@ export function mountRPGInterface() {
     const controls = root.querySelector('#vehicle-controls');
     if (controls) controls.hidden = !driving;
     if (!driving) return;
+    const name = root.querySelector('#vehicle-name');
     const speed = root.querySelector('#vehicle-speed');
     const temp = root.querySelector('#vehicle-temp');
+    if (name) name.textContent = String(state.vehicleName || 'Naija City Sedan').toUpperCase();
     const fuel = root.querySelector('#vehicle-fuel');
     if (speed) speed.textContent = Math.round(Math.abs(state.speedKmh || 0)) + ' km/h';
     if (temp) {
