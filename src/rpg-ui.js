@@ -37,7 +37,7 @@ export function mountRPGInterface() {
       <button class="menu" data-open="pause" aria-label="Pause game">Ⅱ<small>PAUSE</small></button>
     </header>
     <section class="status" aria-label="Player status">
-      <div class="player-status"><b>LVL 01</b><span>ARA FEMALE · MAIN PLAYER</span><small>100 XP TO NEXT LEVEL</small></div>
+      <button type="button" id="equipment-radial-trigger" class="player-status radial-trigger" aria-label="Open Ara equipment radial menu" title="Equipment radial menu"><span class="avatar-mark">A</span><span class="player-status-copy"><b>LVL 01</b><span>ARA FEMALE · MAIN PLAYER</span><small>100 XP TO NEXT LEVEL</small></span><span class="radial-hint">GEAR ◉</span></button>
       <div class="wallet-row"><span>WALLET</span><b id="hud-wallet-value">₦5,000</b><small id="hud-inventory-count">BAG · 0</small></div>
       <label>HEALTH <b id="hud-health-value">100</b><i class="meter"><i id="hud-health-fill" style="width:100%"></i></i></label>
       <label>STAMINA <b id="hud-stamina-value">100</b><i class="meter stamina"><i id="hud-stamina-fill" style="width:100%"></i></i></label>
@@ -47,6 +47,12 @@ export function mountRPGInterface() {
       <div>LOCAL AREA <b id="local-area-label">YABA</b></div>
       <div class="mini-map"><i></i><span></span><strong>◆</strong></div>
       <small class="compass">N　·　NE　·　E　·　SE</small><small class="gps-readout" id="hud-gps-label">NO GPS DESTINATION</small>
+    </section>
+    <section class="cctv-discovery" id="cctv-discovery" aria-label="Nearby CCTV discovery" hidden>
+      <div class="cctv-discovery-copy"><small>CAMERA IN RANGE</small><b id="cctv-discovery-name">CCTV CAMERA</b><span id="cctv-discovery-meta">CAMERA · 18 M</span></div>
+      <span class="cctv-discovery-direction" id="cctv-discovery-direction">→ RIGHT</span>
+      <button type="button" data-cctv-discovery-action="deploy">DEPLOY DRONE</button>
+      <button type="button" data-cctv-discovery-action="ignore" aria-label="Ignore nearby camera">×</button>
     </section>
     <button id="camera-view-toggle" class="camera-view-toggle" type="button" data-mode="third-person" aria-pressed="false" aria-label="Switch to first-person view">VIEW · 3P</button><div class="tools"><button id="assets-toggle" aria-expanded="false" aria-controls="assets-panel">ASSETS</button><button id="perf-toggle" aria-expanded="false" aria-controls="perf-panel">PERF</button></div>
     <div class="fps-reticle" aria-hidden="true"><i></i></div>
@@ -61,13 +67,14 @@ export function mountRPGInterface() {
       </div>
     </div>
     <section class="drone-controls" id="drone-controls" aria-label="Scout drone controls" hidden>
-      <div class="drone-readout"><small>REMOTE SCOUT LINK</small><b>DRONE CAMERA</b><span id="drone-battery-label">BATTERY · 100%</span><i class="drone-battery-track"><i id="drone-battery-fill"></i></i><span id="drone-altitude-label">ALTITUDE · 3.2 M</span></div>
+      <div class="drone-readout"><small>REMOTE SCOUT LINK</small><b>DRONE CAMERA</b><span id="drone-battery-label">BATTERY · 100%</span><i class="drone-battery-track"><i id="drone-battery-fill"></i></i><span id="drone-altitude-label">ALTITUDE · 3.2 M</span><span id="drone-distance-label">DISTANCE · 0 M / 55 M</span><span id="drone-signal-label">SIGNAL · 100%</span><span id="drone-flight-label">FLIGHT · 00:00</span><span id="drone-link-label">STATUS · LINKED</span></div>
       <div class="drone-joystick" id="drone-joystick" role="application" aria-label="Drone flight joystick"><i id="drone-knob"></i><small>FLIGHT</small></div>
       <div class="drone-actions" aria-label="Drone flight and camera controls">
         <button type="button" data-drone-action="ascend">↑<small>UP</small></button>
         <button type="button" data-drone-action="descend">↓<small>DOWN</small></button>
         <button type="button" data-drone-action="turn-left">↶<small>YAW L</small></button>
         <button type="button" data-drone-action="turn-right">↷<small>YAW R</small></button>
+        <button type="button" data-drone-action="hack" id="drone-hack-button" hidden>⌁<small>HACK CCTV</small></button>
         <button type="button" data-drone-action="scan">⌕<small>SCAN</small></button>
         <button type="button" data-drone-action="recall">⌂<small>RECALL</small></button>
       </div>
@@ -79,6 +86,12 @@ export function mountRPGInterface() {
         <button type="button" data-cctv-action="scan">⌕<small>SCAN AREA</small></button>
         <button type="button" data-cctv-action="next">▶<small>NEXT CAM</small></button>
         <button type="button" data-cctv-action="close">×<small>EXIT FEED</small></button>
+      </div>
+      <div class="cctv-archive-controls" aria-label="Camera activity archive">
+        <button type="button" data-cctv-action="archive-prev">←<small>OLDER</small></button>
+        <button type="button" data-cctv-action="archive-live">●<small>LIVE</small></button>
+        <button type="button" data-cctv-action="archive-next">→<small>NEWER</small></button>
+        <span id="cctv-archive-label">ACTIVITY SNAPSHOTS · NO RECORDED VIDEO</span>
       </div>
       <div class="cctv-ptz-controls" aria-label="Pan, tilt and zoom controls">
         <button type="button" data-cctv-hold="pan-left">←<small>PAN L</small></button>
@@ -105,12 +118,27 @@ export function mountRPGInterface() {
         <button id="drive-brake" type="button" aria-label="Brake or reverse">↓<small>BRAKE / REVERSE</small></button>
       </div>
     </section>
+    <div class="loadout-tools" aria-label="Loadout controls">
+      <button type="button" data-loadout="gadgets" aria-expanded="false">◈ <span>GADGETS</span></button>
+      <button type="button" data-loadout="weapons" aria-expanded="false">◇ <span>WEAPONS</span></button>
+    </div>
+    <div class="loadout-tray" id="loadout-tray" hidden>
+      <div class="loadout-tray-heading"><b id="loadout-tray-title">GADGETS</b><button type="button" data-loadout-close aria-label="Close loadout">×</button></div>
+      <div id="loadout-tray-content"></div>
+    </div>
     <div class="quick-slots" aria-label="Quick access slots">
       <button data-slot="1" aria-label="Quick slot 1"><b>1</b><small>EMPTY</small></button>
       <button data-slot="2" aria-label="Quick slot 2"><b>2</b><small>EMPTY</small></button>
       <button data-slot="3" aria-label="Quick slot 3"><b>3</b><small>EMPTY</small></button>
       <button data-slot="4" aria-label="Quick slot 4"><b>4</b><small>EMPTY</small></button>
     </div>
+    <section class="equipment-radial" id="equipment-radial" aria-label="Ara equipment radial menu" hidden>
+      <div class="equipment-radial-card">
+        <div class="equipment-radial-heading"><small>ARA · FIELD LOADOUT</small><b>SELECT EQUIPMENT</b><button type="button" data-radial-close aria-label="Close radial menu">×</button></div>
+        <div class="equipment-radial-items" id="equipment-radial-items"></div>
+        <div class="equipment-radial-foot">Tap a gadget to activate it · Weapons are managed separately</div>
+      </div>
+    </section>
     <nav class="nav" aria-label="Game menus">
       <button data-open="inventory">▦<small>INVENTORY</small></button>
       <button data-open="quests">≡<small>MISSIONS</small></button>
@@ -128,6 +156,10 @@ export function mountRPGInterface() {
   let activeDistrict = 'YABA';
   let activeRegion = 'LAGOS';
   let economyState = { cash:5000, inventory:{} };
+  let openLoadoutMode = null;
+  let radialMenuOpen = false;
+  let lastCctvDiscoveryId = null;
+  let ignoredCctvDiscoveryId = null;
   const worldMapUI = mountWorldMapUI(root);
   window.__NAIJA_RPG_PAUSED__ = false;
   const panel = root.querySelector('#rpg-panel');
@@ -199,6 +231,50 @@ export function mountRPGInterface() {
     pause.hidden = true;
   };
   root.addEventListener('click', async event => {
+    if (event.target.closest('#equipment-radial-trigger')) {
+      openEquipmentRadial();
+      return;
+    }
+    if (event.target.closest('[data-radial-close]')) {
+      closeEquipmentRadial();
+      return;
+    }
+    const radialItem = event.target.closest('[data-radial-item]');
+    if (radialItem) {
+      const itemId = radialItem.dataset.radialItem;
+      const result = window.__NAIJA_FIELD_EQUIPMENT__?.activate?.(itemId);
+      closeEquipmentRadial();
+      refreshEquipmentUI();
+      setDroneState(window.__NAIJA_FIELD_EQUIPMENT__?.getDroneState?.());
+      if (result?.message) showToast(result.message);
+      return;
+    }
+    const loadoutButton = event.target.closest('[data-loadout]');
+    if (loadoutButton) {
+      const mode = loadoutButton.dataset.loadout;
+      if (radialMenuOpen) closeEquipmentRadial();
+      if (openLoadoutMode === mode) closeLoadoutTray();
+      else openLoadoutTray(mode);
+      return;
+    }
+    if (event.target.closest('[data-loadout-close]')) {
+      closeLoadoutTray();
+      return;
+    }
+    const discoveryAction = event.target.closest('[data-cctv-discovery-action]');
+    if (discoveryAction) {
+      const action = discoveryAction.dataset.cctvDiscoveryAction;
+      if (action === 'deploy') {
+        const result = window.__NAIJA_FIELD_EQUIPMENT__?.activate?.('scout-drone');
+        setDroneState(window.__NAIJA_FIELD_EQUIPMENT__?.getDroneState?.());
+        if (result?.message) showToast(result.message);
+      } else if (action === 'ignore') {
+        ignoredCctvDiscoveryId = lastCctvDiscoveryId;
+        const discovery = root.querySelector('#cctv-discovery');
+        if (discovery) discovery.hidden = true;
+      }
+      return;
+    }
     const cctvAction = event.target.closest('[data-cctv-action]');
     if (cctvAction) {
       const action = cctvAction.dataset.cctvAction;
@@ -206,7 +282,12 @@ export function mountRPGInterface() {
       if (action === 'previous') system?.cycleCamera?.(-1);
       else if (action === 'next') system?.cycleCamera?.(1);
       else if (action === 'scan') system?.scanActiveCamera?.();
+      else if (action === 'archive-prev') system?.cycleArchive?.(-1);
+      else if (action === 'archive-next') system?.cycleArchive?.(1);
+      else if (action === 'archive-live') system?.returnToLive?.();
       else if (action === 'close') system?.closeFeed?.();
+      setCctvState(system?.getState?.());
+      setDroneState(window.__NAIJA_FIELD_EQUIPMENT__?.getDroneState?.());
       return;
     }
     const zoomControl = event.target.closest('[data-cctv-zoom]');
@@ -223,6 +304,12 @@ export function mountRPGInterface() {
         setDroneState(equipment?.getDroneState?.());
       } else if (action === 'scan') {
         window.__NAIJA_SURVEILLANCE__?.scanFromDrone?.(equipment?.getDroneState?.());
+      } else if (action === 'hack') {
+        const cameraId = droneAction.dataset.cameraId;
+        const result = window.__NAIJA_SURVEILLANCE__?.openCameraFromDrone?.(cameraId, equipment?.getDroneState?.());
+        if (!result?.ok) showToast(result?.message || 'CCTV link unavailable.');
+        setCctvState(window.__NAIJA_SURVEILLANCE__?.getState?.());
+        setDroneState(equipment?.getDroneState?.());
       }
       return;
     }
@@ -270,6 +357,15 @@ export function mountRPGInterface() {
       if (setting.dataset.setting === 'touch') root.classList.toggle('large-touch', enabled);
       return;
     }
+    const trayActivate = event.target.closest('[data-loadout-activate]');
+    if (trayActivate) {
+      const equipment = window.__NAIJA_FIELD_EQUIPMENT__;
+      const result = equipment?.activate?.(trayActivate.dataset.loadoutActivate);
+      refreshEquipmentUI();
+      setDroneState(equipment?.getDroneState?.());
+      if (result?.message) showToast(result.message);
+      return;
+    }
     const gearAction = event.target.closest('[data-gear-action]');
     if (gearAction) {
       const system = window.__NAIJA_FIELD_EQUIPMENT__;
@@ -282,8 +378,11 @@ export function mountRPGInterface() {
     }
     const slot = event.target.closest('[data-slot]');
     if (slot) {
-      const result = window.__NAIJA_FIELD_EQUIPMENT__?.equipSlot?.(slot.dataset.slot);
+      const equipment = window.__NAIJA_FIELD_EQUIPMENT__;
+      const result = equipment?.activateSlot?.(slot.dataset.slot);
       refreshEquipmentUI();
+      setDroneState(equipment?.getDroneState?.());
+      if (result?.message) showToast(result.message);
       return;
     }
   });
@@ -380,7 +479,9 @@ export function mountRPGInterface() {
   }, true);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
-      if (!pause.hidden || !panel.hidden) close();
+      if (radialMenuOpen) closeEquipmentRadial();
+      else if (openLoadoutMode) closeLoadoutTray();
+      else if (!pause.hidden || !panel.hidden) close();
       else open('pause');
     }
   });
@@ -414,9 +515,22 @@ export function mountRPGInterface() {
   function setDroneState(state = null) {
     const drone = state || window.__NAIJA_FIELD_EQUIPMENT__?.getDroneState?.() || { active: false };
     const active = Boolean(drone.active);
-    root.classList.toggle('drone-active', active);
+    const cameraSuspended = Boolean(drone.cameraSuspended);
+    const pilotViewActive = active && !cameraSuspended;
+    root.classList.toggle('drone-active', pilotViewActive);
     const controls = root.querySelector('#drone-controls');
-    if (controls) controls.hidden = !active;
+    if (controls) controls.hidden = !pilotViewActive;
+    const hack = root.querySelector('#drone-hack-button');
+    const nearbyCamera = pilotViewActive
+      ? window.__NAIJA_SURVEILLANCE__?.getNearbyCameras?.(drone.position, 16)?.[0]
+      : null;
+    if (hack) {
+      hack.hidden = !nearbyCamera;
+      hack.dataset.cameraId = nearbyCamera?.id || '';
+      hack.setAttribute('aria-label', nearbyCamera
+        ? 'Hack ' + nearbyCamera.name + ' CCTV camera, ' + nearbyCamera.distance + ' metres away'
+        : 'No nearby CCTV camera');
+    }
     const battery = Math.max(0, Math.min(100, Number(drone.battery) || 0));
     const label = root.querySelector('#drone-battery-label');
     const fill = root.querySelector('#drone-battery-fill');
@@ -424,6 +538,17 @@ export function mountRPGInterface() {
     if (label) label.textContent = 'BATTERY · ' + Math.round(battery) + '%';
     if (fill) fill.style.width = battery + '%';
     if (altitude && active) altitude.textContent = 'ALTITUDE · ' + (Number(drone.altitudeMetres) || 0).toFixed(1) + ' M';
+    const distance = root.querySelector('#drone-distance-label');
+    const signal = root.querySelector('#drone-signal-label');
+    const flight = root.querySelector('#drone-flight-label');
+    const link = root.querySelector('#drone-link-label');
+    if (distance && active) distance.textContent = 'DISTANCE · ' + (Number(drone.distanceMetres) || 0).toFixed(1) + ' M / 55 M';
+    if (signal && active) signal.textContent = 'SIGNAL · ' + Math.round(drone.signalPercent ?? 100) + '%';
+    if (flight && active) {
+      const seconds = Math.max(0, Math.floor(Number(drone.flightSeconds) || 0));
+      flight.textContent = 'FLIGHT · ' + String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+    }
+    if (link && active) link.textContent = 'STATUS · ' + (drone.returning ? 'RETURNING HOME' : drone.obstructed ? 'OBSTACLE HOLD' : 'LINKED');
     return drone;
   }
 
@@ -442,7 +567,104 @@ export function mountRPGInterface() {
     if (cameraMeta) cameraMeta.textContent = 'CAM ' + (feed.cameraNumber || 1) + '/' + (feed.cameraCount || 1) + ' · ' + String(feed.district || 'CITY').toUpperCase() + ' · LIVE';
     if (signal) signal.textContent = 'SIGNAL · ' + Math.round(feed.signalPercent || 0) + '%';
     if (fill) fill.style.width = Math.max(0, Math.min(100, Number(feed.signalPercent) || 0)) + '%';
+    if (cameraMeta) cameraMeta.textContent = 'CAM ' + (feed.cameraNumber || 1) + '/' + (feed.cameraCount || 1) + ' · ' + String(feed.district || 'CITY').toUpperCase() + ' · ' + (feed.archiveMode ? 'ARCHIVE SNAPSHOT' : 'LIVE') + (feed.source === 'drone' ? ' · DRONE LINK' : '');
+    const archiveLabel = root.querySelector('#cctv-archive-label');
+    if (archiveLabel) {
+      const count = Math.max(0, Math.floor(Number(feed.archiveCount) || 0));
+      archiveLabel.textContent = feed.archiveMode
+        ? 'ARCHIVE SNAPSHOT ' + (feed.archiveEntryId || '') + ' · ' + count + ' SAVED'
+        : count + ' ACTIVITY SNAPSHOTS · NO RECORDED VIDEO';
+    }
     return feed;
+  }
+
+  function setCctvDiscoveryState(cameras = [], playerState = null, droneState = null) {
+    const panel = root.querySelector('#cctv-discovery');
+    if (!panel) return null;
+    const nearest = Array.isArray(cameras) ? cameras[0] : null;
+    if (!nearest || !Array.isArray(nearest.position) || !playerState?.position ||
+        droneState?.active || root.classList.contains('cctv-active') ||
+        root.classList.contains('in-vehicle')) {
+      panel.hidden = true;
+      lastCctvDiscoveryId = null;
+      ignoredCctvDiscoveryId = null;
+      return null;
+    }
+    if (nearest.id !== lastCctvDiscoveryId) ignoredCctvDiscoveryId = null;
+    lastCctvDiscoveryId = nearest.id;
+    if (ignoredCctvDiscoveryId === nearest.id) {
+      panel.hidden = true;
+      return nearest;
+    }
+    const dx = nearest.position[0] - playerState.position[0];
+    const dz = nearest.position[2] - playerState.position[2];
+    const bearing = Math.atan2(dx, dz) * 180 / Math.PI;
+    const facing = Number(playerState.facingYaw) || 0;
+    const relative = ((bearing - facing + 540) % 360) - 180;
+    const direction = Math.abs(relative) < 28 ? '↑ AHEAD'
+      : Math.abs(relative) > 152 ? '↓ BEHIND'
+      : relative > 0 ? '→ RIGHT' : '← LEFT';
+    const name = root.querySelector('#cctv-discovery-name');
+    const meta = root.querySelector('#cctv-discovery-meta');
+    const directionLabel = root.querySelector('#cctv-discovery-direction');
+    if (name) name.textContent = nearest.name;
+    if (meta) meta.textContent = nearest.district.toUpperCase() + ' · ' + nearest.distance.toFixed(1) + ' M · ONLINE';
+    if (directionLabel) directionLabel.textContent = direction;
+    panel.hidden = false;
+    return nearest;
+  }
+
+  function closeLoadoutTray() {
+    openLoadoutMode = null;
+    const tray = root.querySelector('#loadout-tray');
+    if (tray) tray.hidden = true;
+    root.querySelectorAll('[data-loadout]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+  }
+
+  function openLoadoutTray(mode) {
+    openLoadoutMode = mode === 'weapons' ? 'weapons' : 'gadgets';
+    const tray = root.querySelector('#loadout-tray');
+    const title = root.querySelector('#loadout-tray-title');
+    const content = root.querySelector('#loadout-tray-content');
+    if (!tray || !content) return false;
+    if (title) title.textContent = openLoadoutMode === 'weapons' ? 'WEAPONS LOADOUT' : 'GADGETS LOADOUT';
+    if (openLoadoutMode === 'gadgets') {
+      const items = window.__NAIJA_FIELD_EQUIPMENT__?.getState?.()?.items || [];
+      content.innerHTML = items.length
+        ? items.map(item => '<article class="loadout-row"><span class="loadout-icon">' + escapeMarkup(item.shortName.slice(0, 1)) + '</span><span><b>' + escapeMarkup(item.name) + '</b><small>QTY ' + item.count + ' · ' + escapeMarkup(item.kind) + (item.equipped ? ' · EQUIPPED' : '') + '</small></span><button type="button" data-loadout-activate="' + escapeMarkup(item.id) + '"' + (item.count <= 0 ? ' disabled' : '') + '>USE</button></article>').join('')
+        : '<p class="loadout-note">Field gadgets are loading.</p>';
+    } else {
+      const weaponState = window.__NAIJA_WEAPON_SYSTEM__?.getState?.();
+      const weaponItems = Array.isArray(weaponState?.items) ? weaponState.items : [];
+      content.innerHTML = weaponItems.length
+        ? weaponItems.map(item => '<article class="loadout-row"><span class="loadout-icon">◇</span><span><b>' + escapeMarkup(item.name || item.id || 'Weapon') + '</b><small>' + escapeMarkup(item.description || 'Fictional in-game equipment') + '</small></span></article>').join('')
+        : '<div class="loadout-empty"><b>NO WEAPON ASSETS CONNECTED</b><p>This branch does not currently include a weapon model library or weapon runtime. The tray is ready for the real loadout when those assets are added.</p></div>';
+    }
+    tray.hidden = false;
+    root.querySelectorAll('[data-loadout]').forEach(button => button.setAttribute('aria-expanded', String(button.dataset.loadout === openLoadoutMode)));
+    return true;
+  }
+
+  function closeEquipmentRadial() {
+    radialMenuOpen = false;
+    const radial = root.querySelector('#equipment-radial');
+    if (radial) radial.hidden = true;
+    return true;
+  }
+
+  function openEquipmentRadial() {
+    const radial = root.querySelector('#equipment-radial');
+    const itemsRoot = root.querySelector('#equipment-radial-items');
+    if (!radial || !itemsRoot) return false;
+    const equipment = window.__NAIJA_FIELD_EQUIPMENT__?.getState?.();
+    const items = equipment?.items || [];
+    itemsRoot.innerHTML = items.map(item =>
+      '<button type="button" class="radial-equipment-item" data-radial-item="' + escapeMarkup(item.id) + '"' + (item.count <= 0 ? ' disabled' : '') + '><span class="radial-item-glyph">' + escapeMarkup(item.shortName.slice(0, 1)) + '</span><b>' + escapeMarkup(item.name) + '</b><small>QTY ' + item.count + (item.equipped ? ' · EQUIPPED' : '') + '</small></button>'
+    ).join('') + '<button type="button" class="radial-equipment-item radial-weapons-item" data-loadout="weapons"><span class="radial-item-glyph">◇</span><b>Weapons</b><small>OPEN LOADOUT TRAY</small></button>';
+    radial.hidden = false;
+    radialMenuOpen = true;
+    closeLoadoutTray();
+    return true;
   }
 
   function refreshEquipmentUI(state = null) {
@@ -557,6 +779,11 @@ export function mountRPGInterface() {
     isPlayerCharacterRequired: () => characterRequired,
     refreshEquipmentUI,
     setDroneState,
-    setCctvState
+    setCctvState,
+    openEquipmentRadial,
+    closeEquipmentRadial,
+    openLoadoutTray,
+    closeLoadoutTray,
+    setCctvDiscoveryState
   };
 }

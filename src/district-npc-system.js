@@ -446,6 +446,28 @@ export function createDistrictNpcSystem({
   }
 
   function updateSparringCooldown(dt) { stats.sparringCooldown = Math.max(0, stats.sparringCooldown - Math.max(0, dt)); }
+  function getNearbyActivity(position, radiusMetres = 48) {
+    if (!Array.isArray(position) || position.length < 3 || !position.slice(0, 3).every(Number.isFinite)) return [];
+    const radius = clamp(Number(radiusMetres) || 48, 1, 120);
+    const nearby = [];
+    for (const actor of actors) {
+      if (!actor.active || !actor.loaded) continue;
+      const p = actor.motion.position;
+      const distance = distance2D(position, p);
+      if (distance > radius) continue;
+      nearby.push({
+        id: actor.id,
+        role: actor.role,
+        job: actor.job,
+        outfitStyle: actor.outfitStyle,
+        position: p.slice(),
+        distance: Number(distance.toFixed(1)),
+        state: actor.state
+      });
+    }
+    return nearby.sort((a, b) => a.distance - b.distance).slice(0, 12);
+  }
+
   function getState() {
     return {
       ...stats,
@@ -481,5 +503,5 @@ export function createDistrictNpcSystem({
   }
   async function whenReady() { await currentDistrictLoad; return getState(); }
 
-  return { setActiveDistrict, update, interact, registerInteractions, sparNearest, getState, whenReady, destroy, definitions: NPC_DEFINITIONS, jobProfiles: JOB_PROFILES };
+  return { setActiveDistrict, update, interact, registerInteractions, sparNearest, getNearbyActivity, getState, whenReady, destroy, definitions: NPC_DEFINITIONS, jobProfiles: JOB_PROFILES };
 }

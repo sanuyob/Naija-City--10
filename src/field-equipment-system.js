@@ -70,6 +70,29 @@ export function stepDroppedFieldProp(body, deltaSeconds, groundHit = null) {
 }
 
 /** Deterministic, frame-capped scout-drone movement used by the runtime and tests. */
+export function resolveDronePath(from, to, raycast = null, clearance = 0.38) {
+  if (!Array.isArray(from) || !Array.isArray(to) || from.length < 3 || to.length < 3 ||
+      ![...from.slice(0, 3), ...to.slice(0, 3)].every(value => Number.isFinite(Number(value)))) {
+    throw new TypeError('Drone path requires finite world-space endpoints.');
+  }
+  if (typeof raycast !== 'function') return { position: to.slice(0, 3), blocked: false, hit: null };
+  const hit = raycast(from.slice(0, 3), to.slice(0, 3));
+  if (!hit?.point || !hit.point.slice(0, 3).every(value => Number.isFinite(Number(value)))) {
+    return { position: to.slice(0, 3), blocked: false, hit: null };
+  }
+  const delta = to.map((value, index) => value - from[index]);
+  const length = Math.hypot(...delta);
+  if (length < 1e-5) return { position: from.slice(0, 3), blocked: true, hit };
+  const hitDistance = Math.hypot(...hit.point.slice(0, 3).map((value, index) => value - from[index]));
+  const safeDistance = Math.max(0, Math.min(length, hitDistance - Math.max(0.12, Number(clearance) || 0.38)));
+  const scale = safeDistance / length;
+  return {
+    position: from.map((value, index) => value + delta[index] * scale),
+    blocked: true,
+    hit
+  };
+}
+
 export function stepScoutDrone(state, deltaSeconds, controls = {}) {
   const dt = Math.max(0, Math.min(0.05, Number(deltaSeconds) || 0));
   const next = {
@@ -227,6 +250,9 @@ export function createFieldEquipmentSystem({
   let dronePanInput = 0;
   let droneInput = { x: 0, y: 0 };
   let droneRotorAngle = 0;
+  let droneCameraSuspended = false;
+  let droneBatteryWarned = false;
+  let droneObstacleBlocks = 0;
   function findRightHandBone(root) {
     const wanted = ['righthand', 'handr', 'righthandindex1', 'mixamorigrighthand'];
     const stack = [...(root.children || [])];
@@ -274,6 +300,8 @@ export function createFieldEquipmentSystem({
     const playerState = playerController.getState();
     const homePosition = playerState.position.slice();
     const headingRadians = (Number(playerState.facingYaw) || 0) * Math.PI / 180;
+    droneCameraSuspended = false;
+    droneBatteryWarned = false;
     scoutDrone = {
       position: [homePosition[0], homePosition[1] + 3.2, homePosition[2]],
       homePosition,
@@ -290,6 +318,7 @@ export function createFieldEquipmentSystem({
     droneVerticalInput = 0;
     dronePanInput = 0;
     playerController.setControlEnabled(false);
+    applyDroneCameraPose();
     audioSystem?.play?.('gearEquip');
     return status('SCOUT DRONE · link established. Left stick flies; UP/DOWN changes altitude.');
   }
@@ -302,6 +331,8 @@ export function createFieldEquipmentSystem({
     droneInput = { x: 0, y: 0 };
     droneVerticalInput = 0;
     dronePanInput = 0;
+    droneCameraSuspended = false;
+    droneBatteryWarned = false;
     playerController.clearExternalCameraPose?.();
     playerController.setControlEnabled(true);
     playerController.resetCameraAfterVehicle?.();
@@ -310,6 +341,7 @@ export function createFieldEquipmentSystem({
   }
 
   function setDroneInput(x = 0, y = 0) {
+    if (droneCameraSuspended) return false;
     droneInput = {
       x: Math.max(-1, Math.min(1, Number(x) || 0)),
       y: Math.max(-1, Math.min(1, Number(y) || 0))
@@ -318,13 +350,46 @@ export function createFieldEquipmentSystem({
   }
 
   function setDroneVertical(value = 0) {
+    if (droneCameraSuspended) return false;
     droneVerticalInput = Math.max(-1, Math.min(1, Number(value) || 0));
     return Boolean(scoutDrone);
   }
 
   function setDronePan(value = 0) {
+    if (droneCameraSuspended) return false;
     dronePanInput = Math.max(-1, Math.min(1, Number(value) || 0));
     return Boolean(scoutDrone);
+  }
+
+  function applyDroneCameraPose() {
+    if (!scoutDrone || droneCameraSuspended) return false;
+    const yaw = scoutDrone.headingRadians;
+    const cameraPosition = [scoutDrone.position[0], scoutDrone.position[1] + 0.24, scoutDrone.position[2]];
+    const cameraTarget = [
+      scoutDrone.position[0] - Math.sin(yaw) * 15,
+      scoutDrone.position[1] - 1.7,
+      scoutDrone.position[2] - Math.cos(yaw) * 15
+    ];
+    return playerController.setExternalCameraPose?.(cameraPosition, cameraTarget, 82) === true;
+  }
+
+  function setDroneCameraSuspended(suspended = true) {
+    droneCameraSuspended = Boolean(suspended && scoutDrone);
+    if (droneCameraSuspended) {
+      droneInput = { x: 0, y: 0 };
+      droneVerticalInput = 0;
+      dronePanInput = 0;
+      return true;
+    }
+    return applyDroneCameraPose();
+  }
+
+  function activateSlot(slotNumber) {
+    const index = Math.floor(Number(slotNumber)) - 1;
+    if (index < 0 || index >= quickSlots.length) return status('That quick slot does not exist.', false);
+    const itemId = quickSlots[index];
+    if (!itemId) return status('Quick slot ' + (index + 1) + ' is empty.', false);
+    return activate(itemId);
   }
 
   function getDroneState() {
@@ -334,8 +399,13 @@ export function createFieldEquipmentSystem({
       battery: Math.round(scoutDrone.battery),
       flightSeconds: Number(scoutDrone.flightSeconds.toFixed(1)),
       maximumRangeMetres: 55,
+      distanceMetres: Number(Math.hypot(scoutDrone.position[0] - scoutDrone.homePosition[0], scoutDrone.position[2] - scoutDrone.homePosition[2]).toFixed(1)),
+      signalPercent: Math.max(0, Math.round(100 - Math.hypot(scoutDrone.position[0] - scoutDrone.homePosition[0], scoutDrone.position[2] - scoutDrone.homePosition[2]) / 55 * 55)),
       headingRadians: scoutDrone.headingRadians,
-      altitudeMetres: Number((scoutDrone.position[1] - scoutDrone.homePosition[1]).toFixed(1))
+      altitudeMetres: Number((scoutDrone.position[1] - scoutDrone.homePosition[1]).toFixed(1)),
+      obstructed: Boolean(scoutDrone.obstructed),
+      cameraSuspended: droneCameraSuspended,
+      obstacleBlocks: droneObstacleBlocks
     } : { active: false, battery: 100, maximumRangeMetres: 55 };
   }
 
@@ -485,8 +555,16 @@ export function createFieldEquipmentSystem({
 
     if (scoutDrone && droneEntity) {
       scoutDrone.headingRadians += dronePanInput * dt * 1.05;
+      const previousPosition = scoutDrone.position.slice();
       const next = stepScoutDrone(scoutDrone, dt, { ...droneInput, vertical: droneVerticalInput });
-      scoutDrone.position = next.position;
+      const resolved = resolveDronePath(previousPosition, next.position, playerPhysics?.raycast?.bind(playerPhysics));
+      scoutDrone.position = resolved.position;
+      scoutDrone.obstructed = resolved.blocked;
+      if (resolved.blocked) {
+        droneObstacleBlocks++;
+        droneInput = { x: 0, y: 0 };
+        droneVerticalInput = 0;
+      }
       scoutDrone.battery = next.battery;
       scoutDrone.flightSeconds += dt;
       droneEntity.setPosition(...scoutDrone.position);
@@ -495,14 +573,11 @@ export function createFieldEquipmentSystem({
       for (const child of droneEntity.children) {
         if (child.tags?.has?.('scout-drone-rotor')) child.setLocalEulerAngles(0, droneRotorAngle, 0);
       }
-      const yaw = scoutDrone.headingRadians;
-      const cameraPosition = [scoutDrone.position[0], scoutDrone.position[1] + 0.24, scoutDrone.position[2]];
-      const cameraTarget = [
-        scoutDrone.position[0] - Math.sin(yaw) * 15,
-        scoutDrone.position[1] - 1.7,
-        scoutDrone.position[2] - Math.cos(yaw) * 15
-      ];
-      playerController.setExternalCameraPose?.(cameraPosition, cameraTarget, 82);
+      if (!droneCameraSuspended) applyDroneCameraPose();
+      if (scoutDrone.battery <= 20 && !droneBatteryWarned) {
+        droneBatteryWarned = true;
+        status('SCOUT DRONE · low battery. Return to the operator soon.', false);
+      }
       if (scoutDrone.battery <= 0.01) recallScoutDrone('battery depleted; drone returned to operator.');
     }
 
@@ -577,6 +652,7 @@ export function createFieldEquipmentSystem({
       quickSlots: slots,
       droppedProps: droppedProps.length,
       drone: getDroneState(),
+      stats: { obstacleBlocks: droneObstacleBlocks },
       visuals: { proceduralModels: equippedModels.size, carryAnchor: rightHandBone ? 'right-hand bone attachment' : 'player-root offset fallback', transition: 'procedural equip/stow scale and position blend' },
       physics: { mode: 'raycast-supported arcade rigid-body drops', gravity: 15.5, maxDroppedProps: maximumDrops, liveDrops: droppedProps.length, groundContacts: stats.groundContacts },
       stats: { ...stats }
@@ -597,5 +673,5 @@ export function createFieldEquipmentSystem({
   }
 
   persist();
-  return { equip, stow, equipSlot, activate, drop, pickupNearest, update, getState, getDroneState, setDroneInput, setDroneVertical, setDronePan, recallScoutDrone, destroy };
+  return { equip, stow, equipSlot, activateSlot, activate, drop, pickupNearest, update, getState, getDroneState, setDroneInput, setDroneVertical, setDronePan, setDroneCameraSuspended, recallScoutDrone, destroy };
 }

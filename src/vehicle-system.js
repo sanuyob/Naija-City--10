@@ -100,6 +100,7 @@ export async function createVehicleSystem({
   let skidClock = 0;
   let exhaustClock = 0;
   let collisionCooldown = 0;
+  let breakableImpactThisFrame = false;
   let previousSpeed = 0;
   let fuelPercent = 100;
   let engineTempC = 77;
@@ -429,14 +430,31 @@ export async function createVehicleSystem({
     driverWindow?.setLocalEulerAngles?.(0, -driverDoorAngle, 0);
   }
 
+  function consumeBreakableImpactEvents() {
+    const events = vehiclePhysics?.consumeBreakableEvents?.() || [];
+    if (!events.length) return events;
+    breakableImpactThisFrame = true;
+    for (const event of events) {
+      const position = Array.isArray(event.position) ? event.position : [car.getPosition().x, 0.7, car.getPosition().z];
+      const intensity = Math.max(0.75, Math.min(1.45, event.impulse / Math.max(1, event.threshold)));
+      vfxSystem?.emit?.('collision', position, intensity, 'metal');
+      audioSystem?.playVehicleImpact?.();
+      const label = String(event.kind || 'roadside prop').replace(/-/g, ' ');
+      onStatus('Strong impact · ' + label + ' destroyed.');
+    }
+    return events;
+  }
+
   function update(dt) {
     if (destroyed || !vehiclePhysics) return;
     const step = Math.min(.05, Math.max(0, Number(dt) || 0));
+    breakableImpactThisFrame = false;
     vehiclePhysics.syncTraffic();
     updateDoor(step);
     if(entering){
       updateEntry(step);
       vehiclePhysics.step(step,{enabled:false,accelerate:false,brake:true,steering:0});
+      consumeBreakableImpactEvents();
       previousSpeed=vehiclePhysics.getSpeedKmh();
     }else if (occupied) {
       const touchInput = playerController.getControlInput?.() || { x: 0, y: 0 };
@@ -452,6 +470,7 @@ export async function createVehicleSystem({
       brake = Boolean(braking);
       const wasSpeed = previousSpeed;
       vehiclePhysics.step(step, { enabled: true, accelerate: throttle > 0, brake, steering });
+      consumeBreakableImpactEvents();
       const speed = vehiclePhysics.getSpeedKmh();
       const absSpeed = Math.abs(speed);
       engineLoad = throttle > 0 ? .62 + .38 * Math.min(1, absSpeed / 55) : .10;
@@ -474,7 +493,7 @@ export async function createVehicleSystem({
         vfxSystem?.emit?.('exhaust', [p[0] + Math.sin(yaw) * 1.45, .42, p[2] + Math.cos(yaw) * 1.45], .65, 'asphalt');
         exhaustClock = .38;
       }
-      if (collisionCooldown <= 0 && Math.abs(wasSpeed) - absSpeed > 18) {
+      if (!breakableImpactThisFrame && collisionCooldown <= 0 && Math.abs(wasSpeed) - absSpeed > 18) {
         const p = vehiclePhysics.getPosition();
         vfxSystem?.emit?.('collision', [p[0], .8, p[2]], 1, 'metal');
         audioSystem?.playVehicleImpact?.();
@@ -510,6 +529,7 @@ export async function createVehicleSystem({
       clearInput();
       syncPlayerSedanCollider(true);
       vehiclePhysics.step(step, { enabled: false, accelerate: false, brake: true, steering: 0 });
+      consumeBreakableImpactEvents();
       previousSpeed = vehiclePhysics.getSpeedKmh();
     }
   }
@@ -559,6 +579,7 @@ export async function createVehicleSystem({
       position: vehiclePhysics?.getPosition?.() || car.getPosition().toArray(),
       yaw: Number((vehiclePhysics?.getYaw?.() || 0).toFixed(2)),
       environmentColliderCount: vehiclePhysics?.getEnvironmentColliderCount?.() || 0,
+      breakableProps: vehiclePhysics?.getBreakableState?.() || null,
       dynamics: vehiclePhysics?.getDynamicsState?.() || null,
       physics: vehiclePhysics ? 'Ammo.js / Bullet rigid-body + raycast wheels' : 'unavailable'
     };

@@ -588,6 +588,16 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     },
     onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
     onFeedChanged:state=>window.__NAIJA_RPG_UI__?.setCctvState?.(state),
+    getDroneState:()=>fieldEquipment?.getDroneState?.()||null,
+    onDroneFeedChanged:suspended=>fieldEquipment?.setDroneCameraSuspended?.(suspended),
+    getObservationSnapshot:(camera)=>{
+      const npcs=districtNpcSystem.getNearbyActivity(camera.viewPosition,48);
+      const vehicles=districtVehicleTraffic.getNearbyActivity(camera.viewPosition,64);
+      return {
+        npcCount:npcs.length, vehicleCount:vehicles.length,
+        npcs, vehicles, events:[]
+      };
+    },
     onRemoteDistrictChanged:key=>{
       remoteDistrictKey=key;
       districtActivity.setActiveDistrict(key);
@@ -678,7 +688,12 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       const [district,region]=(()=>{const [x,,z]=worldActorState.position;if(x>=-120&&x<=120&&z>=165&&z<=500)return ['Ikeja','Lagos'];return ['Yaba','Lagos'];})();
       window.__NAIJA_RPG_UI__?.setDistrictLabel?.(district,region);
       window.__NAIJA_RPG_UI__?.setVitals(playerState);
-      window.__NAIJA_RPG_UI__?.setDroneState?.(fieldEquipment.getDroneState());
+      const droneState=fieldEquipment.getDroneState();
+      window.__NAIJA_RPG_UI__?.setDroneState?.(droneState);
+      const nearbyCameras=!vehicleState?.occupied && !droneState?.active
+        ? citySurveillance?.getNearbyCameras?.(playerState.position,18)||[]
+        : [];
+      window.__NAIJA_RPG_UI__?.setCctvDiscoveryState?.(nearbyCameras,playerState,droneState);
       window.__NAIJA_RPG_UI__?.setWorldActivity?.({pedestrians:10,companions:companionSystem.getState().activeCount});
       window.__NAIJA_RPG_UI__?.setInteractionPrompt?.(interactionSystem?.findNearest(playerState)||null);
       window.__NAIJA_RPG_UI__?.setWorldMapPlayerPosition?.(worldActorState.position,Math.atan2(camera.forward.x,-camera.forward.z));

@@ -5,7 +5,8 @@ import {
   FIELD_EQUIPMENT_DEFAULT_SLOTS,
   normalizeFieldEquipmentInventory,
   stepDroppedFieldProp,
-  stepScoutDrone
+  stepScoutDrone,
+  resolveDronePath
 } from '../src/field-equipment-system.js';
 
 assert.equal(FIELD_EQUIPMENT_DEFINITIONS.length, 4);
@@ -47,6 +48,15 @@ const singleStep = stepDroppedFieldProp({
 }, 0.05);
 assert.deepEqual(capped.position, singleStep.position, 'large frame deltas are capped for mobile stability');
 
+const clearDronePath = resolveDronePath([0, 2, 0], [10, 2, 0], () => null);
+assert.deepEqual(clearDronePath.position, [10, 2, 0], 'clear paths preserve the intended drone destination');
+assert.equal(clearDronePath.blocked, false, 'clear drone routes remain unobstructed');
+const blockedDronePath = resolveDronePath([0, 2, 0], [10, 2, 0],
+  () => ({ point: [5, 2, 0], normal: [-1, 0, 0] }), 0.4);
+assert.equal(blockedDronePath.blocked, true, 'solid world geometry blocks drone movement');
+assert.ok(blockedDronePath.position[0] < 5 && blockedDronePath.position[0] > 4.5,
+  'the drone stops before the obstacle with a small clearance margin');
+
 const droneStart = {
   position: [0, 8, 0], homePosition: [0, 0, 0], headingRadians: 0, battery: 100
 };
@@ -65,4 +75,4 @@ assert.ok(Math.hypot(boundedDrone.position[0], boundedDrone.position[2]) <= 55.0
 const lowBatteryDrone = stepScoutDrone({ ...droneStart, battery: 0.001 }, 0.05, { y: 1 });
 assert.equal(lowBatteryDrone.battery, 0, 'battery never falls below zero');
 
-console.log('Field equipment tests passed: inventory, four quick slots, drops, frame caps and bounded scout-drone flight.');
+console.log('Field equipment tests passed: inventory, four quick slots, drops, frame caps, bounded flight and obstacle-safe drone movement.');

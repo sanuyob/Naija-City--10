@@ -411,3 +411,147 @@
 }
 
 #spar-button{background:#68413adf;border-color:#e3a18c;touch-action:manipulation}
+
+/* Mobile loadout and radial equipment controls. */
+#rpg-interface .status .radial-trigger{
+  display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0;
+  border:0;background:transparent;color:var(--ink);text-align:left;
+  pointer-events:auto;touch-action:manipulation;
+}
+#rpg-interface .avatar-mark{
+  flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;
+  border:1px solid rgba(215,184,120,.72);border-radius:50%;
+  background:linear-gradient(145deg,rgba(215,184,120,.22),rgba(13,28,24,.8));
+  color:#f1d49b;font:700 13px Georgia,serif;
+}
+#rpg-interface .player-status-copy{display:grid;gap:3px;min-width:0}
+#rpg-interface .player-status-copy>b{font-size:10px;color:var(--hud-accent)}
+#rpg-interface .player-status-copy>span{font-size:8px;color:var(--ink)}
+#rpg-interface .player-status-copy>small{font-size:7px;color:var(--muted)}
+#rpg-interface .radial-hint{margin-left:auto;color:var(--hud-accent);font:700 7px ui-monospace,monospace;white-space:nowrap}
+#rpg-interface .loadout-tools{
+  position:absolute;left:50%;bottom:calc(55px + var(--safe-bottom,0px));
+  transform:translateX(-50%);display:flex;gap:6px;z-index:12;
+  padding:4px;border:1px solid var(--hud-stroke);border-radius:10px;
+  background:rgba(7,15,14,.78);backdrop-filter:blur(9px);pointer-events:auto;
+}
+#rpg-interface .loadout-tools button{
+  display:flex;align-items:center;justify-content:center;gap:5px;min-width:82px;min-height:30px;
+  padding:5px 9px;border:1px solid rgba(255,255,255,.13);border-radius:7px;
+  background:rgba(255,255,255,.045);color:var(--ink);font:700 8px ui-monospace,monospace;
+  letter-spacing:.08em;touch-action:manipulation;
+}
+#rpg-interface .loadout-tools button[aria-expanded="true"]{
+  border-color:var(--hud-accent);background:rgba(215,184,120,.13);color:#f2dcae;
+}
+#rpg-interface .loadout-tools button:first-child{color:#93e0c5}
+#rpg-interface .loadout-tools button span{font-size:8px}
+#rpg-interface .loadout-tray{
+  position:absolute;left:50%;bottom:calc(100px + var(--safe-bottom,0px));
+  transform:translateX(-50%);z-index:24;width:min(390px,calc(100vw - 24px));
+  max-height:min(44vh,360px);overflow:auto;padding:11px;
+  border:1px solid rgba(215,184,120,.42);border-radius:13px;
+  background:rgba(5,15,13,.96);box-shadow:0 12px 40px #0009;
+  pointer-events:auto;backdrop-filter:blur(12px);
+}
+#rpg-interface .loadout-tray[hidden],#rpg-interface .equipment-radial[hidden]{display:none!important}
+#rpg-interface .loadout-tray-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#rpg-interface .loadout-tray-heading>b{color:var(--hud-accent);font:700 9px ui-monospace,monospace;letter-spacing:.13em}
+#rpg-interface .loadout-tray-heading>button{width:32px;height:30px;border:1px solid var(--hud-stroke);border-radius:7px;background:#ffffff0b}
+#rpg-interface .loadout-row{display:flex;align-items:center;gap:9px;min-height:48px;padding:7px 3px;border-top:1px solid #ffffff17}
+#rpg-interface .loadout-icon{flex:0 0 29px;width:29px;height:29px;display:grid;place-items:center;border:1px solid #7ed5b255;border-radius:8px;color:#8cdec0;font:700 12px ui-monospace,monospace}
+#rpg-interface .loadout-row>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+#rpg-interface .loadout-row b{font-size:10px}
+#rpg-interface .loadout-row small{font-size:7px;color:var(--muted);text-transform:uppercase}
+#rpg-interface .loadout-row>button{min-width:48px;min-height:32px;border:1px solid #d6b47766;border-radius:7px;background:#d6b47716;color:#f1d49b;font:700 8px ui-monospace,monospace}
+#rpg-interface .loadout-row>button:disabled{opacity:.35}
+#rpg-interface .loadout-empty{padding:13px;border:1px dashed #d6b47755;border-radius:9px;background:#ffffff06}
+#rpg-interface .loadout-empty>b{font:700 9px ui-monospace,monospace;color:#e4c78e}
+#rpg-interface .loadout-empty p,#rpg-interface .loadout-note{margin:7px 0 0;color:var(--muted);font-size:9px;line-height:1.45}
+#rpg-interface .equipment-radial{
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;
+  background:rgba(1,6,5,.76);backdrop-filter:blur(7px);pointer-events:auto;
+}
+#rpg-interface .equipment-radial-card{
+  width:min(430px,100%);padding:17px;border:1px solid rgba(215,184,120,.53);
+  border-radius:18px;background:linear-gradient(145deg,rgba(22,37,31,.98),rgba(5,14,12,.99));
+  box-shadow:0 24px 80px #000c;
+}
+#rpg-interface .equipment-radial-heading{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;margin-bottom:13px}
+#rpg-interface .equipment-radial-heading>small{grid-column:1;color:#91dfc4;font:700 7px ui-monospace,monospace;letter-spacing:.15em}
+#rpg-interface .equipment-radial-heading>b{grid-column:1;color:var(--ink);font:700 12px ui-monospace,monospace;letter-spacing:.08em}
+#rpg-interface .equipment-radial-heading>button{grid-column:2;grid-row:1 / span 2;width:36px;height:36px;border:1px solid var(--hud-stroke);border-radius:9px;background:#ffffff0b;font-size:20px}
+#rpg-interface .equipment-radial-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#rpg-interface .radial-equipment-item{
+  min-width:0;min-height:76px;display:grid;grid-template-columns:31px 1fr;grid-template-rows:auto auto;
+  align-items:center;gap:4px 8px;padding:10px;border:1px solid #ffffff1d;border-radius:11px;
+  background:rgba(255,255,255,.045);text-align:left;touch-action:manipulation;
+}
+#rpg-interface .radial-equipment-item:disabled{opacity:.35}
+#rpg-interface .radial-item-glyph{grid-column:1;grid-row:1 / span 2;width:30px;height:30px;display:grid;place-items:center;border:1px solid #6fd3b05c;border-radius:9px;color:#8ce0c5;font:700 12px ui-monospace,monospace}
+#rpg-interface .radial-equipment-item>b{grid-column:2;grid-row:1;font-size:9px}
+#rpg-interface .radial-equipment-item>small{grid-column:2;grid-row:2;color:var(--muted);font:700 6px ui-monospace,monospace}
+#rpg-interface .radial-weapons-item{border-color:#d6b47766}
+#rpg-interface .radial-weapons-item .radial-item-glyph{border-color:#d6b47777;color:#e2c58e}
+#rpg-interface .equipment-radial-foot{margin-top:12px;color:var(--muted);font-size:8px;line-height:1.4;text-align:center}
+#rpg-interface .cctv-archive-controls{
+  position:absolute;left:50%;bottom:calc(17px + var(--safe-bottom,0px));transform:translateX(-50%);
+  display:flex;align-items:center;gap:5px;max-width:min(380px,48vw);padding:5px;
+  border:1px solid rgba(116,203,176,.34);border-radius:10px;background:rgba(4,17,17,.9);
+  pointer-events:auto;
+}
+#rpg-interface .cctv-archive-controls button{
+  min-width:45px;min-height:38px;padding:4px;border:1px solid #ffffff1c;border-radius:7px;
+  background:#ffffff08;color:#d9f0e5;font-size:13px;
+}
+#rpg-interface .cctv-archive-controls button small{display:block;color:#a9d9c9;font:700 6px ui-monospace,monospace}
+#rpg-interface #cctv-archive-label{max-width:150px;color:#c4d8cf;font:700 6px/1.3 ui-monospace,monospace;text-align:center}
+#rpg-interface .drone-actions button[data-drone-action="hack"]{
+  grid-column:1 / span 2;width:100%;height:38px;min-height:38px;
+  border-color:#d6b477a8;background:rgba(60,43,17,.94);color:#f3d79f;
+}
+#rpg-interface .drone-actions button[data-drone-action="hack"][hidden]{display:none!important}
+#rpg-interface.drone-active .loadout-tools,#rpg-interface.drone-active .loadout-tray,
+#rpg-interface.cctv-active .loadout-tools,#rpg-interface.cctv-active .loadout-tray,
+#rpg-interface.in-vehicle .loadout-tools,#rpg-interface.in-vehicle .loadout-tray{display:none!important}
+@media(max-width:600px){
+  #rpg-interface .loadout-tools{bottom:calc(54px + var(--safe-bottom,0px))}
+  #rpg-interface .loadout-tools button{min-width:75px}
+  #rpg-interface .loadout-tray{bottom:calc(96px + var(--safe-bottom,0px))}
+  #rpg-interface .cctv-archive-controls{bottom:calc(15px + var(--safe-bottom,0px));max-width:46vw;gap:3px;padding:3px}
+  #rpg-interface .cctv-archive-controls button{min-width:36px;min-height:36px}
+  #rpg-interface #cctv-archive-label{max-width:88px;font-size:5px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  #rpg-interface .cctv-archive-controls{bottom:calc(10px + var(--safe-bottom,0px))}
+  #rpg-interface .equipment-radial-card{max-width:500px;padding:12px}
+  #rpg-interface .radial-equipment-item{min-height:58px;padding:7px}
+}
+
+/* CCTV discovery is proximity-based; only the nearest online camera in range is shown. */
+#rpg-interface .cctv-discovery{
+  position:absolute;left:50%;top:calc(70px + var(--safe-top,0px));
+  transform:translateX(-50%);z-index:16;width:min(360px,calc(100vw - 28px));
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;
+  align-items:center;padding:9px 10px;border:1px solid rgba(116,203,176,.48);
+  border-radius:11px;background:rgba(4,16,14,.9);box-shadow:0 8px 28px #0008;
+  backdrop-filter:blur(10px);pointer-events:auto;
+}
+#rpg-interface .cctv-discovery[hidden]{display:none!important}
+#rpg-interface .cctv-discovery-copy{display:grid;gap:3px;min-width:0}
+#rpg-interface .cctv-discovery-copy>small{color:#87d8bb;font:700 7px ui-monospace,monospace;letter-spacing:.12em}
+#rpg-interface .cctv-discovery-copy>b{overflow:hidden;color:#f0f2e9;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+#rpg-interface .cctv-discovery-copy>span{color:#b8cfc4;font:700 7px ui-monospace,monospace}
+#rpg-interface .cctv-discovery-direction{grid-column:2;grid-row:1;color:#e7cb93;font:700 8px ui-monospace,monospace;white-space:nowrap}
+#rpg-interface .cctv-discovery>button{
+  min-height:30px;padding:5px 8px;border:1px solid #d7b87966;border-radius:7px;
+  background:#d7b87913;color:#f0d59f;font:700 7px ui-monospace,monospace;touch-action:manipulation;
+}
+#rpg-interface .cctv-discovery>button[data-cctv-discovery-action="deploy"]{grid-column:1;justify-self:start}
+#rpg-interface .cctv-discovery>button[data-cctv-discovery-action="ignore"]{grid-column:2;grid-row:2;min-width:30px;font-size:14px}
+#rpg-interface.drone-active .cctv-discovery,#rpg-interface.cctv-active .cctv-discovery,
+#rpg-interface.in-vehicle .cctv-discovery{display:none!important}
+@media(max-width:600px){
+  #rpg-interface .cctv-discovery{top:calc(63px + var(--safe-top,0px));width:min(320px,calc(100vw - 22px));padding:7px 8px}
+  #rpg-interface .cctv-discovery-copy>b{font-size:9px}
+}

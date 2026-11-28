@@ -253,6 +253,22 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     return { activeDistricts: active, activeVehicleCount: active.reduce((sum, key) => sum + fleets[key].records.length, 0) };
   }
 
+  function getNearbyActivity(position, radiusMetres = 64) {
+    if (!Array.isArray(position) || position.length < 3 || !position.slice(0, 3).every(Number.isFinite)) return [];
+    const radius = Math.max(1, Math.min(180, Number(radiusMetres) || 64));
+    return all.map(vehicle => {
+      const p = vehicle.entity.getPosition();
+      const distance = Math.hypot(Number(position[0]) - p.x, Number(position[2]) - p.z);
+      return distance <= radius ? {
+        district: vehicle.district,
+        type: vehicle.type,
+        paint: vehicle.paint,
+        position: [p.x, p.y, p.z],
+        distance: Number(distance.toFixed(1))
+      } : null;
+    }).filter(Boolean).sort((a, b) => a.distance - b.distance).slice(0, 12);
+  }
+
   function getState() {
     const byDistrict = {};
     const byType = {};
@@ -269,5 +285,5 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     for (const material of materials.values()) material.destroy?.();
   }
 
-  return { update, getState, destroy };
+  return { update, getNearbyActivity, getState, destroy };
 }

@@ -29,7 +29,8 @@
     "assets:npc:process": "node scripts/process-civilian-npc-library.mjs",
     "assets:npc:validate": "node scripts/validate-npc-assets.mjs",
     "test:npc:assets": "npm run assets:npc:validate && npm run test:npc",
-    "test:district-vehicles": "node scripts/district-vehicle-traffic.test.mjs"
+    "test:district-vehicles": "node scripts/district-vehicle-traffic.test.mjs",
+    "test:phase-02-03": "node scripts/field-equipment-system.test.mjs && node scripts/city-surveillance-system.test.mjs && node scripts/breakable-prop-impact.test.mjs && node scripts/stage-10-loadout-drone-smoke.mjs && node scripts/stage-10-breakable-props-smoke.mjs"
   },
   "dependencies": {
     "playcanvas": "^2.24.0"

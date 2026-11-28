@@ -118,6 +118,60 @@ assert.equal(system.getState().onlineCameraCount, 2, 'restoring the local networ
 assert.equal(system.openCamera('cctv-a').ok, true, 'restored CCTV feeds can be opened again');
 system.closeFeed();
 
+const droneState = { active: true, position: [0, 5, 0], headingRadians: 0, maximumRangeMetres: 55 };
+const suspensionChanges = [];
+const droneFeedSystem = createCitySurveillanceSystem({
+  playerController: player,
+  mapRecords: [],
+  targets: [targets[0]],
+  storage: { getItem: () => null, setItem: (key, value) => storageValues.set(key, value) },
+  getDroneState: () => droneState,
+  onDroneFeedChanged: value => suspensionChanges.push(value),
+  getObservationSnapshot: () => ({
+    npcCount: 2,
+    vehicleCount: 3,
+    npcs: [{ id: 'vendor-01', role: 'vendor', position: [1, 0, -12] }],
+    vehicles: [{ type: 'danfo', position: [0, 0, -16] }],
+    events: [{ type: 'vehicle-passing' }]
+  })
+});
+droneFeedSystem.registerCamera({
+  id: 'cctv-a', name: 'Yaba North Camera', district: 'Yaba',
+  viewPosition: [0, 5, 0], interactionPosition: [0, 0, 0],
+  baseYawDegrees: 0, signalPercent: 96, districtKey: 'yaba'
+});
+droneFeedSystem.registerCamera({
+  id: 'cctv-b', name: 'Yaba East Camera', district: 'Yaba',
+  viewPosition: [50, 5, 0], interactionPosition: [50, 0, 0],
+  baseYawDegrees: 90, signalPercent: 88, districtKey: 'yaba'
+});
+assert.equal(droneFeedSystem.getNearbyCameras([0, 3, 0], 16)[0].id, 'cctv-a',
+  'the drone proximity list detects the closest CCTV station');
+assert.equal(droneFeedSystem.openCamera('cctv-a').ok, false,
+  'the normal player route does not bypass an active drone session');
+assert.equal(droneFeedSystem.openCameraFromDrone('cctv-b', droneState).ok, false,
+  'a distant CCTV camera cannot be hacked remotely through proximity');
+assert.equal(droneFeedSystem.openCameraFromDrone('cctv-a', droneState).ok, true,
+  'an active drone can explicitly link to a camera within its hack radius');
+assert.equal(suspensionChanges.at(-1), true, 'drone pilot controls pause while the CCTV feed is active');
+assert.equal(droneFeedSystem.getState().activeFeed.source, 'drone', 'the camera feed retains its drone source');
+for (let i = 0; i < 80; i++) droneFeedSystem.update(0.05);
+const archive = droneFeedSystem.getCameraArchive('cctv-a');
+assert.ok(archive.length >= 1, 'the live CCTV session records bounded activity snapshots');
+assert.equal(archive[0].npcCount, 2);
+assert.equal(archive[0].vehicleCount, 3);
+assert.equal(archive[0].isStateSnapshot, true, 'archive entries are identified as state snapshots, not video');
+assert.equal(droneFeedSystem.cycleArchive(1).ok, true, 'camera activity snapshots can be browsed');
+assert.equal(droneFeedSystem.getState().activeFeed.archiveMode, true);
+assert.match(droneFeedSystem.getState().activeFeed.archiveNote, /no recorded video/i);
+assert.equal(droneFeedSystem.returnToLive().ok, true, 'the operator can return to the live view');
+assert.equal(droneFeedSystem.getState().activeFeed.archiveMode, false);
+assert.equal(droneFeedSystem.closeFeed().ok, true);
+assert.equal(suspensionChanges.at(-1), false, 'closing CCTV restores the drone camera session');
+assert.equal(player.controlEnabled, true, 'a drone-linked CCTV session never takes player walking control away');
+assert.ok(JSON.parse(storageValues.get('naija-city-surveillance-archive-v1')).length >= 1,
+  'camera state snapshots persist in local storage');
+
 const droneSystem = createCitySurveillanceSystem({
   playerController: player,
   mapRecords: [],
