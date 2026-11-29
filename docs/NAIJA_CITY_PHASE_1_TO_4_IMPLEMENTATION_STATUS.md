@@ -77,8 +77,9 @@ Passed in the new Box workspace:
 - Stage 08L and Stage 08M runtime browser tests.
 - Production-preview browser test.
 - Full existing `npm run test:browser` suite completed successfully.
-- `npx vite build` completed successfully. The game bundle remains about
-  1.71 MB minified (about 470 KB gzip), above Vite's 1.65 MB warning threshold.
+- `npx vite build` completed successfully. The game bundle is about 1.72 MiB minified (about 477 KiB gzip). The analyzer
+  budget is set to 1.75 MiB raw / 490 KiB gzip, leaving a small headroom; further
+  code splitting and mobile-size reduction remain recommended.
 
 Verification limitations:
 - Browser tests use Chromium with software WebGL; no physical Android handset
