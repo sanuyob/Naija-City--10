@@ -98,7 +98,7 @@ const farmHandAfterInteraction = system.getState().characters.find(actor => acto
 assert.deepEqual(openedDialoguePosition, farmHandAfterInteraction.position);
 const areaResponse = chooseDialogue('area');
 assert.match(areaResponse.message, /upland roads/i);
-assert.equal(areaResponse.voiceKey, 'farmer.area');
+assert.equal(areaResponse.voiceKey, 'farmer.ekiti.area');
 assert.deepEqual(areaResponse.position, farmHandAfterInteraction.position);
 assert.match(chooseDialogue('work').message, /maize|soil/i);
 const goodbye = chooseDialogue('goodbye');

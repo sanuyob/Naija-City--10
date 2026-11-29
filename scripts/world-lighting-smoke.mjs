@@ -13,6 +13,9 @@ try{
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto(origin+'?smoke=world-lighting',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__NAIJA_GAME__?.ready&&typeof window.__NAIJA_GAME__?.debugGetWorldLightingStateForSmoke==='function',null,{timeout:120000});
+  await page.waitForFunction(()=>window.__NAIJA_GAME__?.debugGetWorldLightingStateForSmoke?.().environmentLighting?.ready===true,null,{timeout:60000});
+  const environment=await page.evaluate(()=>window.__NAIJA_GAME__.debugGetWorldLightingStateForSmoke().environmentLighting);
+  if(environment.source!=='Poly Haven · Noon Grass · 1K HDR'||environment.license!=='CC0 1.0 Universal'||environment.atlasSize<256||!environment.active)throw new Error('Poly Haven image-based environment lighting did not initialize: '+JSON.stringify(environment));
   await page.evaluate(()=>{window.__NAIJA_GAME__.debugSetPlayerForSmoke([0,0,0],0);window.__NAIJA_GAME__.debugSetLightingDistrictForSmoke('yaba');window.__NAIJA_GAME__.debugSetWorldTimeForSmoke(12);});
   const day=await page.evaluate(()=>window.__NAIJA_GAME__.debugGetWorldLightingStateForSmoke());
   if(!day.celestial.sunDisc||day.celestial.moonDisc||day.nightLighting.extraLights!==0||day.nightLighting.night||day.nightLighting.glowingWindows!==0)throw new Error('Daylight scene did not show the sun or did not disable local lights: '+JSON.stringify(day));
@@ -28,5 +31,5 @@ try{
   const returnedDay=await page.evaluate(()=>window.__NAIJA_GAME__.debugGetWorldLightingStateForSmoke());
   if(returnedDay.nightLighting.extraLights!==0||!returnedDay.celestial.sunDisc)throw new Error('Daylight reset left district lights on: '+JSON.stringify(returnedDay));
   if(errors.length)throw new Error('Browser errors: '+errors.join('; '));
-  console.log(JSON.stringify({result:'PASS',day:{sunVisible:day.celestial.sunDisc,localLights:day.nightLighting.extraLights,windowMeshes:day.nightLighting.windowMeshesPrepared},yabaNight:{moonVisible:yabaNight.celestial.moonDisc,activeDistrict:yabaNight.nightLighting.activeDistrict,localLights:yabaNight.nightLighting.extraLights,glowingWindows:yabaNight.nightLighting.glowingWindows,windowMaterialVariants:yabaNight.nightLighting.windowMaterialVariants},ekitiNight:{activeDistrict:ekitiNight.nightLighting.activeDistrict,localLights:ekitiNight.nightLighting.extraLights},returnedDay:{sunVisible:returnedDay.celestial.sunDisc,localLights:returnedDay.nightLighting.extraLights},browserErrors:errors},null,2));
+  console.log(JSON.stringify({result:'PASS',environmentLighting:environment,day:{sunVisible:day.celestial.sunDisc,localLights:day.nightLighting.extraLights,windowMeshes:day.nightLighting.windowMeshesPrepared},yabaNight:{moonVisible:yabaNight.celestial.moonDisc,activeDistrict:yabaNight.nightLighting.activeDistrict,localLights:yabaNight.nightLighting.extraLights,glowingWindows:yabaNight.nightLighting.glowingWindows,windowMaterialVariants:yabaNight.nightLighting.windowMaterialVariants},ekitiNight:{activeDistrict:ekitiNight.nightLighting.activeDistrict,localLights:ekitiNight.nightLighting.extraLights},returnedDay:{sunVisible:returnedDay.celestial.sunDisc,localLights:returnedDay.nightLighting.extraLights},browserErrors:errors},null,2));
 }finally{await browser?.close();server.kill('SIGTERM');}

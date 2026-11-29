@@ -110,7 +110,7 @@ export function createNpcVoiceSystem({ app, lowMemoryDevice = false } = {}) {
     }
   }
 
-  async function playPositionalClip({ key, descriptor, position, speaker, token }) {
+  async function playPositionalClip({ key, descriptor, position, speaker, token, onEnded }) {
     const asset = await loadAudioAsset(key, descriptor);
     if (destroyed || token !== sequence || !enabled) return { ok: false, reason: 'cancelled' };
     const source = new pc.Entity('npc-voice-source-' + key);
@@ -135,6 +135,7 @@ export function createNpcVoiceSystem({ app, lowMemoryDevice = false } = {}) {
         source.destroy();
         currentSoundEntity = null; currentAsset = null; currentSlot = null; currentSource = null;
         state.currentSpeaker = null; state.currentVoiceKey = null;
+        try { onEnded?.(); } catch {}
       }
     });
     currentSlot.play();
@@ -146,7 +147,7 @@ export function createNpcVoiceSystem({ app, lowMemoryDevice = false } = {}) {
     return { ok: true, mode: state.mode, key, speaker };
   }
 
-  function speakFallback({ text, speaker, token }) {
+  function speakFallback({ text, speaker, token, onEnded }) {
     if (!synth || !utteranceAvailable) {
       state.mode = 'unavailable';
       state.lastError = 'This browser does not expose speech synthesis; generated MP3 voice clips are needed.';
@@ -173,6 +174,7 @@ export function createNpcVoiceSystem({ app, lowMemoryDevice = false } = {}) {
           state.currentSpeaker = null;
           state.currentVoiceKey = null;
           currentSource = null;
+          try { onEnded?.(); } catch {}
         }
       };
       utterance.onerror = event => {
@@ -196,7 +198,7 @@ export function createNpcVoiceSystem({ app, lowMemoryDevice = false } = {}) {
     }
   }
 
-  async function speak({ text, speaker = 'City resident', voiceKey = null, position = [0, 0, 0] } = {}) {
+  async function speak({ text, speaker = 'City resident', voiceKey = null, position = [0, 0, 0], onEnded = null } = {}) {
     if (destroyed || !enabled || !String(text || '').trim()) return { ok: false, reason: 'disabled-or-empty' };
     stop();
     const token = sequence;
@@ -205,13 +207,13 @@ export function createNpcVoiceSystem({ app, lowMemoryDevice = false } = {}) {
     const descriptor = resolveVoiceAsset(voiceKey);
     if (descriptor) {
       try {
-        return await playPositionalClip({ key: voiceKey || 'fallback', descriptor, position, speaker, token });
+        return await playPositionalClip({ key: voiceKey || 'fallback', descriptor, position, speaker, token, onEnded });
       } catch (error) {
         state.lastError = error.message;
         state.errors++;
       }
     }
-    return speakFallback({ text, speaker, token });
+    return speakFallback({ text, speaker, token, onEnded });
   }
 
   function setEnabled(value) {

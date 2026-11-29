@@ -8,7 +8,8 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'public/assets/npc-voices/manifest.json'),'utf8'));
 assert.ok(manifest.voices.some(voice=>voice.name==='Makun'&&voice.language==='English (Nigerian)'));
 assert.ok(manifest.voices.some(voice=>voice.name==='Jemmyeh'&&voice.language==='English (Nigerian)'));
-assert.ok(manifest.clips['vendor.greeting']&&manifest.clips['farmer.greeting']);
+assert.ok(manifest.clips['vendor.greeting']&&manifest.clips['farmer.greeting']&&manifest.clips['farmer.goodbye']);
+assert.equal(Object.keys(manifest.clips).length,3,'Three recorded voice lines are registered.');
 for(const clip of Object.values(manifest.clips)){const file=path.join(root,'public',clip.file);assert.ok(fs.existsSync(file),`recorded NPC audio exists: ${clip.file}`);const bytes=fs.readFileSync(file);assert.equal(bytes.toString('ascii',0,3),'ID3','voice file is MP3 with ID3 header');assert.ok(bytes.length>10000);}
 const spoken=[];let cancelled=0;
 class MockUtterance { constructor(text){this.text=text;this.lang='';this.rate=1;this.pitch=1;this.voice=null;} }
@@ -35,4 +36,4 @@ assert.equal((await system.speak({text:'This should not play.'})).ok,false);
 system.destroy();
 delete globalThis.window;
 delete globalThis.fetch;
-console.log('NPC voice tests passed: two real MP3 assets and manifest verified; PlayCanvas positional sound pipeline, Nigerian English speech fallback, and voice toggle cancellation.');
+console.log('NPC voice tests passed: three real MP3 assets and manifest verified; PlayCanvas positional sound pipeline, Nigerian English speech fallback, and voice toggle cancellation.');

@@ -152,7 +152,7 @@ function createPlacements(district, lowMemoryDevice) {
     fillerIndex++;
   }
   if (lowMemoryDevice) {
-    const cap = district === 'ekiti' ? 22 : 14;
+    const cap = district === 'ekiti' ? 40 : 24;
     const chosen = placements.filter(item => ASSETS[item.asset]?.kind==='tree' || ASSETS[item.asset]?.kind==='bush' || ASSETS[item.asset]?.kind==='grass' || ASSETS[item.asset]?.kind==='crop');
     return chosen.filter((_,index)=>index%Math.max(1,Math.ceil(chosen.length/cap))===0).slice(0,cap);
   }

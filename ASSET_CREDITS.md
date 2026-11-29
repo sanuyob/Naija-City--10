@@ -49,15 +49,16 @@ Runtime files are hosted under `public/assets/vehicles/grab3d/`. They were resiz
 - Thirteen local GLBs cover maize, tomato, pumpkin, wheat, carrot, cabbage, climbing bean and rice, including four seedling variants and a cultivated growing-area module. Per-file source URLs and technical metadata are preserved in `public/assets/farm/crops/asset-manifest.json`.
 - The pack discloses AI-assisted model creation with Claude Fable 5.1. Each model is individually identified in the manifest; the pack is licensed CC0 1.0 Universal.
 
-## NPC speech audio (ElevenLabs / Creative Claw)
-
-- Two generated MP3 greetings are included under `public/assets/npc-voices/`: one market-vendor greeting and one Ekiti smallholder-farmer greeting.
-- Voice profile: Makun, public stock voice with Nigerian-English accent; no voice cloning was used.
-- The audio manifest records the voice identifier, line transcript, clip path and provider licensing terms. Voice-provider terms apply to reuse and redistribution.
-- These are AI-generated speech clips, not human studio recordings. Other dialogue branches and player-action reactions currently use browser speech synthesis until further clips are generated.
-
 ## NPC recorded voice acting (ElevenLabs public stock voices)
 
-- Recorded positional MP3 greetings for the market vendor (Jemmyeh, public Nigerian-English female voice) and smallholder farmer (Makun, public Nigerian-English male voice).
-- Generated with ElevenLabs v4 through Creative Claw. Public stock voices were used; no voice cloning was performed. Generated audio is used under the applicable provider terms.
-- Voice manifest and MP3 files are in `public/assets/npc-voices/`. Other NPC dialogue currently uses browser speech synthesis until additional recorded lines are produced.
+- Three generated positional MP3 clips are included under `public/assets/npc-voices/`: market-vendor greeting (Jemmyeh, Nigerian-English female voice), smallholder-farmer greeting (Makun, Nigerian-English male voice), and smallholder-farmer goodbye (Makun).
+- Generated with ElevenLabs v4 through Creative Claw. Public stock voices were used; no voice cloning or human studio recording is claimed. Generated audio is subject to the providers' terms.
+- Other dialogue branches and player-action reactions use browser speech synthesis until more recorded clips are produced.
+- Voice manifest and transcripts are in `public/assets/npc-voices/`.
+
+## Outdoor image-based lighting (Poly Haven)
+
+- HDRI: [Noon Grass](https://polyhaven.com/a/noon_grass), by Greg Zaal.
+- Download: 1K Radiance HDR (`noon_grass_1k.hdr`), 1,557,132 bytes.
+- License: CC0 1.0 Universal ([Poly Haven license](https://polyhaven.com/license)).
+- Runtime: PlayCanvas converts the equirectangular HDR into a 32px/64px lighting source and a 256px/512px prefiltered environment atlas. The atlas provides PBR ambient and reflection lighting; the city's own sky, sun, clouds and moon remain separate.

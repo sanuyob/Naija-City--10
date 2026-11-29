@@ -1,10 +1,9 @@
 {
   "schemaVersion": 1,
-  "status": "two recorded Nigerian-English NPC greeting clips installed; remaining dialogue uses browser speech synthesis until more lines are recorded",
+  "status": "Three generated Nigerian-English NPC voice clips installed: vendor greeting, farmer greeting, and farmer goodbye. Other dialogue uses browser speech synthesis until more recordings are produced.",
   "voiceProvider": "ElevenLabs via Creative Claw speech generation",
   "voiceName": "Multiple public Nigerian-English stock voices",
-  "voiceId": "0H7KfgW1jD8etRLgIOv2",
-  "voiceLanguage": "English (Nigerian accent; public library voice)",
+  "voiceLanguage": "English (Nigerian accent; public stock voices vary by character)",
   "license": "Generated speech is subject to ElevenLabs and Creative Claw provider terms; public stock voice used, no voice cloning.",
   "playback": "PlayCanvas SoundComponent positional audio; browser speech synthesis fallback for unrecorded lines",
   "clips": {
@@ -19,6 +18,13 @@
       "volume": 0.95,
       "speaker": "Smallholder farmer",
       "transcript": "Good morning. I grow maize, tomatoes and pumpkin here. The soil needs care, especially in the dry season.",
+      "creationType": "AI-generated speech from public stock voice; not a human recording or voice clone"
+    },
+    "farmer.goodbye": {
+      "file": "assets/npc-voices/farmer-goodbye-makun.mp3",
+      "volume": 0.95,
+      "speaker": "Smallholder farmer",
+      "transcript": "Take care. Stay safe out there.",
       "creationType": "AI-generated speech from public stock voice; not a human recording or voice clone"
     }
   },

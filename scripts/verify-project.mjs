@@ -286,9 +286,14 @@ assert.match(game,/showNpcDialogue/,'NPC conversations must use the spoken dialo
 assert.match(npcVoice,/playcanvas-positional-audio/,'Recorded actor lines must be played as positional audio');
 assert.match(npcVoice,/new pc\.Asset\(.*'audio'/,'NPC recorded MP3 files must be loaded as PlayCanvas audio assets');
 assert.match(npcVoice,/SpeechSynthesisUtterance/,'Unrecorded dialogue lines must keep the explicit browser speech fallback');
-assert.equal(Object.keys(voiceManifest.clips||{}).length,2,'Two starter NPC greeting recordings are currently installed');
+assert.equal(Object.keys(voiceManifest.clips||{}).length,3,'Three starter NPC positional voice clips are currently installed');
+assert.ok(voiceManifest.clips['farmer.goodbye'],'The farmer goodbye line must use its generated recording');
+assert.match(rpg,/onEnded: ?\(\) ?=> ?closeNpcDialogue\(false\)/,'The conversation panel must let a recorded goodbye finish before it closes');
 assert.match(npcSystem,/onVoice\(/,'NPC proximity and sprint reactions must dispatch voice lines');
 assert.match(worldLighting,/createCelestialDisc/,'The sky must contain a visible sun/moon disc');
+assert.match(worldLighting,/EnvLighting\.generateLightingSource/,'The world must build a real HDR image-based lighting source');
+assert.match(worldLighting,/EnvLighting\.generateAtlas/,'The world must install a prefiltered PBR environment atlas');
+assert.match(worldLighting,/Poly Haven/,'The outdoor lighting HDRI must be sourced and credited');
 assert.match(worldLighting,/naija-city-night-light-cluster/,'District point lights must be grouped by active district');
 assert.match(worldLighting,/castShadows: false/,'Local point lights must not add expensive omni shadow passes');
 assert.match(worldLighting,/setNightEmissives/,'Windows and lamp-head materials must glow in night mode');
@@ -388,7 +393,7 @@ assert.match(audio,/procedural-web-audio/,'The audio layer must expose its proce
 assert.match(audio,/played: \{ \.\.\.played \}/,'The audio layer must expose effect-event counters for QA');
 assert.match(physics,/stepSimulation\(h,4,1\/60\)/,'Bullet vehicle world must use fixed 60 Hz substeps');
 assert.match(css,/touch-action:\s*none/);
-assert.match(vite,/chunkSizeWarningLimit:\s*1750/);
+assert.match(vite,/chunkSizeWarningLimit:\s*1800/);
 assert.ok(pkg.dependencies?.playcanvas);
 assert.ok(pkg.devDependencies?.vite);
 assert.match(game,/createStage08EBuildings/,'Stage 08E GLB architecture must be mounted in the live scene');

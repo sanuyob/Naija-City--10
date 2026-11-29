@@ -471,7 +471,8 @@ export function createDistrictNpcSystem({
     actor.interactTimer = Math.max(actor.interactTimer, 1.1);
     actor.state = 'interacting';
     setAnimation(actor, 'interact');
-    return { ok: true, id, speaker: actor.role, voiceKey: `${actor.job}.${topic}`, position: actor.motion.position.slice(), message, close: false };
+    const voiceKey = topic === 'area' || topic === 'directions' ? `${actor.job}.${actor.district}.${topic}` : `${actor.job}.${topic}`;
+    return { ok: true, id, speaker: actor.role, voiceKey, position: actor.motion.position.slice(), message, close: false };
   }
 
   function interact(id) {

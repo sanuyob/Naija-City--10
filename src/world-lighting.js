@@ -87,6 +87,81 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
   app.scene.fog.color = new pc.Color(0.46, 0.65, 0.84);
   camera.camera.clearColor = new pc.Color(0.46, 0.65, 0.84);
 
+  // A 1K Poly Haven CC0 outdoor HDRI supplies directional ambient and PBR
+  // reflections. The existing sky gradient, visible sun/moon and cloud layer
+  // remain the background, so the city is not replaced by a countryside plate.
+  const previousEnvAtlas = app.scene.envAtlas || null;
+  const previousSkyboxIntensity = app.scene.skyboxIntensity;
+  const environmentState = {
+    enabled: true, ready: false, loading: true,
+    source: 'Poly Haven · Noon Grass · 1K HDR',
+    license: 'CC0 1.0 Universal',
+    file: 'assets/environment/noon_grass_1k.hdr',
+    atlasSize: lowMemoryDevice ? 256 : 512,
+    lastError: null
+  };
+  let environmentAsset = null;
+  let environmentLightingSource = null;
+  let environmentAtlas = null;
+  let environmentDestroyed = false;
+  const environmentBase = import.meta.env?.BASE_URL || '/';
+  const environmentUrl = new URL('assets/environment/noon_grass_1k.hdr', new URL(environmentBase, window.location.origin)).href;
+  const nextRenderFrame = () => new Promise(resolve => {
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => resolve());
+    else setTimeout(resolve, 0);
+  });
+
+  async function loadEnvironmentLighting() {
+    const asset = new pc.Asset('naija-city-polyhaven-noon-grass-1k', 'texture', { url: environmentUrl });
+    environmentAsset = asset;
+    app.assets.add(asset);
+    try {
+      await new Promise((resolve, reject) => {
+        asset.once('load', resolve);
+        asset.once('error', error => reject(new Error(error?.message || String(error || 'HDR environment failed to load'))));
+        app.assets.load(asset);
+      });
+      if (environmentDestroyed) return false;
+      if (!asset.resource) throw new Error('Poly Haven HDR image did not decode into a PlayCanvas texture.');
+      await nextRenderFrame();
+      environmentLightingSource = pc.EnvLighting.generateLightingSource(asset.resource, {
+        size: lowMemoryDevice ? 32 : 64
+      });
+      if (environmentDestroyed) throw new Error('World lighting was disposed while generating the HDR lighting source.');
+      await nextRenderFrame();
+      environmentAtlas = pc.EnvLighting.generateAtlas(environmentLightingSource, {
+        size: environmentState.atlasSize,
+        numReflectionSamples: lowMemoryDevice ? 128 : 256,
+        numAmbientSamples: lowMemoryDevice ? 256 : 512
+      });
+      if (environmentDestroyed) { environmentAtlas.destroy(); environmentAtlas = null; throw new Error('World lighting was disposed while generating the environment atlas.'); }
+      environmentLightingSource.destroy();
+      environmentLightingSource = null;
+      app.scene.envAtlas = environmentAtlas;
+      app.scene.skyboxIntensity = lowMemoryDevice ? 0.42 : 0.58;
+      environmentState.ready = true;
+      environmentState.loading = false;
+      environmentState.lastError = null;
+      asset.unload();
+      app.assets.remove(asset);
+      environmentAsset = null;
+      return true;
+    } catch (error) {
+      environmentState.loading = false;
+      environmentState.lastError = error.message;
+      if (environmentLightingSource) {
+        environmentLightingSource.destroy();
+        environmentLightingSource = null;
+      }
+      try { asset.unload(); } catch {}
+      try { app.assets.remove(asset); } catch {}
+      environmentAsset = null;
+      if (!environmentDestroyed) console.warn('Naija City HDR environment lighting unavailable; using ambient colour fallback:', error);
+      return false;
+    }
+  }
+  void loadEnvironmentLighting();
+
   const cloudData = makeCloudMesh(app.graphicsDevice);
   const cloudMaterial = new pc.StandardMaterial();
   cloudMaterial.name = 'NaijaCity_LowCost_CloudLayer';
@@ -382,6 +457,9 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
     // Match fog to the sky so distant buildings fade naturally into the horizon.
     app.scene.fog.color = new pc.Color(...profile.sky);
     const night = gameHours >= 18.55 || gameHours < 5.9;
+    if (environmentState.ready) app.scene.skyboxIntensity = night
+      ? (lowMemoryDevice ? 0.12 : 0.18)
+      : (lowMemoryDevice ? 0.42 : 0.58);
     setNightEmissives(night);
     updateLocalLighting(lastPlayerPosition, lastRemoteDistrictKey);
     app.scene.fog.start = night ? (lowMemoryDevice ? 165 : 205) : (lowMemoryDevice ? 235 : 285);
@@ -472,13 +550,23 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
         celestial: { sunDisc: sunDisc.entity.enabled, moonDisc: moonDisc.entity.enabled, distanceMetres: 320 },
         nightLighting: { enabled: true, method: 'cool directional moonlight + warm district omni lights + emissive windows', extraLights: activeLocalLightCount, activeDistrict: activeLightingDistrict, availableDistricts: Object.keys(FIXTURES), night: isNight, windowMeshesPrepared: emissiveWindowCount, glowingWindows: isNight ? emissiveWindowCount : 0, windowMaterialVariants: [...emissiveRecords].filter(record => record.kind === 'window').length, glowingLampHeads: isNight ? emissiveLampHeadCount : 0, lampMeshesPrepared: emissiveLampHeadCount },
         skySimulation: 'single batched cloud layer + visible sun/moon discs',
-        environmentBake: 'disabled'
+        environmentBake: 'runtime 1K equirectangular HDRI converted to a prefiltered scene envAtlas',
+        environmentLighting: { ...environmentState, active: app.scene.envAtlas === environmentAtlas && environmentState.ready, intensity: app.scene.skyboxIntensity }
       };
     },
     destroy() {
+      environmentDestroyed = true;
       cloudEntity.destroy();
       cloudData.mesh.destroy();
       cloudMaterial.destroy();
+      if (environmentLightingSource) environmentLightingSource.destroy();
+      if (environmentAsset) {
+        try { environmentAsset.unload(); } catch {}
+        try { app.assets.remove(environmentAsset); } catch {}
+      }
+      if (environmentAtlas) environmentAtlas.destroy();
+      if (app.scene.envAtlas === environmentAtlas) app.scene.envAtlas = previousEnvAtlas;
+      app.scene.skyboxIntensity = previousSkyboxIntensity;
       sunDisc.entity.destroy(); sunDisc.material.destroy();
       moonDisc.entity.destroy(); moonDisc.material.destroy();
       for (const cluster of lightClusters.values()) cluster.root.destroy();

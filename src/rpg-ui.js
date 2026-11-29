@@ -254,10 +254,14 @@ export function mountRPGInterface() {
     if (dialogueChoice) {
       const response = npcDialogueHandler?.(dialogueChoice.dataset.npcDialogueChoice);
       if (response?.message) root.querySelector('#npc-dialogue-line').textContent = response.message;
-      if (response?.close) closeNpcDialogue();
-      else if (response?.message) {
+      if (response?.message) {
         npcDialogueCurrentVoice = { text: response.message, speaker: response.speaker || root.querySelector('#npc-dialogue-speaker')?.textContent, voiceKey: response.voiceKey, position: response.position };
-        if (npcDialogueVoiceEnabled) npcDialogueSpeakHandler?.(npcDialogueCurrentVoice);
+        if (response.close && npcDialogueVoiceEnabled && npcDialogueSpeakHandler) {
+          // Let the final spoken line finish before dismissing the panel. Do not
+          // cancel its 3D sound source when the goodbye dialogue closes.
+          npcDialogueSpeakHandler({ ...npcDialogueCurrentVoice, onEnded: () => closeNpcDialogue(false) });
+        } else if (response.close) closeNpcDialogue();
+        else if (npcDialogueVoiceEnabled) npcDialogueSpeakHandler?.(npcDialogueCurrentVoice);
       }
       return;
     }
@@ -770,10 +774,10 @@ export function mountRPGInterface() {
     } else npcDialogueStopHandler?.();
     return npcDialogueVoiceEnabled;
   }
-  function closeNpcDialogue() {
+  function closeNpcDialogue(stopVoice = true) {
     const panel = root.querySelector('#npc-dialogue');
     if (panel) panel.hidden = true;
-    npcDialogueStopHandler?.();
+    if (stopVoice) npcDialogueStopHandler?.();
     npcDialogueHandler = null;
     npcDialogueSpeakHandler = null;
     npcDialogueStopHandler = null;
