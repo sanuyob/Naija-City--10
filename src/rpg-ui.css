@@ -557,3 +557,16 @@
 }
 
 #rpg-interface .vehicle-readout>#vehicle-name{display:block;max-width:190px;overflow:hidden;color:#e6c98e;font:700 7px ui-monospace,monospace;letter-spacing:.1em;text-overflow:ellipsis;white-space:nowrap}
+
+.npc-dialogue{position:fixed;left:50%;bottom:calc(132px + var(--safe-bottom,0px));transform:translateX(-50%);z-index:18;width:min(440px,78vw);padding:12px 14px;border:1px solid rgba(215,184,120,.62);border-radius:11px;background:rgba(6,15,14,.96);color:var(--ink);box-shadow:0 10px 32px #000a;backdrop-filter:blur(9px)}
+.npc-dialogue[hidden]{display:none}
+.npc-dialogue header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.npc-dialogue header div{display:grid;gap:3px}
+.npc-dialogue header small{font:700 7px/1.2 ui-monospace,monospace;letter-spacing:.12em;color:#c5a66c}
+.npc-dialogue header b{font:800 11px/1.2 ui-monospace,monospace;letter-spacing:.05em}
+.npc-dialogue header button{width:28px;height:28px;min-height:28px;border:1px solid #ffffff44;border-radius:7px;background:#ffffff10;color:#fff;font-size:18px}
+.npc-dialogue p{margin:9px 0 11px;font-size:11px;line-height:1.45;color:#e7e5dc}
+.npc-dialogue-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.npc-dialogue-options button{min-height:32px;padding:6px 8px;border:1px solid #d8b77955;border-radius:7px;background:#1a2b25;color:#f3e7cf;font:700 8px/1.25 ui-monospace,monospace;text-align:left}
+.npc-dialogue-options button:active{background:#315c50}
+@media(max-height:560px){.npc-dialogue{bottom:calc(106px + var(--safe-bottom,0px));padding:9px 11px}.npc-dialogue p{margin:6px 0 8px}.npc-dialogue-options button{min-height:28px}}
