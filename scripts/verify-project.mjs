@@ -168,6 +168,8 @@ assert.match(realism,/buildingsTextured/,'Stage 08D must expose building coverag
 assert.match(realism,/commercialBuildingsDetailed/);
 assert.match(realism,/residentialBuildingsDetailed/);
 assert.match(realism,/textureResolution/);
+assert.match(realism,/const textureResolution = 1024/,'Stage 08D primary facade PBR maps must be 1K');
+assert.match(realism,/const secondaryTextureResolution = 512/,'Stage 08D secondary PBR maps must be 512px for mobile memory');
 
 assert.match(street,/app\.batcher\?\.addGroup\('stage08c-static-street-infrastructure', false, 128\)/,'Stage 08C static street assets must use a bounded static batch group');
 assert.match(street,/entity\.render\.batchGroupId = batchGroup\.id/,'Stage 08C detail meshes must join the static batch group');

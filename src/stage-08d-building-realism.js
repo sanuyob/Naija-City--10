@@ -175,8 +175,8 @@ function pbrMaterial(name, color, maps, config = {}) {
 }
 
 export function createStage08DBuildingRealism({ app, box, graphicsDevice, buildings = [] }) {
-  const textureResolution = 512;
-  const secondaryTextureResolution = 256;
+  const textureResolution = 1024;
+  const secondaryTextureResolution = 512;
   const plasterMaps = makeSurfaceMaps(graphicsDevice, textureResolution, 0x51a7, [184, 171, 149], 'plaster');
   const concreteMaps = makeSurfaceMaps(graphicsDevice, secondaryTextureResolution, 0x73a1, [154, 153, 145], 'concrete');
   const roofMaps = makeSurfaceMaps(graphicsDevice, secondaryTextureResolution, 0x5a77, [103, 107, 101], 'roof');

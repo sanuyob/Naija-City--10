@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as pc from 'playcanvas';
 import { createActorPhysics } from '../src/actor-physics.js';
 import { createDistrictNpcSystem, isNpcOnShift } from '../src/district-npc-system.js';
@@ -36,6 +39,26 @@ assert.deepEqual(NPC_DISTRICT_COUNTS, { alimosho: 11, lekki: 14, victoriaIsland:
 assert.equal(new Set(NPC_DEFINITIONS.map(actor => actor.url)).size, 64, 'all 64 roster entries use unique GLBs');
 assert.equal(new Set(NPC_DEFINITIONS.map(actor => actor.id)).size, 64, 'all 64 NPCs have unique stable ids');
 assert.ok(NPC_DEFINITIONS.every(actor => actor.url.endsWith('.glb') && actor.route.length >= 3 && actor.schedule.length === 2));
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+for (const actor of NPC_DEFINITIONS) {
+  const file = path.join(projectRoot, 'public', actor.url);
+  assert.ok(fs.existsSync(file), `imported NPC GLB exists: ${actor.id}`);
+  const bytes = fs.readFileSync(file);
+  assert.equal(bytes.toString('ascii', 0, 4), 'glTF');
+  const jsonLength = bytes.readUInt32LE(12);
+  const gltf = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString('utf8'));
+  assert.ok(gltf.materials.some(material => material.pbrMetallicRoughness), `${actor.id} keeps its source PBR materials`);
+  assert.equal(gltf.images.length, 2, `${actor.id} has its two source texture maps`);
+  const binaryStart = 28 + jsonLength;
+  const dimensions = gltf.images.map(image => {
+    const view = gltf.bufferViews[image.bufferView];
+    const imageBytes = bytes.subarray(binaryStart + (view.byteOffset || 0), binaryStart + (view.byteOffset || 0) + view.byteLength);
+    assert.equal(imageBytes.toString('ascii', 1, 4), 'PNG');
+    return [imageBytes.readUInt32BE(16), imageBytes.readUInt32BE(20)];
+  });
+  assert.deepEqual(dimensions, [[512, 2048], [128, 128]], `${actor.id} uses the imported 1MP atlas plus detail map`);
+}
+
 assert.equal(NPC_DEFINITIONS.find(actor => actor.id === 'alimosho-street-cleaner')?.model, 'StockClerk', 'street cleaner has a dedicated shop/cleaning model, not site-engineer workwear');
 assert.equal(NPC_DEFINITIONS.find(actor => actor.id === 'alimosho-street-cleaner')?.outfitStyle, 'sanitation-green');
 assert.equal(state.activeCount, 0);
@@ -105,4 +128,4 @@ assert.equal(system.getState().residentCharacters, 13, 're-entering a district r
 assert.equal(system.getState().characters.find(actor => actor.id === 'ekiti-farm-hand').loaded, true);
 system.destroy();
 assert.equal(system.getState().residentCharacters, 0, 'destroy releases every resident character');
-console.log('District NPC tests passed: 64 unique CC0 models, five district quotas, 13-joint rig roster, streamed unload/reload, shift schedules, capsule movement, work routes, branching dialogue, proximity/player-action reactions, friendly sparring and 29 job profiles.');
+console.log('District NPC tests passed: 64 imported CC0 PBR models with verified 512x2048 texture atlases, five district quotas, 13-joint rig roster, streamed unload/reload, shift schedules, capsule movement, work routes, branching dialogue, proximity/player-action reactions, friendly sparring and 29 job profiles.');
