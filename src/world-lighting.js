@@ -107,6 +107,94 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
   cloudEntity.render.receiveShadows = false;
   app.root.addChild(cloudEntity);
 
+  // A simple emissive celestial disc gives the sky a readable sun/moon while
+  // the existing directional light remains the only global light source.
+  function createCelestialDisc(name, color, emissiveIntensity, diameter) {
+    const material = new pc.StandardMaterial();
+    material.name = name + '_Unlit_Emissive';
+    material.useLighting = false;
+    material.diffuse = new pc.Color(0.02, 0.02, 0.02);
+    material.emissive = color;
+    material.emissiveIntensity = emissiveIntensity;
+    material.cull = pc.CULLFACE_NONE;
+    material.update();
+    const entity = new pc.Entity(name);
+    entity.addComponent('render', { type: 'sphere', material });
+    entity.setLocalScale(diameter, diameter, diameter);
+    entity.render.castShadows = false;
+    entity.render.receiveShadows = false;
+    app.root.addChild(entity);
+    return { entity, material };
+  }
+  const sunDisc = createCelestialDisc('naija-city-visible-sun', new pc.Color(1.0, 0.76, 0.40), 2.2, 7.2);
+  const moonDisc = createCelestialDisc('naija-city-visible-moon', new pc.Color(0.70, 0.82, 1.0), 1.15, 4.6);
+  sunDisc.entity.enabled = true;
+  moonDisc.entity.enabled = false;
+
+  // Local fixtures are clustered by district. Only the nearest district's
+  // small set of non-shadow-casting omni lights is enabled, and only at night.
+  const DISTRICT_CENTERS = {
+    yaba: [0, 0], ikeja: [0, 320],
+    alimosho: [-250, 390], lekki: [250, 270],
+    victoriaIsland: [250, 45], ekoAtlantic: [500, 45], ekiti: [-250, 650]
+  };
+  const FIXTURES = {
+    yaba: [
+      ['streetlight', -27.45, 6.62, -126], ['streetlight', 27.45, 6.62, -30],
+      ['streetlight', -27.45, 6.62, 114], ['interior', 0, 3.2, -82], ['interior', 9, 3.1, -12]
+    ],
+    ikeja: [
+      ['streetlight', -54, 6.42, 300], ['streetlight', 54, 6.42, 364],
+      ['streetlight', -89.1, 6.42, 236], ['streetlight', 89.1, 6.42, 428],
+      ['interior', -66, 3.2, 330]
+    ],
+    alimosho: [
+      ['streetlight', -260, 5.92, 345], ['streetlight', -260, 5.92, 435],
+      ['streetlight', -168, 5.9, 345], ['interior', -310, 2.7, 405]
+    ],
+    lekki: [
+      ['streetlight', 316, 5.83, 238], ['streetlight', 181, 5.83, 270],
+      ['streetlight', 316, 5.83, 320], ['interior', 250, 3.2, 270]
+    ],
+    victoriaIsland: [
+      ['streetlight', 180, 5.7, -4], ['streetlight', 320, 5.7, 96],
+      ['streetlight', 250, 5.7, 20], ['interior', 250, 4.0, 45]
+    ],
+    ekoAtlantic: [
+      ['streetlight', 572, 5.83, 10], ['streetlight', 420, 5.83, 106],
+      ['streetlight', 580, 5.83, 106], ['interior', 500, 4.0, 45]
+    ],
+    ekiti: [
+      ['streetlight', -312, 5.83, 708], ['streetlight', -170, 5.7, 590],
+      ['streetlight', -170, 5.7, 710], ['interior', -250, 3.0, 650]
+    ]
+  };
+  const lightClusters = new Map();
+  for (const [district, records] of Object.entries(FIXTURES)) {
+    const cluster = new pc.Entity('naija-city-night-light-cluster-' + district);
+    cluster.enabled = false;
+    app.root.addChild(cluster);
+    const fixtures = [];
+    for (let index = 0; index < records.length; index++) {
+      const [kind, x, y, z] = records[index];
+      const fixture = new pc.Entity(`naija-city-${district}-${kind}-light-${index + 1}`);
+      fixture.setLocalPosition(x, y, z);
+      fixture.addComponent('light', {
+        type: 'omni',
+        color: kind === 'streetlight' ? new pc.Color(1.0, 0.72, 0.43) : new pc.Color(1.0, 0.78, 0.58),
+        intensity: kind === 'streetlight' ? 0.72 : 0.46,
+        range: kind === 'streetlight' ? 21 : 14,
+        falloffMode: pc.LIGHTFALLOFF_INVERSESQUARED,
+        castShadows: false,
+        affectDynamic: true,
+        affectLightmapped: false
+      });
+      cluster.addChild(fixture);
+      fixtures.push(fixture);
+    }
+    lightClusters.set(district, { root: cluster, fixtures });
+  }
+
   const importantArchitecture = /residential-house-shell|residential-house-roof|mixed-use-commercial-shell|commercial-roof-parapet|transport-hall-main-shell|transport-hall-roof|bridge-(deck|pier|abutment|girder|support)|streetlight-pole|utility-pole|bus-shelter-roof|shelter-roof/i;
   const detailArchitecture = /roof|tank|canopy|parapet|plinth/i;
 
@@ -131,10 +219,115 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
     registeredEntities: 0, registeredComponents: 0, initialScanMs: 0, lastEntityApplyMs: 0
   };
 
+  // One emissive clone per shared source material, not one clone per window.
+  // This prevents hundreds of redundant GPU materials on the low-memory profile.
+  const emissiveRecords = new Set();
+  const emissiveInstances = new WeakMap();
+  const emissiveMaterialCache = new Map();
+  let emissiveWindowCount = 0;
+  let emissiveLampHeadCount = 0;
+  let isNight = false;
+  let activeLightingDistrict = null;
+  let activeLocalLightCount = 0;
+
+  function stableNameHash(value) {
+    let hash = 2166136261;
+    const text = String(value || '');
+    for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+    return hash >>> 0;
+  }
+
+  function cacheEmissiveMaterial(meshInstance, kind) {
+    const source = meshInstance?.material;
+    if (!source || typeof source.clone !== 'function' || emissiveInstances.has(meshInstance)) return;
+    let byKind = emissiveMaterialCache.get(source);
+    if (!byKind) { byKind = new Map(); emissiveMaterialCache.set(source, byKind); }
+    let record = byKind.get(kind);
+    if (!record) {
+      const clone = source.clone();
+      clone.name = (source.name || 'Naija City Material') + (kind === 'window' ? ' · warm interior emission' : ' · LED emission');
+      clone.emissive = kind === 'window' ? new pc.Color(0.92, 0.54, 0.23) : new pc.Color(1.0, 0.75, 0.42);
+      clone.emissiveIntensity = isNight ? (kind === 'window' ? 0.95 : 1.4) : 0;
+      clone.update();
+      record = { clone, kind, enabled: isNight, instanceCount: 0 };
+      byKind.set(kind, record);
+      emissiveRecords.add(record);
+    }
+    record.instanceCount++;
+    emissiveInstances.set(meshInstance, record);
+    meshInstance.material = record.clone;
+    if (kind === 'window') emissiveWindowCount++;
+    else emissiveLampHeadCount++;
+  }
+
+  function collectEmissiveMaterials(component) {
+    const entityName = String(component.entity?.name || '').toLowerCase();
+    for (const instance of component.meshInstances || []) {
+      const meshName = String(instance.node?.name || instance.name || '').toLowerCase();
+      const combined = entityName + '/' + meshName;
+      if (/(window|glazing|shopfront.*glass|glass.*window|window.*glass)/.test(combined)) {
+        // Leave some rooms dark for a natural, non-uniform night skyline.
+        if (stableNameHash(combined) % 100 < 48) cacheEmissiveMaterial(instance, 'window');
+      } else if (/(streetlight-head|solar-streetlight-led-face|streetlight.*led)/.test(combined)) {
+        cacheEmissiveMaterial(instance, 'lamp');
+      }
+    }
+  }
+
+  function setNightEmissives(night) {
+    if (isNight === night) return;
+    isNight = night;
+    for (const record of emissiveRecords.values()) {
+      record.clone.emissiveIntensity = night ? (record.kind === 'window' ? 0.95 : 1.4) : 0;
+      record.clone.update();
+      record.enabled = night;
+    }
+  }
+
+  function chooseLightingDistrict(position, remoteDistrictKey = null) {
+    if (remoteDistrictKey && FIXTURES[remoteDistrictKey]) return remoteDistrictKey;
+    if (!Array.isArray(position)) return activeLightingDistrict || 'yaba';
+    return Object.entries(DISTRICT_CENTERS)
+      .map(([key, center]) => ({ key, distance: Math.hypot(position[0] - center[0], position[2] - center[1]) }))
+      .sort((a, b) => a.distance - b.distance)[0]?.key || 'yaba';
+  }
+
+  function updateLocalLighting(position, remoteDistrictKey = null) {
+    const district = chooseLightingDistrict(position, remoteDistrictKey);
+    if (activeLightingDistrict !== district) {
+      activeLightingDistrict = district;
+      for (const [key, cluster] of lightClusters) cluster.root.enabled = isNight && key === district;
+    } else {
+      for (const [key, cluster] of lightClusters) {
+        const shouldEnable = isNight && key === district;
+        if (cluster.root.enabled !== shouldEnable) cluster.root.enabled = shouldEnable;
+      }
+    }
+    activeLocalLightCount = isNight ? (lightClusters.get(district)?.fixtures.length || 0) : 0;
+  }
+
+  function updateCelestialDisc(hours) {
+    const cameraPosition = camera.getPosition();
+    const azimuth = (28 + (hours - 9.25) * 15) * Math.PI / 180;
+    const elevation = sunElevation(hours) * Math.PI / 180;
+    const horizontal = Math.cos(elevation);
+    const sunDirection = new pc.Vec3(Math.sin(azimuth) * horizontal, Math.sin(elevation), Math.cos(azimuth) * horizontal).normalize();
+    const night = hours >= 18.55 || hours < 5.9;
+    const moonElevation = night ? 36 * Math.PI / 180 : -15 * Math.PI / 180;
+    const moonAzimuth = azimuth + Math.PI;
+    const moonHorizontal = Math.cos(moonElevation);
+    const moonDirection = new pc.Vec3(Math.sin(moonAzimuth) * moonHorizontal, Math.sin(moonElevation), Math.cos(moonAzimuth) * moonHorizontal).normalize();
+    sunDisc.entity.setPosition(cameraPosition.x + sunDirection.x * 320, cameraPosition.y + sunDirection.y * 320, cameraPosition.z + sunDirection.z * 320);
+    moonDisc.entity.setPosition(cameraPosition.x + moonDirection.x * 300, cameraPosition.y + moonDirection.y * 300, cameraPosition.z + moonDirection.z * 300);
+    sunDisc.entity.enabled = !night;
+    moonDisc.entity.enabled = night;
+  }
+
   function applyComponents(components) {
     let casting = 0, receiving = 0;
     for (const component of components) {
       const cloudLayer = component.entity?.name === 'naija-city-single-batch-cloud-layer';
+      if (!cloudLayer) collectEmissiveMaterials(component);
       const cast = cloudLayer ? false : shouldCastShadow(component);
       const receive = !cloudLayer;
       if (component.castShadows !== cast) component.castShadows = cast;
@@ -174,6 +367,8 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
   }
 
   let gameHours = 9.25;
+  let lastPlayerPosition = [0, 0, 0];
+  let lastRemoteDistrictKey = 'yaba';
   let profileAccumulator = 0;
   let shadowAccumulator = 0;
   let lastSunElevation = 42;
@@ -186,7 +381,9 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
     camera.camera.clearColor = new pc.Color(...profile.sky);
     // Match fog to the sky so distant buildings fade naturally into the horizon.
     app.scene.fog.color = new pc.Color(...profile.sky);
-    const night = gameHours >= 19 || gameHours < 6;
+    const night = gameHours >= 18.55 || gameHours < 5.9;
+    setNightEmissives(night);
+    updateLocalLighting(lastPlayerPosition, lastRemoteDistrictKey);
     app.scene.fog.start = night ? (lowMemoryDevice ? 165 : 205) : (lowMemoryDevice ? 235 : 285);
     app.scene.fog.end = night ? (lowMemoryDevice ? 500 : 650) : (lowMemoryDevice ? 610 : 790);
     // The existing directional light becomes a soft cool moonlight at night;
@@ -210,6 +407,8 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
     gameHours = ((Number(hours) % 24) + 24) % 24;
     applyProfile();
     applySunAndShadow();
+    updateCelestialDisc(gameHours);
+    updateLocalLighting(lastPlayerPosition, lastRemoteDistrictKey);
     shadowAccumulator = 0;
     profileAccumulator = 0;
     return Number(gameHours.toFixed(3));
@@ -217,10 +416,14 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
 
   applyProfile();
   applySunAndShadow();
+  updateCelestialDisc(gameHours);
+  updateLocalLighting(lastPlayerPosition, lastRemoteDistrictKey);
 
   return {
-    update(dt) {
+    update(dt, playerPosition = lastPlayerPosition, remoteDistrictKey = lastRemoteDistrictKey) {
       const delta = Math.max(0, Math.min(Number(dt) || 0, 0.1));
+      if (Array.isArray(playerPosition)) lastPlayerPosition = playerPosition.slice(0, 3);
+      lastRemoteDistrictKey = remoteDistrictKey || null;
       gameHours = (gameHours + delta / 60) % 24;
       profileAccumulator += delta;
       shadowAccumulator += delta;
@@ -238,6 +441,8 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
 
       const cameraPosition = camera.getPosition();
       cloudEntity.setPosition(cameraPosition.x, 245, cameraPosition.z);
+      updateCelestialDisc(gameHours);
+      updateLocalLighting(lastPlayerPosition, lastRemoteDistrictKey);
     },
     setTimeHours,
     applyInitialShadowPolicy,
@@ -264,8 +469,9 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
         shadowPolicy: { ...shadowPolicy },
         clouds: { enabled: true, drawCalls: 1, puffCount: cloudData.puffCount, triangles: cloudData.triangleCount, nightOpacity: 0.18 },
         fog: { enabled: true, type: 'linear', start: app.scene.fog.start, end: app.scene.fog.end, color: app.scene.fog.color.toArray(), sceneWide: true, extraDrawCalls: 0 },
-        nightLighting: { enabled: true, method: 'moderate cool directional moonlight + lifted blue ambient fill', extraLights: 0, night: gameHours >= 19 || gameHours < 6 },
-        skySimulation: 'disabled',
+        celestial: { sunDisc: sunDisc.entity.enabled, moonDisc: moonDisc.entity.enabled, distanceMetres: 320 },
+        nightLighting: { enabled: true, method: 'cool directional moonlight + warm district omni lights + emissive windows', extraLights: activeLocalLightCount, activeDistrict: activeLightingDistrict, availableDistricts: Object.keys(FIXTURES), night: isNight, windowMeshesPrepared: emissiveWindowCount, glowingWindows: isNight ? emissiveWindowCount : 0, windowMaterialVariants: [...emissiveRecords].filter(record => record.kind === 'window').length, glowingLampHeads: isNight ? emissiveLampHeadCount : 0, lampMeshesPrepared: emissiveLampHeadCount },
+        skySimulation: 'single batched cloud layer + visible sun/moon discs',
         environmentBake: 'disabled'
       };
     },
@@ -273,6 +479,12 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
       cloudEntity.destroy();
       cloudData.mesh.destroy();
       cloudMaterial.destroy();
+      sunDisc.entity.destroy(); sunDisc.material.destroy();
+      moonDisc.entity.destroy(); moonDisc.material.destroy();
+      for (const cluster of lightClusters.values()) cluster.root.destroy();
+      for (const record of emissiveRecords) record.clone.destroy?.();
+      emissiveRecords.clear(); emissiveMaterialCache.clear();
+      emissiveRecords.clear();
     }
   };
 }

@@ -25,6 +25,8 @@ const physics = createActorPhysics({ colliders: [], groundY: 0 });
 let unloadCount = 0;
 let openedDialogue = null;
 let chooseDialogue = null;
+let openedDialoguePosition = null;
+const spokenReactions = [];
 const loadCharacter = async def => {
   const root = new pc.Entity('test-' + def.id, app);
   const transitions = [];
@@ -32,7 +34,7 @@ const loadCharacter = async def => {
   root.anim = { assignAnimation() {}, baseLayer: { transition(name) { transitions.push(name); }, assignAnimation(name) { assignments.push(name); } } };
   return { root, asset: { unload() { unloadCount++; } }, clips: { idle: 'Idle', walk: 'Walk', work: 'Special', interact: 'Talk', hit: 'Hit' }, clipNames: ['Idle','Walk','Special','Talk','Hit'], transitions, assignments };
 };
-const system = createDistrictNpcSystem({ app, districtRoots, physics, loadCharacter, onDialogue: (dialogue, choose) => { openedDialogue = dialogue; chooseDialogue = choose; } });
+const system = createDistrictNpcSystem({ app, districtRoots, physics, loadCharacter, onDialogue: (dialogue, choose, position) => { openedDialogue = dialogue; chooseDialogue = choose; openedDialoguePosition = position; }, onVoice: line => spokenReactions.push(line) });
 let state = system.getState();
 assert.equal(state.definitions, 64);
 assert.deepEqual(NPC_DISTRICT_COUNTS, { alimosho: 11, lekki: 14, victoriaIsland: 13, ekoAtlantic: 13, ekiti: 13 });
@@ -87,18 +89,26 @@ assert.ok(state.nearPhysicsSteps > 0, 'near NPCs use the detailed capsule collis
 
 const interaction = system.interact('ekiti-farm-hand');
 assert.equal(interaction.ok, true);
-assert.match(interaction.message, /field/i);
+assert.match(interaction.message, /maize|soil/i);
 assert.equal(openedDialogue.speaker, 'Smallholder farmer');
 assert.equal(openedDialogue.options.length, 4);
 assert.equal(openedDialogue.options[0].id, 'area');
-assert.match(chooseDialogue('area').message, /upland roads/i);
-assert.match(chooseDialogue('work').message, /working the field/i);
+assert.equal(openedDialogue.voiceKey, 'farmer.greeting');
+const farmHandAfterInteraction = system.getState().characters.find(actor => actor.id === 'ekiti-farm-hand');
+assert.deepEqual(openedDialoguePosition, farmHandAfterInteraction.position);
+const areaResponse = chooseDialogue('area');
+assert.match(areaResponse.message, /upland roads/i);
+assert.equal(areaResponse.voiceKey, 'farmer.area');
+assert.deepEqual(areaResponse.position, farmHandAfterInteraction.position);
+assert.match(chooseDialogue('work').message, /maize|soil/i);
 const goodbye = chooseDialogue('goodbye');
 assert.equal(goodbye.close, true);
 const reaction = system.reactToPlayerAction('sprint-past', movedFarmer.position);
 assert.equal(reaction.ok, true);
 assert.equal(reaction.reaction, 'turn-and-speak');
 assert.match(reaction.message, /slow down/i);
+assert.equal(spokenReactions.at(-1).speaker, reaction.role);
+assert.match(spokenReactions.at(-1).voiceKey, /farmer\.reaction\.sprint-past/);
 const spar = system.sparNearest(movedFarmer.position);
 assert.equal(spar.ok, true);
 assert.equal(spar.lethal, false);

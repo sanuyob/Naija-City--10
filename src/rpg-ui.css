@@ -570,3 +570,7 @@
 .npc-dialogue-options button{min-height:32px;padding:6px 8px;border:1px solid #d8b77955;border-radius:7px;background:#1a2b25;color:#f3e7cf;font:700 8px/1.25 ui-monospace,monospace;text-align:left}
 .npc-dialogue-options button:active{background:#315c50}
 @media(max-height:560px){.npc-dialogue{bottom:calc(106px + var(--safe-bottom,0px));padding:9px 11px}.npc-dialogue p{margin:6px 0 8px}.npc-dialogue-options button{min-height:28px}}
+
+.npc-dialogue-actions{display:flex;align-items:center;gap:6px}
+.npc-dialogue-actions button[data-npc-voice-toggle]{min-height:28px;padding:0 8px;border:1px solid #d8b77955;border-radius:7px;background:#1a2b25;color:#e8d0a1;font:700 7px/1 ui-monospace,monospace;letter-spacing:.04em}
+.npc-dialogue-actions button[data-npc-dialogue-close]{flex:0 0 28px}

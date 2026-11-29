@@ -225,9 +225,13 @@ try {
     return state?.activeDistrict === 'ekiti' && state.characters?.some(actor => actor.id === 'ekiti-farm-hand' && actor.loaded && actor.visible);
   }, null, { timeout: 30000 });
   const farmerInteraction = await page.evaluate(() => window.__NAIJA_NPC_SYSTEM__?.interact?.('ekiti-farm-hand'));
-  const sparring = await page.evaluate(() => window.__NAIJA_NPC_SPAR__?.());
+  const sparring = await page.evaluate(() => {
+    const farmer = window.__NAIJA_GAME__?.getNpcPopulationState?.()?.characters?.find(actor => actor.id === 'ekiti-farm-hand');
+    if (farmer?.position) window.__NAIJA_GAME__.debugSetPlayerForSmoke(farmer.position, 0);
+    return window.__NAIJA_NPC_SPAR__?.();
+  });
   const npcCombatState = await page.evaluate(() => window.__NAIJA_GAME__?.getNpcPopulationState?.());
-  if (!farmerInteraction?.ok || !/field/i.test(farmerInteraction.message || '') || !sparring?.ok || sparring.lethal !== false ||
+  if (!farmerInteraction?.ok || !/maize|soil/i.test(farmerInteraction.message || '') || !sparring?.ok || sparring.lethal !== false ||
       sparring.effect !== 'brief-stun-and-knockback' || npcCombatState.sparringHits < 1) {
     throw new Error('NPC interaction or friendly sparring failed: ' + JSON.stringify({farmerInteraction,sparring,npcCombatState}));
   }

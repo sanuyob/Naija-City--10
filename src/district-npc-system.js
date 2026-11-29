@@ -2,7 +2,7 @@ import * as pc from 'playcanvas';
 import { NPC_DEFINITIONS, NPC_DISTRICT_COUNTS } from './npc-roster.js';
 
 const JOB_PROFILES = Object.freeze({
-  vendor: { label: 'serving customers', pause: 2.4, speed: 0.62, interaction: 'Welcome! What can I get for you?', mode: 'work' },
+  vendor: { label: 'serving customers', pause: 2.4, speed: 0.62, interaction: 'Good afternoon. Welcome to the market. What are you looking for today?', mode: 'work' },
   'retail-clerk': { label: 'arranging shop stock', pause: 2.1, speed: 0.58, interaction: 'Welcome. I can help you find something.', mode: 'work' },
   'store-manager': { label: 'checking the shop floor', pause: 2.2, speed: 0.62, interaction: 'I am checking today’s stock and sales.', mode: 'work' },
   shopper: { label: 'shopping around', pause: 2.8, speed: 0.72, interaction: 'Just looking around the neighbourhood shops.', mode: 'walk' },
@@ -30,7 +30,7 @@ const JOB_PROFILES = Object.freeze({
   'logistics-worker': { label: 'moving cargo and supplies', pause: 2.0, speed: 0.95, interaction: 'We are moving supplies through this area.', mode: 'work' },
   'checkpoint-security': { label: 'checking access and safety', pause: 0.9, speed: 0.92, interaction: 'Please use the marked public access route.', mode: 'patrol' },
   'site-engineer': { label: 'inspecting the construction site', pause: 2.2, speed: 0.78, interaction: 'The site inspection is underway.', mode: 'work' },
-  farmer: { label: 'working the field', pause: 2.8, speed: 0.72, interaction: 'Checking the crops and the field rows.', mode: 'work' }
+  farmer: { label: 'working the field', pause: 2.8, speed: 0.72, interaction: 'Good morning. I grow maize, tomatoes and pumpkin here. The soil needs care, especially in the dry season.', mode: 'work' }
 });
 
 const DIALOGUE_OPTIONS = Object.freeze([
@@ -134,7 +134,7 @@ function loadContainer(app, url, name) {
  */
 export function createDistrictNpcSystem({
   app, districtRoots = {}, physics, lowMemoryDevice = false,
-  getPlayerState = () => null, onStatus = () => {}, onDialogue = () => {}, loadCharacter = null
+  getPlayerState = () => null, onStatus = () => {}, onDialogue = () => {}, onVoice = () => {}, loadCharacter = null
 } = {}) {
   if (!app) throw new Error('District NPC system requires a PlayCanvas app.');
   if (!physics?.step) throw new Error('District NPC system requires the shared actor capsule solver.');
@@ -367,13 +367,16 @@ export function createDistrictNpcSystem({
           actor.state = 'interacting';
           stats.reactions++;
           setAnimation(actor, 'interact');
-          onStatus(actor.role + ': Easy there! Watch where you are going.');
+          const reactionText = 'Easy there! Watch where you are going.';
+          onStatus(actor.role + ': ' + reactionText);
+          onVoice({ text: reactionText, speaker: actor.role, voiceKey: `${actor.job}.reaction.sprint`, position: motion.position.slice() });
         } else if (!actor.wasNearPlayer && actor.greetCooldown <= 0) {
           actor.greetCooldown = 6;
           actor.interactTimer = Math.max(actor.interactTimer, 0.45);
           actor.state = 'interacting';
           stats.reactions++;
           setAnimation(actor, 'interact');
+          onVoice({ text: 'Hello. How can I help you?', speaker: actor.role, voiceKey: `${actor.job}.reaction.approach`, position: motion.position.slice() });
         }
         actor.wasNearPlayer = true;
       } else if (playerDistance > 7) actor.wasNearPlayer = false;
@@ -463,12 +466,12 @@ export function createDistrictNpcSystem({
     if (topic === 'area') message = district.area;
     else if (topic === 'work') message = 'I am ' + profile.label + ' around here. ' + profile.interaction;
     else if (topic === 'directions') message = district.directions;
-    else if (topic === 'goodbye') return { ok: true, id, message: 'Take care. Stay safe out there.', close: true };
+    else if (topic === 'goodbye') return { ok: true, id, speaker: actor.role, voiceKey: `${actor.job}.goodbye`, position: actor.motion.position.slice(), message: 'Take care. Stay safe out there.', close: true };
     else return { ok: false, id, message: 'I did not catch that. What would you like to know?' };
     actor.interactTimer = Math.max(actor.interactTimer, 1.1);
     actor.state = 'interacting';
     setAnimation(actor, 'interact');
-    return { ok: true, id, message, close: false };
+    return { ok: true, id, speaker: actor.role, voiceKey: `${actor.job}.${topic}`, position: actor.motion.position.slice(), message, close: false };
   }
 
   function interact(id) {
@@ -479,8 +482,8 @@ export function createDistrictNpcSystem({
     stats.interactions++;
     setAnimation(actor, 'interact');
     const message = (JOB_PROFILES[actor.job] || JOB_PROFILES.cleaner).interaction;
-    const dialogue = { id, speaker: actor.role, line: message, options: DIALOGUE_OPTIONS.map(option => ({ ...option })) };
-    onDialogue(dialogue, topic => chooseDialogue(id, topic));
+    const dialogue = { id, speaker: actor.role, voiceKey: `${actor.job}.greeting`, line: message, options: DIALOGUE_OPTIONS.map(option => ({ ...option })) };
+    onDialogue(dialogue, topic => chooseDialogue(id, topic), actor.motion.position.slice());
     return { ok: true, id, message, dialogue };
   }
 
@@ -508,8 +511,10 @@ export function createDistrictNpcSystem({
       vehicle: 'Careful with the vehicle. People are walking here.',
       friendly: 'Good to see you. How is your day going?'
     };
-    const message = actor.role + ': ' + (lines[action] || lines.approach);
+    const spokenLine = lines[action] || lines.approach;
+    const message = actor.role + ': ' + spokenLine;
     onStatus(message);
+    onVoice({ text: spokenLine, speaker: actor.role, voiceKey: `${actor.job}.reaction.${action}`, position: actor.motion.position.slice() });
     return { ok: true, id: actor.id, role: actor.role, action, message, reaction: 'turn-and-speak', distance: Number(nearby.distance.toFixed(2)) };
   }
 

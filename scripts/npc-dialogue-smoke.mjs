@@ -18,11 +18,26 @@ try{
   await page.waitForFunction(()=>!document.querySelector('#npc-dialogue')?.hidden,null,{timeout:10000});
   const initial=await page.locator('#npc-dialogue-options button').count();
   if(initial!==4)throw new Error('Expected four dialogue choices, got '+initial);
+  const voiceState=await page.evaluate(()=>window.__NAIJA_GAME__.getNpcVoiceState?.());
+  if(!voiceState?.enabled||!voiceState?.manifestLoaded||!voiceState?.positionalAudioEnabled||!voiceState?.recordedVoiceReady||voiceState.clipsAvailable<2)throw new Error('Recorded NPC voice assets did not initialize: '+JSON.stringify(voiceState));
+  await page.waitForFunction(()=>window.__NAIJA_GAME__?.getNpcVoiceState?.().positionalPlays>=1,null,{timeout:15000});
+  await page.locator('[data-npc-voice-toggle]').click();
+  if(await page.locator('[data-npc-voice-toggle]').textContent()!=='VOICE · OFF')throw new Error('NPC voice toggle did not switch off');
+  await page.locator('[data-npc-voice-toggle]').click();
+  if(await page.locator('[data-npc-voice-toggle]').textContent()!=='VOICE · ON')throw new Error('NPC voice toggle did not switch back on');
+  await page.waitForFunction(()=>window.__NAIJA_GAME__?.getNpcVoiceState?.().positionalPlays>=2,null,{timeout:15000});
+  const replayedVoice=await page.evaluate(()=>window.__NAIJA_GAME__.getNpcVoiceState());
+  if(replayedVoice.currentVoiceKey!=='farmer.greeting')throw new Error('Re-enabling voice did not replay the recorded NPC greeting: '+JSON.stringify(replayedVoice));
   await page.locator('[data-npc-dialogue-choice="area"]').click();
   const areaLine=await page.locator('#npc-dialogue-line').textContent();
   if(!/upland roads/i.test(areaLine))throw new Error('Area dialogue was not district-specific: '+areaLine);
   await page.locator('[data-npc-dialogue-choice="goodbye"]').click();
   if(!(await page.locator('#npc-dialogue').isHidden()))throw new Error('Goodbye did not close the dialogue panel.');
+  const vendor=await page.evaluate(()=>window.__NAIJA_GAME__.debugTalkNpcForSmoke('alimosho-market-vendor','alimosho'));
+  if(!vendor?.result?.ok)throw new Error('Market vendor interaction did not open: '+JSON.stringify(vendor));
+  await page.waitForFunction(()=>window.__NAIJA_GAME__?.getNpcVoiceState?.().currentVoiceKey==='vendor.greeting',null,{timeout:30000});
+  const vendorVoice=await page.evaluate(()=>window.__NAIJA_GAME__.getNpcVoiceState());
+  if(vendorVoice.mode!=='playcanvas-positional-audio')throw new Error('Market vendor did not use the recorded Nigerian-English voice: '+JSON.stringify(vendorVoice));
   if(errors.length)throw new Error('Browser errors: '+errors.join('; '));
-  console.log(JSON.stringify({result:'PASS',npc:result.result.dialogue.speaker,choices:initial,areaResponse:areaLine,goodbyeCloses:true,browserErrors:errors},null,2));
+  console.log(JSON.stringify({result:'PASS',npc:result.result.dialogue.speaker,choices:initial,areaResponse:areaLine,goodbyeCloses:true,voiceSystem:voiceState.mode,recordedVoiceClipsReady:voiceState.recordedVoiceReady,voiceFallbackPlays:vendorVoice.fallbackPlays,positionalVoicePlays:vendorVoice.positionalPlays,farmerVoiceKey:replayedVoice.currentVoiceKey,vendorVoiceKey:vendorVoice.currentVoiceKey,browserErrors:errors},null,2));
 }finally{await browser?.close();server.kill('SIGTERM');}

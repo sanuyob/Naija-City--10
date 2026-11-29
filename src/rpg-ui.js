@@ -147,7 +147,7 @@ export function mountRPGInterface() {
       <button data-open="character">♙<small>PLAYER</small></button>
     </nav>
     <section class="npc-dialogue" id="npc-dialogue" aria-label="NPC conversation" hidden>
-      <header><div><small>LOCAL RESIDENT · CONVERSATION</small><b id="npc-dialogue-speaker">CITY RESIDENT</b></div><button type="button" data-npc-dialogue-close aria-label="End conversation">×</button></header>
+      <header><div><small>LOCAL RESIDENT · CONVERSATION</small><b id="npc-dialogue-speaker">CITY RESIDENT</b></div><div class="npc-dialogue-actions"><button type="button" data-npc-voice-toggle aria-pressed="true">VOICE · ON</button><button type="button" data-npc-dialogue-close aria-label="End conversation">×</button></div></header>
       <p id="npc-dialogue-line"></p>
       <div class="npc-dialogue-options" id="npc-dialogue-options"></div>
     </section>
@@ -158,6 +158,10 @@ export function mountRPGInterface() {
 
   let paused = false;
   let npcDialogueHandler = null;
+  let npcDialogueSpeakHandler = null;
+  let npcDialogueStopHandler = null;
+  let npcDialogueVoiceEnabled = true;
+  let npcDialogueCurrentVoice = null;
   let characterRequired = false;
   let vehicleControlsMode = 'two-handed';
   let activeDistrict = 'YABA';
@@ -242,11 +246,19 @@ export function mountRPGInterface() {
       closeNpcDialogue();
       return;
     }
+    if (event.target.closest('[data-npc-voice-toggle]')) {
+      setNpcVoiceEnabled(!npcDialogueVoiceEnabled);
+      return;
+    }
     const dialogueChoice = event.target.closest('[data-npc-dialogue-choice]');
     if (dialogueChoice) {
       const response = npcDialogueHandler?.(dialogueChoice.dataset.npcDialogueChoice);
       if (response?.message) root.querySelector('#npc-dialogue-line').textContent = response.message;
       if (response?.close) closeNpcDialogue();
+      else if (response?.message) {
+        npcDialogueCurrentVoice = { text: response.message, speaker: response.speaker || root.querySelector('#npc-dialogue-speaker')?.textContent, voiceKey: response.voiceKey, position: response.position };
+        if (npcDialogueVoiceEnabled) npcDialogueSpeakHandler?.(npcDialogueCurrentVoice);
+      }
       return;
     }
     if (event.target.closest('#equipment-radial-trigger')) {
@@ -720,9 +732,10 @@ export function mountRPGInterface() {
     clearTimeout(showToast.timer);
     showToast.timer = setTimeout(() => toast.classList.remove('visible'), 2200);
   }
-  function showNpcDialogue(dialogue, chooseHandler = null) {
+  function showNpcDialogue(dialogue, chooseHandler = null, speakHandler = null, stopHandler = null) {
     const panel = root.querySelector('#npc-dialogue');
     if (!panel || !dialogue) return false;
+    npcDialogueStopHandler?.();
     root.querySelector('#npc-dialogue-speaker').textContent = String(dialogue.speaker || 'CITY RESIDENT');
     root.querySelector('#npc-dialogue-line').textContent = String(dialogue.line || dialogue.message || 'Hello.');
     const options = root.querySelector('#npc-dialogue-options');
@@ -735,13 +748,36 @@ export function mountRPGInterface() {
       options.appendChild(button);
     }
     npcDialogueHandler = typeof chooseHandler === 'function' ? chooseHandler : null;
+    npcDialogueSpeakHandler = typeof speakHandler === 'function' ? speakHandler : null;
+    npcDialogueStopHandler = typeof stopHandler === 'function' ? stopHandler : null;
+    npcDialogueCurrentVoice = { text: String(dialogue.line || dialogue.message || 'Hello.'), speaker: dialogue.speaker || 'CITY RESIDENT', voiceKey: dialogue.voiceKey, position: dialogue.position };
+    setNpcVoiceEnabled(npcDialogueVoiceEnabled);
     panel.hidden = false;
+    if (npcDialogueVoiceEnabled && dialogue.line) npcDialogueSpeakHandler?.({ text: dialogue.line, speaker: dialogue.speaker, voiceKey: dialogue.voiceKey, position: dialogue.position });
     return true;
+  }
+  function setNpcVoiceEnabled(value) {
+    npcDialogueVoiceEnabled = Boolean(value);
+    const button = root.querySelector('[data-npc-voice-toggle]');
+    if (button) {
+      button.textContent = npcDialogueVoiceEnabled ? 'VOICE · ON' : 'VOICE · OFF';
+      button.setAttribute('aria-pressed', String(npcDialogueVoiceEnabled));
+    }
+    if (npcDialogueVoiceEnabled) {
+      const line = root.querySelector('#npc-dialogue-line')?.textContent || '';
+      const speaker = root.querySelector('#npc-dialogue-speaker')?.textContent || 'CITY RESIDENT';
+      if (!root.querySelector('#npc-dialogue')?.hidden && line) npcDialogueSpeakHandler?.(npcDialogueCurrentVoice || { text: line, speaker });
+    } else npcDialogueStopHandler?.();
+    return npcDialogueVoiceEnabled;
   }
   function closeNpcDialogue() {
     const panel = root.querySelector('#npc-dialogue');
     if (panel) panel.hidden = true;
+    npcDialogueStopHandler?.();
     npcDialogueHandler = null;
+    npcDialogueSpeakHandler = null;
+    npcDialogueStopHandler = null;
+    npcDialogueCurrentVoice = null;
     return true;
   }
   function setVitals(state) {
@@ -816,7 +852,7 @@ export function mountRPGInterface() {
   }
 
   return window.__NAIJA_RPG_UI__ = {
-    stage: 7, ready: true, panels: Object.keys(views), setVitals, setCameraMode, setDistrictLabel, setWorldActivity, setInteractionPrompt, setVehicleMode, setEconomy, showToast, showNpcDialogue, closeNpcDialogue,
+    stage: 7, ready: true, panels: Object.keys(views), setVitals, setCameraMode, setDistrictLabel, setWorldActivity, setInteractionPrompt, setVehicleMode, setEconomy, showToast, showNpcDialogue, setNpcVoiceEnabled, closeNpcDialogue,
     open, close, requirePlayerCharacter, setPlayerCharacterReady, updateLoading, finishLoading,
     setVehicleControlsMode, getVehicleControlsMode:()=>vehicleControlsMode,
     setWorldMapData:worldMapUI.setData, setWorldMapPlayerPosition:worldMapUI.setPlayerPosition, getWorldMapState:worldMapUI.getState,
