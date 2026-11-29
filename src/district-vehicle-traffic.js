@@ -184,22 +184,37 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     return true;
   }
 
+  function yieldToRenderFrame() {
+    return new Promise(resolve => {
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => resolve());
+      else setTimeout(resolve, 0);
+    });
+  }
+
   function ensureFleetAssets(fleet) {
     if (fleet.assetPromise) return fleet.assetPromise;
     fleet.assetState = 'loading';
-    const tasks = fleet.records.map(record => attachVehicleModel(record).then(
-      () => ({ id: record.id, ready: true }),
-      error => {
-        record.modelError = String(error?.message || error);
-        return { id: record.id, ready: false, error: record.modelError };
+    fleet.assetPromise = (async () => {
+      const results = [];
+      // Load/instantiate one vehicle at a time. KTX2 transcoding and scene-node
+      // creation can spike on low-memory phones; yielding between vehicles
+      // keeps the city interactive while its nearest district streams in.
+      for (const record of fleet.records) {
+        try {
+          await attachVehicleModel(record);
+          results.push({ id: record.id, ready: true });
+        } catch (error) {
+          record.modelError = String(error?.message || error);
+          results.push({ id: record.id, ready: false, error: record.modelError });
+        }
+        await yieldToRenderFrame();
+        if (destroyed) break;
       }
-    ));
-    fleet.assetPromise = Promise.all(tasks).then(results => {
       const ready = results.filter(result => result.ready).length;
       fleet.modelsReady = ready;
       fleet.assetState = ready === fleet.records.length ? 'ready' : (ready > 0 ? 'partial' : 'error');
       return { state: fleet.assetState, ready, total: fleet.records.length, errors: results.filter(result => !result.ready) };
-    });
+    })();
     return fleet.assetPromise;
   }
 
@@ -245,9 +260,17 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     const p = Array.isArray(playerPosition) ? playerPosition : playerPosition?.toArray?.() || [playerPosition?.x || 0, playerPosition?.y || 0, playerPosition?.z || 0];
     const step = Math.min(0.05, Math.max(0, Number(dt) || 0));
     const active = [];
+    const fleetDistances = Object.entries(fleets).map(([district, fleet]) => ({
+      district,
+      distance: Math.hypot(Number(p[0] || 0) - fleet.center[0], Number(p[2] || 0) - fleet.center[1])
+    }));
+    const selectedFleet = remoteDistrictKey && fleets[remoteDistrictKey]
+      ? remoteDistrictKey
+      : fleetDistances.filter(item => item.distance <= activeRadius).sort((a, b) => a.distance - b.distance)[0]?.district || null;
     for (const [district, fleet] of Object.entries(fleets)) {
-      const distance = Math.hypot(Number(p[0] || 0) - fleet.center[0], Number(p[2] || 0) - fleet.center[1]);
-      const enabled = remoteDistrictKey === district || distance <= activeRadius;
+      // Keep exactly one district fleet visible/active at a time. Multiple
+      // overlapping radii would multiply draw calls and background simulation.
+      const enabled = district === selectedFleet;
       fleet.root.enabled = enabled;
       fleet.active = enabled;
       if (!enabled) continue;
@@ -367,7 +390,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       carCount, carShare: all.length ? Number((carCount / all.length).toFixed(3)) : 0,
       byDistrict, byType,
       assetStreaming: true,
-      activeAssetState: activeFleets.every(fleet => fleet.assetState === 'ready') ? 'ready' :
+      activeDistrictCount: activeFleets.length,
+      activeAssetState: activeFleets.length === 0 ? 'idle' : activeFleets.every(fleet => fleet.assetState === 'ready') ? 'ready' :
         activeFleets.some(fleet => fleet.assetState === 'error' || fleet.assetState === 'partial') ? 'partial' :
           activeFleets.some(fleet => fleet.assetState === 'loading') ? 'loading' : 'idle',
       mobileBudget: lowMemoryDevice ? 'low-memory: one nearby district fleet; lazy GLB loading' : 'one nearby district fleet; lazy GLB loading'

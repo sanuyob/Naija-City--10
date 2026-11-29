@@ -32,7 +32,11 @@ try {
       if (loaded.state !== 'ready' || loaded.ready !== loaded.total) {
         throw new Error(`Traffic model stream failed in ${district}: ${JSON.stringify(loaded)}`);
       }
-      const fleet = game.getDistrictVehicleTrafficState().byDistrict[district];
+      const trafficState = game.getDistrictVehicleTrafficState();
+      if (trafficState.activeDistrictCount !== 1) {
+        throw new Error(`Expected exactly one active district fleet while streaming ${district}; got ${trafficState.activeDistrictCount}`);
+      }
+      const fleet = trafficState.byDistrict[district];
       const incomplete = fleet.vehicles.filter(vehicle => !vehicle.modelReady || !vehicle.assetId || vehicle.meshInstanceCount < 1 || vehicle.wheelCount !== ({saloon:4,hatchback:4,suv:4,executive:4,taxi:4,'station-wagon':4,'police-car':4,ambulance:4,'light-truck':4,'city-bus':4,danfo:4,minibus:4,'delivery-van':4,'service-van':4,pickup:4,keke:3,okada:2,tractor:4}[vehicle.type]));
       if (incomplete.length) throw new Error(`Missing GLB mesh or wheel pivots in ${district}: ${JSON.stringify(incomplete)}`);
       reports.push({
