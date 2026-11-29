@@ -151,9 +151,6 @@ try {
  await writeFile(new URL('yaba-daylight-preview.png',reviewDir),daylightPreview);
  await writeFile(new URL('yaba-daylight-audit.json',reviewDir),JSON.stringify({...daylightAudit,displayLuminance:daylightMetrics},null,2));
  console.log('DAYLIGHT_BASELINE_AUDIT '+JSON.stringify({...daylightAudit,displayLuminance:daylightMetrics}));
- console.log('DAYLIGHT_BASELINE_PREVIEW_BASE64_BEGIN');
- console.log(daylightPreview.toString('base64'));
- console.log('DAYLIGHT_BASELINE_PREVIEW_BASE64_END');
  await page.evaluate(()=>{window.__NAIJA_RPG_PAUSED__=false;});
  const stage08EState=await page.evaluate(()=>window.__NAIJA_GAME__?.getStage08EState?.());
  const collisionTest=await page.evaluate(()=>{
@@ -305,9 +302,6 @@ try {
  await writeFile(new URL('ikeja-daylight-full.png',reviewDir),ikejaScreenshot);
  const ikejaPreview=makeReviewPreview(ikejaScreenshot);
  await writeFile(new URL('ikeja-daylight-preview.png',reviewDir),ikejaPreview);
- console.log('IKEJA_DAYLIGHT_PREVIEW_BASE64_BEGIN');
- console.log(ikejaPreview.toString('base64'));
- console.log('IKEJA_DAYLIGHT_PREVIEW_BASE64_END');
  const ikejaVisual=await page.evaluate(async encoded=>{
   const image=new Image();image.src='data:image/png;base64,'+encoded;await image.decode();
   const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
