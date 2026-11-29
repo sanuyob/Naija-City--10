@@ -12,7 +12,7 @@ assert.match(game, /stage08L\.collisionProxies/, 'District collision proxies mus
 assert.match(game, /stage08L\.groundColliders/, 'District ground and road colliders must enter physics');
 assert.match(game, /stage08L\.update\(playerController\.getState\(\)\.position,remoteDistrictKey\)/, 'District visibility must follow the player/vehicle position and remote CCTV feed');
 assert.match(game, /districtRolloutProxies/, 'District collision coverage must be exposed');
-assert.match(game, /stage08K,stage08L,stage08M,getCityEconomyState/, 'Stage 08L must be accessible to runtime QA');
+assert.match(game, /stage08K,stage08L,stage08M,stage08N,getFoliageState/, 'Stage 08L must be accessible to runtime QA');
 assert.match(controller, /clamp\(body\.position\[0\],-620,620\)/, 'Bullet movement must allow access to the expanded district map');
 assert.match(controller, /clamp\(body\.position\[2\],-200,790\)/, 'Bullet movement must allow access to the Ekiti upland slice');
 assert.match(controller, /clamp\(p\.x\+velocity\.x\*step,-620,620\)/, 'Fallback movement must allow access to the expanded district map');

@@ -43,10 +43,10 @@ export function createStage08LDistrictRollout({ app, box, material, lowMemoryDev
   const staticCandidates = [];
   const counts = {
     alimosho: { roomingHouses: 6, shopfronts: 4, marketStalls: 8, transportTerminal: 1, utilityPoles: 8, drainRuns: 2, streetlights: 8 },
-    lekki: { estateVillas: 6, apartmentBlocks: 2, retailFronts: 3, wetlandPatches: 2, mangroveTrees: lowMemoryDevice ? 7 : 14, drainChannels: 2, estateGate: 1 },
-    victoriaIsland: { officeTowers: 3, hotels: 2, convertedBungalows: 1, streetTrees: lowMemoryDevice ? 6 : 12, plazas: 1, parkingBays: 8 },
+    lekki: { estateVillas: 6, apartmentBlocks: 2, retailFronts: 3, wetlandPatches: 2, mangroveTrees: lowMemoryDevice ? 3 : 4, drainChannels: 2, estateGate: 1 },
+    victoriaIsland: { officeTowers: 3, hotels: 2, convertedBungalows: 1, streetTrees: lowMemoryDevice ? 3 : 4, plazas: 1, parkingBays: 8 },
     ekoAtlantic: { officeTowers: 4, canalWalls: 2, canalBridges: 2, seawallSegments: 12, tetrapods: 18, marinaPontoons: 4, promenadeRuns: 2 },
-    ekiti: { courtyardCompounds: 5, compoundRooms: 20, ridgeForms: 8, rockOutcrops: 10, trees: lowMemoryDevice ? 8 : 16, lateriteRoads: 2 }
+    ekiti: { courtyardCompounds: 5, compoundRooms: 20, ridgeForms: 8, rockOutcrops: 10, trees: lowMemoryDevice ? 3 : 4, lateriteRoads: 2 }
   };
   const groups = Object.keys(DISTRICTS);
 
@@ -429,12 +429,7 @@ export function createStage08LDistrictRollout({ app, box, material, lowMemoryDev
       const z = cz - 70 + Math.floor(i / 5) * 115;
       add(key, 'granite-rock-outcrop', [x, 2.1 + (i % 3) * 0.8, z], [7 + (i % 3), 4 + (i % 2) * 2, 6], i % 2 ? m.rock : m.rockLight, (i * 19) % 48);
     }
-    for (let i = 0; i < (lowMemoryDevice ? 8 : 16); i++) {
-      const x = cx - 80 + (i % 8) * 22;
-      const z = cz + (i < 8 ? -70 : 70);
-      add(key, 'upland-tree-trunk', [x, 2.3, z], [0.3, 4.6, 0.3], m.timber);
-      add(key, 'upland-tree-crown', [x, 5.2, z], [3.1, 3.7, 3.1], m.leaf);
-    }
+    // Real tree and undergrowth GLBs are streamed by Stage 08N; no primitive tree stand-ins.
     for (const x of [cx - 86, cx + 86]) {
       add(key, 'laterite-path-edge', [x, 0.08, cz], [0.32, 0.16, 140], m.laterite);
     }

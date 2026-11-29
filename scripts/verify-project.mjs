@@ -381,7 +381,7 @@ assert.match(game,/debugSetCameraForSmoke/,'The browser smoke mode must be able 
 assert.match(game,/createStage08LDistrictRollout/,'Stage 08L five-district geometry must be mounted in the live scene');
 assert.match(game,/districtRolloutProxies/,'Stage 08L collision proxy count must be exposed');
 assert.match(game,/stage08L\.groundColliders/,'Stage 08L district ground and road surfaces must enter player and vehicle physics');
-assert.match(game,/stage08K,stage08L,stage08M,getCityEconomyState/,'Stage 08L metadata must be exposed through the live game API');
+assert.match(game,/stage08K,stage08L,stage08M,stage08N,getFoliageState/,'Stage 08L metadata must be exposed through the live game API');
 for(const feature of ['Alimosho rooming-house blocks','Lekki gated estate','Victoria Island office/hospitality skyline','Eko Atlantic sheet-pile canal','Ekiti Agbo-Ile courtyard compounds']) assert.ok(stage08l.includes(feature),`Missing Stage 08L district feature contract: ${feature}`);
 for(const feature of ['face-me-face-you-rooming-house','bus-terminal-apron','wetland-water-retention-pond','victoria-office-tower','canal-sheet-pile-wall-west','canal-bridge-deck','seawall-armor-block','tetrapod-cross-arm','agbo-ile-yard','granite-rock-outcrop']) assert.ok(stage08l.includes(feature),`Missing Stage 08L authored asset: ${feature}`);
 assert.match(stage08l,/interDistrictConnectors: 5/,'Five district connectors must be present');
