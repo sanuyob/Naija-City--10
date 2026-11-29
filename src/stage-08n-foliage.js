@@ -11,6 +11,15 @@ const ASSETS = Object.freeze({
 
 // Positions are deliberately on district verges / wetland edges, not in road lanes.
 const PLACEMENTS = Object.freeze({
+  yaba: [
+    ['palm', -20, 0, -88, 4.8, 8], ['broadleaf', 20, 0, 90, 4.0, 34], ['oak', 42, 0, -5, 5.4, 62],
+    ['bush', -23.5, 0, -91.5, 3.2, 0], ['bush', 16.5, 0, 93.5, 3.2, 0], ['bush', 44.5, 0, -1.5, 3.2, 0],
+    ['grass', -17.5, 0, -84, 2.4, 0], ['grass', 22.5, 0, 94, 2.4, 0], ['grass', 39.5, 0, -9, 2.4, 0]
+  ],
+  ikeja: [
+    ['broadleaf', -66, 0, 324, 4.1, 12], ['bush', -72, 0, 330, 3.5, 0], ['bush', -60, 0, 330, 3.5, 0],
+    ['grass', -66, 0, 336, 2.5, 0]
+  ],
   alimosho: [
     ['palm', -326, 0, 350, 5.2, 18], ['broadleaf', -176, 0, 356, 4.2, 42],
     ['broadleaf', -326, 0, 430, 4.0, 76], ['bush', -315, 0, 390, 3.7, 0],
@@ -55,10 +64,11 @@ export function createStage08NFoliage({ app, districtRoots = {}, districtSpecs =
     loadedDistrict: null, activeDistrict: null, loadingDistrict: null,
     treeCount: 0, bushCount: 0, grassCount: 0, meshInstances: 0,
     assetLoads: 0, failedAssets: [], lowMemoryDevice,
-    policy: 'nearest district only; sequential GLB loading and per-instance frame yields; no foliage collision'
+    policy: 'nearest district only; one resident district root; sequential GLB loading and per-instance frame yields; unused GLB assets released; no foliage collision'
   };
   const assets = new Map();
   const roots = new Map();
+  const allDistrictSpecs = { yaba: { center: [0, 0] }, ikeja: { center: [0, 320] }, ...districtSpecs };
   let destroyed = false;
   let requestToken = 0;
 
@@ -116,19 +126,23 @@ export function createStage08NFoliage({ app, districtRoots = {}, districtSpecs =
     }
   }
 
+  function releaseUnusedAssets(required) {
+    for (const [id, asset] of assets) {
+      if (required.has(id)) continue;
+      try { asset.unload(); } catch {}
+      try { app.assets.remove(asset); } catch {}
+      assets.delete(id);
+    }
+  }
+
   async function buildDistrict(key, token) {
     const records = PLACEMENTS[key] || [];
+    const treeRecords = records.filter(record => SCALE_LOW.has(record[0]));
     const selected = lowMemoryDevice
-      ? [records.find(record => SCALE_LOW.has(record[0])), records.filter(record => SCALE_LOW.has(record[0]))[1], records.find(record => record[0] === 'bush' || record[0] === 'shrub')].filter(Boolean)
+      ? [treeRecords[0], treeRecords[1], records.find(record => record[0] === 'bush' || record[0] === 'shrub'), records.find(record => record[0] === 'grass')].filter(Boolean)
       : records;
     const required = [...new Set(selected.map(record => record[0]))];
-    const loaded = new Map();
-    for (const id of required) {
-      await loadAsset(id);
-      loaded.set(id, assets.get(id));
-      await nextFrame();
-      if (destroyed || token !== requestToken) return false;
-    }
+    const requiredSet = new Set(required);
     for (const [oldKey, oldRoot] of roots) {
       if (oldKey === key) continue;
       oldRoot.destroy();
@@ -136,6 +150,14 @@ export function createStage08NFoliage({ app, districtRoots = {}, districtSpecs =
     }
     state.treeCount = state.bushCount = state.grassCount = state.meshInstances = 0;
     state.loadedDistrict = null;
+    releaseUnusedAssets(requiredSet);
+    const loaded = new Map();
+    for (const id of required) {
+      await loadAsset(id);
+      loaded.set(id, assets.get(id));
+      await nextFrame();
+      if (destroyed || token !== requestToken) return false;
+    }
     const root = districtRoot(key);
     for (let index = 0; index < selected.length; index++) {
       const [type, x, y, z, scale, yaw] = selected[index];
@@ -170,7 +192,7 @@ export function createStage08NFoliage({ app, districtRoots = {}, districtSpecs =
     if (destroyed) return getState();
     const p = Array.isArray(playerPosition) ? playerPosition
       : playerPosition?.toArray?.() || [playerPosition?.x || 0, playerPosition?.y || 0, playerPosition?.z || 0];
-    const candidates = Object.entries(districtSpecs).map(([key, spec]) => ({
+    const candidates = Object.entries(allDistrictSpecs).map(([key, spec]) => ({
       key, distance: Math.hypot(Number(p[0] || 0) - spec.center[0], Number(p[2] || 0) - spec.center[1])
     })).sort((a, b) => a.distance - b.distance);
     const nearest = remoteDistrictKey && PLACEMENTS[remoteDistrictKey]

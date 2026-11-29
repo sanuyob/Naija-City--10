@@ -95,10 +95,9 @@ try {
   if (!cctvScan?.ok || !cctvScan.discoveries?.length || cctvAfterScan.state?.discoveryCount < 1 || cctvAfterScan.map?.count < scene.surveillance.targetCount + 1) {
     throw new Error('CCTV scan did not discover a new location on the city map: ' + JSON.stringify({ cctvScan, cctvAfterScan }));
   }
-  await page.evaluate(() => {
-    window.__NAIJA_SURVEILLANCE__?.setPanInput?.(1, 1);
-  });
+  await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.setPanInput?.(1, 1));
   await page.waitForTimeout(450);
+  const panTilt = await page.evaluate(() => window.__NAIJA_GAME__?.getSurveillanceState?.()?.activeFeed);
   await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.setPanInput?.(0, 0));
   const ptz = await page.evaluate(() => {
     const before = window.__NAIJA_GAME__?.getSurveillanceState?.()?.activeFeed;
@@ -106,9 +105,9 @@ try {
     const next = window.__NAIJA_SURVEILLANCE__?.cycleCamera?.(1);
     return { before, zoom, next, after: window.__NAIJA_GAME__?.getSurveillanceState?.()?.activeFeed };
   });
-  if ((ptz.before?.panDegrees || 0) <= 0 || (ptz.before?.tiltDegrees || 0) <= 0 || ptz.zoom?.zoomLevel !== 1 ||
+  if ((panTilt?.panDegrees || 0) <= 0 || (panTilt?.tiltDegrees || 0) <= 0 || ptz.zoom?.zoomLevel !== 1 ||
       ptz.after?.cameraId !== 'cctv-yaba-2') {
-    throw new Error('CCTV pan/tilt/zoom or network camera switching failed: ' + JSON.stringify(ptz));
+    throw new Error('CCTV pan/tilt/zoom or network camera switching failed: ' + JSON.stringify({ panTilt, ptz }));
   }
   await page.locator('[data-cctv-action="close"]').click();
   await page.waitForTimeout(150);
@@ -252,7 +251,10 @@ try {
     window.__NAIJA_FIELD_EQUIPMENT__?.setDroneVertical?.(1);
     window.__NAIJA_FIELD_EQUIPMENT__?.setDronePan?.(0);
   });
-  await page.waitForTimeout(700);
+  await page.waitForFunction(initial => {
+    const drone = window.__NAIJA_GAME__?.getScoutDroneState?.();
+    return drone?.active && drone.position?.[2] > initial.position[2] + 0.05 && drone.altitudeMetres > initial.altitudeMetres + 0.05;
+  }, deployed.state, { timeout: 15000 });
   const flight = await page.evaluate(() => ({
     drone: window.__NAIJA_GAME__?.getScoutDroneState?.(),
     player: window.__NAIJA_GAME__?.getPlayerState?.()?.position || [],

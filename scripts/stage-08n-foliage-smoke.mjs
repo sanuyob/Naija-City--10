@@ -19,18 +19,22 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin + '?smoke=stage-08n-foliage', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__NAIJA_GAME__?.ready && typeof window.__NAIJA_GAME__?.debugUpdateFoliageForSmoke === 'function', null, { timeout: 120000 });
-  const first = await page.evaluate(() => window.__NAIJA_GAME__.debugUpdateFoliageForSmoke([-250, 0, 650], 'ekiti'));
+  const first = await page.evaluate(() => window.__NAIJA_GAME__.debugUpdateFoliageForSmoke([0, 0, 0], 'yaba'));
+  await page.waitForFunction(() => window.__NAIJA_GAME__?.getFoliageState?.().loadedDistrict === 'yaba', null, { timeout: 60000 });
+  const yaba = await page.evaluate(() => window.__NAIJA_GAME__.getFoliageState());
+  if (yaba.treeCount < 1 || yaba.meshInstances < 1 || !yaba.loadedAssets.includes('palm') || yaba.grassCount < 1 || yaba.loadedAssets.length > 4) throw new Error('Yaba imported pocket-park foliage did not stream: ' + JSON.stringify(yaba));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugUpdateFoliageForSmoke([-250, 0, 650], 'ekiti'));
   await page.waitForFunction(() => window.__NAIJA_GAME__?.getFoliageState?.().loadedDistrict === 'ekiti', null, { timeout: 60000 });
   const ekiti = await page.evaluate(() => window.__NAIJA_GAME__.getFoliageState());
   if (ekiti.treeCount < 1 || ekiti.meshInstances < 1 || !ekiti.loadedAssets.includes('palm')) throw new Error('Ekiti imported foliage did not stream: ' + JSON.stringify(ekiti));
   await page.evaluate(() => window.__NAIJA_GAME__.debugUpdateFoliageForSmoke([250, 0, 270], 'lekki'));
   await page.waitForFunction(() => window.__NAIJA_GAME__?.getFoliageState?.().loadedDistrict === 'lekki', null, { timeout: 60000 });
   const lekki = await page.evaluate(() => window.__NAIJA_GAME__.getFoliageState());
-  if (lekki.loadedDistrict !== 'lekki' || lekki.instances.length !== 1 || lekki.instances[0] !== 'lekki' || lekki.treeCount < 1 || lekki.bushCount < 1) {
+  if (lekki.loadedDistrict !== 'lekki' || lekki.instances.length !== 1 || lekki.instances[0] !== 'lekki' || lekki.treeCount < 1 || lekki.bushCount < 1 || lekki.loadedAssets.length > 4) {
     throw new Error('Foliage did not switch to a single resident Lekki set: ' + JSON.stringify(lekki));
   }
   if (errors.length) throw new Error('Browser errors: ' + errors.join('; '));
-  console.log(JSON.stringify({ result: 'PASS', firstDistrict: { loaded: ekiti.loadedDistrict, trees: ekiti.treeCount, bushes: ekiti.bushCount, grass: ekiti.grassCount, meshInstances: ekiti.meshInstances }, switchedDistrict: { loaded: lekki.loadedDistrict, residentRoots: lekki.instances, trees: lekki.treeCount, bushes: lekki.bushCount, meshInstances: lekki.meshInstances }, browserErrors: errors }, null, 2));
+  console.log(JSON.stringify({ result: 'PASS', firstDistrict: { loaded: yaba.loadedDistrict, trees: yaba.treeCount, bushes: yaba.bushCount, grass: yaba.grassCount, meshInstances: yaba.meshInstances }, intermediateDistrict: { loaded: ekiti.loadedDistrict, trees: ekiti.treeCount, bushes: ekiti.bushCount, grass: ekiti.grassCount, meshInstances: ekiti.meshInstances }, switchedDistrict: { loaded: lekki.loadedDistrict, residentRoots: lekki.instances, trees: lekki.treeCount, bushes: lekki.bushCount, meshInstances: lekki.meshInstances }, browserErrors: errors }, null, 2));
 } finally {
   await browser?.close();
   server.kill('SIGTERM');
