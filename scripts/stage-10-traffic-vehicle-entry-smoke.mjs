@@ -19,23 +19,29 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin + '?smoke=traffic-car-entry', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__NAIJA_GAME__?.ready && window.__NAIJA_GAME__?.getVehicleState?.()?.modelReady, null, { timeout: 120000 });
-  const results = await page.evaluate(() => {
+  const results = await page.evaluate(async () => {
     const game = window.__NAIJA_GAME__;
-    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-suv']);
+    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup']);
     const initial = game.getDistrictVehicleTrafficState();
     const targets = Object.entries(initial.byDistrict).flatMap(([district, fleet]) => fleet.vehicles
       .filter(vehicle => carTypes.has(vehicle.type)).map(vehicle => ({ district, ...vehicle })));
     const checked = [];
     for (const target of targets) {
+      game.debugSetPlayerForSmoke([target.position[0] + 3.0, 0.12, target.position[2]], 90);
       game.debugUpdateDistrictTrafficForSmoke(target.position);
-      const approach = [target.position[0] + 3.0, 0.12, target.position[2]];
+      const assetState = await game.debugEnsureDistrictTrafficAssetsForSmoke(target.district);
+      if (assetState.state !== 'ready') throw new Error(`Traffic GLB assets did not become ready in ${target.district}: ${JSON.stringify(assetState)}`);
+      const currentTarget = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
+      if (!currentTarget?.modelReady) throw new Error(`GLB model did not attach to ${target.id}: ${JSON.stringify(currentTarget)}`);
+      const approach = [currentTarget.position[0] + 3.0, 0.12, currentTarget.position[2]];
       game.debugSetPlayerForSmoke(approach, 90);
       const candidate = game.debugFindNearbyTrafficCarForSmoke(approach);
       if (!candidate || candidate.id !== target.id) throw new Error(`Selection failed for ${target.id}: ${JSON.stringify(candidate)}`);
+      if (!candidate.assetId || candidate.wheelCount !== 4) throw new Error(`Traffic car is not using its real GLB and four wheel pivots: ${JSON.stringify(candidate)}`);
       if (!game.debugEnterNearestTrafficCarForSmoke()) throw new Error(`Entry did not start for ${target.id}`);
       const transition = game.debugAdvanceVehicleForSmoke(100, null, 0.05);
       const driving = transition.vehicle;
-      if (!driving?.occupied || driving.trafficVehicleId !== target.id || driving.vehicleType !== target.type) {
+      if (!driving?.occupied || driving.trafficVehicleId !== target.id || driving.vehicleType !== target.type || !driving.trafficAssetId || driving.trafficVisualWheelCount !== 4) {
         throw new Error(`Control transfer failed for ${target.id}: ${JSON.stringify(driving)}`);
       }
       const during = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
@@ -43,6 +49,7 @@ try {
       game.debugSetVehicleInputForSmoke(0, true, false);
       const drive = game.debugAdvanceVehicleForSmoke(30, null, 0.05);
       game.debugClearVehicleInputForSmoke();
+      if (!(drive.vehicle.trafficVisualWheelSpinRadians > 0)) throw new Error(`Visual wheel pivots did not animate on ${target.id}`);
       if (Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]) < 0.1) {
         throw new Error(`Player input did not move ${target.id}`);
       }
@@ -52,9 +59,9 @@ try {
       if (after.occupied || after.trafficVehicleId || !resumed || resumed.playerControlled) {
         throw new Error(`Player/AI ownership was not restored for ${target.id}: ${JSON.stringify({after,resumed})}`);
       }
-      checked.push({ id: target.id, type: target.type, district: target.district, movedMetres: Number(Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]).toFixed(2)), speedKmh: drive.vehicle.speedKmh });
+      checked.push({ id: target.id, type: target.type, district: target.district, assetId: candidate.assetId, wheelPivots: candidate.wheelCount, movedMetres: Number(Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]).toFixed(2)), speedKmh: drive.vehicle.speedKmh });
     }
-    return { result: 'PASS', enterableTrafficCarsChecked: checked.length, districts: [...new Set(checked.map(item => item.district))], vehicleTypes: [...new Set(checked.map(item => item.type))], checked };
+    return { result: 'PASS', enterableTrafficCarsChecked: checked.length, districts: [...new Set(checked.map(item => item.district))], vehicleTypes: [...new Set(checked.map(item => item.type))], assetModels: [...new Set(checked.map(item => item.assetId))], checked };
   });
   if (errors.length) throw new Error('Browser errors: ' + errors.join('; '));
   console.log(JSON.stringify({ ...results, browserErrors: errors }, null, 2));

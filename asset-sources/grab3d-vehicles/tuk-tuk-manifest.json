@@ -1,0 +1,47 @@
+{
+ "slug": "tuk-tuk",
+ "triangles": 11899,
+ "texture_px": 2048,
+ "triangles_light": null,
+ "texture_px_light": null,
+ "files": {
+  "glb": {
+   "name": "tuk-tuk.glb",
+   "bytes": 932836
+  },
+  "blend": {
+   "name": "tuk-tuk.blend",
+   "bytes": 824362
+  },
+  "fbx": {
+   "name": "tuk-tuk.fbx",
+   "bytes": 1652204
+  },
+  "obj": {
+   "name": "tuk-tuk-obj.zip",
+   "bytes": 888043
+  },
+  "usdz": {
+   "name": "tuk-tuk.usdz",
+   "bytes": 1483789
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "1.460 x 2.761 x 1.940",
+  "triangles": 11899,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-10-19",
+  "real_size": "three-wheeled auto rickshaw (tuk-tuk), approx. 2.8 x 1.5 x 1.95 m (L x W x H), wheel diameter 0.54 m",
+  "notes": "front faces -Y; the handlebar 'tuk-tuk_handlebar' (with fork and front mudguard) is a separate object with its origin in the steering head (turn around local Z); 3 wheels are separate objects with origin on the hub (rotate around local X to roll; the front wheel also steers); open sides, driver seat and rear bench; no brand, no text",
+  "set": "Cozy Cars Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

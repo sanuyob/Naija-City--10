@@ -1,0 +1,47 @@
+{
+ "slug": "city-bus",
+ "triangles": 29866,
+ "texture_px": 2048,
+ "triangles_light": null,
+ "texture_px_light": null,
+ "files": {
+  "glb": {
+   "name": "city-bus.glb",
+   "bytes": 1301920
+  },
+  "blend": {
+   "name": "city-bus.blend",
+   "bytes": 1180066
+  },
+  "fbx": {
+   "name": "city-bus.fbx",
+   "bytes": 2437916
+  },
+  "obj": {
+   "name": "city-bus-obj.zip",
+   "bytes": 942550
+  },
+  "usdz": {
+   "name": "city-bus.usdz",
+   "bytes": 2174521
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "2.840 x 12.448 x 3.215",
+  "triangles": 29866,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "city bus (low-floor, single deck), approx. 12.4 x 2.5 x 3.2 m (L x W x H), wheel diameter 0.96 m",
+  "notes": "front faces -Y; three double doors on the right side are modelled closed (fixed); the destination display is a neutral glowing panel without text; 4 wheel objects (rear with dual tires) are separate objects with origin on the axle (rotate around local X to roll), the front wheels also steer around local Z; opaque tinted windows, no interior; no brand, no text",
+  "set": "Cozy Vehicles Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

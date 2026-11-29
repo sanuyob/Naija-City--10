@@ -809,7 +809,8 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     };
     gameApi.debugEnterVehicleForSmoke=()=>vehicleSystem?.debugEnter?.()||false;
     gameApi.debugUpdateDistrictTrafficForSmoke=(position)=>districtVehicleTraffic.update(1/60,position||playerController.getState().position,null);
-    gameApi.debugFindNearbyTrafficCarForSmoke=(position)=>{const found=districtVehicleTraffic.getNearestEnterableVehicle(position,12);return found?{id:found.id,type:found.type,district:found.district,position:found.position,yaw:found.yaw,distance:found.distance}:null;};
+    gameApi.debugEnsureDistrictTrafficAssetsForSmoke=(district)=>districtVehicleTraffic.ensureDistrictAssets(district);
+    gameApi.debugFindNearbyTrafficCarForSmoke=(position)=>{const found=districtVehicleTraffic.getNearestEnterableVehicle(position,12);return found?{id:found.id,type:found.type,district:found.district,assetId:found.assetId,wheelCount:found.wheelCount,position:found.position,yaw:found.yaw,distance:found.distance}:null;};
     gameApi.debugEnterNearestTrafficCarForSmoke=()=>vehicleSystem?.toggle?.(playerController.getState())||false;
     gameApi.debugExitVehicleForSmoke=()=>vehicleSystem?.debugExit?.()||false;
     gameApi.debugSetVehicleInputForSmoke=(steering=0,accelerate=false,brake=false)=>vehicleSystem?.debugSetInput?.(steering,accelerate,brake)||null;

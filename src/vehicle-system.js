@@ -81,6 +81,9 @@ export async function createVehicleSystem({
   let districtTraffic = null;
   let activeTrafficRecord = null;
   let trafficVisualClone = null;
+  let trafficVisualWheelNodes = [];
+  let trafficVisualWheelBaseEuler = [];
+  let trafficVisualWheelSpinRadians = 0;
   let activeVehicleType = 'saloon';
   let activeVehicleName = 'Naija City Sedan';
   let driverDoor = null;
@@ -244,11 +247,16 @@ export async function createVehicleSystem({
       trafficVisualClone.setLocalPosition(0, 0, 0);
       trafficVisualClone.setLocalEulerAngles(0, 0, 0);
       trafficVisualClone.setLocalScale(1, 1, 1);
-      const prefix = record.entity.name + '-';
-      const names = ['front-left', 'front-right', 'rear-left', 'rear-right'];
-      const clonedWheels = names.map(name => trafficVisualClone.findByName(prefix + name));
-      if (clonedWheels.some(wheel => !wheel)) throw new Error(`Traffic ${record.type} is missing its four drivable wheel nodes.`);
-      wheelRoots = clonedWheels;
+      const wheelNames = record.wheelNodeNames || [];
+      const clonedWheels = wheelNames.map(name => trafficVisualClone.findByName(name));
+      if (clonedWheels.length !== 4 || clonedWheels.some(wheel => !wheel)) throw new Error(`Traffic ${record.type} GLB is missing four named wheel pivots.`);
+      // The district models are authored nose-forward on local +Z; Bullet's
+      // drivable chassis uses local -Z, so mirror only the visual clone.
+      trafficVisualClone.setLocalEulerAngles(0, 180, 0);
+      trafficVisualWheelNodes = clonedWheels;
+      trafficVisualWheelBaseEuler = clonedWheels.map(wheel => wheel.getLocalEulerAngles().clone());
+      trafficVisualWheelSpinRadians = 0;
+      wheelRoots = sedanWheelRoots.slice();
       carVisual.enabled = false;
       record.entity.enabled = false;
       activeTrafficRecord = record;
@@ -261,6 +269,9 @@ export async function createVehicleSystem({
     } catch (error) {
       trafficVisualClone?.destroy?.();
       trafficVisualClone = null;
+      trafficVisualWheelNodes = [];
+      trafficVisualWheelBaseEuler = [];
+      trafficVisualWheelSpinRadians = 0;
       carVisual.enabled = true;
       record.entity.enabled = true;
       districtTraffic.setPlayerControlled(record, false, position, yaw);
@@ -278,6 +289,9 @@ export async function createVehicleSystem({
     const record = activeTrafficRecord;
     trafficVisualClone?.destroy?.();
     trafficVisualClone = null;
+    trafficVisualWheelNodes = [];
+    trafficVisualWheelBaseEuler = [];
+    trafficVisualWheelSpinRadians = 0;
     carVisual.enabled = true;
     wheelRoots = sedanWheelRoots.slice();
     activeTrafficRecord = null;
@@ -548,6 +562,14 @@ export async function createVehicleSystem({
       consumeBreakableImpactEvents();
       const speed = vehiclePhysics.getSpeedKmh();
       const absSpeed = Math.abs(speed);
+      if (activeTrafficRecord && trafficVisualWheelNodes.length === 4) {
+        trafficVisualWheelSpinRadians += (speed / 3.6) * step / 0.34;
+        const spin = trafficVisualWheelSpinRadians * 180 / Math.PI;
+        trafficVisualWheelNodes.forEach((wheel, index) => {
+          const base = trafficVisualWheelBaseEuler[index];
+          wheel.setLocalEulerAngles(base.x + spin, base.y, base.z);
+        });
+      }
       engineLoad = throttle > 0 ? .62 + .38 * Math.min(1, absSpeed / 55) : .10;
       // Stylized thermal/fuel telemetry for gameplay, not a calibrated engine model.
       const cooling = .018 + Math.min(.075, absSpeed * .00115);
@@ -630,6 +652,10 @@ export async function createVehicleSystem({
       vehicleName: activeVehicleName,
       trafficVehicleId: activeTrafficRecord?.id || null,
       trafficVehicleDistrict: activeTrafficRecord?.district || null,
+      trafficAssetId: activeTrafficRecord?.assetId || null,
+      trafficModelReady: activeTrafficRecord?.modelReady ?? null,
+      trafficVisualWheelCount: trafficVisualWheelNodes.length,
+      trafficVisualWheelSpinRadians: Number(trafficVisualWheelSpinRadians.toFixed(3)),
       entryPhase:entryTransition?.phase||null,
       entryAnimation:entryTransition?.activeAnimation||null,
       entryElapsed:Number((entryTransition?.elapsed||0).toFixed(2)),

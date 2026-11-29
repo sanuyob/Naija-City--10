@@ -1,0 +1,55 @@
+{
+ "slug": "minibus",
+ "triangles": 25969,
+ "texture_px": 2048,
+ "triangles_light": 16387,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "minibus.glb",
+   "bytes": 1499096
+  },
+  "blend": {
+   "name": "minibus.blend",
+   "bytes": 1368454
+  },
+  "fbx": {
+   "name": "minibus.fbx",
+   "bytes": 2817836
+  },
+  "obj": {
+   "name": "minibus-obj.zip",
+   "bytes": 1422955
+  },
+  "usdz": {
+   "name": "minibus.usdz",
+   "bytes": 2403366
+  },
+  "glb_light": {
+   "name": "minibus-light.glb",
+   "bytes": 812024
+  },
+  "fbx_light": {
+   "name": "minibus-light.fbx",
+   "bytes": 1634652
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "2.530 x 6.184 x 3.086",
+  "triangles": 25969,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-10-19",
+  "real_size": "minibus (travel shuttle), approx. 6.0 x 2.4 x 2.9 m (L x W x H incl. roof rack and mirror arms), wheel diameter 0.80 m",
+  "notes": "front faces -Y; 4 wheels are separate objects with origin on the hub (rotate around local X to roll); hollow body with transparent windows, driver seat, steering wheel and five double seat rows; roof rack with suitcases and a duffel bag, rear ladder; no brand, no text",
+  "set": "Cozy Cars Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "slug": "1990s-taxi",
+ "triangles": 19010,
+ "texture_px": 2048,
+ "triangles_light": null,
+ "texture_px_light": null,
+ "files": {
+  "glb": {
+   "name": "1990s-taxi.glb",
+   "bytes": 1242388
+  },
+  "blend": {
+   "name": "1990s-taxi.blend",
+   "bytes": 1136503
+  },
+  "fbx": {
+   "name": "1990s-taxi.fbx",
+   "bytes": 2258604
+  },
+  "obj": {
+   "name": "1990s-taxi-obj.zip",
+   "bytes": 1188612
+  },
+  "usdz": {
+   "name": "1990s-taxi.usdz",
+   "bytes": 1974699
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "1.936 x 4.834 x 1.745",
+  "triangles": 19010,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-10-19",
+  "real_size": "1990s taxi cab (full-size sedan), approx. 4.8 x 1.9 x 1.6 m (L x W x H incl. roof sign), wheel diameter 0.66 m",
+  "notes": "generic 1990s taxi identified by its mustard-yellow paint and a glowing roof sign without lettering (emissive); grey side cladding, body-colour bumpers, clear-glass headlights; no lettering, no checker pattern, no brand; front faces -Y; 4 wheels are separate objects with origin on the hub (rotate around local X to roll); hollow cabin with transparent windows, seats, rear bench and steering wheel; blank number plates",
+  "set": "Cozy Retro Cars Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}
