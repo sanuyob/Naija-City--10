@@ -33,7 +33,8 @@ try {
       if (assetState.state !== 'ready') throw new Error(`Traffic GLB assets did not become ready in ${target.district}: ${JSON.stringify(assetState)}`);
       const currentTarget = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
       if (!currentTarget?.modelReady) throw new Error(`GLB model did not attach to ${target.id}: ${JSON.stringify(currentTarget)}`);
-      const approach = [currentTarget.position[0] + 3.0, 0.12, currentTarget.position[2]];
+      // Place the test player at the selected vehicle's current live position. A fixed side offset can land closer to another moving car in dense traffic.
+      const approach = [currentTarget.position[0], 0.12, currentTarget.position[2]];
       game.debugSetPlayerForSmoke(approach, 90);
       const candidate = game.debugFindNearbyTrafficCarForSmoke(approach);
       if (!candidate || candidate.id !== target.id) throw new Error(`Selection failed for ${target.id}: ${JSON.stringify(candidate)}`);
