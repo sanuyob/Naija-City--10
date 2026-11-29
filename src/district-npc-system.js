@@ -33,6 +33,36 @@ const JOB_PROFILES = Object.freeze({
   farmer: { label: 'working the field', pause: 2.8, speed: 0.72, interaction: 'Checking the crops and the field rows.', mode: 'work' }
 });
 
+const DIALOGUE_OPTIONS = Object.freeze([
+  { id: 'area', label: 'Ask about this area' },
+  { id: 'work', label: 'Ask about their work' },
+  { id: 'directions', label: 'Ask for directions' },
+  { id: 'goodbye', label: 'End conversation' }
+]);
+
+const DISTRICT_DIALOGUE = Object.freeze({
+  alimosho: {
+    area: 'This part of Alimosho stays busy around the market and bus interchange. When the rain comes, watch the open drains.',
+    directions: 'Follow the market road towards the bus terminal. The main junction is the easiest landmark to spot.'
+  },
+  lekki: {
+    area: 'The estates keep growing around here. The wetland edge is important, so people should keep the drainage clear.',
+    directions: 'Head towards the estate gate for the main road. The wetland path runs along the quieter side.'
+  },
+  victoriaIsland: {
+    area: 'Victoria Island gets busy around the offices and hotels. The side streets are usually calmer than the main boulevard.',
+    directions: 'Use the boulevard as your main reference. The office blocks and hotel frontage are easy landmarks.'
+  },
+  ekoAtlantic: {
+    area: 'This waterfront district is still developing. The canal, bridges and sea defence are the main landmarks.',
+    directions: 'Follow the promenade towards the canal bridges. Keep to the marked public routes near the water.'
+  },
+  ekiti: {
+    area: 'These upland roads rise and dip around the compounds. The rocky ridges are good landmarks when you are finding your way.',
+    directions: 'Follow the laterite road towards the courtyard compounds. You can use the granite outcrops to orient yourself.'
+  }
+});
+
 const OUTFIT_LABELS = Object.freeze({
   'adire-apron': 'Adire-inspired market apron', 'ankara-market': 'Ankara-inspired marketwear',
   'ankara-casual': 'Ankara-inspired casualwear', 'yoruba-casual': 'Yoruba-inspired everyday clothing',
@@ -104,7 +134,7 @@ function loadContainer(app, url, name) {
  */
 export function createDistrictNpcSystem({
   app, districtRoots = {}, physics, lowMemoryDevice = false,
-  getPlayerState = () => null, onStatus = () => {}, loadCharacter = null
+  getPlayerState = () => null, onStatus = () => {}, onDialogue = () => {}, loadCharacter = null
 } = {}) {
   if (!app) throw new Error('District NPC system requires a PlayCanvas app.');
   if (!physics?.step) throw new Error('District NPC system requires the shared actor capsule solver.');
@@ -114,7 +144,8 @@ export function createDistrictNpcSystem({
     root: null, asset: null, clips: {}, active: false, loaded: false, loading: null,
     motion: { position: def.spawn.slice(), velocity: [0, 0, 0], radius: 0.32, height: 1.78, grounded: true, shape: 'capsule' },
     waypoint: 1, wait: 0, interactTimer: 0, stunTimer: 0, cooldown: 0,
-    state: 'idle', facingYaw: 0, workCycles: 0, deliveries: 0, lastTask: 'idle', lodAccumulator: 0, detail: 'distant'
+    state: 'idle', facingYaw: 0, workCycles: 0, deliveries: 0, lastTask: 'idle', lodAccumulator: 0, detail: 'distant',
+    conversationCount: 0, greetCooldown: 0, reactionCooldown: 0, wasNearPlayer: false
   }));
   const groups = new Map();
   for (const actor of actors) {
@@ -126,7 +157,7 @@ export function createDistrictNpcSystem({
     districtCount: 5, definitions: NPC_DEFINITIONS.length, activeDistrict: null,
     loadedCharacters: 0, unloadedCharacters: 0, residentCharacters: 0, assetLoads: 0, failedLoads: 0, updates: 0, moved: 0,
     workActions: 0, interactions: 0, deliveries: 0, patrols: 0,
-    capsuleActors: 0, nearActors: 0, distantActors: 0, nearPhysicsSteps: 0, distantSteps: 0, sparringHits: 0, sparringCooldown: 0
+    capsuleActors: 0, nearActors: 0, distantActors: 0, nearPhysicsSteps: 0, distantSteps: 0, sparringHits: 0, sparringCooldown: 0, reactions: 0
   };
   let worldSeconds = 0;
   let currentDistrictLoad = Promise.resolve();
@@ -322,6 +353,31 @@ export function createDistrictNpcSystem({
     actor.wait = Math.max(0, actor.wait - dt);
     actor.interactTimer = Math.max(0, actor.interactTimer - dt);
     actor.stunTimer = Math.max(0, actor.stunTimer - dt);
+    actor.greetCooldown = Math.max(0, actor.greetCooldown - dt);
+    actor.reactionCooldown = Math.max(0, actor.reactionCooldown - dt);
+    if (Array.isArray(playerPosition)) {
+      const playerDistance = distance2D(playerPosition, motion.position);
+      if (playerDistance <= 4.5) {
+        const dxToPlayer = playerPosition[0] - x, dzToPlayer = playerPosition[2] - z;
+        actor.facingYaw = Math.atan2(dxToPlayer, -dzToPlayer) * 180 / Math.PI;
+        actor.root.setEulerAngles(0, actor.facingYaw, 0);
+        if (playerState?.running && actor.reactionCooldown <= 0) {
+          actor.reactionCooldown = 4;
+          actor.interactTimer = Math.max(actor.interactTimer, 0.8);
+          actor.state = 'interacting';
+          stats.reactions++;
+          setAnimation(actor, 'interact');
+          onStatus(actor.role + ': Easy there! Watch where you are going.');
+        } else if (!actor.wasNearPlayer && actor.greetCooldown <= 0) {
+          actor.greetCooldown = 6;
+          actor.interactTimer = Math.max(actor.interactTimer, 0.45);
+          actor.state = 'interacting';
+          stats.reactions++;
+          setAnimation(actor, 'interact');
+        }
+        actor.wasNearPlayer = true;
+      } else if (playerDistance > 7) actor.wasNearPlayer = false;
+    }
 
     const minuteOfDay = (8 * 60 + worldSeconds * 1.0) % 1440;
     const hour = Math.floor(minuteOfDay / 60);
@@ -397,6 +453,24 @@ export function createDistrictNpcSystem({
     return getState();
   }
 
+  function chooseDialogue(id, topic) {
+    const actor = actors.find(item => item.id === id);
+    if (!actor || !actor.active || !actor.loaded) return { ok: false, message: 'That resident is not available.' };
+    const profile = JOB_PROFILES[actor.job] || JOB_PROFILES.cleaner;
+    const district = DISTRICT_DIALOGUE[actor.district] || DISTRICT_DIALOGUE.alimosho;
+    actor.conversationCount++;
+    let message;
+    if (topic === 'area') message = district.area;
+    else if (topic === 'work') message = 'I am ' + profile.label + ' around here. ' + profile.interaction;
+    else if (topic === 'directions') message = district.directions;
+    else if (topic === 'goodbye') return { ok: true, id, message: 'Take care. Stay safe out there.', close: true };
+    else return { ok: false, id, message: 'I did not catch that. What would you like to know?' };
+    actor.interactTimer = Math.max(actor.interactTimer, 1.1);
+    actor.state = 'interacting';
+    setAnimation(actor, 'interact');
+    return { ok: true, id, message, close: false };
+  }
+
   function interact(id) {
     const actor = actors.find(item => item.id === id);
     if (!actor || !actor.active || !actor.loaded) return { ok: false, reason: 'npc-unavailable' };
@@ -405,8 +479,38 @@ export function createDistrictNpcSystem({
     stats.interactions++;
     setAnimation(actor, 'interact');
     const message = (JOB_PROFILES[actor.job] || JOB_PROFILES.cleaner).interaction;
+    const dialogue = { id, speaker: actor.role, line: message, options: DIALOGUE_OPTIONS.map(option => ({ ...option })) };
+    onDialogue(dialogue, topic => chooseDialogue(id, topic));
+    return { ok: true, id, message, dialogue };
+  }
+
+  function reactToPlayerAction(action, playerPosition = getPlayerState()?.position) {
+    if (!Array.isArray(playerPosition)) return { ok: false, reason: 'player-unavailable' };
+    const nearby = actors.filter(actor => actor.active && actor.loaded)
+      .map(actor => ({ actor, distance: distance2D(playerPosition, actor.motion.position) }))
+      .sort((a, b) => a.distance - b.distance)[0];
+    if (!nearby || nearby.distance > 6) return { ok: false, reason: 'no-nearby-npc' };
+    const actor = nearby.actor;
+    const dx = playerPosition[0] - actor.motion.position[0];
+    const dz = playerPosition[2] - actor.motion.position[2];
+    actor.facingYaw = Math.atan2(dx, -dz) * 180 / Math.PI;
+    actor.root?.setEulerAngles(0, actor.facingYaw, 0);
+    actor.interactTimer = Math.max(actor.interactTimer, 0.9);
+    actor.state = 'interacting';
+    actor.reactionCooldown = 3.5;
+    stats.reactions++;
+    setAnimation(actor, 'interact');
+    const lines = {
+      approach: 'Hello. How can I help you?',
+      sprint: 'Easy there! Watch where you are going.',
+      'sprint-past': 'Hey! Slow down around people.',
+      horn: 'No need to rush. We are all trying to get somewhere.',
+      vehicle: 'Careful with the vehicle. People are walking here.',
+      friendly: 'Good to see you. How is your day going?'
+    };
+    const message = actor.role + ': ' + (lines[action] || lines.approach);
     onStatus(message);
-    return { ok: true, id, message };
+    return { ok: true, id: actor.id, role: actor.role, action, message, reaction: 'turn-and-speak', distance: Number(nearby.distance.toFixed(2)) };
   }
 
   function registerInteractions(interactionSystem) {
@@ -440,6 +544,7 @@ export function createDistrictNpcSystem({
     actor.cooldown = 1.4;
     stats.sparringCooldown = 0.75;
     stats.sparringHits++;
+    stats.reactions++;
     setAnimation(actor, 'hit');
     onStatus('Friendly sparring · ' + actor.role + ' recovers');
     return { ok: true, id: actor.id, distance: Number(nearby.distance.toFixed(2)), effect: 'brief-stun-and-knockback', lethal: false };
@@ -503,5 +608,5 @@ export function createDistrictNpcSystem({
   }
   async function whenReady() { await currentDistrictLoad; return getState(); }
 
-  return { setActiveDistrict, update, interact, registerInteractions, sparNearest, getNearbyActivity, getState, whenReady, destroy, definitions: NPC_DEFINITIONS, jobProfiles: JOB_PROFILES };
+  return { setActiveDistrict, update, interact, chooseDialogue, reactToPlayerAction, registerInteractions, sparNearest, getNearbyActivity, getState, whenReady, destroy, definitions: NPC_DEFINITIONS, jobProfiles: JOB_PROFILES };
 }

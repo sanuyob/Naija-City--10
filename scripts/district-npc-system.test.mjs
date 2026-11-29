@@ -20,6 +20,8 @@ for (const key of ['alimosho', 'lekki', 'victoriaIsland', 'ekoAtlantic', 'ekiti'
 }
 const physics = createActorPhysics({ colliders: [], groundY: 0 });
 let unloadCount = 0;
+let openedDialogue = null;
+let chooseDialogue = null;
 const loadCharacter = async def => {
   const root = new pc.Entity('test-' + def.id, app);
   const transitions = [];
@@ -27,7 +29,7 @@ const loadCharacter = async def => {
   root.anim = { assignAnimation() {}, baseLayer: { transition(name) { transitions.push(name); }, assignAnimation(name) { assignments.push(name); } } };
   return { root, asset: { unload() { unloadCount++; } }, clips: { idle: 'Idle', walk: 'Walk', work: 'Special', interact: 'Talk', hit: 'Hit' }, clipNames: ['Idle','Walk','Special','Talk','Hit'], transitions, assignments };
 };
-const system = createDistrictNpcSystem({ app, districtRoots, physics, loadCharacter });
+const system = createDistrictNpcSystem({ app, districtRoots, physics, loadCharacter, onDialogue: (dialogue, choose) => { openedDialogue = dialogue; chooseDialogue = choose; } });
 let state = system.getState();
 assert.equal(state.definitions, 64);
 assert.deepEqual(NPC_DISTRICT_COUNTS, { alimosho: 11, lekki: 14, victoriaIsland: 13, ekoAtlantic: 13, ekiti: 13 });
@@ -63,10 +65,22 @@ assert.ok(state.nearPhysicsSteps > 0, 'near NPCs use the detailed capsule collis
 const interaction = system.interact('ekiti-farm-hand');
 assert.equal(interaction.ok, true);
 assert.match(interaction.message, /field/i);
+assert.equal(openedDialogue.speaker, 'Smallholder farmer');
+assert.equal(openedDialogue.options.length, 4);
+assert.equal(openedDialogue.options[0].id, 'area');
+assert.match(chooseDialogue('area').message, /upland roads/i);
+assert.match(chooseDialogue('work').message, /working the field/i);
+const goodbye = chooseDialogue('goodbye');
+assert.equal(goodbye.close, true);
+const reaction = system.reactToPlayerAction('sprint-past', movedFarmer.position);
+assert.equal(reaction.ok, true);
+assert.equal(reaction.reaction, 'turn-and-speak');
+assert.match(reaction.message, /slow down/i);
 const spar = system.sparNearest(movedFarmer.position);
 assert.equal(spar.ok, true);
 assert.equal(spar.lethal, false);
 assert.equal(spar.effect, 'brief-stun-and-knockback');
+assert.ok(system.getState().reactions >= 2, 'approach, player-action and sparring reactions are tracked');
 assert.equal(system.getState().characters.find(actor => actor.job === 'farmer').state, 'hit');
 assert.equal(system.sparNearest(movedFarmer.position).reason, 'cooldown');
 
@@ -91,4 +105,4 @@ assert.equal(system.getState().residentCharacters, 13, 're-entering a district r
 assert.equal(system.getState().characters.find(actor => actor.id === 'ekiti-farm-hand').loaded, true);
 system.destroy();
 assert.equal(system.getState().residentCharacters, 0, 'destroy releases every resident character');
-console.log('District NPC tests passed: 64 unique CC0 models, five district quotas, 13-joint rig roster, streamed unload/reload, shift schedules, capsule movement, work routes, interactions, friendly sparring and 29 job profiles.');
+console.log('District NPC tests passed: 64 unique CC0 models, five district quotas, 13-joint rig roster, streamed unload/reload, shift schedules, capsule movement, work routes, branching dialogue, proximity/player-action reactions, friendly sparring and 29 job profiles.');

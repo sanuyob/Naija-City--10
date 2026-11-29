@@ -146,12 +146,18 @@ export function mountRPGInterface() {
       <button data-open="map">⌖<small>MAP</small></button>
       <button data-open="character">♙<small>PLAYER</small></button>
     </nav>
+    <section class="npc-dialogue" id="npc-dialogue" aria-label="NPC conversation" hidden>
+      <header><div><small>LOCAL RESIDENT · CONVERSATION</small><b id="npc-dialogue-speaker">CITY RESIDENT</b></div><button type="button" data-npc-dialogue-close aria-label="End conversation">×</button></header>
+      <p id="npc-dialogue-line"></p>
+      <div class="npc-dialogue-options" id="npc-dialogue-options"></div>
+    </section>
     <div class="hud-toast" id="hud-toast" role="status" aria-live="polite"></div>
     <section class="panel" id="rpg-panel" hidden><header><div><small id="panel-kicker"></small><h2 id="panel-title"></h2></div><button data-close aria-label="Close panel">×</button></header><div id="panel-content"></div><footer>NAIJA CITY <span>STAGE 07 · LANDSCAPE HUD</span></footer></section>
     <section class="pause" id="rpg-pause" hidden><div class="pause-card"><div class="brand"><span class="mark">N</span><div><b>NAIJA CITY</b><small>PAUSED</small></div></div><h2>Take a moment.</h2><p>Your city is waiting.</p><button class="resume" data-resume>RESUME GAME　→</button><div class="pause-links" aria-label="Game menus"><button data-open="inventory">INVENTORY</button><button data-open="quests">MISSIONS</button><button data-open="map">CITY MAP</button><button data-open="character">PLAYER</button><button data-open="crew">CREW</button></div><button data-open="settings">SETTINGS</button><small>NAIJA CITY · PAUSED</small></div></section>
   `;
 
   let paused = false;
+  let npcDialogueHandler = null;
   let characterRequired = false;
   let vehicleControlsMode = 'two-handed';
   let activeDistrict = 'YABA';
@@ -232,6 +238,17 @@ export function mountRPGInterface() {
     pause.hidden = true;
   };
   root.addEventListener('click', async event => {
+    if (event.target.closest('[data-npc-dialogue-close]')) {
+      closeNpcDialogue();
+      return;
+    }
+    const dialogueChoice = event.target.closest('[data-npc-dialogue-choice]');
+    if (dialogueChoice) {
+      const response = npcDialogueHandler?.(dialogueChoice.dataset.npcDialogueChoice);
+      if (response?.message) root.querySelector('#npc-dialogue-line').textContent = response.message;
+      if (response?.close) closeNpcDialogue();
+      return;
+    }
     if (event.target.closest('#equipment-radial-trigger')) {
       openEquipmentRadial();
       return;
@@ -703,6 +720,30 @@ export function mountRPGInterface() {
     clearTimeout(showToast.timer);
     showToast.timer = setTimeout(() => toast.classList.remove('visible'), 2200);
   }
+  function showNpcDialogue(dialogue, chooseHandler = null) {
+    const panel = root.querySelector('#npc-dialogue');
+    if (!panel || !dialogue) return false;
+    root.querySelector('#npc-dialogue-speaker').textContent = String(dialogue.speaker || 'CITY RESIDENT');
+    root.querySelector('#npc-dialogue-line').textContent = String(dialogue.line || dialogue.message || 'Hello.');
+    const options = root.querySelector('#npc-dialogue-options');
+    options.replaceChildren();
+    for (const option of dialogue.options || []) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.npcDialogueChoice = String(option.id);
+      button.textContent = String(option.label || option.id);
+      options.appendChild(button);
+    }
+    npcDialogueHandler = typeof chooseHandler === 'function' ? chooseHandler : null;
+    panel.hidden = false;
+    return true;
+  }
+  function closeNpcDialogue() {
+    const panel = root.querySelector('#npc-dialogue');
+    if (panel) panel.hidden = true;
+    npcDialogueHandler = null;
+    return true;
+  }
   function setVitals(state) {
     const health = Math.max(0, Math.min(100, Math.round(state.health ?? 100)));
     const stamina = Math.max(0, Math.min(100, Math.round(state.stamina ?? 100)));
@@ -775,7 +816,7 @@ export function mountRPGInterface() {
   }
 
   return window.__NAIJA_RPG_UI__ = {
-    stage: 7, ready: true, panels: Object.keys(views), setVitals, setCameraMode, setDistrictLabel, setWorldActivity, setInteractionPrompt, setVehicleMode, setEconomy, showToast,
+    stage: 7, ready: true, panels: Object.keys(views), setVitals, setCameraMode, setDistrictLabel, setWorldActivity, setInteractionPrompt, setVehicleMode, setEconomy, showToast, showNpcDialogue, closeNpcDialogue,
     open, close, requirePlayerCharacter, setPlayerCharacterReady, updateLoading, finishLoading,
     setVehicleControlsMode, getVehicleControlsMode:()=>vehicleControlsMode,
     setWorldMapData:worldMapUI.setData, setWorldMapPlayerPosition:worldMapUI.setPlayerPosition, getWorldMapState:worldMapUI.getState,
