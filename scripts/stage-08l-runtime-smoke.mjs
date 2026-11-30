@@ -6,7 +6,8 @@ import { chromium } from 'playwright';
 const port = 4187;
 const origin = 'http://127.0.0.1:' + port;
 const reviewDir = new URL('../artifacts/stage-08l-review/', import.meta.url);
-await mkdir(reviewDir, { recursive: true });
+const captureVisuals = process.env.CI !== 'true';
+if (captureVisuals) await mkdir(reviewDir, { recursive: true });
 
 const districts = [
   { key: 'alimosho', x: -250, z: 390, camera: [-214, 10, 434], target: [-250, 2, 390] },
@@ -91,7 +92,9 @@ try {
       throw new Error('District walkability/stream activation failed: ' + JSON.stringify(result));
     }
     probes.push(result);
-    await page.screenshot({ path: new URL(district.key + '.png', reviewDir).pathname });
+    // District ground, activation and visible-child checks are the CI gate. Full
+    // software-renderer screenshots are review artefacts only, not gameplay gates.
+    if (captureVisuals) await page.screenshot({ path: new URL(district.key + '.png', reviewDir).pathname });
     await page.evaluate(() => { window.__NAIJA_RPG_PAUSED__ = false; });
   }
 
@@ -104,11 +107,13 @@ try {
     browserErrors: errors,
     limitation: 'Software WebGL validation only; this is not a physical Android performance or thermal test.'
   };
-  await writeFile(new URL('runtime-summary.json', reviewDir), JSON.stringify(summary, null, 2) + '\n');
-  await writeFile(new URL('contact-sheet.html', reviewDir),
-    '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#101916;color:#eee;font:16px sans-serif;margin:16px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}figure{margin:0}img{width:100%;height:auto;border:1px solid #41544b}figcaption{padding:6px}</style></head><body><h1>Stage 08L district review</h1><main>' +
-    districts.map(d => '<figure><figcaption>' + d.key + '</figcaption><img src="' + d.key + '.png"></figure>').join('') +
-    '</main></body></html>');
+  if (captureVisuals) {
+    await writeFile(new URL('runtime-summary.json', reviewDir), JSON.stringify(summary, null, 2) + '\n');
+    await writeFile(new URL('contact-sheet.html', reviewDir),
+      '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#101916;color:#eee;font:16px sans-serif;margin:16px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}figure{margin:0}img{width:100%;height:auto;border:1px solid #41544b}figcaption{padding:6px}</style></head><body><h1>Stage 08L district review</h1><main>' +
+      districts.map(d => '<figure><figcaption>' + d.key + '</figcaption><img src="' + d.key + '.png"></figure>').join('') +
+      '</main></body></html>');
+  }
   console.log(JSON.stringify(summary, null, 2));
 } finally {
   await browser?.close();
