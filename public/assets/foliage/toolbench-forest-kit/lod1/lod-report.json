@@ -1,0 +1,88 @@
+{
+  "algorithm": "meshoptimizer MeshoptSimplifier 1.3.0",
+  "targetRatio": 0.45,
+  "targetError": 0.06,
+  "positionWeld": true,
+  "models": [
+    {
+      "model": "palm",
+      "inputTriangles": 264,
+      "outputTriangles": 176,
+      "reduction": 33.3,
+      "simplifiedPrimitives": 2,
+      "bytes": 21844
+    },
+    {
+      "model": "round_large",
+      "inputTriangles": 454,
+      "outputTriangles": 260,
+      "reduction": 42.7,
+      "simplifiedPrimitives": 3,
+      "bytes": 39904
+    },
+    {
+      "model": "round_medium",
+      "inputTriangles": 454,
+      "outputTriangles": 260,
+      "reduction": 42.7,
+      "simplifiedPrimitives": 3,
+      "bytes": 40024
+    },
+    {
+      "model": "poplar",
+      "inputTriangles": 100,
+      "outputTriangles": 56,
+      "reduction": 44,
+      "simplifiedPrimitives": 2,
+      "bytes": 10012
+    },
+    {
+      "model": "birch",
+      "inputTriangles": 524,
+      "outputTriangles": 300,
+      "reduction": 42.7,
+      "simplifiedPrimitives": 4,
+      "bytes": 44440
+    },
+    {
+      "model": "bush",
+      "inputTriangles": 320,
+      "outputTriangles": 184,
+      "reduction": 42.5,
+      "simplifiedPrimitives": 2,
+      "bytes": 28536
+    },
+    {
+      "model": "bush_flowering",
+      "inputTriangles": 560,
+      "outputTriangles": 322,
+      "reduction": 42.5,
+      "simplifiedPrimitives": 3,
+      "bytes": 49116
+    },
+    {
+      "model": "grass_tuft",
+      "inputTriangles": 90,
+      "outputTriangles": 52,
+      "reduction": 42.2,
+      "simplifiedPrimitives": 1,
+      "bytes": 7104
+    },
+    {
+      "model": "rock_cluster",
+      "inputTriangles": 320,
+      "outputTriangles": 184,
+      "reduction": 42.5,
+      "simplifiedPrimitives": 2,
+      "bytes": 28576
+    },
+    {
+      "model": "log",
+      "inputTriangles": 56,
+      "outputTriangles": 32,
+      "reduction": 42.9,
+      "simplifiedPrimitives": 2,
+      "bytes": 6364
+    }
+  ]
+}

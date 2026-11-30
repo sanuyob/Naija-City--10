@@ -26,7 +26,8 @@ export function createStage08CStreetInfrastructure({ app, box, material }) {
   const detail = (name, position, scale, mat, rotation = null) => {
     const entity = box(name, position, scale, mat);
     entity.tags.add('stage08c-street-detail');
-    if (batchGroup && entity.render) entity.render.batchGroupId = batchGroup.id;
+    const independentlyBreakable = /(?:roadside-litter-bin|pedestrian-bollard)$/.test(name);
+    if (batchGroup && entity.render && !independentlyBreakable) entity.render.batchGroupId = batchGroup.id;
     if (rotation) entity.setEulerAngles(...rotation);
     detailMeshes++;
     return entity;
@@ -160,14 +161,18 @@ export function createStage08CStreetInfrastructure({ app, box, material }) {
     }
   }
 
-  const solidName = /(?:main-road-kerb|distributor-kerb|cross-street-kerb|utility-pole|streetlight-pole|road-sign-post|bus-shelter-post|bus-stop-pole|park-bench-seat|park-bench-back|park-bin-body|park-planter-edge|roadside-stall-support|roadside-stall-leg|pedestrian-bollard)/;
+  const solidName = /(?:main-road-kerb|distributor-kerb|cross-street-kerb|utility-pole|streetlight-pole|road-sign-post|bus-shelter-post|bus-stop-pole|park-bench-seat|park-bench-back|park-bin-body|park-planter-edge|roadside-stall-support|roadside-stall-leg|roadside-litter-bin|pedestrian-bollard)/;
+  const breakableName = /(?:roadside-litter-bin|pedestrian-bollard)$/;
   const collisionProxies = (app.root.findByTag('stage08c-street-detail') || [])
     .filter(entity => solidName.test(entity.name))
     .map(entity => {
       const p = entity.getPosition(), size = entity.getLocalScale(), r = entity.getEulerAngles();
       return { id: entity.name + '-' + entity.getGuid(), position: [p.x,p.y,p.z],
         halfExtents: [Math.abs(size.x)/2,Math.abs(size.y)/2,Math.abs(size.z)/2],
-        rotationY: r.y, source: 'stage08c-street-infrastructure' };
+        rotationY: r.y, source: 'stage08c-street-infrastructure',
+        breakable: breakableName.test(entity.name),
+        breakableKind: breakableName.test(entity.name) ? entity.name.replace('stage08c-', '') : null,
+        visualEntity: breakableName.test(entity.name) ? entity : null };
     });
 
   return {

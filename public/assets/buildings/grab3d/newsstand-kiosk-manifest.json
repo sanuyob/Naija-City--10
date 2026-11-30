@@ -1,0 +1,47 @@
+{
+ "slug": "newsstand-kiosk",
+ "triangles": 17788,
+ "texture_px": 2048,
+ "triangles_light": null,
+ "texture_px_light": null,
+ "files": {
+  "glb": {
+   "name": "newsstand-kiosk.glb",
+   "bytes": 1214448
+  },
+  "blend": {
+   "name": "newsstand-kiosk.blend",
+   "bytes": 785710
+  },
+  "fbx": {
+   "name": "newsstand-kiosk.fbx",
+   "bytes": 1588876
+  },
+  "obj": {
+   "name": "newsstand-kiosk-obj.zip",
+   "bytes": 520796
+  },
+  "usdz": {
+   "name": "newsstand-kiosk.usdz",
+   "bytes": 1601804
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "3.900 x 4.339 x 3.840",
+  "triangles": 17788,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "free-standing newsstand kiosk 3.0 x 2.0 m, 3.7 m tall incl. roof finials, on a 3.9 x 3.1 m stone base 0.15 m thick; centred on a 6 x 12 m lot",
+  "notes": "exterior with shallow display niches (no interior); front faces -Y; two hinged window flaps (front_flap, rear_flap) with their pivot on the upper hinge axis, exported open at 100 degrees as sun canopies: rotate about the local X axis to close (front: +100 degrees, rear: -100 degrees); magazine racks with coloured magazines without text, newspaper stacks on the counters; no text, no brand",
+  "set": "Cozy Downtown City Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

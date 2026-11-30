@@ -1,0 +1,461 @@
+{
+ "name": "Low-poly Forest Kit",
+ "version": "1.0",
+ "licence": "CC0 1.0",
+ "made_with": "Blender 5.2.1 LTS, from code (build_forest.py); no downloads, scans or AI meshes",
+ "units": "metres; Blender Z-up, exported Y-up",
+ "origin": "base centre of each asset at 0, 0, 0",
+ "palette": {
+  "Bark": "#6F4E30",
+  "BarkGrey": "#7D7266",
+  "BarkLight": "#E6E0D2",
+  "BarkBand": "#3B3530",
+  "Wood": "#C49A63",
+  "PalmTrunk": "#9C7A52",
+  "Pine": "#3F6E4A",
+  "PineLight": "#4E8456",
+  "Leaf": "#769C75",
+  "LeafLight": "#8FB07F",
+  "LeafAutumn": "#D98A3D",
+  "LeafAutumnDark": "#B8612E",
+  "PalmLeaf": "#6FA35A",
+  "Grass": "#86AE5E",
+  "Snow": "#EEF2F4",
+  "Rock": "#A9A79E",
+  "RockDark": "#8B8981",
+  "Moss": "#7E9A5A",
+  "Bloom": "#E58FB0",
+  "Mushroom": "#C8493A",
+  "Stem": "#EFE6D2",
+  "Coconut": "#6B4A2C",
+  "Ornament": "#C8393A",
+  "Gold": "#E2B44A"
+ },
+ "checks": {
+  "every_asset_has_lod1_with_fewer_tris": true,
+  "closed_meshes_have_no_holes": true,
+  "no_loose_edges": true,
+  "sits_on_origin": true
+ },
+ "assets": [
+  {
+   "id": "pine_tall",
+   "label": "Pine, tall",
+   "group": "trees",
+   "height_m": 9.0,
+   "width_m": 4.73,
+   "min_z_m": 0.0,
+   "tris": 112,
+   "tris_lod1": 60,
+   "materials": [
+    "Bark",
+    "Pine",
+    "PineLight"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "pine_medium",
+   "label": "Pine, medium",
+   "group": "trees",
+   "height_m": 6.0,
+   "width_m": 3.16,
+   "min_z_m": 0.0,
+   "tris": 96,
+   "tris_lod1": 50,
+   "materials": [
+    "Bark",
+    "Pine",
+    "PineLight"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "pine_small",
+   "label": "Pine, small",
+   "group": "trees",
+   "height_m": 3.2,
+   "width_m": 1.62,
+   "min_z_m": 0.0,
+   "tris": 80,
+   "tris_lod1": 40,
+   "materials": [
+    "Bark",
+    "Pine",
+    "PineLight"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "pine_snow",
+   "label": "Pine, snowy",
+   "group": "trees",
+   "height_m": 6.01,
+   "width_m": 3.32,
+   "min_z_m": 0.0,
+   "tris": 160,
+   "tris_lod1": 80,
+   "materials": [
+    "Bark",
+    "Pine",
+    "Snow",
+    "PineLight"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "pine_festive",
+   "label": "Christmas tree",
+   "group": "trees",
+   "height_m": 3.38,
+   "width_m": 1.66,
+   "min_z_m": 0.0,
+   "tris": 416,
+   "tris_lod1": 210,
+   "materials": [
+    "Bark",
+    "Pine",
+    "PineLight",
+    "Ornament",
+    "Gold"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "round_large",
+   "label": "Round tree, large",
+   "group": "trees",
+   "height_m": 6.58,
+   "width_m": 4.41,
+   "min_z_m": -0.031,
+   "tris": 454,
+   "tris_lod1": 88,
+   "materials": [
+    "Bark",
+    "Leaf",
+    "LeafLight"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "round_medium",
+   "label": "Round tree, medium",
+   "group": "trees",
+   "height_m": 4.53,
+   "width_m": 2.96,
+   "min_z_m": -0.019,
+   "tris": 454,
+   "tris_lod1": 88,
+   "materials": [
+    "Bark",
+    "Leaf",
+    "LeafLight"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "round_autumn",
+   "label": "Autumn tree",
+   "group": "trees",
+   "height_m": 5.02,
+   "width_m": 3.34,
+   "min_z_m": -0.024,
+   "tris": 454,
+   "tris_lod1": 88,
+   "materials": [
+    "Bark",
+    "LeafAutumnDark",
+    "LeafAutumn"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "birch",
+   "label": "Birch",
+   "group": "trees",
+   "height_m": 6.66,
+   "width_m": 2.46,
+   "min_z_m": -0.005,
+   "tris": 524,
+   "tris_lod1": 112,
+   "materials": [
+    "BarkLight",
+    "BarkBand",
+    "LeafLight",
+    "Leaf"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "poplar",
+   "label": "Poplar",
+   "group": "trees",
+   "height_m": 7.92,
+   "width_m": 2.05,
+   "min_z_m": 0.0,
+   "tris": 100,
+   "tris_lod1": 32,
+   "materials": [
+    "Bark",
+    "Pine"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "dead_tree",
+   "label": "Dead tree",
+   "group": "trees",
+   "height_m": 4.5,
+   "width_m": 2.21,
+   "min_z_m": -0.045,
+   "tris": 142,
+   "tris_lod1": 74,
+   "materials": [
+    "BarkGrey"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "blocky_tree",
+   "label": "Blocky tree",
+   "group": "trees",
+   "height_m": 3.92,
+   "width_m": 2.06,
+   "min_z_m": 0.0,
+   "tris": 48,
+   "tris_lod1": 36,
+   "materials": [
+    "Bark",
+    "Leaf",
+    "LeafLight"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "palm",
+   "label": "Palm",
+   "group": "trees",
+   "height_m": 6.24,
+   "width_m": 4.46,
+   "min_z_m": -0.005,
+   "tris": 264,
+   "tris_lod1": 106,
+   "materials": [
+    "PalmTrunk",
+    "PalmLeaf",
+    "Coconut"
+   ],
+   "two_sided_faces": 64,
+   "boundary_edges": 144,
+   "loose_edges": 0
+  },
+  {
+   "id": "bush",
+   "label": "Bush",
+   "group": "plants",
+   "height_m": 0.7,
+   "width_m": 1.18,
+   "min_z_m": 0.0,
+   "tris": 320,
+   "tris_lod1": 60,
+   "materials": [
+    "Leaf",
+    "LeafLight"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "bush_flowering",
+   "label": "Flowering bush",
+   "group": "plants",
+   "height_m": 0.71,
+   "width_m": 1.2,
+   "min_z_m": 0.0,
+   "tris": 560,
+   "tris_lod1": 180,
+   "materials": [
+    "Leaf",
+    "LeafLight",
+    "Bloom"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "grass_tuft",
+   "label": "Grass tuft",
+   "group": "plants",
+   "height_m": 0.39,
+   "width_m": 0.39,
+   "min_z_m": -0.001,
+   "tris": 90,
+   "tris_lod1": 10,
+   "materials": [
+    "Grass"
+   ],
+   "two_sided_faces": 54,
+   "boundary_edges": 126,
+   "loose_edges": 0
+  },
+  {
+   "id": "mushrooms",
+   "label": "Mushrooms",
+   "group": "plants",
+   "height_m": 0.17,
+   "width_m": 0.32,
+   "min_z_m": 0.0,
+   "tris": 300,
+   "tris_lod1": 64,
+   "materials": [
+    "Stem",
+    "Mushroom"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "rock_large",
+   "label": "Rock, large",
+   "group": "rocks",
+   "height_m": 1.3,
+   "width_m": 2.26,
+   "min_z_m": -0.047,
+   "tris": 80,
+   "tris_lod1": 20,
+   "materials": [
+    "Rock"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "rock_medium",
+   "label": "Rock, medium",
+   "group": "rocks",
+   "height_m": 0.69,
+   "width_m": 1.25,
+   "min_z_m": -0.042,
+   "tris": 80,
+   "tris_lod1": 20,
+   "materials": [
+    "Rock"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "rock_small",
+   "label": "Rock, small",
+   "group": "rocks",
+   "height_m": 0.3,
+   "width_m": 0.52,
+   "min_z_m": -0.013,
+   "tris": 80,
+   "tris_lod1": 20,
+   "materials": [
+    "Rock"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "rock_mossy",
+   "label": "Mossy rock",
+   "group": "rocks",
+   "height_m": 0.85,
+   "width_m": 1.51,
+   "min_z_m": -0.023,
+   "tris": 100,
+   "tris_lod1": 40,
+   "materials": [
+    "Rock",
+    "Moss"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "rock_cluster",
+   "label": "Rock cluster",
+   "group": "rocks",
+   "height_m": 0.65,
+   "width_m": 1.95,
+   "min_z_m": -0.038,
+   "tris": 320,
+   "tris_lod1": 80,
+   "materials": [
+    "Rock",
+    "RockDark"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "stump",
+   "label": "Stump",
+   "group": "wood",
+   "height_m": 0.5,
+   "width_m": 1.07,
+   "min_z_m": -0.02,
+   "tris": 82,
+   "tris_lod1": 38,
+   "materials": [
+    "Bark",
+    "Wood"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  },
+  {
+   "id": "log",
+   "label": "Log",
+   "group": "wood",
+   "height_m": 0.7,
+   "width_m": 2.21,
+   "min_z_m": 0.0,
+   "tris": 56,
+   "tris_lod1": 26,
+   "materials": [
+    "Bark",
+    "Wood"
+   ],
+   "two_sided_faces": 0,
+   "boundary_edges": 0,
+   "loose_edges": 0
+  }
+ ]
+}

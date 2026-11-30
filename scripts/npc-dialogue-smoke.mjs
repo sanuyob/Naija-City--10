@@ -1,0 +1,47 @@
+import { spawn } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+import { chromium } from 'playwright';
+const port=4202,origin=`http://127.0.0.1:${port}`;
+const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port',String(port),'--strictPort'],{stdio:'ignore'});
+let browser;
+try{
+  let ready=false;
+  for(let i=0;i<100;i++){try{if((await fetch(origin)).ok){ready=true;break;}}catch{}await delay(250);}
+  if(!ready)throw new Error('Vite server did not become ready.');
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader']});
+  const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(origin+'?smoke=npc-dialogue',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__NAIJA_GAME__?.ready&&typeof window.__NAIJA_GAME__?.debugTalkNpcForSmoke==='function',null,{timeout:120000});
+  const result=await page.evaluate(()=>window.__NAIJA_GAME__.debugTalkNpcForSmoke('ekiti-farm-hand','ekiti'));
+  if(!result?.result?.ok)throw new Error('NPC interaction did not open: '+JSON.stringify(result));
+  await page.waitForFunction(()=>!document.querySelector('#npc-dialogue')?.hidden,null,{timeout:10000});
+  const initial=await page.locator('#npc-dialogue-options button').count();
+  if(initial!==4)throw new Error('Expected four dialogue choices, got '+initial);
+  const voiceState=await page.evaluate(()=>window.__NAIJA_GAME__.getNpcVoiceState?.());
+  if(!voiceState?.enabled||!voiceState?.manifestLoaded||!voiceState?.positionalAudioEnabled||!voiceState?.recordedVoiceReady||voiceState.clipsAvailable<3)throw new Error('Recorded NPC voice assets did not initialize: '+JSON.stringify(voiceState));
+  await page.waitForFunction(()=>window.__NAIJA_GAME__?.getNpcVoiceState?.().positionalPlays>=1,null,{timeout:15000});
+  await page.locator('[data-npc-voice-toggle]').click();
+  if(await page.locator('[data-npc-voice-toggle]').textContent()!=='VOICE · OFF')throw new Error('NPC voice toggle did not switch off');
+  await page.locator('[data-npc-voice-toggle]').click();
+  if(await page.locator('[data-npc-voice-toggle]').textContent()!=='VOICE · ON')throw new Error('NPC voice toggle did not switch back on');
+  await page.waitForFunction(()=>window.__NAIJA_GAME__?.getNpcVoiceState?.().positionalPlays>=2,null,{timeout:15000});
+  const replayedVoice=await page.evaluate(()=>window.__NAIJA_GAME__.getNpcVoiceState());
+  if(replayedVoice.currentVoiceKey!=='farmer.greeting')throw new Error('Re-enabling voice did not replay the recorded NPC greeting: '+JSON.stringify(replayedVoice));
+  await page.locator('[data-npc-dialogue-choice="area"]').click();
+  const areaLine=await page.locator('#npc-dialogue-line').textContent();
+  if(!/upland roads/i.test(areaLine))throw new Error('Area dialogue was not district-specific: '+areaLine);
+  const playsBeforeGoodbye=(await page.evaluate(()=>window.__NAIJA_GAME__.getNpcVoiceState())).positionalPlays;
+  await page.locator('[data-npc-dialogue-choice="goodbye"]').click();
+  await page.waitForFunction(()=>window.__NAIJA_GAME__?.getNpcVoiceState?.().currentVoiceKey==='farmer.goodbye',null,{timeout:15000});
+  await page.waitForFunction(()=>document.querySelector('#npc-dialogue')?.hidden===true,null,{timeout:10000});
+  const goodbyeVoice=await page.evaluate(()=>window.__NAIJA_GAME__.getNpcVoiceState());
+  if(goodbyeVoice.positionalPlays<=playsBeforeGoodbye)throw new Error('Farmer goodbye did not play its generated positional audio: '+JSON.stringify(goodbyeVoice));
+  const vendor=await page.evaluate(()=>window.__NAIJA_GAME__.debugTalkNpcForSmoke('alimosho-market-vendor','alimosho'));
+  if(!vendor?.result?.ok)throw new Error('Market vendor interaction did not open: '+JSON.stringify(vendor));
+  await page.waitForFunction(()=>window.__NAIJA_GAME__?.getNpcVoiceState?.().currentVoiceKey==='vendor.greeting',null,{timeout:30000});
+  const vendorVoice=await page.evaluate(()=>window.__NAIJA_GAME__.getNpcVoiceState());
+  if(vendorVoice.mode!=='playcanvas-positional-audio')throw new Error('Market vendor did not use the recorded Nigerian-English voice: '+JSON.stringify(vendorVoice));
+  if(errors.length)throw new Error('Browser errors: '+errors.join('; '));
+  console.log(JSON.stringify({result:'PASS',npc:result.result.dialogue.speaker,choices:initial,areaResponse:areaLine,goodbyeCloses:true,voiceSystem:voiceState.mode,recordedVoiceClipsReady:voiceState.recordedVoiceReady,registeredVoiceClips:voiceState.clipsAvailable,farmerGoodbyePlayed:goodbyeVoice.positionalPlays>playsBeforeGoodbye,voiceFallbackPlays:vendorVoice.fallbackPlays,positionalVoicePlays:vendorVoice.positionalPlays,farmerVoiceKey:replayedVoice.currentVoiceKey,vendorVoiceKey:vendorVoice.currentVoiceKey,browserErrors:errors},null,2));
+}finally{await browser?.close();server.kill('SIGTERM');}

@@ -1,0 +1,55 @@
+{
+ "slug": "city-hall",
+ "triangles": 36624,
+ "texture_px": 2048,
+ "triangles_light": 19196,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "city-hall.glb",
+   "bytes": 2621644
+  },
+  "blend": {
+   "name": "city-hall.blend",
+   "bytes": 1703194
+  },
+  "fbx": {
+   "name": "city-hall.fbx",
+   "bytes": 3125388
+  },
+  "obj": {
+   "name": "city-hall-obj.zip",
+   "bytes": 1555066
+  },
+  "usdz": {
+   "name": "city-hall.usdz",
+   "bytes": 3567010
+  },
+  "glb_light": {
+   "name": "city-hall-light.glb",
+   "bytes": 1321464
+  },
+  "fbx_light": {
+   "name": "city-hall-light.fbx",
+   "bytes": 1771260
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "24.000 x 25.490 x 26.750",
+  "triangles": 36624,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "three-storey city hall on a 24 x 24 m plot, recessed portico with six giant columns, front steps 1.5 m in front of the plot line, central clock tower with copper dome, approx. 27 m tall",
+  "notes": "exterior only (closed building, opaque windows, no interior); street side faces -Y; facade on the front plot line, side and rear cornices end on the plot lines so neighbours fit seamlessly; clock faces with bars only, no numerals, no flags, no lettering; no movable parts",
+  "set": "Cozy Downtown City Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

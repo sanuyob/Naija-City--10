@@ -1,0 +1,55 @@
+{
+ "slug": "high-rise-apartment",
+ "triangles": 44118,
+ "texture_px": 4096,
+ "triangles_light": 23019,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "high-rise-apartment.glb",
+   "bytes": 4807180
+  },
+  "blend": {
+   "name": "high-rise-apartment.blend",
+   "bytes": 2265294
+  },
+  "fbx": {
+   "name": "high-rise-apartment.fbx",
+   "bytes": 4859564
+  },
+  "obj": {
+   "name": "high-rise-apartment-obj.zip",
+   "bytes": 2691882
+  },
+  "usdz": {
+   "name": "high-rise-apartment.usdz",
+   "bytes": 6389906
+  },
+  "glb_light": {
+   "name": "high-rise-apartment-light.glb",
+   "bytes": 1736584
+  },
+  "fbx_light": {
+   "name": "high-rise-apartment-light.fbx",
+   "bytes": 1528124
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "24.000 x 25.450 x 51.330",
+  "triangles": 44118,
+  "textures": "PBR 4096px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "14-storey residential high-rise on a 24 x 24 m lot (core 21.6 x 21.6 m, balcony bands to the lot line), 47.2 m to the parapet, 51.2 m incl. antenna; entrance canopy projects 1.45 m beyond the lot line",
+  "notes": "exterior only (closed building, opaque windows, no interior); street side faces -Y; Cozy Downtown City Kit grid: 24 x 24 m lot; mint plaster core, white balcony bands with transparent glass balustrades (alpha blend), deep balconies staggered in a checkerboard rhythm with pink and yellow privacy screens, glass lobby with canopy, rooftop plant room, AC units and antenna; no text, no brand; no movable parts",
+  "set": "Cozy Downtown City Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "slug": "duplex-house",
+ "triangles": 39938,
+ "texture_px": 2048,
+ "triangles_light": 23419,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "duplex-house.glb",
+   "bytes": 2902800
+  },
+  "blend": {
+   "name": "duplex-house.blend",
+   "bytes": 2030147
+  },
+  "fbx": {
+   "name": "duplex-house.fbx",
+   "bytes": 3747228
+  },
+  "obj": {
+   "name": "duplex-house-obj.zip",
+   "bytes": 1778594
+  },
+  "usdz": {
+   "name": "duplex-house.usdz",
+   "bytes": 3816120
+  },
+  "glb_light": {
+   "name": "duplex-house-light.glb",
+   "bytes": 1658408
+  },
+  "fbx_light": {
+   "name": "duplex-house-light.fbx",
+   "bytes": 2128588
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "16.388 x 14.288 x 9.234",
+  "triangles": 39938,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-10-19",
+  "real_size": "semi-detached duplex house, two mirrored 7 x 9 m halves (14 x 9 m), approx. 16.4 x 14.3 m incl. roof overhang, porches and front gardens, 9.2 m tall incl. chimneys",
+  "notes": "exterior only (closed building, opaque windows, no interior); front faces -Y; two front doors (duplex-house_door_l, duplex-house_door_r), each a separate object with its origin on the hinge axis (outer side), rotate around local Z to open; door frames are in duplex-house_frame; no text, no house numbers",
+  "set": "Cozy Homes Around the World Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

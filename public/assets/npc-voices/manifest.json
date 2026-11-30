@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "status": "Three generated Nigerian-English NPC voice clips installed: vendor greeting, farmer greeting, and farmer goodbye. Other dialogue uses browser speech synthesis until more recordings are produced.",
+  "voiceProvider": "ElevenLabs via Creative Claw speech generation",
+  "voiceName": "Multiple public Nigerian-English stock voices",
+  "voiceLanguage": "English (Nigerian accent; public stock voices vary by character)",
+  "license": "Generated speech is subject to ElevenLabs and Creative Claw provider terms; public stock voice used, no voice cloning.",
+  "playback": "PlayCanvas SoundComponent positional audio; browser speech synthesis fallback for unrecorded lines",
+  "clips": {
+    "vendor.greeting": {
+      "file": "assets/npc-voices/vendor-greeting-jemmyeh.mp3",
+      "volume": 0.95,
+      "speaker": "Market vendor",
+      "transcript": "Good afternoon. Welcome to the market. What are you looking for today?"
+    },
+    "farmer.greeting": {
+      "file": "assets/npc-voices/farmer-greeting-makun.mp3",
+      "volume": 0.95,
+      "speaker": "Smallholder farmer",
+      "transcript": "Good morning. I grow maize, tomatoes and pumpkin here. The soil needs care, especially in the dry season.",
+      "creationType": "AI-generated speech from public stock voice; not a human recording or voice clone"
+    },
+    "farmer.goodbye": {
+      "file": "assets/npc-voices/farmer-goodbye-makun.mp3",
+      "volume": 0.95,
+      "speaker": "Smallholder farmer",
+      "transcript": "Take care. Stay safe out there.",
+      "creationType": "AI-generated speech from public stock voice; not a human recording or voice clone"
+    }
+  },
+  "voices": [
+    {
+      "name": "Jemmyeh",
+      "voiceId": "AWxJjhmijML4C3mGaEAT",
+      "language": "English (Nigerian)",
+      "role": "Market vendor"
+    },
+    {
+      "name": "Makun",
+      "voiceId": "0H7KfgW1jD8etRLgIOv2",
+      "language": "English (Nigerian)",
+      "role": "Smallholder farmer"
+    }
+  ]
+}

@@ -175,8 +175,9 @@ function pbrMaterial(name, color, maps, config = {}) {
 }
 
 export function createStage08DBuildingRealism({ app, box, graphicsDevice, buildings = [] }) {
-  const textureResolution = 512;
-  const secondaryTextureResolution = 256;
+  if (!buildings.length) return { stage:'08D', style:'retired procedural facade layer', buildingsTextured:0, commercialBuildingsDetailed:0, residentialBuildingsDetailed:0, originalYabaBuildings:0, expansionBuildings:0, pbrMaterialFamilies:0, proceduralTextureMaps:0, signVariants:0, textureResolution:0, secondaryTextureResolution:0, detailMeshes:0, batching:false, batchGroupId:null, geometrySource:'imported GLBs in Stage 08P', note:'No legacy block facades or procedural PBR architecture are generated.' };
+  const textureResolution = 1024;
+  const secondaryTextureResolution = 512;
   const plasterMaps = makeSurfaceMaps(graphicsDevice, textureResolution, 0x51a7, [184, 171, 149], 'plaster');
   const concreteMaps = makeSurfaceMaps(graphicsDevice, secondaryTextureResolution, 0x73a1, [154, 153, 145], 'concrete');
   const roofMaps = makeSurfaceMaps(graphicsDevice, secondaryTextureResolution, 0x5a77, [103, 107, 101], 'roof');

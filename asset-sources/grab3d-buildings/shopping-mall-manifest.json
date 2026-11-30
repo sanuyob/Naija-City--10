@@ -1,0 +1,55 @@
+{
+ "slug": "shopping-mall",
+ "triangles": 29572,
+ "texture_px": 2048,
+ "triangles_light": 20046,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "shopping-mall.glb",
+   "bytes": 1998936
+  },
+  "blend": {
+   "name": "shopping-mall.blend",
+   "bytes": 1323381
+  },
+  "fbx": {
+   "name": "shopping-mall.fbx",
+   "bytes": 2490540
+  },
+  "obj": {
+   "name": "shopping-mall-obj.zip",
+   "bytes": 1087733
+  },
+  "usdz": {
+   "name": "shopping-mall.usdz",
+   "bytes": 2688537
+  },
+  "glb_light": {
+   "name": "shopping-mall-light.glb",
+   "bytes": 1258220
+  },
+  "fbx_light": {
+   "name": "shopping-mall-light.fbx",
+   "bytes": 1492428
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "23.920 x 25.450 x 14.190",
+  "triangles": 29572,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "three-storey shopping mall on a 24 x 24 m plot, 14.1 m to the top of the glass barrel vault; awnings and entrance canopy reach 1.45 m in front of the plot line",
+  "notes": "exterior with a visible atrium: clear glass front and glass barrel vault show an escalator, two galleries with shop fronts and planters; street side faces -Y; pastel facade panels, striped awnings; no brand, no lettering; no movable parts",
+  "set": "Cozy Downtown City Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

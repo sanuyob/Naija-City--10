@@ -1,0 +1,47 @@
+{
+ "slug": "department-store",
+ "triangles": 18144,
+ "texture_px": 2048,
+ "triangles_light": null,
+ "texture_px_light": null,
+ "files": {
+  "glb": {
+   "name": "department-store.glb",
+   "bytes": 1355524
+  },
+  "blend": {
+   "name": "department-store.blend",
+   "bytes": 920176
+  },
+  "fbx": {
+   "name": "department-store.fbx",
+   "bytes": 1704268
+  },
+  "obj": {
+   "name": "department-store-obj.zip",
+   "bytes": 855112
+  },
+  "usdz": {
+   "name": "department-store.usdz",
+   "bytes": 1874710
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "24.020 x 25.227 x 27.170",
+  "triangles": 18144,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "five-storey department store on a 24 x 24 m corner lot (ground floor 4.5 m + 4 x 3.2 m), rounded corner radius 6 m, clock tower approx. 27 m tall",
+  "notes": "exterior only (opaque glass on the upper floors, no interior); shop windows with clear glass and mannequin-free displays (fabric bolts, handbags, hats on stands); clock with tick marks only, no numerals; front faces -Y, rounded street corner at front right (+X/-Y), blind party walls on -X and +Y; awnings on the front project 1.2 m, everything else stays inside the 24 x 24 m lot (12 m grid of the Cozy Downtown City Kit); no text, no brand; no movable parts",
+  "set": "Cozy Downtown City Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

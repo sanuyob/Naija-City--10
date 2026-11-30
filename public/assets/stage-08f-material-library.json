@@ -1,6 +1,6 @@
 {
   "stage": "08F",
-  "status": "hero pilot generated from real 2K CC0 PBR source maps; the other 47 building GLBs still use the Stage 08E embedded procedural maps",
+  "status": "Computer Village hero uses downloaded 2K CC0 PBR maps; the other 47 generated building GLBs receive shared 1K/512 PBR surface maps at runtime, with compact embedded maps retained as fallback.",
   "targetResolution": {
     "hero": 2048,
     "fallback": 1024
@@ -174,5 +174,10 @@
       "runtimeInitialization": "pc.basisInitialize before graphics-device creation; one worker",
       "publicPath": "public/assets/wasm/basis/"
     }
+  },
+  "runtimeSharedMaterials": {
+    "primary": 1024,
+    "secondary": 512,
+    "workflow": "shared across 48 building bodies; 2K reserved for hero landmark; mobile-friendly 1K primary maps"
   }
 }

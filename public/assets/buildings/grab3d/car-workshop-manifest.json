@@ -1,0 +1,55 @@
+{
+ "slug": "car-workshop",
+ "triangles": 46319,
+ "texture_px": 2048,
+ "triangles_light": 24849,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "car-workshop.glb",
+   "bytes": 2714632
+  },
+  "blend": {
+   "name": "car-workshop.blend",
+   "bytes": 2553700
+  },
+  "fbx": {
+   "name": "car-workshop.fbx",
+   "bytes": 5171852
+  },
+  "obj": {
+   "name": "car-workshop-obj.zip",
+   "bytes": 2392298
+  },
+  "usdz": {
+   "name": "car-workshop.usdz",
+   "bytes": 4086517
+  },
+  "glb_light": {
+   "name": "car-workshop-light.glb",
+   "bytes": 1500208
+  },
+  "fbx_light": {
+   "name": "car-workshop-light.fbx",
+   "bytes": 3028492
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "4.000 x 4.000 x 3.000",
+  "triangles": 46319,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "furnished car workshop diorama, floor plate 4.0 x 4.0 m (0.2 m thick), walls 2.8 m high",
+  "notes": "isometric room cut-out with two walls (back +Y and left -X), front and right side open. Two-post car lift with a raised mint compact car, workbench with a pegboard tool wall, toolbox and oil can, coral tool cart with drawers, two tyre stacks, floor jack, mechanic creeper, jerry can, wall clock, wall lamp, concrete floor with yellow floor markings, high window. No text, no logos, no brands.",
+  "set": "Cozy Isometric Rooms Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "slug": "bungalow",
+ "triangles": 35734,
+ "texture_px": 2048,
+ "triangles_light": 18984,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "bungalow.glb",
+   "bytes": 2386156
+  },
+  "blend": {
+   "name": "bungalow.blend",
+   "bytes": 1822216
+  },
+  "fbx": {
+   "name": "bungalow.fbx",
+   "bytes": 3503100
+  },
+  "obj": {
+   "name": "bungalow-obj.zip",
+   "bytes": 1654882
+  },
+  "usdz": {
+   "name": "bungalow.usdz",
+   "bytes": 3371327
+  },
+  "glb_light": {
+   "name": "bungalow-light.glb",
+   "bytes": 1318220
+  },
+  "fbx_light": {
+   "name": "bungalow-light.fbx",
+   "bytes": 1811452
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "12.657 x 9.688 x 6.198",
+  "triangles": 35734,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-10-19",
+  "real_size": "single-storey craftsman bungalow, 11 x 6.4 m walls, approx. 12 x 10 m incl. front porch, steps and roof overhang, 5.9 m tall incl. chimney",
+  "notes": "exterior only (closed building, opaque windows, no interior); front faces -Y; the front door (bungalow_door_l) is a separate object with its origin on the hinge axis (left side seen from outside), rotate around local Z to open outwards; door frame is bungalow_frame; no signs, no house number, no text",
+  "set": "Cozy Homes Around the World Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

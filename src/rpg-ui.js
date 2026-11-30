@@ -37,7 +37,7 @@ export function mountRPGInterface() {
       <button class="menu" data-open="pause" aria-label="Pause game">Ⅱ<small>PAUSE</small></button>
     </header>
     <section class="status" aria-label="Player status">
-      <div class="player-status"><b>LVL 01</b><span>ARA FEMALE · MAIN PLAYER</span><small>100 XP TO NEXT LEVEL</small></div>
+      <button type="button" id="equipment-radial-trigger" class="player-status radial-trigger" aria-label="Open Ara equipment radial menu" title="Equipment radial menu"><span class="avatar-mark">A</span><span class="player-status-copy"><b>LVL 01</b><span>ARA FEMALE · MAIN PLAYER</span><small>100 XP TO NEXT LEVEL</small></span><span class="radial-hint">GEAR ◉</span></button>
       <div class="wallet-row"><span>WALLET</span><b id="hud-wallet-value">₦5,000</b><small id="hud-inventory-count">BAG · 0</small></div>
       <label>HEALTH <b id="hud-health-value">100</b><i class="meter"><i id="hud-health-fill" style="width:100%"></i></i></label>
       <label>STAMINA <b id="hud-stamina-value">100</b><i class="meter stamina"><i id="hud-stamina-fill" style="width:100%"></i></i></label>
@@ -48,6 +48,12 @@ export function mountRPGInterface() {
       <div class="mini-map"><i></i><span></span><strong>◆</strong></div>
       <small class="compass">N　·　NE　·　E　·　SE</small><small class="gps-readout" id="hud-gps-label">NO GPS DESTINATION</small>
     </section>
+    <section class="cctv-discovery" id="cctv-discovery" aria-label="Nearby CCTV discovery" hidden>
+      <div class="cctv-discovery-copy"><small>CAMERA IN RANGE</small><b id="cctv-discovery-name">CCTV CAMERA</b><span id="cctv-discovery-meta">CAMERA · 18 M</span></div>
+      <span class="cctv-discovery-direction" id="cctv-discovery-direction">→ RIGHT</span>
+      <button type="button" data-cctv-discovery-action="deploy">DEPLOY DRONE</button>
+      <button type="button" data-cctv-discovery-action="ignore" aria-label="Ignore nearby camera">×</button>
+    </section>
     <button id="camera-view-toggle" class="camera-view-toggle" type="button" data-mode="third-person" aria-pressed="false" aria-label="Switch to first-person view">VIEW · 3P</button><div class="tools"><button id="assets-toggle" aria-expanded="false" aria-controls="assets-panel">ASSETS</button><button id="perf-toggle" aria-expanded="false" aria-controls="perf-panel">PERF</button></div>
     <div class="fps-reticle" aria-hidden="true"><i></i></div>
     <div class="touch" aria-label="Mobile game controls">
@@ -57,10 +63,48 @@ export function mountRPGInterface() {
         <button id="sprint-button" aria-label="Toggle sprint" aria-pressed="false">»<small>SPRINT</small></button>
         <button id="crouch-button" aria-label="Toggle crouch" aria-pressed="false">↓<small>CROUCH</small></button>
         <button id="interact-button" aria-label="Interact">◎<small>INTERACT</small></button>
+        <button id="spar-button" aria-label="Friendly sparring">✦<small>SPAR</small></button>
       </div>
     </div>
+    <section class="drone-controls" id="drone-controls" aria-label="Scout drone controls" hidden>
+      <div class="drone-readout"><small>REMOTE SCOUT LINK</small><b>DRONE CAMERA</b><span id="drone-battery-label">BATTERY · 100%</span><i class="drone-battery-track"><i id="drone-battery-fill"></i></i><span id="drone-altitude-label">ALTITUDE · 3.2 M</span><span id="drone-distance-label">DISTANCE · 0 M / 55 M</span><span id="drone-signal-label">SIGNAL · 100%</span><span id="drone-flight-label">FLIGHT · 00:00</span><span id="drone-link-label">STATUS · LINKED</span></div>
+      <div class="drone-joystick" id="drone-joystick" role="application" aria-label="Drone flight joystick"><i id="drone-knob"></i><small>FLIGHT</small></div>
+      <div class="drone-actions" aria-label="Drone flight and camera controls">
+        <button type="button" data-drone-action="ascend">↑<small>UP</small></button>
+        <button type="button" data-drone-action="descend">↓<small>DOWN</small></button>
+        <button type="button" data-drone-action="turn-left">↶<small>YAW L</small></button>
+        <button type="button" data-drone-action="turn-right">↷<small>YAW R</small></button>
+        <button type="button" data-drone-action="hack" id="drone-hack-button" hidden>⌁<small>HACK CCTV</small></button>
+        <button type="button" data-drone-action="scan">⌕<small>SCAN</small></button>
+        <button type="button" data-drone-action="recall">⌂<small>RECALL</small></button>
+      </div>
+    </section>
+    <section class="cctv-controls" id="cctv-controls" aria-label="Remote CCTV controls" hidden>
+      <div class="cctv-readout"><small>NAIJA CITY · REMOTE SURVEILLANCE</small><b id="cctv-camera-name">CCTV CAMERA</b><span id="cctv-camera-meta">LIVE · NETWORK LINK</span><i class="cctv-signal-track"><i id="cctv-signal-fill"></i></i><span id="cctv-camera-signal">SIGNAL · 92%</span></div>
+      <div class="cctv-left-controls">
+        <button type="button" data-cctv-action="previous">◀<small>PREV CAM</small></button>
+        <button type="button" data-cctv-action="scan">⌕<small>SCAN AREA</small></button>
+        <button type="button" data-cctv-action="next">▶<small>NEXT CAM</small></button>
+        <button type="button" data-cctv-action="close">×<small>EXIT FEED</small></button>
+      </div>
+      <div class="cctv-archive-controls" aria-label="Camera activity archive">
+        <button type="button" data-cctv-action="archive-prev">←<small>OLDER</small></button>
+        <button type="button" data-cctv-action="archive-live">●<small>LIVE</small></button>
+        <button type="button" data-cctv-action="archive-next">→<small>NEWER</small></button>
+        <span id="cctv-archive-label">ACTIVITY SNAPSHOTS · NO RECORDED VIDEO</span>
+      </div>
+      <div class="cctv-ptz-controls" aria-label="Pan, tilt and zoom controls">
+        <button type="button" data-cctv-hold="pan-left">←<small>PAN L</small></button>
+        <button type="button" data-cctv-hold="tilt-up">↑<small>TILT UP</small></button>
+        <button type="button" data-cctv-hold="tilt-down">↓<small>TILT DN</small></button>
+        <button type="button" data-cctv-hold="pan-right">→<small>PAN R</small></button>
+        <button type="button" data-cctv-zoom="out">−<small>ZOOM</small></button>
+        <button type="button" data-cctv-zoom="in">+<small>ZOOM</small></button>
+      </div>
+    </section>
     <section class="vehicle-controls" id="vehicle-controls" aria-label="Vehicle driving controls" hidden>
       <div class="vehicle-readout" id="vehicle-status">
+        <small id="vehicle-name">NAIJA CITY SEDAN</small>
         <b id="vehicle-speed">0 km/h</b>
         <span id="vehicle-temp">ENGINE 77°C</span>
         <span id="vehicle-fuel">FUEL 100%</span>
@@ -75,28 +119,58 @@ export function mountRPGInterface() {
         <button id="drive-brake" type="button" aria-label="Brake or reverse">↓<small>BRAKE / REVERSE</small></button>
       </div>
     </section>
+    <div class="loadout-tools" aria-label="Loadout controls">
+      <button type="button" data-loadout="gadgets" aria-expanded="false">◈ <span>GADGETS</span></button>
+      <button type="button" data-loadout="weapons" aria-expanded="false">◇ <span>WEAPONS</span></button>
+    </div>
+    <div class="loadout-tray" id="loadout-tray" hidden>
+      <div class="loadout-tray-heading"><b id="loadout-tray-title">GADGETS</b><button type="button" data-loadout-close aria-label="Close loadout">×</button></div>
+      <div id="loadout-tray-content"></div>
+    </div>
     <div class="quick-slots" aria-label="Quick access slots">
       <button data-slot="1" aria-label="Quick slot 1"><b>1</b><small>EMPTY</small></button>
       <button data-slot="2" aria-label="Quick slot 2"><b>2</b><small>EMPTY</small></button>
       <button data-slot="3" aria-label="Quick slot 3"><b>3</b><small>EMPTY</small></button>
+      <button data-slot="4" aria-label="Quick slot 4"><b>4</b><small>EMPTY</small></button>
     </div>
+    <section class="equipment-radial" id="equipment-radial" aria-label="Ara equipment radial menu" hidden>
+      <div class="equipment-radial-card">
+        <div class="equipment-radial-heading"><small>ARA · FIELD LOADOUT</small><b>SELECT EQUIPMENT</b><button type="button" data-radial-close aria-label="Close radial menu">×</button></div>
+        <div class="equipment-radial-items" id="equipment-radial-items"></div>
+        <div class="equipment-radial-foot">Tap a gadget to activate it · Weapons are managed separately</div>
+      </div>
+    </section>
     <nav class="nav" aria-label="Game menus">
       <button data-open="inventory">▦<small>INVENTORY</small></button>
       <button data-open="quests">≡<small>MISSIONS</small></button>
       <button data-open="map">⌖<small>MAP</small></button>
       <button data-open="character">♙<small>PLAYER</small></button>
     </nav>
+    <section class="npc-dialogue" id="npc-dialogue" aria-label="NPC conversation" hidden>
+      <header><div><small>LOCAL RESIDENT · CONVERSATION</small><b id="npc-dialogue-speaker">CITY RESIDENT</b></div><div class="npc-dialogue-actions"><button type="button" data-npc-voice-toggle aria-pressed="true">VOICE · ON</button><button type="button" data-npc-dialogue-close aria-label="End conversation">×</button></div></header>
+      <p id="npc-dialogue-line"></p>
+      <div class="npc-dialogue-options" id="npc-dialogue-options"></div>
+    </section>
     <div class="hud-toast" id="hud-toast" role="status" aria-live="polite"></div>
     <section class="panel" id="rpg-panel" hidden><header><div><small id="panel-kicker"></small><h2 id="panel-title"></h2></div><button data-close aria-label="Close panel">×</button></header><div id="panel-content"></div><footer>NAIJA CITY <span>STAGE 07 · LANDSCAPE HUD</span></footer></section>
     <section class="pause" id="rpg-pause" hidden><div class="pause-card"><div class="brand"><span class="mark">N</span><div><b>NAIJA CITY</b><small>PAUSED</small></div></div><h2>Take a moment.</h2><p>Your city is waiting.</p><button class="resume" data-resume>RESUME GAME　→</button><div class="pause-links" aria-label="Game menus"><button data-open="inventory">INVENTORY</button><button data-open="quests">MISSIONS</button><button data-open="map">CITY MAP</button><button data-open="character">PLAYER</button><button data-open="crew">CREW</button></div><button data-open="settings">SETTINGS</button><small>NAIJA CITY · PAUSED</small></div></section>
   `;
 
   let paused = false;
+  let npcDialogueHandler = null;
+  let npcDialogueSpeakHandler = null;
+  let npcDialogueStopHandler = null;
+  let npcDialogueVoiceEnabled = true;
+  let npcDialogueCurrentVoice = null;
   let characterRequired = false;
   let vehicleControlsMode = 'two-handed';
   let activeDistrict = 'YABA';
   let activeRegion = 'LAGOS';
   let economyState = { cash:5000, inventory:{} };
+  let openLoadoutMode = null;
+  let radialMenuOpen = false;
+  let lastCctvDiscoveryId = null;
+  let ignoredCctvDiscoveryId = null;
   const worldMapUI = mountWorldMapUI(root);
   window.__NAIJA_RPG_PAUSED__ = false;
   const panel = root.querySelector('#rpg-panel');
@@ -168,6 +242,111 @@ export function mountRPGInterface() {
     pause.hidden = true;
   };
   root.addEventListener('click', async event => {
+    if (event.target.closest('[data-npc-dialogue-close]')) {
+      closeNpcDialogue();
+      return;
+    }
+    if (event.target.closest('[data-npc-voice-toggle]')) {
+      setNpcVoiceEnabled(!npcDialogueVoiceEnabled);
+      return;
+    }
+    const dialogueChoice = event.target.closest('[data-npc-dialogue-choice]');
+    if (dialogueChoice) {
+      const response = npcDialogueHandler?.(dialogueChoice.dataset.npcDialogueChoice);
+      if (response?.message) root.querySelector('#npc-dialogue-line').textContent = response.message;
+      if (response?.message) {
+        npcDialogueCurrentVoice = { text: response.message, speaker: response.speaker || root.querySelector('#npc-dialogue-speaker')?.textContent, voiceKey: response.voiceKey, position: response.position };
+        if (response.close && npcDialogueVoiceEnabled && npcDialogueSpeakHandler) {
+          // Let the final spoken line finish before dismissing the panel. Do not
+          // cancel its 3D sound source when the goodbye dialogue closes.
+          npcDialogueSpeakHandler({ ...npcDialogueCurrentVoice, onEnded: () => closeNpcDialogue(false) });
+        } else if (response.close) closeNpcDialogue();
+        else if (npcDialogueVoiceEnabled) npcDialogueSpeakHandler?.(npcDialogueCurrentVoice);
+      }
+      return;
+    }
+    if (event.target.closest('#equipment-radial-trigger')) {
+      openEquipmentRadial();
+      return;
+    }
+    if (event.target.closest('[data-radial-close]')) {
+      closeEquipmentRadial();
+      return;
+    }
+    const radialItem = event.target.closest('[data-radial-item]');
+    if (radialItem) {
+      const itemId = radialItem.dataset.radialItem;
+      const result = window.__NAIJA_FIELD_EQUIPMENT__?.activate?.(itemId);
+      closeEquipmentRadial();
+      refreshEquipmentUI();
+      setDroneState(window.__NAIJA_FIELD_EQUIPMENT__?.getDroneState?.());
+      if (result?.message) showToast(result.message);
+      return;
+    }
+    const loadoutButton = event.target.closest('[data-loadout]');
+    if (loadoutButton) {
+      const mode = loadoutButton.dataset.loadout;
+      if (radialMenuOpen) closeEquipmentRadial();
+      if (openLoadoutMode === mode) closeLoadoutTray();
+      else openLoadoutTray(mode);
+      return;
+    }
+    if (event.target.closest('[data-loadout-close]')) {
+      closeLoadoutTray();
+      return;
+    }
+    const discoveryAction = event.target.closest('[data-cctv-discovery-action]');
+    if (discoveryAction) {
+      const action = discoveryAction.dataset.cctvDiscoveryAction;
+      if (action === 'deploy') {
+        const result = window.__NAIJA_FIELD_EQUIPMENT__?.activate?.('scout-drone');
+        setDroneState(window.__NAIJA_FIELD_EQUIPMENT__?.getDroneState?.());
+        if (result?.message) showToast(result.message);
+      } else if (action === 'ignore') {
+        ignoredCctvDiscoveryId = lastCctvDiscoveryId;
+        const discovery = root.querySelector('#cctv-discovery');
+        if (discovery) discovery.hidden = true;
+      }
+      return;
+    }
+    const cctvAction = event.target.closest('[data-cctv-action]');
+    if (cctvAction) {
+      const action = cctvAction.dataset.cctvAction;
+      const system = window.__NAIJA_SURVEILLANCE__;
+      if (action === 'previous') system?.cycleCamera?.(-1);
+      else if (action === 'next') system?.cycleCamera?.(1);
+      else if (action === 'scan') system?.scanActiveCamera?.();
+      else if (action === 'archive-prev') system?.cycleArchive?.(-1);
+      else if (action === 'archive-next') system?.cycleArchive?.(1);
+      else if (action === 'archive-live') system?.returnToLive?.();
+      else if (action === 'close') system?.closeFeed?.();
+      setCctvState(system?.getState?.());
+      setDroneState(window.__NAIJA_FIELD_EQUIPMENT__?.getDroneState?.());
+      return;
+    }
+    const zoomControl = event.target.closest('[data-cctv-zoom]');
+    if (zoomControl) {
+      window.__NAIJA_SURVEILLANCE__?.setZoom?.(zoomControl.dataset.cctvZoom === 'in' ? 1 : -1);
+      return;
+    }
+    const droneAction = event.target.closest('[data-drone-action]');
+    if (droneAction) {
+      const action = droneAction.dataset.droneAction;
+      const equipment = window.__NAIJA_FIELD_EQUIPMENT__;
+      if (action === 'recall') {
+        equipment?.recallScoutDrone?.();
+        setDroneState(equipment?.getDroneState?.());
+      } else if (action === 'scan') {
+        window.__NAIJA_SURVEILLANCE__?.scanFromDrone?.(equipment?.getDroneState?.());
+      } else if (action === 'hack') {
+        const cameraId = droneAction.dataset.cameraId;
+        const result = window.__NAIJA_SURVEILLANCE__?.openCameraFromDrone?.(cameraId, equipment?.getDroneState?.());
+        if (!result?.ok) showToast(result?.message || 'CCTV link unavailable.');
+        setCctvState(window.__NAIJA_SURVEILLANCE__?.getState?.());
+        setDroneState(equipment?.getDroneState?.());
+      }
+      return;
+    }
     const viewToggle = event.target.closest('#camera-view-toggle');
     if (viewToggle) {
       const nextMode = viewToggle.dataset.mode === 'first-person' ? 'third-person' : 'first-person';
@@ -193,6 +372,11 @@ export function mountRPGInterface() {
       window.__NAIJA_INTERACT__?.();
       return;
     }
+    if (event.target.closest('#spar-button')) {
+      const result = window.__NAIJA_NPC_SPAR__?.();
+      if (!result?.ok) showToast(result?.reason === 'cooldown' ? 'Sparring cooldown · wait a moment' : 'Move closer to a district NPC to spar');
+      return;
+    }
     const setting = event.target.closest('[data-setting]');
     if (setting) {
       if(setting.dataset.setting==='vehicle-controls'){
@@ -207,6 +391,15 @@ export function mountRPGInterface() {
       if (setting.dataset.setting === 'touch') root.classList.toggle('large-touch', enabled);
       return;
     }
+    const trayActivate = event.target.closest('[data-loadout-activate]');
+    if (trayActivate) {
+      const equipment = window.__NAIJA_FIELD_EQUIPMENT__;
+      const result = equipment?.activate?.(trayActivate.dataset.loadoutActivate);
+      refreshEquipmentUI();
+      setDroneState(equipment?.getDroneState?.());
+      if (result?.message) showToast(result.message);
+      return;
+    }
     const gearAction = event.target.closest('[data-gear-action]');
     if (gearAction) {
       const system = window.__NAIJA_FIELD_EQUIPMENT__;
@@ -214,15 +407,96 @@ export function mountRPGInterface() {
       const itemId = gearAction.dataset.gearId;
       const result = system?.[action]?.(itemId);
       refreshEquipmentUI();
+      setDroneState(system?.getDroneState?.());
       return;
     }
     const slot = event.target.closest('[data-slot]');
     if (slot) {
-      const result = window.__NAIJA_FIELD_EQUIPMENT__?.equipSlot?.(slot.dataset.slot);
+      const equipment = window.__NAIJA_FIELD_EQUIPMENT__;
+      const result = equipment?.activateSlot?.(slot.dataset.slot);
       refreshEquipmentUI();
+      setDroneState(equipment?.getDroneState?.());
+      if (result?.message) showToast(result.message);
       return;
     }
   });
+  const droneStick = root.querySelector('#drone-joystick');
+  const droneKnob = root.querySelector('#drone-knob');
+  let droneStickPointer = null;
+  let droneVerticalPointer = null;
+  let droneYawPointer = null;
+  let cctvHoldPointer = null;
+  const readDroneStick = event => {
+    if (!droneStick) return;
+    const rect = droneStick.getBoundingClientRect();
+    const radius = Math.max(1, Math.min(rect.width, rect.height) * 0.36);
+    const dx = event.clientX - (rect.left + rect.width / 2);
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    const length = Math.hypot(dx, dy) || 1;
+    const scale = Math.min(1, radius / length);
+    const x = dx / radius * scale;
+    const y = -dy / radius * scale;
+    if (droneKnob) droneKnob.style.transform = 'translate(' + (dx * scale) + 'px,' + (dy * scale) + 'px)';
+    window.__NAIJA_FIELD_EQUIPMENT__?.setDroneInput?.(x, y);
+  };
+  const resetDroneStick = () => {
+    droneStickPointer = null;
+    if (droneKnob) droneKnob.style.transform = 'translate(0,0)';
+    window.__NAIJA_FIELD_EQUIPMENT__?.setDroneInput?.(0, 0);
+  };
+  droneStick?.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    droneStickPointer = event.pointerId;
+    droneStick.setPointerCapture?.(event.pointerId);
+    readDroneStick(event);
+  });
+  droneStick?.addEventListener('pointermove', event => {
+    if (event.pointerId === droneStickPointer) { event.preventDefault(); readDroneStick(event); }
+  });
+  droneStick?.addEventListener('pointerup', event => { if (event.pointerId === droneStickPointer) resetDroneStick(); });
+  droneStick?.addEventListener('pointercancel', resetDroneStick);
+  droneStick?.addEventListener('lostpointercapture', resetDroneStick);
+  root.addEventListener('pointerdown', event => {
+    const droneAction = event.target.closest('[data-drone-action]')?.dataset.droneAction;
+    if (droneAction === 'ascend' || droneAction === 'descend') {
+      event.preventDefault();
+      droneVerticalPointer = event.pointerId;
+      window.__NAIJA_FIELD_EQUIPMENT__?.setDroneVertical?.(droneAction === 'ascend' ? 1 : -1);
+      return;
+    }
+    if (droneAction === 'turn-left' || droneAction === 'turn-right') {
+      event.preventDefault();
+      droneYawPointer = event.pointerId;
+      window.__NAIJA_FIELD_EQUIPMENT__?.setDronePan?.(droneAction === 'turn-left' ? -1 : 1);
+      return;
+    }
+    const cctvHold = event.target.closest('[data-cctv-hold]')?.dataset.cctvHold;
+    if (cctvHold) {
+      event.preventDefault();
+      cctvHoldPointer = event.pointerId;
+      const pan = cctvHold === 'pan-left' ? -1 : cctvHold === 'pan-right' ? 1 : 0;
+      const tilt = cctvHold === 'tilt-up' ? 1 : cctvHold === 'tilt-down' ? -1 : 0;
+      window.__NAIJA_SURVEILLANCE__?.setPanInput?.(pan, tilt);
+    }
+  });
+  const releaseRemoteControls = event => {
+    const matches = pointer => pointer !== null && (event?.pointerId === undefined || event.pointerId === pointer);
+    if (matches(droneVerticalPointer)) {
+      droneVerticalPointer = null;
+      window.__NAIJA_FIELD_EQUIPMENT__?.setDroneVertical?.(0);
+    }
+    if (matches(droneYawPointer)) {
+      droneYawPointer = null;
+      window.__NAIJA_FIELD_EQUIPMENT__?.setDronePan?.(0);
+    }
+    if (matches(cctvHoldPointer)) {
+      cctvHoldPointer = null;
+      window.__NAIJA_SURVEILLANCE__?.setPanInput?.(0, 0);
+    }
+  };
+  window.addEventListener('pointerup', releaseRemoteControls, true);
+  window.addEventListener('pointercancel', releaseRemoteControls, true);
+
   // Handle Data Saver in the capture phase so this persistent system setting
   // is applied even when another interface layer intercepts menu bubbling.
   document.addEventListener('click', event => {
@@ -239,7 +513,9 @@ export function mountRPGInterface() {
   }, true);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
-      if (!pause.hidden || !panel.hidden) close();
+      if (radialMenuOpen) closeEquipmentRadial();
+      else if (openLoadoutMode) closeLoadoutTray();
+      else if (!pause.hidden || !panel.hidden) close();
       else open('pause');
     }
   });
@@ -266,8 +542,163 @@ export function mountRPGInterface() {
         }).join('')
       : '<article><strong>Field equipment is loading</strong><small>Start the game to initialise the field kit.</small></article>';
     return '<div class="inventory-wallet"><span>AVAILABLE CASH</span><b>₦' + Math.floor(Number(economyState.cash) || 0).toLocaleString('en-NG') + '</b></div>' +
-      '<section class="field-equipment-list"><div class="field-section-heading"><b>FIELD EQUIPMENT</b><small>UTILITY GEAR · 3 QUICK SLOTS</small></div><div class="gear-grid">' + gearRows + '</div></section>' +
+      '<section class="field-equipment-list"><div class="field-section-heading"><b>FIELD EQUIPMENT</b><small>UTILITY GEAR · 4 QUICK SLOTS</small></div><div class="gear-grid">' + gearRows + '</div></section>' +
       '<section><div class="field-section-heading"><b>STORES & SUPPLIES</b></div><div class="tiles">' + goodsRows + '</div></section>';
+  }
+
+  function setDroneState(state = null) {
+    const drone = state || window.__NAIJA_FIELD_EQUIPMENT__?.getDroneState?.() || { active: false };
+    const active = Boolean(drone.active);
+    const cameraSuspended = Boolean(drone.cameraSuspended);
+    const pilotViewActive = active && !cameraSuspended;
+    root.classList.toggle('drone-active', pilotViewActive);
+    const controls = root.querySelector('#drone-controls');
+    if (controls) controls.hidden = !pilotViewActive;
+    const hack = root.querySelector('#drone-hack-button');
+    const nearbyCamera = pilotViewActive
+      ? window.__NAIJA_SURVEILLANCE__?.getNearbyCameras?.(drone.position, 16)?.[0]
+      : null;
+    if (hack) {
+      hack.hidden = !nearbyCamera;
+      hack.dataset.cameraId = nearbyCamera?.id || '';
+      hack.setAttribute('aria-label', nearbyCamera
+        ? 'Hack ' + nearbyCamera.name + ' CCTV camera, ' + nearbyCamera.distance + ' metres away'
+        : 'No nearby CCTV camera');
+    }
+    const battery = Math.max(0, Math.min(100, Number(drone.battery) || 0));
+    const label = root.querySelector('#drone-battery-label');
+    const fill = root.querySelector('#drone-battery-fill');
+    const altitude = root.querySelector('#drone-altitude-label');
+    if (label) label.textContent = 'BATTERY · ' + Math.round(battery) + '%';
+    if (fill) fill.style.width = battery + '%';
+    if (altitude && active) altitude.textContent = 'ALTITUDE · ' + (Number(drone.altitudeMetres) || 0).toFixed(1) + ' M';
+    const distance = root.querySelector('#drone-distance-label');
+    const signal = root.querySelector('#drone-signal-label');
+    const flight = root.querySelector('#drone-flight-label');
+    const link = root.querySelector('#drone-link-label');
+    if (distance && active) distance.textContent = 'DISTANCE · ' + (Number(drone.distanceMetres) || 0).toFixed(1) + ' M / 55 M';
+    if (signal && active) signal.textContent = 'SIGNAL · ' + Math.round(drone.signalPercent ?? 100) + '%';
+    if (flight && active) {
+      const seconds = Math.max(0, Math.floor(Number(drone.flightSeconds) || 0));
+      flight.textContent = 'FLIGHT · ' + String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+    }
+    if (link && active) link.textContent = 'STATUS · ' + (drone.returning ? 'RETURNING HOME' : drone.obstructed ? 'OBSTACLE HOLD' : 'LINKED');
+    return drone;
+  }
+
+  function setCctvState(state = null) {
+    const feed = state?.activeFeed || null;
+    const active = Boolean(feed?.type === 'cctv');
+    root.classList.toggle('cctv-active', active);
+    const controls = root.querySelector('#cctv-controls');
+    if (controls) controls.hidden = !active;
+    if (!active) return null;
+    const cameraName = root.querySelector('#cctv-camera-name');
+    const cameraMeta = root.querySelector('#cctv-camera-meta');
+    const signal = root.querySelector('#cctv-camera-signal');
+    const fill = root.querySelector('#cctv-signal-fill');
+    if (cameraName) cameraName.textContent = feed.name || 'CCTV CAMERA';
+    if (cameraMeta) cameraMeta.textContent = 'CAM ' + (feed.cameraNumber || 1) + '/' + (feed.cameraCount || 1) + ' · ' + String(feed.district || 'CITY').toUpperCase() + ' · LIVE';
+    if (signal) signal.textContent = 'SIGNAL · ' + Math.round(feed.signalPercent || 0) + '%';
+    if (fill) fill.style.width = Math.max(0, Math.min(100, Number(feed.signalPercent) || 0)) + '%';
+    if (cameraMeta) cameraMeta.textContent = 'CAM ' + (feed.cameraNumber || 1) + '/' + (feed.cameraCount || 1) + ' · ' + String(feed.district || 'CITY').toUpperCase() + ' · ' + (feed.archiveMode ? 'ARCHIVE SNAPSHOT' : 'LIVE') + (feed.source === 'drone' ? ' · DRONE LINK' : '');
+    const archiveLabel = root.querySelector('#cctv-archive-label');
+    if (archiveLabel) {
+      const count = Math.max(0, Math.floor(Number(feed.archiveCount) || 0));
+      archiveLabel.textContent = feed.archiveMode
+        ? 'ARCHIVE SNAPSHOT ' + (feed.archiveEntryId || '') + ' · ' + count + ' SAVED'
+        : count + ' ACTIVITY SNAPSHOTS · NO RECORDED VIDEO';
+    }
+    return feed;
+  }
+
+  function setCctvDiscoveryState(cameras = [], playerState = null, droneState = null) {
+    const panel = root.querySelector('#cctv-discovery');
+    if (!panel) return null;
+    const nearest = Array.isArray(cameras) ? cameras[0] : null;
+    if (!nearest || !Array.isArray(nearest.position) || !playerState?.position ||
+        droneState?.active || root.classList.contains('cctv-active') ||
+        root.classList.contains('in-vehicle')) {
+      panel.hidden = true;
+      lastCctvDiscoveryId = null;
+      ignoredCctvDiscoveryId = null;
+      return null;
+    }
+    if (nearest.id !== lastCctvDiscoveryId) ignoredCctvDiscoveryId = null;
+    lastCctvDiscoveryId = nearest.id;
+    if (ignoredCctvDiscoveryId === nearest.id) {
+      panel.hidden = true;
+      return nearest;
+    }
+    const dx = nearest.position[0] - playerState.position[0];
+    const dz = nearest.position[2] - playerState.position[2];
+    const bearing = Math.atan2(dx, dz) * 180 / Math.PI;
+    const facing = Number(playerState.facingYaw) || 0;
+    const relative = ((bearing - facing + 540) % 360) - 180;
+    const direction = Math.abs(relative) < 28 ? '↑ AHEAD'
+      : Math.abs(relative) > 152 ? '↓ BEHIND'
+      : relative > 0 ? '→ RIGHT' : '← LEFT';
+    const name = root.querySelector('#cctv-discovery-name');
+    const meta = root.querySelector('#cctv-discovery-meta');
+    const directionLabel = root.querySelector('#cctv-discovery-direction');
+    if (name) name.textContent = nearest.name;
+    if (meta) meta.textContent = nearest.district.toUpperCase() + ' · ' + nearest.distance.toFixed(1) + ' M · ONLINE';
+    if (directionLabel) directionLabel.textContent = direction;
+    panel.hidden = false;
+    return nearest;
+  }
+
+  function closeLoadoutTray() {
+    openLoadoutMode = null;
+    const tray = root.querySelector('#loadout-tray');
+    if (tray) tray.hidden = true;
+    root.querySelectorAll('[data-loadout]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+  }
+
+  function openLoadoutTray(mode) {
+    openLoadoutMode = mode === 'weapons' ? 'weapons' : 'gadgets';
+    const tray = root.querySelector('#loadout-tray');
+    const title = root.querySelector('#loadout-tray-title');
+    const content = root.querySelector('#loadout-tray-content');
+    if (!tray || !content) return false;
+    if (title) title.textContent = openLoadoutMode === 'weapons' ? 'WEAPONS LOADOUT' : 'GADGETS LOADOUT';
+    if (openLoadoutMode === 'gadgets') {
+      const items = window.__NAIJA_FIELD_EQUIPMENT__?.getState?.()?.items || [];
+      content.innerHTML = items.length
+        ? items.map(item => '<article class="loadout-row"><span class="loadout-icon">' + escapeMarkup(item.shortName.slice(0, 1)) + '</span><span><b>' + escapeMarkup(item.name) + '</b><small>QTY ' + item.count + ' · ' + escapeMarkup(item.kind) + (item.equipped ? ' · EQUIPPED' : '') + '</small></span><button type="button" data-loadout-activate="' + escapeMarkup(item.id) + '"' + (item.count <= 0 ? ' disabled' : '') + '>USE</button></article>').join('')
+        : '<p class="loadout-note">Field gadgets are loading.</p>';
+    } else {
+      const weaponState = window.__NAIJA_WEAPON_SYSTEM__?.getState?.();
+      const weaponItems = Array.isArray(weaponState?.items) ? weaponState.items : [];
+      content.innerHTML = weaponItems.length
+        ? weaponItems.map(item => '<article class="loadout-row"><span class="loadout-icon">◇</span><span><b>' + escapeMarkup(item.name || item.id || 'Weapon') + '</b><small>' + escapeMarkup(item.description || 'Fictional in-game equipment') + '</small></span></article>').join('')
+        : '<div class="loadout-empty"><b>NO WEAPON ASSETS CONNECTED</b><p>This branch does not currently include a weapon model library or weapon runtime. The tray is ready for the real loadout when those assets are added.</p></div>';
+    }
+    tray.hidden = false;
+    root.querySelectorAll('[data-loadout]').forEach(button => button.setAttribute('aria-expanded', String(button.dataset.loadout === openLoadoutMode)));
+    return true;
+  }
+
+  function closeEquipmentRadial() {
+    radialMenuOpen = false;
+    const radial = root.querySelector('#equipment-radial');
+    if (radial) radial.hidden = true;
+    return true;
+  }
+
+  function openEquipmentRadial() {
+    const radial = root.querySelector('#equipment-radial');
+    const itemsRoot = root.querySelector('#equipment-radial-items');
+    if (!radial || !itemsRoot) return false;
+    const equipment = window.__NAIJA_FIELD_EQUIPMENT__?.getState?.();
+    const items = equipment?.items || [];
+    itemsRoot.innerHTML = items.map(item =>
+      '<button type="button" class="radial-equipment-item" data-radial-item="' + escapeMarkup(item.id) + '"' + (item.count <= 0 ? ' disabled' : '') + '><span class="radial-item-glyph">' + escapeMarkup(item.shortName.slice(0, 1)) + '</span><b>' + escapeMarkup(item.name) + '</b><small>QTY ' + item.count + (item.equipped ? ' · EQUIPPED' : '') + '</small></button>'
+    ).join('') + '<button type="button" class="radial-equipment-item radial-weapons-item" data-loadout="weapons"><span class="radial-item-glyph">◇</span><b>Weapons</b><small>OPEN LOADOUT TRAY</small></button>';
+    radial.hidden = false;
+    radialMenuOpen = true;
+    closeLoadoutTray();
+    return true;
   }
 
   function refreshEquipmentUI(state = null) {
@@ -304,6 +735,54 @@ export function mountRPGInterface() {
     toast.classList.add('visible');
     clearTimeout(showToast.timer);
     showToast.timer = setTimeout(() => toast.classList.remove('visible'), 2200);
+  }
+  function showNpcDialogue(dialogue, chooseHandler = null, speakHandler = null, stopHandler = null) {
+    const panel = root.querySelector('#npc-dialogue');
+    if (!panel || !dialogue) return false;
+    npcDialogueStopHandler?.();
+    root.querySelector('#npc-dialogue-speaker').textContent = String(dialogue.speaker || 'CITY RESIDENT');
+    root.querySelector('#npc-dialogue-line').textContent = String(dialogue.line || dialogue.message || 'Hello.');
+    const options = root.querySelector('#npc-dialogue-options');
+    options.replaceChildren();
+    for (const option of dialogue.options || []) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.npcDialogueChoice = String(option.id);
+      button.textContent = String(option.label || option.id);
+      options.appendChild(button);
+    }
+    npcDialogueHandler = typeof chooseHandler === 'function' ? chooseHandler : null;
+    npcDialogueSpeakHandler = typeof speakHandler === 'function' ? speakHandler : null;
+    npcDialogueStopHandler = typeof stopHandler === 'function' ? stopHandler : null;
+    npcDialogueCurrentVoice = { text: String(dialogue.line || dialogue.message || 'Hello.'), speaker: dialogue.speaker || 'CITY RESIDENT', voiceKey: dialogue.voiceKey, position: dialogue.position };
+    setNpcVoiceEnabled(npcDialogueVoiceEnabled);
+    panel.hidden = false;
+    if (npcDialogueVoiceEnabled && dialogue.line) npcDialogueSpeakHandler?.({ text: dialogue.line, speaker: dialogue.speaker, voiceKey: dialogue.voiceKey, position: dialogue.position });
+    return true;
+  }
+  function setNpcVoiceEnabled(value) {
+    npcDialogueVoiceEnabled = Boolean(value);
+    const button = root.querySelector('[data-npc-voice-toggle]');
+    if (button) {
+      button.textContent = npcDialogueVoiceEnabled ? 'VOICE · ON' : 'VOICE · OFF';
+      button.setAttribute('aria-pressed', String(npcDialogueVoiceEnabled));
+    }
+    if (npcDialogueVoiceEnabled) {
+      const line = root.querySelector('#npc-dialogue-line')?.textContent || '';
+      const speaker = root.querySelector('#npc-dialogue-speaker')?.textContent || 'CITY RESIDENT';
+      if (!root.querySelector('#npc-dialogue')?.hidden && line) npcDialogueSpeakHandler?.(npcDialogueCurrentVoice || { text: line, speaker });
+    } else npcDialogueStopHandler?.();
+    return npcDialogueVoiceEnabled;
+  }
+  function closeNpcDialogue(stopVoice = true) {
+    const panel = root.querySelector('#npc-dialogue');
+    if (panel) panel.hidden = true;
+    if (stopVoice) npcDialogueStopHandler?.();
+    npcDialogueHandler = null;
+    npcDialogueSpeakHandler = null;
+    npcDialogueStopHandler = null;
+    npcDialogueCurrentVoice = null;
+    return true;
   }
   function setVitals(state) {
     const health = Math.max(0, Math.min(100, Math.round(state.health ?? 100)));
@@ -350,8 +829,10 @@ export function mountRPGInterface() {
     const controls = root.querySelector('#vehicle-controls');
     if (controls) controls.hidden = !driving;
     if (!driving) return;
+    const name = root.querySelector('#vehicle-name');
     const speed = root.querySelector('#vehicle-speed');
     const temp = root.querySelector('#vehicle-temp');
+    if (name) name.textContent = String(state.vehicleName || 'Naija City Sedan').toUpperCase();
     const fuel = root.querySelector('#vehicle-fuel');
     if (speed) speed.textContent = Math.round(Math.abs(state.speedKmh || 0)) + ' km/h';
     if (temp) {
@@ -375,11 +856,18 @@ export function mountRPGInterface() {
   }
 
   return window.__NAIJA_RPG_UI__ = {
-    stage: 7, ready: true, panels: Object.keys(views), setVitals, setCameraMode, setDistrictLabel, setWorldActivity, setInteractionPrompt, setVehicleMode, setEconomy, showToast,
+    stage: 7, ready: true, panels: Object.keys(views), setVitals, setCameraMode, setDistrictLabel, setWorldActivity, setInteractionPrompt, setVehicleMode, setEconomy, showToast, showNpcDialogue, setNpcVoiceEnabled, closeNpcDialogue,
     open, close, requirePlayerCharacter, setPlayerCharacterReady, updateLoading, finishLoading,
     setVehicleControlsMode, getVehicleControlsMode:()=>vehicleControlsMode,
     setWorldMapData:worldMapUI.setData, setWorldMapPlayerPosition:worldMapUI.setPlayerPosition, getWorldMapState:worldMapUI.getState,
     isPlayerCharacterRequired: () => characterRequired,
-    refreshEquipmentUI
+    refreshEquipmentUI,
+    setDroneState,
+    setCctvState,
+    openEquipmentRadial,
+    closeEquipmentRadial,
+    openLoadoutTray,
+    closeLoadoutTray,
+    setCctvDiscoveryState
   };
 }

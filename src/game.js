@@ -14,8 +14,16 @@ import { createStage08HIkejaPropRealism } from './stage-08h-ikeja-prop-realism.j
 import { createStage08ICityDistrictExpansion } from './stage-08i-ikeja-city-expansion.js';
 import { createStage08JYabaIkejaNetworkAndStreets } from './stage-08j-yaba-ikeja-network-and-yaba-streets.js';
 import { createStage08KYabaHeritageFrontages } from './stage-08k-yaba-heritage-frontages.js';
+import { createStage08LDistrictRollout } from './stage-08l-district-rollout.js';
+import { createStage08NFoliage } from './stage-08n-foliage.js';
+import { createStage08MStreetTech } from './stage-08m-street-tech.js';
+import { createStage08PBuildingOverhaul } from './stage-08p-building-overhaul.js';
+import { createCitySurveillanceSystem } from './city-surveillance-system.js';
+import { createDistrictActivitySystem } from './district-activity-system.js';
+import { createDistrictNpcSystem } from './district-npc-system.js';
 import { createCityEconomy } from './city-economy.js';
 import { createCityTrafficAI } from './city-traffic-ai.js';
+import { createDistrictVehicleTraffic } from './district-vehicle-traffic.js';
 import { buildWorldIdentityRecords, createWorldSignage } from './world-identity.js';
 import { createTraversalSystem } from './traversal-system.js';
 import { createCompanionSystem } from './companion-system.js';
@@ -24,6 +32,7 @@ import { createPlayerPhysics } from './player-physics.js';
 import { createPedestrianSystem } from './pedestrian-system.js';
 import { createVfxSystem } from './vfx-system.js';
 import { createAudioSystem } from './audio-system.js';
+import { createNpcVoiceSystem } from './npc-voice-system.js';
 import { createFieldEquipmentSystem } from './field-equipment-system.js';
 import { createPolicePatrolSystem } from './police-patrol-system.js';
 import { createVehicleSystem } from './vehicle-system.js';
@@ -59,8 +68,9 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   device.maxPixelRatio = lowMemoryDevice ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
   const options = new pc.AppOptions();
   options.graphicsDevice = device;
-  options.componentSystems = [pc.RenderComponentSystem, pc.CameraComponentSystem, pc.LightComponentSystem, pc.AnimComponentSystem];
-  options.resourceHandlers = [pc.TextureHandler, pc.ContainerHandler];
+  options.soundManager = new pc.SoundManager();
+  options.componentSystems = [pc.RenderComponentSystem, pc.CameraComponentSystem, pc.LightComponentSystem, pc.AnimComponentSystem, pc.SoundComponentSystem, pc.AudioListenerComponentSystem];
+  options.resourceHandlers = [pc.TextureHandler, pc.ContainerHandler, pc.AudioHandler];
   options.batchManager = pc.BatchManager;
   const app = new pc.AppBase(canvas);
   app.init(options);
@@ -100,7 +110,8 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   };
 
   const camera = new pc.Entity('chase-camera');
-  camera.addComponent('camera',{clearColor:new pc.Color(0.22,0.38,0.54),fov:62,farClip:lowMemoryDevice?520:620});
+  camera.addComponent('camera',{clearColor:new pc.Color(0.22,0.38,0.54),fov:62,farClip:lowMemoryDevice?520:680});
+  camera.addComponent('audiolistener');
   camera.camera.toneMapping = pc.TONEMAP_ACES2;
   camera.setPosition(0,7,13); camera.lookAt(0,0,0); app.root.addChild(camera);
   const sun = new pc.Entity('sun');
@@ -110,7 +121,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
 
   box('ground',[0,-0.35,-18],[46,0.5,154],m.ground);
   const stage08A = createStage08ACityExpansion({ app, box, material, m });
-  const stage08B = createStage08BBuildingDetail({ app, box, material });
+  const stage08B = createStage08BBuildingDetail({ app, box, material, skipLegacyBuildingGeometry: true });
   const stage08C = createStage08CStreetInfrastructure({ app, box, material });
   box('main-road',[0,-0.07,-18],[11,0.16,150],m.asphalt);
   box('left-footpath',[-6.1,0.02,-18],[1.1,0.2,150],m.concrete);
@@ -129,16 +140,9 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   box('junction-center-mark',[0,0.035,junctionZ],[0.22,0.025,0.22],m.yellow);
 
   // Keep explicit plot metadata for all original Yaba commercial buildings.
+  // No generated Yaba shop-box buildings remain. The preserved Computer Village landmark
+  // and all surrounding architecture come from imported GLB assets.
   const coreBuildings=[];
-  for(let i=0;i<16;i++){
-    const z=-82+i*9.5,lh=4+(i%3)*1.3,rh=4.5+((i+1)%3)*1.1;
-    const left=box('street-shop-left',[-9.2,lh/2,z],[5.2,lh,6.8],m.shops[i%4]);
-    const right=box('street-shop-right',[9.2,rh/2,z-2],[5.2,rh,6.8],m.shops[(i+2)%4]);
-    left.tags.add('stage08d-core-building');
-    right.tags.add('stage08d-core-building');
-    coreBuildings.push({entity:left,kind:'commercial',x:-9.2,z,width:5.2,height:lh,depth:6.8,side:-1,source:'core'});
-    coreBuildings.push({entity:right,kind:'commercial',x:9.2,z:z-2,width:5.2,height:rh,depth:6.8,side:1,source:'core'});
-  }
   for(const side of [-1,1]) for(let z=-68;z<48;z+=24){box('drain-cover',[side*6.35,0.14,z],[0.45,0.06,1.5],m.dark);box('drain-grate',[side*6.35,0.18,z],[0.34,0.025,1.1],m.metal);}
   box('roadside-kiosk',[-7.9,1.15,-17],[2.3,2.3,2.4],m.green);
   box('kiosk-awning',[-7.9,2.42,-17],[2.7,0.18,2.8],m.red);
@@ -207,7 +211,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     };
   });
   const stage08D=createStage08DBuildingRealism({
-    app,box,graphicsDevice:device,buildings:[...coreBuildings,...expansionBuildings]
+    app,box,graphicsDevice:device,buildings:[]
   });
 
   let signalClock=0,mainGreen=true;
@@ -261,16 +265,30 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   await stage08E.initialize();
   window.__NAIJA_RPG_UI__?.updateLoading?.({percent:61,label:'Preparing the nearby Yaba district…'});
   const startupBuildingRadiusMetres=(lowDataMode||lowMemoryDevice)?20:35;
-  const startupPreload=await stage08E.preloadArea([0,0,0],startupBuildingRadiusMetres,progress=>{
-    window.__NAIJA_RPG_UI__?.updateLoading?.({...progress,percent:61+(progress.percent||0)*.28,label:'Loading nearby Yaba streets…'});
-  });
-  window.__NAIJA_RPG_UI__?.updateLoading?.({percent:90,label:'Nearby streets ready · preparing world systems…'});
+  // The protected Computer Village hero is streamed independently when the player approaches it.
+  // Stage 08P owns the nearby first-play building preload.
+  window.__NAIJA_RPG_UI__?.updateLoading?.({percent:61,label:'Preparing nearby roads and licensed buildings…'});
   const stage08G=createStage08GIkejaStreetLife({app,box,material});
   const stage08H=createStage08HIkejaPropRealism({app,graphicsDevice:device});
   const stage08I=createStage08ICityDistrictExpansion({app,box,material});
   const skipOptionalStreetDownloads=lowDataMode||lowMemoryDevice;
   const stage08J=await createStage08JYabaIkejaNetworkAndStreets({app,box,material,lowDataMode,skipOptionalDownloads:skipOptionalStreetDownloads});
   const stage08K=await createStage08KYabaHeritageFrontages({app,box,material,lowMemoryDevice});
+  const stage08L=createStage08LDistrictRollout({app,box,material,lowMemoryDevice});
+  const stage08N=createStage08NFoliage({app,districtRoots:stage08L.districtRoots,districtSpecs:stage08L.districts,lowMemoryDevice});
+  const stage08M=createStage08MStreetTech({app,box,material});
+  const stage08P=createStage08PBuildingOverhaul({app,districtRoots:stage08L.districtRoots,lowMemoryDevice,lowDataMode,applyShadowPolicy:worldLighting.applyToEntity});
+  await stage08P.initialize();
+  const startupPreload=await stage08P.preloadArea([0,0,0],startupBuildingRadiusMetres,progress=>{
+    window.__NAIJA_RPG_UI__?.updateLoading?.({percent:90+(progress.percent||0)*.08,label:'Streaming licensed Yaba buildings…'});
+  });
+  const stage08PStartupPreload=startupPreload;
+  window.__NAIJA_RPG_UI__?.updateLoading?.({percent:98,label:'Nearby licensed buildings ready · starting the city…'});
+  const stage08GCollisionProxies=stage08P.filterLegacyCollisionProxies(stage08G.collisionProxies||[]);
+  const stage08ICollisionProxies=stage08P.filterLegacyCollisionProxies(stage08I.collisionProxies||[]);
+  const stage08KCollisionProxies=stage08P.filterLegacyCollisionProxies(stage08K.collisionProxies||[]);
+  const stage08LCollisionProxies=stage08P.filterLegacyCollisionProxies(stage08L.collisionProxies||[]);
+  const importedBuildingProxies=stage08P.getCollisionProxies();
   const cityEconomy=createCityEconomy();
   window.__NAIJA_RPG_UI__?.setEconomy?.(cityEconomy.getState());
 
@@ -336,7 +354,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   // Stage 09B: multiple authored access routes for every building proxy:
   // a facade ladder, an adjacent-face mantle, and a second ledge pull-up.
   // Each route has its own approach direction, landing point and collider pair.
-  const buildingProxies=stage08E.getCollisionProxies();
+  const buildingProxies=[...stage08E.getCollisionProxies(),...importedBuildingProxies];
   const tutorialObstacleCount=traversalObstacles.length;
   const buildingRouteObstacles=[];
   const addBuildingRoute=(proxy,buildingIndex,routeType,normal,routeIndex)=>{
@@ -427,15 +445,16 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     roofVisualCount=nearby.length;
   }
 
-  const actorWorldColliders=[...traversalObstacles,...(stage08I.collisionProxies||[]),...(stage08J.collisionProxies||[]),...(stage08K.collisionProxies||[])];
+  const actorWorldColliders=[...traversalObstacles,...buildingProxies,...stage08GCollisionProxies,...stage08ICollisionProxies,...(stage08J.collisionProxies||[]),...stage08KCollisionProxies,...stage08LCollisionProxies];
   const navigationColliders=[
     ...allTraversalObstacles,
     ...buildingProxies,
     ...(stage08C.collisionProxies||[]),
-    ...(stage08G.collisionProxies||[]),
-    ...(stage08I.collisionProxies||[]),
+    ...stage08GCollisionProxies,
+    ...stage08ICollisionProxies,
     ...(stage08J.collisionProxies||[]),
-    ...(stage08K.collisionProxies||[])
+    ...stage08KCollisionProxies,
+    ...stage08LCollisionProxies
   ].filter(item=>{
     const halfY=Array.isArray(item?.halfExtents)?Math.abs(item.halfExtents[1]):Math.abs(item?.entity?.getLocalScale?.().y||0)/2;
     const centerY=Array.isArray(item?.position)?item.position[1]:(item?.entity?.getPosition?.().y||0);
@@ -447,11 +466,13 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     ...surfacePatches,
     ...buildingProxies,
     ...(stage08C.collisionProxies||[]),
-    ...(stage08G.collisionProxies||[]),
-    ...(stage08I.collisionProxies||[]),
+    ...stage08GCollisionProxies,
+    ...stage08ICollisionProxies,
     ...(stage08I.groundColliders||[]),
     ...(stage08J.collisionProxies||[]),
-    ...(stage08K.collisionProxies||[])
+    ...stage08KCollisionProxies,
+    ...stage08LCollisionProxies,
+    ...(stage08L.groundColliders||[])
   ];
   let playerPhysics=actorPhysics;
   try {
@@ -464,6 +485,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   }
   const vfxSystem=createVfxSystem({app,poolSize:24});
   const audioSystem=createAudioSystem();
+  const npcVoiceSystem=createNpcVoiceSystem({app,lowMemoryDevice});
   const emitPlayerFeedback=(type,position,meta={})=>{
     vfxSystem.emit(type,position,1,meta.surface||'asphalt');
     const sound=type==='dust'?'footstep':type==='jump'?'jump':type==='landing'?'landing':type==='parkour'?'parkour':null;
@@ -471,6 +493,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   };
   let traversalSystem=null;
   let fieldEquipment=null;
+  let citySurveillance=null;
   let policePatrolSystem=null;
   const playerController=createThirdPersonController(app,camera,canvas,{
     onCameraModeChange:mode=>window.__NAIJA_RPG_UI__?.setCameraMode?.(mode),
@@ -519,7 +542,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     vehicleSystem=await createVehicleSystem({
       app,camera,canvas,traffic,playerController,playerPhysics,
       buildingColliders:buildingProxies,
-      streetColliders:[...(stage08C.collisionProxies||[]),...(stage08G.collisionProxies||[]),...(stage08I.collisionProxies||[]),...(stage08I.groundColliders||[]),...(stage08J.collisionProxies||[]),...(stage08K.collisionProxies||[])],
+      streetColliders:[...(stage08C.collisionProxies||[]),...stage08GCollisionProxies,...(stage08ICollisionProxies),...(stage08I.groundColliders||[]),...(stage08J.collisionProxies||[]),...stage08KCollisionProxies,...stage08LCollisionProxies,...(stage08L.groundColliders||[])],
       audioSystem,vfxSystem,
       onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message)
     });
@@ -542,19 +565,75 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     id:'yaba-bus-stop',name:'Bus stop',position:[5.8,0,-37],range:3.25,prompt:'CHECK · BUS STOP',
     onInteract:()=>({message:'Bus stop · the route board is not connected yet.'})
   });
+  for (const device of stage08M.interactions) interactionSystem.register(device);
 
   fieldEquipment=createFieldEquipmentSystem({
     app,player:playerController.player,playerController,playerPhysics,vfxSystem,audioSystem,lowMemoryDevice,
-    onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message)
+    onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
+    onDialogue:(dialogue,choose)=>window.__NAIJA_RPG_UI__?.showNpcDialogue?.(dialogue,choose)
   });
   window.__NAIJA_FIELD_EQUIPMENT__=fieldEquipment;
   window.__NAIJA_RPG_UI__?.refreshEquipmentUI?.(fieldEquipment.getState());
+  window.__NAIJA_RPG_UI__?.setDroneState?.(fieldEquipment.getDroneState());
 
-  const worldIdentityRecords=buildWorldIdentityRecords({stage08EState:stage08E.getState()});
+  const realNpcDistricts=['alimosho','lekki','victoriaIsland','ekoAtlantic','ekiti'];
+  const districtActivity=createDistrictActivitySystem({app,districtRoots:stage08L.districtRoots,lowMemoryDevice,realNpcDistricts});
+  const districtNpcSystem=createDistrictNpcSystem({
+    app,districtRoots:stage08L.districtRoots,physics:actorPhysics,lowMemoryDevice,
+    getPlayerState:()=>playerController.getState(),
+    onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
+    onDialogue:(dialogue,choose,position)=>window.__NAIJA_RPG_UI__?.showNpcDialogue?.(dialogue,choose,voice=>npcVoiceSystem.speak({...voice,position:voice.position||position}),()=>npcVoiceSystem.stop()),
+    onVoice:voice=>npcVoiceSystem.speak(voice)
+  });
+  const unregisterNpcInteractions=districtNpcSystem.registerInteractions(interactionSystem);
+  let remoteDistrictKey=null;
+  const worldIdentityRecords=[...buildWorldIdentityRecords({stage08EState:stage08E.getState()}),...(stage08L.mapRecords||[])];
   const worldSignage=createWorldSignage({root:document.getElementById('rpg-interface'),camera,canvas});
   worldSignage.setRecords(worldIdentityRecords);
   worldSignage.update(playerController.getState().position);
   window.__NAIJA_RPG_UI__?.setWorldMapData?.(worldIdentityRecords);
+  citySurveillance=createCitySurveillanceSystem({
+    playerController,
+    mapRecords:worldIdentityRecords,
+    hasLineOfSight:(from,to)=>hasClearLineOfSight(from,to,navigationColliders,.03),
+    onMapRecordsChanged:records=>{
+      window.__NAIJA_RPG_UI__?.setWorldMapData?.(records);
+      worldSignage.setRecords(records);
+    },
+    onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
+    onFeedChanged:state=>window.__NAIJA_RPG_UI__?.setCctvState?.(state),
+    getDroneState:()=>fieldEquipment?.getDroneState?.()||null,
+    onDroneFeedChanged:suspended=>fieldEquipment?.setDroneCameraSuspended?.(suspended),
+    getObservationSnapshot:(camera)=>{
+      const npcs=districtNpcSystem.getNearbyActivity(camera.viewPosition,48);
+      const vehicles=districtVehicleTraffic.getNearbyActivity(camera.viewPosition,64);
+      return {
+        npcCount:npcs.length, vehicleCount:vehicles.length,
+        npcs, vehicles, events:[]
+      };
+    },
+    onRemoteDistrictChanged:key=>{
+      remoteDistrictKey=key;
+      districtActivity.setActiveDistrict(key);
+      districtNpcSystem.setActiveDistrict(key);
+      stage08L.update(playerController.getState().position,remoteDistrictKey);
+      stage08N.update(playerController.getState().position,remoteDistrictKey);
+      stage08P.update(playerController.getState().position,remoteDistrictKey);
+    },
+    onScanEffect:(discoveries,source)=>{
+      const first=discoveries[0];
+      if(first)vfxSystem.emit('scan',[first.position[0],first.position[1]+0.8,first.position[2]],0.8,'metal');
+      audioSystem.play?.('utilityPing');
+    }
+  });
+  for(const cameraRecord of stage08M.surveillanceCameras)citySurveillance.registerCamera(cameraRecord);
+  stage08M.setSurveillanceRequestHandler(cameraId=>citySurveillance.openCamera(cameraId));
+  stage08M.setNetworkStatusHandler((district,online)=>citySurveillance.setDistrictOnline(district,online));
+  window.__NAIJA_SURVEILLANCE__=citySurveillance;
+  window.__NAIJA_NPC_SYSTEM__=districtNpcSystem;
+  window.__NAIJA_NPC_SPAR__=()=>districtNpcSystem.sparNearest(playerController.getState().position);
+  window.__NAIJA_NPC_REACT__=action=>districtNpcSystem.reactToPlayerAction(action,playerController.getState().position);
+  window.__NAIJA_RPG_UI__?.setCctvState?.(citySurveillance.getState());
   let worldWaypoint=null;
   window.__NAIJA_SET_WAYPOINT__=record=>{worldWaypoint=record;const label=document.getElementById('hud-gps-label');if(label)label.textContent=record?'GPS · '+record.name.toUpperCase():'NO GPS DESTINATION';return true;};
 
@@ -567,6 +646,10 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     navigationColliders,heroCharacter:null
   });
   const cityTrafficAI=createCityTrafficAI({traffic,junctionZ});
+  const districtVehicleTraffic=createDistrictVehicleTraffic({
+    app, districtRoots:stage08L.districtRoots, districtSpecs:stage08L.districts, lowMemoryDevice
+  });
+  vehicleSystem?.setDistrictTrafficSystem?.(districtVehicleTraffic);
   policePatrolSystem=createPolicePatrolSystem({app,playerPhysics,lowMemoryDevice,onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message)});
   const stage08FProfiler = createStage08FDeviceProfiler({ app, canvas, device, stage08E });
   window.__NAIJA_STAGE08F_PROFILE__ = stage08FProfiler;
@@ -585,18 +668,31 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   // The human character is now the only player-controlled actor.
   let hudClock=0;
   app.on('update',dt=>{
+    stage08L.update(playerController.getState().position,remoteDistrictKey);
+    stage08N.update(playerController.getState().position,remoteDistrictKey);
+    stage08P.update(playerController.getState().position,remoteDistrictKey);
     if(window.__NAIJA_RPG_PAUSED__) return;
-    worldLighting.update(dt);
+    worldLighting.update(dt,playerController.getState().position,remoteDistrictKey);
     const step=Math.min(dt,0.05);
     const greenForMain=updateSignal(step);
     cityTrafficAI.update(step,{mainGreen:greenForMain,pedestrians:pedestrianSystem.getState().roster});
     playerController.update(step);
     fieldEquipment?.update(step);
+    citySurveillance?.update(step);
+    districtActivity.update(step);
     playerController.applyGroundedFootLock?.();
     traversalSystem.update(step);
     vehicleSystem?.update(step);
     companionSystem.update(step);
     const playerState=playerController.getState();
+    const localDistrict=remoteDistrictKey || Object.entries(stage08L.districts||{}).find(([key,spec])=>
+      Math.abs(playerState.position[0]-spec.center[0])<=spec.half[0] &&
+      Math.abs(playerState.position[2]-spec.center[1])<=spec.half[1]
+    )?.[0] || null;
+    districtVehicleTraffic.update(step,playerState.position,remoteDistrictKey || localDistrict);
+    districtActivity.setActiveDistrict(localDistrict);
+    districtNpcSystem.setActiveDistrict(localDistrict);
+    districtNpcSystem.update(step,playerState);
     const vehicleState=vehicleSystem?.getState?.();
     const worldActorState=vehicleState?.occupied
       ? {...playerState,position:vehicleState.position,vehicleOccupied:true,noiseEvent:true}
@@ -612,6 +708,12 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       const [district,region]=(()=>{const [x,,z]=worldActorState.position;if(x>=-120&&x<=120&&z>=165&&z<=500)return ['Ikeja','Lagos'];return ['Yaba','Lagos'];})();
       window.__NAIJA_RPG_UI__?.setDistrictLabel?.(district,region);
       window.__NAIJA_RPG_UI__?.setVitals(playerState);
+      const droneState=fieldEquipment.getDroneState();
+      window.__NAIJA_RPG_UI__?.setDroneState?.(droneState);
+      const nearbyCameras=!vehicleState?.occupied && !droneState?.active
+        ? citySurveillance?.getNearbyCameras?.(playerState.position,18)||[]
+        : [];
+      window.__NAIJA_RPG_UI__?.setCctvDiscoveryState?.(nearbyCameras,playerState,droneState);
       window.__NAIJA_RPG_UI__?.setWorldActivity?.({pedestrians:10,companions:companionSystem.getState().activeCount});
       window.__NAIJA_RPG_UI__?.setInteractionPrompt?.(interactionSystem?.findNearest(playerState)||null);
       window.__NAIJA_RPG_UI__?.setWorldMapPlayerPosition?.(worldActorState.position,Math.atan2(camera.forward.x,-camera.forward.z));
@@ -639,24 +741,27 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     const rect=canvas.getBoundingClientRect(),cameraPos=camera.getPosition(),forward=camera.forward;
     const renderComponents=app.root.findComponents('render');
     const meshInstances=renderComponents.reduce((sum,component)=>sum+(component.meshInstances?.length||0),0);
-    window.__NAIJA_RENDER_DIAGNOSTICS__={viewport:{width:window.innerWidth,height:window.innerHeight},canvas:{left:rect.left,top:rect.top,width:rect.width,height:rect.height,bufferWidth:canvas.width,bufferHeight:canvas.height},camera:{position:[cameraPos.x,cameraPos.y,cameraPos.z],forward:[forward.x,forward.y,forward.z],fov:camera.camera.fov,farClip:camera.camera.farClip},scene:{rootEntities:app.root.children.length,renderComponents:renderComponents.length,meshInstances,exposure:app.scene.exposure,toneMapping:camera.camera.toneMapping,knownBounds:{min:[-120,-9,-200],max:[120,24,500]},},drawCallCount:stats.drawCallCount,primitiveCount:stats.primitiveCount??null,frameTime:stats.frameTime,gpuMemoryBytes:stats.vramTotalBytes};
+    window.__NAIJA_RENDER_DIAGNOSTICS__={viewport:{width:window.innerWidth,height:window.innerHeight},canvas:{left:rect.left,top:rect.top,width:rect.width,height:rect.height,bufferWidth:canvas.width,bufferHeight:canvas.height},camera:{position:[cameraPos.x,cameraPos.y,cameraPos.z],forward:[forward.x,forward.y,forward.z],fov:camera.camera.fov,farClip:camera.camera.farClip},scene:{rootEntities:app.root.children.length,renderComponents:renderComponents.length,meshInstances,exposure:app.scene.exposure,toneMapping:camera.camera.toneMapping,knownBounds:{min:[-620,-9,-200],max:[620,54,790]},},drawCallCount:stats.drawCallCount,primitiveCount:stats.primitiveCount??null,frameTime:stats.frameTime,gpuMemoryBytes:stats.vramTotalBytes};
   });
   const profileExport=document.getElementById('profile-export');
   perfToggle?.addEventListener('click',()=>{const show=perfPanel.hidden;perfPanel.hidden=!show;perfToggle.setAttribute('aria-expanded',String(show));if(profileExport)profileExport.hidden=!show;});
   profileExport?.addEventListener('click',()=>stage08FProfiler.download());
-  const gameApi={ready:true,stage:10,hudStage:7,firstSpawnPosition:firstSpawnPosition.slice(),dataOptimization:{lowMemoryDevice,lowDataMode,startupBuildingRadiusMetres,startupBuildings:startupPreload.total,startupBuildingBytes:startupPreload.bytes,progressiveBuildingRadiusMetres:lowDataMode?85:(lowMemoryDevice?140:180),heroBuildingActivationRadiusMetres:lowDataMode?48:(lowMemoryDevice?65:76),manualDataSaver:manualDataSaver===true,manualDataSaverOverride:dataSaverPreference?.explicit===true,hero01NpcDeferred:true,optionalStreetDownloadsSkipped:skipOptionalStreetDownloads,hero01NpcSkipped:lowDataMode||lowMemoryDevice},rendering:{toneMapping:camera.camera.toneMapping,exposure:app.scene.exposure,worldLighting:worldLighting.getState()},mainCharacterId:'ara-female',mainCharacterName:'Ara 3D Female',hero01Role:'city-npc',stage08A,stage08B,stage08C,stage08D,stage08E:stage08E.getState(),startupPreload,getStage08EState:()=>stage08E.getState(),resolveBuildingMovement:stage08E.resolveMovement,worldCollision:{buildingProxies:stage08E.getCollisionProxies().length,streetInfrastructureProxies:stage08C.collisionProxies?.length||0,ikejaProxies:stage08G.collisionProxies?.length||0,ikejaDistrictProxies:stage08I.collisionProxies?.length||0,ikejaGroundColliders:stage08I.groundColliders?.filter(collider=>collider.surface==='grass').length||0,yabaIkejaStreetProxies:stage08J.collisionProxies?.length||0,yabaHeritageProxies:stage08K.collisionProxies?.length||0,totalProxies:playerWorldColliders.length},stage08G,stage08H,stage08I,stage08J,stage08K,getCityEconomyState:()=>cityEconomy.getState(),getTrafficAIState:()=>cityTrafficAI.getState(),stage08F:'device-profiling-harness',getStage08FProfile:()=>stage08FProfiler.snapshot(),landscapeOnly:true,mobileCrouch:true,mobileInteract:true,genre:'open-world FPS/RPG',cameraModes:['first-person','third-person'],getCameraMode:()=>playerController.getState().cameraMode,setCameraMode:mode=>playerController.setCameraMode(mode),cameraMode:'third-person',thirdPersonCharacter:true,firstPersonCharacter:true,characterGeometry:heroCharacter?'rigged-glb':'no-visible-player-rig',playerCharacterReady:!!heroCharacter,characterSource:heroCharacter?.source??'ara-female-not-installed',characterForwardCorrection:heroCharacter?.forwardAxisCorrectionDegrees??null,characterVisualGroundOffset:heroCharacter?.visualGroundOffset??0,characterLoadError:araLoadError,heroAnimations:heroCharacter?.clipNames??[],heroFaceMorphs:heroCharacter?.morphNames??[],characterMetadata:heroCharacter?.metadata??null,heroDefaultClips:heroCharacter?.defaultClips??null,traversal:true,traversalObstacles:allTraversalObstacles.length,buildingRoofRoutes:new Set(buildingRouteObstacles.map(route=>route.buildingId)).size,buildingAccessPoints:buildingRouteObstacles.length,getRoofVisualCount:()=>roofVisualCount,getTraversalState:()=>traversalSystem.getState(),getInteractionState:()=>interactionSystem?.getState?.()||null,getWorldIdentityState:()=>({count:worldIdentityRecords.length,enterable:worldIdentityRecords.filter(item=>item.enterable).length,byCategory:worldIdentityRecords.reduce((out,item)=>{out[item.category]=(out[item.category]||0)+1;return out;},{})}),getWorldMapState:()=>window.__NAIJA_RPG_UI__?.getWorldMapState?.()||null,getWaypoint:()=>worldWaypoint?.id||null,getCharacterSimulationState:()=>({vitals:playerController.getVitalsState?.(),facial:playerController.getFacialAnimationState?.(),footLock:playerController.getFootLockState?.(),ragdoll:playerController.getRagdollState?.(),recovery:playerController.getRecoveryState?.(),pedestrians:pedestrianSystem.getState(),interactions:interactionSystem?.getState?.()}),companions:true,companionRoster:companionSystem.getState(),getCompanionState:()=>companionSystem.getState(),pedestrians:true,getPedestrianState:()=>pedestrianSystem.getState(),getHeroNpcState:()=>pedestrianSystem.getState().heroNpc,physics:actorPhysics.getState(),getPhysicsState:()=>({player:playerPhysics.getState(),agents:actorPhysics.getState()}),vfx:true,getVfxState:()=>vfxSystem.getState(),audio:true,getAudioState:()=>audioSystem.getState(),vehicle:true,vehicleName:'Naija City Sedan',getVehicleState:()=>vehicleSystem?.getState?.()||{available:false},fieldEquipment:fieldEquipment.getState(),getFieldEquipmentState:()=>fieldEquipment.getState(),policePatrol:policePatrolSystem?.getState?.()||null,getPolicePatrolState:()=>policePatrolSystem?.getState?.()||null,getHeroRigSnapshot:()=>playerController.getRigSnapshot(),getHeroMeshSnapshot:()=>heroCharacter?.getRenderMeshSnapshot?.()||[],getHeroFootPositions:()=>heroCharacter?.getFootPositions?.()||null,getHeroLimbPositions:()=>heroCharacter?.getLimbPositions?.()||null,getHeroSoleMarkerInfo:()=>heroCharacter?.getSoleMarkerInfo?.()||null,getHeroFootLockState:()=>playerController.getFootLockState?.()||null,getHeroVisualBounds:()=>heroCharacter?.getVisualBounds?.()||null,getGroundProbe:(from,to)=>playerPhysics.raycast?.(from,to)||null,getCameraPosition:()=>camera.getPosition().toArray(),getVisualSettings:()=>({ambientLight:app.scene.ambientLight.toArray(),exposure:app.scene.exposure,toneMapping:pc.tonemapNames[camera.camera.toneMapping],directionalIntensity:sun.light.intensity,directionalColour:sun.light.color.toArray(),clearColour:camera.camera.clearColor.toArray()}),
+  const gameApi={ready:true,stage:10,hudStage:7,firstSpawnPosition:firstSpawnPosition.slice(),dataOptimization:{lowMemoryDevice,lowDataMode,startupBuildingRadiusMetres,startupBuildings:startupPreload.total,startupBuildingBytes:startupPreload.bytes,progressiveBuildingRadiusMetres:lowDataMode?85:(lowMemoryDevice?140:180),heroBuildingActivationRadiusMetres:lowDataMode?48:(lowMemoryDevice?65:76),manualDataSaver:manualDataSaver===true,manualDataSaverOverride:dataSaverPreference?.explicit===true,hero01NpcDeferred:true,optionalStreetDownloadsSkipped:skipOptionalStreetDownloads,hero01NpcSkipped:lowDataMode||lowMemoryDevice},rendering:{toneMapping:camera.camera.toneMapping,exposure:app.scene.exposure,worldLighting:worldLighting.getState()},getWorldLightingState:()=>worldLighting.getState(),getNpcVoiceState:()=>npcVoiceSystem.getState(),mainCharacterId:'ara-female',mainCharacterName:'Ara 3D Female',hero01Role:'city-npc',stage08A,stage08B,stage08C,stage08D,stage08E:stage08E.getState(),startupPreload,getStage08EState:()=>stage08E.getState(),resolveBuildingMovement:stage08E.resolveMovement,worldCollision:{buildingProxies:buildingProxies.length,importedBuildingProxies:importedBuildingProxies.length,streetInfrastructureProxies:stage08C.collisionProxies?.length||0,ikejaProxies:stage08GCollisionProxies.length,ikejaDistrictProxies:stage08ICollisionProxies.length,ikejaGroundColliders:stage08I.groundColliders?.filter(collider=>collider.surface==='grass').length||0,yabaIkejaStreetProxies:stage08J.collisionProxies?.length||0,yabaHeritageProxies:stage08KCollisionProxies.length,districtRolloutProxies:stage08LCollisionProxies.length,districtGroundColliders:stage08L.groundColliders?.length||0,totalProxies:playerWorldColliders.length},stage08G,stage08H,stage08I,stage08J,stage08K,stage08L,stage08M,stage08N,stage08P:stage08P.getState(),getStage08PState:()=>stage08P.getState(),buildingStartupPreload:stage08PStartupPreload,getFoliageState:()=>stage08N.getState(),getCityEconomyState:()=>cityEconomy.getState(),getTrafficAIState:()=>cityTrafficAI.getState(),districtVehicleTraffic:true,getDistrictVehicleTrafficState:()=>districtVehicleTraffic.getState(),stage08F:'device-profiling-harness',getStage08FProfile:()=>stage08FProfiler.snapshot(),landscapeOnly:true,mobileCrouch:true,mobileInteract:true,genre:'open-world FPS/RPG',cameraModes:['first-person','third-person'],getCameraMode:()=>playerController.getState().cameraMode,setCameraMode:mode=>playerController.setCameraMode(mode),cameraMode:'third-person',thirdPersonCharacter:true,firstPersonCharacter:true,characterGeometry:heroCharacter?'rigged-glb':'no-visible-player-rig',playerCharacterReady:!!heroCharacter,characterSource:heroCharacter?.source??'ara-female-not-installed',characterForwardCorrection:heroCharacter?.forwardAxisCorrectionDegrees??null,characterVisualGroundOffset:heroCharacter?.visualGroundOffset??0,characterLoadError:araLoadError,heroAnimations:heroCharacter?.clipNames??[],heroFaceMorphs:heroCharacter?.morphNames??[],characterMetadata:heroCharacter?.metadata??null,heroDefaultClips:heroCharacter?.defaultClips??null,traversal:true,traversalObstacles:allTraversalObstacles.length,buildingRoofRoutes:new Set(buildingRouteObstacles.map(route=>route.buildingId)).size,buildingAccessPoints:buildingRouteObstacles.length,getRoofVisualCount:()=>roofVisualCount,getTraversalState:()=>traversalSystem.getState(),getInteractionState:()=>interactionSystem?.getState?.()||null,getWorldIdentityState:()=>({count:worldIdentityRecords.length,enterable:worldIdentityRecords.filter(item=>item.enterable).length,byCategory:worldIdentityRecords.reduce((out,item)=>{out[item.category]=(out[item.category]||0)+1;return out;},{})}),getWorldMapState:()=>window.__NAIJA_RPG_UI__?.getWorldMapState?.()||null,getWaypoint:()=>worldWaypoint?.id||null,getCharacterSimulationState:()=>({vitals:playerController.getVitalsState?.(),facial:playerController.getFacialAnimationState?.(),footLock:playerController.getFootLockState?.(),ragdoll:playerController.getRagdollState?.(),recovery:playerController.getRecoveryState?.(),pedestrians:pedestrianSystem.getState(),interactions:interactionSystem?.getState?.()}),companions:true,companionRoster:companionSystem.getState(),getCompanionState:()=>companionSystem.getState(),pedestrians:true,getPedestrianState:()=>pedestrianSystem.getState(),getHeroNpcState:()=>pedestrianSystem.getState().heroNpc,physics:actorPhysics.getState(),getPhysicsState:()=>({player:playerPhysics.getState(),agents:actorPhysics.getState()}),vfx:true,getVfxState:()=>vfxSystem.getState(),audio:true,getAudioState:()=>audioSystem.getState(),vehicle:true,vehicleName:'Naija City Sedan',getVehicleState:()=>vehicleSystem?.getState?.()||{available:false},fieldEquipment:fieldEquipment.getState(),getFieldEquipmentState:()=>fieldEquipment.getState(),getScoutDroneState:()=>fieldEquipment.getDroneState(),surveillance:true,getSurveillanceState:()=>citySurveillance?.getState?.()||{active:false},getDistrictActivityState:()=>districtActivity.getState(),getNpcPopulationState:()=>districtNpcSystem.getState(),sparNearestNpc:()=>districtNpcSystem.sparNearest(playerController.getState().position),reactToNpcAction:action=>districtNpcSystem.reactToPlayerAction(action,playerController.getState().position),scanSurveillance:()=>citySurveillance?.scanActiveCamera?.()||null,policePatrol:policePatrolSystem?.getState?.()||null,getPolicePatrolState:()=>policePatrolSystem?.getState?.()||null,getHeroRigSnapshot:()=>playerController.getRigSnapshot(),getHeroMeshSnapshot:()=>heroCharacter?.getRenderMeshSnapshot?.()||[],getHeroFootPositions:()=>heroCharacter?.getFootPositions?.()||null,getHeroLimbPositions:()=>heroCharacter?.getLimbPositions?.()||null,getHeroSoleMarkerInfo:()=>heroCharacter?.getSoleMarkerInfo?.()||null,getHeroFootLockState:()=>playerController.getFootLockState?.()||null,getHeroVisualBounds:()=>heroCharacter?.getVisualBounds?.()||null,getGroundProbe:(from,to)=>playerPhysics.raycast?.(from,to)||null,getCameraPosition:()=>camera.getPosition().toArray(),getVisualSettings:()=>({ambientLight:app.scene.ambientLight.toArray(),exposure:app.scene.exposure,toneMapping:pc.tonemapNames[camera.camera.toneMapping],directionalIntensity:sun.light.intensity,directionalColour:sun.light.color.toArray(),clearColour:camera.camera.clearColor.toArray()}),
     surfacePatches:surfacePatches.map(patch=>({id:patch.id,surface:patch.surface,position:patch.position.slice(),halfExtents:patch.halfExtents.slice()})),movement:true,sprint:true,jump:true,proceduralAnimations:!heroCharacter,mobileJoystick:true,cameraOrbit:true,junction:true,traffic:traffic.length,getTrafficPositions:()=>traffic.map(item=>({name:item.entity.name,position:item.entity.getPosition().toArray()})),trafficAI:true,assets:assetState,stats,getPlayerState:()=>playerController.getState(),getHeroAnimationState:()=>playerController.getAnimationState()};
   if(import.meta.env.DEV && new URLSearchParams(window.location.search).has('smoke')) {
     // QA-only scene diagnostics stay out of the production bundle.
     gameApi.getUnbatchedComponentAudit=()=>{const components=[...(app.root.findComponents('render')||[]),...(app.root.findComponents('model')||[])];const dynamicPattern=/(^|[^a-z0-9])(vehicle|traffic|pedestrian|npc|player|hero|character|door|gate|lift|elevator|pickup|weapon|projectile|ragdoll|animated|skinned|moving)(?=$|[^a-z0-9])/i;const specialPattern=/(^|[^a-z0-9])(interact)(?=$|[^a-z0-9])/i;const rows=[];for(const component of components){const instances=component.meshInstances||component.model?.meshInstances||[];const id=component.batchGroupId??-1;if(id!==-1&&!component._stage08qWasUnbatched)continue;const entity=component.entity;const chain=[],ancestors=[];let node=entity;while(node){chain.push(node.name||'(unnamed)');ancestors.push(node);node=node.parent;}const materials=[...new Set(instances.map(instance=>instance.material).filter(Boolean))];const materialRecords=materials.map(material=>({name:material.name||'',type:material.constructor?.name||'Material',blendType:material.blendType??null,opacity:material.opacity??1,alphaTest:material.alphaTest??0,transparent:material.blendType!=null&&material.blendType!==pc.BLEND_NONE,shaderDefs:material.shaderDefs??null}));const names=chain.join('/').replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[^a-z0-9]+/gi,' ').toLowerCase();const skinned=instances.some(instance=>Boolean(instance.skinInstance));const animated=ancestors.some(item=>Boolean(item.anim||item.animation))||Boolean(component.model?.model?.skinInstances?.length);const physics=ancestors.some(item=>Boolean(item.rigidbody||item.collision));const scripted=ancestors.some(item=>Boolean(item.script));const dynamicHint=dynamicPattern.test(names)||skinned||animated||physics||scripted;const specialHint=specialPattern.test(names);const opaque=materialRecords.every(material=>!material.transparent&&material.opacity>=0.999&&material.alphaTest===0);const sameMaterial=materials.length<=1;const position=entity?.getPosition?.()?.toArray?.()||[0,0,0];const scale=entity?.getScale?.()?.toArray?.()||[1,1,1];const localPosition=entity?.getLocalPosition?.()?.toArray?.()||[0,0,0];const bounds=instances.map(instance=>{const aabb=instance.aabb;return aabb?{center:aabb.center.toArray(),halfExtents:aabb.halfExtents.toArray()}:null;}).filter(Boolean);rows.push({entityName:entity?.name||'(unnamed)',parentPath:chain.slice(1).reverse(),componentType:component.type||component.system?.id||'render',meshCount:instances.length,batchGroupId:id,materials:materialRecords,materialCompatibility:{materialCount:materials.length,singleMaterial:sameMaterial,opaque,compatibleForStaticBatch:sameMaterial&&opaque},transform:{worldPosition:position,localPosition,worldScale:scale,bounds},movement:{dynamic:dynamicHint,special:specialHint,skinned,animated,physics,scripted,reason:dynamicHint?'dynamic name/animation/skin/physics heuristic':specialHint?'special conservative batching exclusion':'no dynamic marker found'},staticBatchCandidate:!dynamicHint&&!specialHint&&instances.length>0&&sameMaterial&&opaque});}return {unbatchedComponents:rows.length,staticCandidates:rows.filter(row=>row.staticBatchCandidate).length,dynamicOrIncompatible:rows.filter(row=>row.movement.dynamic||row.movement.special||!row.materialCompatibility.compatibleForStaticBatch).length,dynamicComponents:rows.filter(row=>row.movement.dynamic).length,specialComponents:rows.filter(row=>row.movement.special).length,classification:'dynamic/special/material compatibility heuristic; review before batching',components:rows};};
     gameApi.getPreExistingBatchIndex=()=>{const components=[...(app.root.findComponents('render')||[]),...(app.root.findComponents('model')||[])];const rows=[];for(const component of components){const id=component.batchGroupId??-1;if(id===-1||component._stage08qWasUnbatched)continue;const entity=component.entity;const chain=[],ancestors=[];let node=entity;while(node){chain.push(node.name||'(unnamed)');ancestors.push(node);node=node.parent;}const instances=component.meshInstances||component.model?.meshInstances||[];rows.push({entityName:entity?.name||'(unnamed)',parentPath:chain.slice(1).reverse(),componentType:component.type||component.system?.id||'render',meshCount:instances.length,batchGroupId:id});}return {preExistingBatchedComponents:rows.length,components:rows};};
-    gameApi.getRenderBreakdown=()=>{const rows=new Map();const components=[...(app.root.findComponents('render')||[]),...(app.root.findComponents('model')||[])];const stageTags=['stage08a-building','stage08a-roof','stage08b-detail','stage08c-street-detail','stage08d-building','stage08d-architecture','stage08e-building','stage08g-ikeja-street-life','stage08h-ikeja-prop','stage08i-ikeja-district','stage08j-yaba-ikeja-network'];for(const component of components){const instances=component.meshInstances||component.model?.meshInstances||[];let node=component.entity,key='unclassified';while(node){for(const tag of stageTags){if(node.tags?.has(tag)){key=tag;break;}}if(key!=='unclassified')break;node=node.parent;}const row=rows.get(key)||{components:0,meshInstances:0,enabledComponents:0,shadowCasters:0,batchGroupIds:{}};row.components++;row.meshInstances+=instances.length;if(component.enabled!==false&&component.entity?.enabledInHierarchy!==false)row.enabledComponents++;if(component.castShadows===true)row.shadowCasters++;const id=component.batchGroupId??'none';row.batchGroupIds[id]=(row.batchGroupIds[id]||0)+1;rows.set(key,row);}return {frameDrawCalls:stats.drawCallCount,components:components.length,groups:[...rows.entries()].map(([name,value])=>({name,...value})).sort((a,b)=>b.meshInstances-a.meshInstances)};};
-    gameApi.getStaticBatchState=()=>{const state={};for(const [name,id] of Object.entries({stage08A:stage08A.batchGroupId,stage08B:stage08B.batchGroupId,stage08C:stage08C.batchGroupId,stage08D:stage08D.batchGroupId,stage08E:stage08E.getState().batchGroupId,stage08H:stage08H.batchGroupId,stage08I:stage08I.batchGroupId,stage08J:stage08J.batchGroupId,stage08K:stage08K.batchGroupId})){const group=id==null?null:app.batcher?.getGroupById?.(id);const members=group?Object.values(group._obj||{}).reduce((sum,list)=>sum+(Array.isArray(list)?list.length:0),0):0;state[name]={groupId:id,batches:id==null?0:app.batcher?.getBatches?.(id)?.length||0,members};}state.stage08Q={...stage08QBatching,batches:stage08QBatching.groupIds.reduce((sum,id)=>sum+(app.batcher?.getBatches?.(id)?.length||0),0)};state.stage08B.legacySuppressed=(app.root.findByTag('stage08b-detail')||[]).filter(entity=>entity.render?.enabled===false).length;state.stage08D.legacySuppressed=(app.root.findByTag('stage08d-architecture')||[]).filter(entity=>entity.render?.enabled===false).length;state.stage08G={taggedEntities:(app.root.findByTag('stage08g-ikeja-street-life')||[]).length,reassignedToStage08H:stage08H.batchGroupId};return state;};
+    gameApi.getRenderBreakdown=()=>{const rows=new Map();const components=[...(app.root.findComponents('render')||[]),...(app.root.findComponents('model')||[])];const stageTags=['stage08a-building','stage08a-roof','stage08b-detail','stage08c-street-detail','stage08d-building','stage08d-architecture','stage08e-building','stage08g-ikeja-street-life','stage08h-ikeja-prop','stage08i-ikeja-district','stage08j-yaba-ikeja-network','stage08l-district-rollout','stage08m-street-tech','stage08p-imported-building'];for(const component of components){const instances=component.meshInstances||component.model?.meshInstances||[];let node=component.entity,key='unclassified';while(node){for(const tag of stageTags){if(node.tags?.has(tag)){key=tag;break;}}if(key!=='unclassified')break;node=node.parent;}const row=rows.get(key)||{components:0,meshInstances:0,enabledComponents:0,shadowCasters:0,batchGroupIds:{}};row.components++;row.meshInstances+=instances.length;if(component.enabled!==false&&component.entity?.enabledInHierarchy!==false)row.enabledComponents++;if(component.castShadows===true)row.shadowCasters++;const id=component.batchGroupId??'none';row.batchGroupIds[id]=(row.batchGroupIds[id]||0)+1;rows.set(key,row);}return {frameDrawCalls:stats.drawCallCount,components:components.length,groups:[...rows.entries()].map(([name,value])=>({name,...value})).sort((a,b)=>b.meshInstances-a.meshInstances)};};
+    gameApi.getStaticBatchState=()=>{const state={};for(const [name,id] of Object.entries({stage08A:stage08A.batchGroupId,stage08B:stage08B.batchGroupId,stage08C:stage08C.batchGroupId,stage08D:stage08D.batchGroupId,stage08E:stage08E.getState().batchGroupId,stage08H:stage08H.batchGroupId,stage08I:stage08I.batchGroupId,stage08J:stage08J.batchGroupId,stage08K:stage08K.batchGroupId,stage08M:stage08M.batchGroupId})){const group=id==null?null:app.batcher?.getGroupById?.(id);const members=group?Object.values(group._obj||{}).reduce((sum,list)=>sum+(Array.isArray(list)?list.length:0),0):0;state[name]={groupId:id,batches:id==null?0:app.batcher?.getBatches?.(id)?.length||0,members};}state.stage08Q={...stage08QBatching,batches:stage08QBatching.groupIds.reduce((sum,id)=>sum+(app.batcher?.getBatches?.(id)?.length||0),0)};state.stage08B.legacySuppressed=(app.root.findByTag('stage08b-detail')||[]).filter(entity=>entity.render?.enabled===false).length;state.stage08D.legacySuppressed=(app.root.findByTag('stage08d-architecture')||[]).filter(entity=>entity.render?.enabled===false).length;state.stage08G={taggedEntities:(app.root.findByTag('stage08g-ikeja-street-life')||[]).length,reassignedToStage08H:stage08H.batchGroupId};const districtEntities=app.root.findByTag('stage08l-district-rollout')||[];state.stage08L={taggedEntities:districtEntities.length,batchedEntities:districtEntities.filter(entity=>(entity.render?.batchGroupId??-1)!==-1).length,staticCandidates:stage08L.staticCandidates,groundZones:stage08L.groundColliders.length};const techEntities=app.root.findByTag('stage08m-street-tech')||[];state.stage08P=stage08P.getState();state.stage08M={taggedEntities:techEntities.length,batchedEntities:techEntities.filter(entity=>(entity.render?.batchGroupId??-1)!==-1).length,assemblies:stage08M.assemblyCount,interactiveDevices:stage08M.interactiveDevices,cctvCameras:stage08M.surveillanceCameras.length,dynamicRenderParts:stage08M.dynamicRenderParts,byDistrict:stage08M.byDistrict};return state;};
     gameApi.getLightingAudit=()=>{const renderComponents=app.root.findComponents('render')||[];
     gameApi.debugSetStage08QBatchingForSmoke=enabled=>{const components=[...(app.root.findComponents('render')||[]),...(app.root.findComponents('model')||[])].filter(component=>component._stage08qWasUnbatched);for(const component of components)component.batchGroupId=enabled?component._stage08qBatchGroupId:-1;app.batcher?.generate?.(stage08QBatching.groupIds);return {enabled:!!enabled,components:components.length,groupIds:stage08QBatching.groupIds,batches:stage08QBatching.groupIds.reduce((sum,id)=>sum+(app.batcher?.getBatches?.(id)?.length||0),0)};};const modelComponents=app.root.findComponents('model')||[];const components=[...renderComponents,...modelComponents];const visible=component=>component.enabled!==false&&component.entity?.enabledInHierarchy!==false;const meshInstances=component=>component.meshInstances?.length??component.model?.meshInstances?.length??0;return {renderComponents:renderComponents.length,modelComponents:modelComponents.length,visibleComponents:components.filter(visible).length,visibleMeshInstances:components.filter(visible).reduce((sum,component)=>sum+meshInstances(component),0),shadowCastingComponents:components.filter(component=>visible(component)&&component.castShadows===true).length,shadowReceivingComponents:components.filter(component=>visible(component)&&component.receiveShadows===true).length,worldLighting:worldLighting.getState()}};
 
-    gameApi.debugSetCameraFarClipForSmoke=(value)=>{camera.camera.farClip=Math.max(100,Math.min(800,Number(value)||620));return camera.camera.farClip;};
+    gameApi.debugSetCameraFarClipForSmoke=(value)=>{camera.camera.farClip=Math.max(100,Math.min(1000,Number(value)||680));return camera.camera.farClip;};
     gameApi.debugSetWorldTimeForSmoke=(hours)=>worldLighting.setTimeHours(hours);
+    gameApi.debugGetWorldLightingStateForSmoke=()=>worldLighting.getState();
+    gameApi.debugSetLightingDistrictForSmoke=(key)=>worldLighting.update(0,playerController.getState().position,key);
+    gameApi.debugSpeakNpcForSmoke=(text)=>npcVoiceSystem.speak({speaker:'City resident',text,position:playerController.getState().position});
     gameApi.debugInteractForSmoke=()=>interactionSystem.interact(playerController.getState());
     gameApi.debugSetCameraForSmoke=(position,target)=>{camera.setPosition(...position);camera.lookAt(...target);};
     gameApi.debugSetPlayerForSmoke=(position,yaw=0)=>playerController.setPositionForSmoke(position,yaw);
@@ -725,6 +830,12 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       return {frames:limit,dt:step,player:playerController.getState(),animation:playerController.getAnimationState(),ragdollTrace,facial:playerController.getFacialAnimationState?.()||null};
     };
     gameApi.debugEnterVehicleForSmoke=()=>vehicleSystem?.debugEnter?.()||false;
+    gameApi.debugUpdateDistrictTrafficForSmoke=(position)=>districtVehicleTraffic.update(1/60,position||playerController.getState().position,null);
+    gameApi.debugUpdateFoliageForSmoke=(position,districtKey=null)=>{remoteDistrictKey=districtKey;const p=position||playerController.getState().position;stage08L.update(p,districtKey);stage08N.update(p,districtKey);return stage08P.update(p,districtKey);};
+    gameApi.debugTalkNpcForSmoke=async(id,district='ekiti')=>{remoteDistrictKey=district;const position=playerController.getState().position;stage08L.update(position,remoteDistrictKey);stage08N.update(position,remoteDistrictKey);stage08P.update(position,remoteDistrictKey);districtNpcSystem.setActiveDistrict(district);const state=await districtNpcSystem.whenReady();return {result:districtNpcSystem.interact(id),npc:state.characters.find(actor=>actor.id===id)||null,activeDistrict:state.activeDistrict,activeCount:state.activeCount};};
+    gameApi.debugEnsureDistrictTrafficAssetsForSmoke=(district)=>districtVehicleTraffic.ensureDistrictAssets(district);
+    gameApi.debugFindNearbyTrafficCarForSmoke=(position)=>{const found=districtVehicleTraffic.getNearestEnterableVehicle(position,12);return found?{id:found.id,type:found.type,district:found.district,assetId:found.assetId,wheelCount:found.wheelCount,position:found.position,yaw:found.yaw,distance:found.distance}:null;};
+    gameApi.debugEnterNearestTrafficCarForSmoke=()=>vehicleSystem?.toggle?.(playerController.getState())||false;
     gameApi.debugExitVehicleForSmoke=()=>vehicleSystem?.debugExit?.()||false;
     gameApi.debugSetVehicleInputForSmoke=(steering=0,accelerate=false,brake=false)=>vehicleSystem?.debugSetInput?.(steering,accelerate,brake)||null;
     gameApi.debugAdvanceVehicleForSmoke=(maxFrames=300,target=null,dt=1/60)=>{
@@ -955,7 +1066,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   window.__NAIJA_GAME__=gameApi;
   window.__NAIJA_RPG_UI__?.setVitals(playerController.getState());
 
-  window.addEventListener('pagehide',()=>{fieldEquipment?.destroy?.();policePatrolSystem?.destroy?.();delete window.__NAIJA_FIELD_EQUIPMENT__;delete window.__NAIJA_INTERACT__;delete window.__NAIJA_PLAY_HERO_ANIMATION__;delete window.__NAIJA_SET_HERO_FACE__;delete window.__NAIJA_TRAVERSE__;delete window.__NAIJA_COMPANION_COMMAND__;delete window.__NAIJA_VEHICLE_ENTER__;delete window.__NAIJA_VEHICLE_EXIT__;worldLighting.destroy();vehicleSystem?.destroy?.();companionSystem.destroy();pedestrianSystem.destroy();playerPhysics.cleanup?.();vfxSystem.destroy();audioSystem.destroy();delete window.__NAIJA_STAGE08F_PROFILE__;stage08FProfiler.destroy();playerController.destroy();},{once:true});
+  window.addEventListener('pagehide',()=>{fieldEquipment?.destroy?.();unregisterNpcInteractions.forEach(unregister=>unregister());districtNpcSystem.destroy();districtActivity?.destroy?.();districtVehicleTraffic?.destroy?.();stage08N.destroy();stage08P.destroy();policePatrolSystem?.destroy?.();delete window.__NAIJA_FIELD_EQUIPMENT__;delete window.__NAIJA_SURVEILLANCE__;delete window.__NAIJA_NPC_SYSTEM__;delete window.__NAIJA_NPC_SPAR__;delete window.__NAIJA_NPC_REACT__;delete window.__NAIJA_INTERACT__;delete window.__NAIJA_PLAY_HERO_ANIMATION__;delete window.__NAIJA_SET_HERO_FACE__;delete window.__NAIJA_TRAVERSE__;delete window.__NAIJA_COMPANION_COMMAND__;delete window.__NAIJA_VEHICLE_ENTER__;delete window.__NAIJA_VEHICLE_EXIT__;worldLighting.destroy();vehicleSystem?.destroy?.();companionSystem.destroy();pedestrianSystem.destroy();playerPhysics.cleanup?.();vfxSystem.destroy();audioSystem.destroy();npcVoiceSystem.destroy();delete window.__NAIJA_STAGE08F_PROFILE__;stage08FProfiler.destroy();playerController.destroy();},{once:true});
   // Stage 08Q: batch only verified static opaque box meshes inside 48m spatial cells.
   // PlayCanvas further splits each cell by material/shader/layer/shadow and mesh-size compatibility.
   const stage08QBatching=(()=>{

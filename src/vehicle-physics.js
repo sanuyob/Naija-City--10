@@ -1,4 +1,5 @@
 import * as pc from 'playcanvas';
+import { BREAKABLE_PROP_IMPACT_THRESHOLD, isBreakablePropImpact } from './breakable-prop-impact.js';
 
 // Ammo is fetched only when the driving scene starts. The initial HTML shell and
 // PlayCanvas renderer stay separate from this several-hundred-kilobyte module.
@@ -121,7 +122,12 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   // infrastructure without asking Bullet to collide with every visual mesh.
   const environmentBodies = [];
   const environmentOwners = new Map();
-  const addEnvironmentBox = (position, halfExtents, rotationY = 0, ownerId = 'initial') => {
+  const breakableBodies = new Map();
+  const breakageEvents = [];
+  const breakableContactSamples = [];
+  let nextBreakableIndex = 10001;
+  let destroyedBreakableCount = 0;
+  const addEnvironmentBox = (position, halfExtents, rotationY = 0, ownerId = 'initial', meta = null) => {
     const allocationStart = owned.length;
     const shape = own(new Ammo.btBoxShape(vector(
       Math.max(.04, halfExtents[0]), Math.max(.04, halfExtents[1]), Math.max(.04, halfExtents[2])
@@ -129,6 +135,16 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     const record = addBody({ shape, mass: 0, position: { x: position[0], y: position[1], z: position[2] }, yaw: rotationY, friction: .88 });
     record.resources = owned.slice(allocationStart);
     record.ownerId = ownerId;
+    record.removed = false;
+    if (meta?.breakable === true && meta?.visualEntity?.destroy) {
+      const index = nextBreakableIndex++;
+      record.breakableIndex = index;
+      record.breakableId = String(meta.id || meta.breakableKind || ('breakable-' + index));
+      record.breakableKind = String(meta.breakableKind || 'roadside-prop');
+      record.visualEntity = meta.visualEntity;
+      record.body.setUserIndex?.(index);
+      if (typeof record.body.getUserIndex === 'function') breakableBodies.set(index, record);
+    }
     environmentBodies.push(record);
     return record;
   };
@@ -144,7 +160,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       rotationY = item?.entity?.getEulerAngles?.().y || rotationY;
     }
     if (!position || !halfExtents || halfExtents[1] < 0.18) continue;
-    addEnvironmentBox(position, halfExtents, rotationY, 'initial');
+    addEnvironmentBox(position, halfExtents, rotationY, 'initial', item);
   }
 
   function addStaticColliders(items = [], ownerId = 'dynamic-world') {
@@ -157,31 +173,132 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       if (!Array.isArray(position) || !Array.isArray(halfExtents) || position.length < 3 || halfExtents.length < 3) continue;
       if (![...position, ...halfExtents].every(Number.isFinite)) continue;
       if (Math.abs(halfExtents[1]) < 0.18) continue;
-      const record = addEnvironmentBox(position, halfExtents, Number(item.rotationY) || 0, ownerId);
+      const record = addEnvironmentBox(position, halfExtents, Number(item.rotationY) || 0, ownerId, item);
       records.push(record);
     }
     environmentOwners.set(ownerId, records);
     return records.length;
   }
 
+  function removeEnvironmentRecord(record, destroyVisual = false) {
+    if (!record || record.removed) return false;
+    record.removed = true;
+    if (record.breakableIndex !== undefined) breakableBodies.delete(record.breakableIndex);
+    try { world.removeRigidBody(record.body); } catch {}
+    for (let i = (record.resources || []).length - 1; i >= 0; i--) {
+      const resource = record.resources[i];
+      const ownedIndex = owned.indexOf(resource);
+      if (ownedIndex >= 0) owned.splice(ownedIndex, 1);
+      try { Ammo.destroy(resource); } catch {}
+    }
+    const index = environmentBodies.indexOf(record);
+    if (index >= 0) environmentBodies.splice(index, 1);
+    const ownerRecords = environmentOwners.get(record.ownerId);
+    if (ownerRecords) {
+      const ownerIndex = ownerRecords.indexOf(record);
+      if (ownerIndex >= 0) ownerRecords.splice(ownerIndex, 1);
+      if (!ownerRecords.length) environmentOwners.delete(record.ownerId);
+    }
+    if (destroyVisual) {
+      try { record.visualEntity?.destroy?.(); } catch {}
+    }
+    return true;
+  }
+
   function removeStaticColliders(ownerId) {
     const records = environmentOwners.get(ownerId);
     if (!records) return 0;
     let removed = 0;
-    for (const record of records) {
-      try { world.removeRigidBody(record.body); } catch {}
-      for (let i = (record.resources || []).length - 1; i >= 0; i--) {
-        const resource = record.resources[i];
-        const ownedIndex = owned.indexOf(resource);
-        if (ownedIndex >= 0) owned.splice(ownedIndex, 1);
-        try { Ammo.destroy(resource); } catch {}
-      }
-      const index = environmentBodies.indexOf(record);
-      if (index >= 0) environmentBodies.splice(index, 1);
-      removed++;
-    }
+    for (const record of [...records]) if (removeEnvironmentRecord(record)) removed++;
     environmentOwners.delete(ownerId);
     return removed;
+  }
+
+  function processBreakableContacts() {
+    if (!breakableBodies.size) return;
+    const contactsByProp = new Map();
+    const manifoldCount = dispatcher.getNumManifolds?.() || 0;
+    for (let i = 0; i < manifoldCount; i++) {
+      let manifold;
+      try { manifold = dispatcher.getManifoldByIndexInternal(i); } catch { continue; }
+      if (!manifold) continue;
+      let body0, body1;
+      try { body0 = manifold.getBody0(); body1 = manifold.getBody1(); } catch { continue; }
+      const candidates = [body0, body1];
+      const contactCount = manifold.getNumContacts?.() || 0;
+      let strongestImpulse = 0;
+      let strongestPoint = null;
+      for (let j = 0; j < contactCount; j++) {
+        let point;
+        try { point = manifold.getContactPoint(j); } catch { continue; }
+        const impulse = Math.abs(Number(point?.getAppliedImpulse?.()) || 0);
+        if (impulse > strongestImpulse) {
+          strongestImpulse = impulse;
+          strongestPoint = point;
+        }
+      }
+      let impactPosition = null;
+      try {
+        const p = strongestPoint?.getPositionWorldOnB?.() || strongestPoint?.getPositionWorldOnA?.();
+        if (p) impactPosition = [p.x(), p.y(), p.z()];
+      } catch {}
+      for (const body of candidates) {
+        let index = 0;
+        try { index = body?.getUserIndex?.() || 0; } catch {}
+        const record = breakableBodies.get(index);
+        if (!record || record.removed) continue;
+        if (contactCount > 0) {
+          breakableContactSamples.push({
+            id: record.breakableId,
+            kind: record.breakableKind,
+            impulse: Number(strongestImpulse.toFixed(2)),
+            thresholdMet: isBreakablePropImpact(strongestImpulse)
+          });
+          if (breakableContactSamples.length > 20) breakableContactSamples.shift();
+        }
+        if (!isBreakablePropImpact(strongestImpulse)) continue;
+        const existing = contactsByProp.get(record);
+        if (!existing || strongestImpulse > existing.impulse) {
+          contactsByProp.set(record, { impulse: strongestImpulse, position: impactPosition });
+        }
+      }
+    }
+    for (const [record, contact] of contactsByProp) {
+      if (record.removed) continue;
+      let fallback = [0, 0, 0];
+      try {
+        const p = record.visualEntity?.getPosition?.();
+        if (p) fallback = [p.x, p.y, p.z];
+      } catch {}
+      const event = {
+        id: record.breakableId,
+        kind: record.breakableKind,
+        position: (contact.position || fallback).map(value => Number(value) || 0),
+        impulse: Number(contact.impulse.toFixed(2)),
+        threshold: BREAKABLE_PROP_IMPACT_THRESHOLD,
+        oneShot: true
+      };
+      if (!removeEnvironmentRecord(record, true)) continue;
+      destroyedBreakableCount++;
+      breakageEvents.push(event);
+      if (breakageEvents.length > 16) breakageEvents.shift();
+    }
+  }
+
+  function consumeBreakableEvents() {
+    return breakageEvents.splice(0, breakageEvents.length);
+  }
+
+  function getBreakableState() {
+    return {
+      registered: breakableBodies.size + destroyedBreakableCount,
+      active: breakableBodies.size,
+      destroyed: destroyedBreakableCount,
+      impactThreshold: BREAKABLE_PROP_IMPACT_THRESHOLD,
+      eventCount: breakageEvents.length,
+      lastContactSamples: breakableContactSamples.slice(-8),
+      mode: 'one-shot-bullet-manifold-impulse'
+    };
   }
 
   const trafficBodies = traffic.map(item => {
@@ -299,6 +416,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     const parkBrake=0; // Longitudinal braking is already applied through controlledSpeedMps; avoid stacking Bullet wheel torque.
     for(let i=0;i<4;i++)vehicle.setBrake(parkBrake,i);
     world.stepSimulation(h,4,1/60);
+    processBreakableContacts();
     simulationSteps++;
     simulationTimeSeconds += h;
     const postTransform=chassis.body.getWorldTransform();
@@ -352,6 +470,8 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     getEnvironmentColliderCount: () => environmentBodies.length,
     addStaticColliders,
     removeStaticColliders,
+    consumeBreakableEvents,
+    getBreakableState,
     setPositionForSmoke,
     getWheelPositions: () => {
       const positions = [];

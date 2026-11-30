@@ -1,0 +1,55 @@
+{
+ "slug": "office-building",
+ "triangles": 31676,
+ "texture_px": 2048,
+ "triangles_light": 17426,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "office-building.glb",
+   "bytes": 3556896
+  },
+  "blend": {
+   "name": "office-building.blend",
+   "bytes": 2738839
+  },
+  "fbx": {
+   "name": "office-building.fbx",
+   "bytes": 5281884
+  },
+  "obj": {
+   "name": "office-building-obj.zip",
+   "bytes": 3325578
+  },
+  "usdz": {
+   "name": "office-building.usdz",
+   "bytes": 5246222
+  },
+  "glb_light": {
+   "name": "office-building-light.glb",
+   "bytes": 1567248
+  },
+  "fbx_light": {
+   "name": "office-building-light.fbx",
+   "bytes": 2602044
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "36.100 x 22.200 x 25.610",
+  "triangles": 31676,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "six-storey office building approx. 29.7 x 15.7 m plus stair tower, 22.4 m parapet height (24.5 m stair tower), plaza 36 x 16.6 m",
+  "notes": "exterior only (closed building, opaque glass, no interior); glass lobby with revolving door, roof terrace with pergola and planters; front faces -Y; no brand, no text",
+  "set": "Cozy Buildings Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

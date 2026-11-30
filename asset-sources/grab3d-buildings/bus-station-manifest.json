@@ -1,0 +1,55 @@
+{
+ "slug": "bus-station",
+ "triangles": 38804,
+ "texture_px": 2048,
+ "triangles_light": 20216,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "bus-station.glb",
+   "bytes": 2554588
+  },
+  "blend": {
+   "name": "bus-station.blend",
+   "bytes": 2140140
+  },
+  "fbx": {
+   "name": "bus-station.fbx",
+   "bytes": 4052140
+  },
+  "obj": {
+   "name": "bus-station-obj.zip",
+   "bytes": 2070677
+  },
+  "usdz": {
+   "name": "bus-station.usdz",
+   "bytes": 3714374
+  },
+  "glb_light": {
+   "name": "bus-station-light.glb",
+   "bytes": 1382532
+  },
+  "fbx_light": {
+   "name": "bus-station-light.fbx",
+   "bytes": 2205948
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "24.000 x 24.000 x 6.277",
+  "triangles": 38804,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "bus station on a 24 x 24 m plot (0.15 m slab), two bus lanes with bays, central platform island 21.6 x 4.6 m, wavy shell canopy 21.8 m long at 4.0 to 4.9 m, two 11 m city buses",
+  "notes": "fits the 12 m city grid (24 x 24 m, street side -Y, buses enter and leave through the side edges); lane arrows, zebra crossings and yellow zigzag bay markings only, info steles with colour route fields and a bus pictogram, ticket symbol on the kiosk, no lettering, no numbers; no movable parts",
+  "set": "Cozy Downtown City Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "slug": "convenience-store",
+ "triangles": 28558,
+ "texture_px": 2048,
+ "triangles_light": 16224,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "convenience-store.glb",
+   "bytes": 1908380
+  },
+  "blend": {
+   "name": "convenience-store.blend",
+   "bytes": 1193673
+  },
+  "fbx": {
+   "name": "convenience-store.fbx",
+   "bytes": 2203148
+  },
+  "obj": {
+   "name": "convenience-store-obj.zip",
+   "bytes": 1015074
+  },
+  "usdz": {
+   "name": "convenience-store.usdz",
+   "bytes": 2621224
+  },
+  "glb_light": {
+   "name": "convenience-store-light.glb",
+   "bytes": 1070672
+  },
+  "fbx_light": {
+   "name": "convenience-store-light.fbx",
+   "bytes": 1338508
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "12.000 x 13.445 x 5.740",
+  "triangles": 28558,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "single-storey convenience store on a 12 x 12 m city lot, 5.2 m to the parapet, canopy projecting 1.3 m over the sidewalk",
+  "notes": "exterior only (closed building, no interior); front faces -Y; side and rear walls are flush with the lot lines; transparent glass front with shelves of colourful goods, a glass-door fridge and an ice-cream chest freezer; ice merchandiser with an ice-cube symbol next to the sliding door; shopping-basket symbol on the sign, no text, no brand; air-conditioning units on the roof; no movable parts",
+  "set": "Cozy Downtown City Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

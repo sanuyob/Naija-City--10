@@ -1,0 +1,55 @@
+{
+ "slug": "hotel",
+ "triangles": 36632,
+ "texture_px": 2048,
+ "triangles_light": 20384,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "hotel.glb",
+   "bytes": 2892468
+  },
+  "blend": {
+   "name": "hotel.blend",
+   "bytes": 1481006
+  },
+  "fbx": {
+   "name": "hotel.fbx",
+   "bytes": 2325276
+  },
+  "obj": {
+   "name": "hotel-obj.zip",
+   "bytes": 1296700
+  },
+  "usdz": {
+   "name": "hotel.usdz",
+   "bytes": 3553439
+  },
+  "glb_light": {
+   "name": "hotel-light.glb",
+   "bytes": 1573632
+  },
+  "fbx_light": {
+   "name": "hotel-light.fbx",
+   "bytes": 1311100
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "24.000 x 13.465 x 30.120",
+  "triangles": 36632,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "eight-storey city hotel on a 24 x 12 m lot (ground floor 4.5 m, six upper floors 3.2 m, mansard floor), approx. 30 m tall incl. rooftop star crown",
+  "notes": "exterior only (closed building, opaque windows, no interior); front with entrance niche, revolving door and marquee faces -Y; the marquee with light bulbs and five hotel stars projects 1.45 m, everything else stays inside the 24 x 12 m lot (12 m grid of the Cozy Downtown City Kit); bulbs are emissive; no text, no brand; no movable parts",
+  "set": "Cozy Downtown City Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

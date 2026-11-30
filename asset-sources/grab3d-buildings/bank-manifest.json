@@ -1,0 +1,55 @@
+{
+ "slug": "bank",
+ "triangles": 25956,
+ "texture_px": 2048,
+ "triangles_light": 15980,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "bank.glb",
+   "bytes": 1693592
+  },
+  "blend": {
+   "name": "bank.blend",
+   "bytes": 1185362
+  },
+  "fbx": {
+   "name": "bank.fbx",
+   "bytes": 2264364
+  },
+  "obj": {
+   "name": "bank-obj.zip",
+   "bytes": 970467
+  },
+  "usdz": {
+   "name": "bank.usdz",
+   "bytes": 2368055
+  },
+  "glb_light": {
+   "name": "bank-light.glb",
+   "bytes": 947752
+  },
+  "fbx_light": {
+   "name": "bank-light.fbx",
+   "bytes": 1288188
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "16.900 x 16.970 x 11.200",
+  "triangles": 25956,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-10-25",
+  "real_size": "modern two-storey city bank, approx. 16.9 x 17.0 m incl. portico and steps, 11.2 m tall at the portico frieze",
+  "notes": "exterior only (closed building, opaque windows, no interior); front faces -Y; coin pictogram instead of lettering, no brand; round vault door in the glass front as a closed show piece; no movable parts",
+  "set": "Cozy Buildings Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

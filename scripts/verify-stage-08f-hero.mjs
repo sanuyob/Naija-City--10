@@ -18,7 +18,7 @@ const hero=manifest.models.find(item=>item.id==='yaba-core-01');
 assert.ok(hero?.hero,'The Computer Village hero placement is missing from Stage 08E.');
 assert.equal(hero.pbrResolution,2048,'Hero must use real 2K PBR source maps.');
 assert.ok(hero.textureEncoding.includes('KHR_texture_basisu'),'Hero manifest must declare the KTX2 glTF extension.');
-assert.equal(manifest.models.length,48,'The first hero upgrade must preserve all 48 building placements.');
+assert.equal(manifest.models.length,1,'Only the protected Computer Village landmark may remain in Stage 08E.');
 
 const bytes=await readFile(new URL('../public/assets/buildings/yaba-core-01.glb',import.meta.url));
 assert.equal(bytes.readUInt32LE(0),0x46546c67,'Hero output must be a GLB container.');
