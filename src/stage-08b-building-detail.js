@@ -1,7 +1,8 @@
 // Stage 08B: Nigerian commercial and residential facade pass.
 // Keep geometry modular, share material families, and use simple low-poly details
 // so the expanded neighbourhood remains practical to profile on entry-level phones.
-export function createStage08BBuildingDetail({ app, box, material }) {
+export function createStage08BBuildingDetail({ app, box, material, skipLegacyBuildingGeometry = false }) {
+  if (skipLegacyBuildingGeometry) return { stage:'08B', commercialFacades:0, residentialFacades:0, sharedMaterialFamilies:0, detailMeshes:0, batching:false, batchGroupId:null, retired:true, note:'Legacy box facade geometry is retired; imported Stage 08P GLB architecture is used.' };
   const mats = {
     glass: material([0.055, 0.14, 0.18], 0.28),
     glassLight: material([0.12, 0.25, 0.29], 0.34),

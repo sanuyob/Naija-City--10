@@ -1,0 +1,55 @@
+{
+ "slug": "mixed-use-building",
+ "triangles": 39916,
+ "texture_px": 4096,
+ "triangles_light": 21119,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "mixed-use-building.glb",
+   "bytes": 3552784
+  },
+  "blend": {
+   "name": "mixed-use-building.blend",
+   "bytes": 1864632
+  },
+  "fbx": {
+   "name": "mixed-use-building.fbx",
+   "bytes": 4453308
+  },
+  "obj": {
+   "name": "mixed-use-building-obj.zip",
+   "bytes": 1767369
+  },
+  "usdz": {
+   "name": "mixed-use-building.usdz",
+   "bytes": 4861258
+  },
+  "glb_light": {
+   "name": "mixed-use-building-light.glb",
+   "bytes": 1403448
+  },
+  "fbx_light": {
+   "name": "mixed-use-building-light.fbx",
+   "bytes": 1747020
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "24.000 x 13.425 x 17.310",
+  "triangles": 39916,
+  "textures": "PBR 4096px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "four-storey mixed-use building on a 24 x 12 m lot, 15.2 m to the parapet (16.2 m incl. stair head), balconies and awnings project 1.42 m beyond the lot line",
+  "notes": "exterior only (closed building, opaque windows, no interior); street side faces -Y; Cozy Downtown City Kit grid: 24 x 12 m lot, flat party walls on -X/+X; two shops (bakery with bread and cakes, greengrocer with fruit crates) under red and green striped awnings, apartments with balconies above, roof terrace with pergola, planters and parasol; no text, no brand; no movable parts",
+  "set": "Cozy Downtown City Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

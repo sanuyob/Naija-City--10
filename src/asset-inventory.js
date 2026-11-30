@@ -1,10 +1,20 @@
 const INVENTORY = [
-  { title: 'STAGE 08D SEMI-PHOTOREAL BUILDING REALISM', items: [
-    ['Original Yaba shopfronts upgraded', '32'], ['Expansion commercial buildings upgraded', '8'],
-    ['Residential buildings upgraded', '8'], ['Shared PBR material families', '10'],
-    ['Shared procedural albedo / normal / gloss maps', '13 maps (512² + 256²)'],
-    ['Original business-sign variants', '4'], ['Separate plaster, concrete, roof, steel and tinted-glass maps', 'Shared'],
-    ['Modular facade details', 'Runtime diagnostic']
+  { title: 'STAGE 08P IMPORTED DISTRICT BUILDINGS', items: [
+    ['Licensed source GLB models', '22'], ['Imported building placements', '117'],
+    ['Yaba (shop / mixed use / homes / kiosk)', '48'], ['Ikeja (commercial / homes / civic / service)', '31'],
+    ['Alimosho (residential / shops / bus hub)', '12'], ['Lekki (estate homes / apartments / retail)', '11'],
+    ['Victoria Island (office towers / hotels / bungalow)', '6'], ['Eko Atlantic (office / high-rise)', '4'],
+    ['Ekiti (bungalow / duplex compound homes)', '5'],
+    ['Full-detail GLB model files', '22'], ['Lightweight GLB model files', '22'],
+    ['Full texture tiers', '2K–4K PBR'], ['Mobile / distant texture tiers', '1K'],
+    ['Source licence', 'CC0 1.0 · Grab3D'], ['Streaming / visibility', 'District + distance'],
+    ['Persistent imported-building collision proxies', '117']
+  ]},
+  { title: 'PROTECTED COMPUTER VILLAGE LANDMARK', items: [
+    ['Original Computer Village Electronics Plaza', '1 · retained'],
+    ['PBR materials', '7'], ['Embedded KTX2 / Basis maps', '10'],
+    ['Texture resolution', '2K'], ['Geometry levels of detail', '3'],
+    ['Independent collision proxy', '1']
   ]},
   { title: 'STAGE 08M NIGERIAN STREET TECH', items: [
     ['CCTV camera assemblies', '5'], ['Telecom distribution cabinets', '2'],
@@ -22,40 +32,31 @@ const INVENTORY = [
     ['Pocket-park benches, bins and planters', '3 parks'], ['Bus shelters', '2'],
     ['Static roadside market stalls', '2'], ['Static street-detail meshes', 'Runtime diagnostic']
   ]},
-  { title: 'STAGE 08B NIGERIAN BUILDING DETAIL', items: [
-    ['Detailed commercial shopfronts', '8'], ['Residential facade upgrades', '8'],
-    ['Projecting shop awnings and fascia', '8 / 8'], ['Roller shutters and security doors', '8 / 8'],
-    ['Residential balconies and open balustrades', '8'], ['Window security grilles', '8'],
-    ['External AC condensers', '8'], ['Rooftop water tanks', '16'],
-    ['Shared architectural material families', '11']
-  ]},
-  { title: 'STAGE 08A CITY EXPANSION', items: [
-    ['Expanded playable ground footprint (approx.)', '96 × 374 m'],
-    ['Connected parallel distributor roads', '2'], ['New cross streets', '3'],
-    ['Central avenue extensions', '2'], ['Commercial neighbourhood buildings', '8'],
-    ['Residential neighbourhood buildings', '8'], ['Pocket parks', '3']
-  ]},
   { title: 'ROAD & STREET', items: [
     ['Road surfaces', '2'], ['Sidewalks / footpaths', '2'], ['Junction kerbs', '2'],
     ['Lane dashes', '16'], ['Zebra-crossing stripes', '18'], ['Stop lines', '2'],
     ['Junction centre marking', '1']
   ]},
-  { title: 'BUILDINGS & ROADSIDE', items: [
-    ['Low-poly shop building blocks', '32'], ['Roadside kiosk', '1'], ['Kiosk awning', '1'],
-    ['Bus-stop components (post, sign, bench)', '3']
+  { title: 'STAGE 09 CHARACTER & PEDESTRIAN SYSTEM', items: [
+    ['Imported CC0 NPC roster', '64'], ['Dialogue / reaction behaviours', 'Active'],
+    ['Role and work profiles', '29'], ['District work / patrol routes', 'Active'],
+    ['Ambient pedestrian actors', '10'], ['Optional Hero 01 city NPC', 'Procedural on low-memory profile']
   ]},
-  { title: 'STREET FURNITURE', items: [
-    ['Drain covers', '10'], ['Drain grates', '10'], ['Streetlight assemblies', '3'],
-    ['Junction bollards', '4']
+  { title: 'STAGE 10 TRAFFIC & VEHICLES', items: [
+    ['Downloaded CC0 vehicle model types', '16'], ['Traffic vehicle records', '50'],
+    ['Enterable vehicles', '33'], ['Traffic districts', '5'],
+    ['Nearest active district fleet', '1'], ['Progressive vehicle attachment', 'Frame-yielded']
   ]},
-  { title: 'PLAYER & TRAFFIC', items: [
-    ['Procedural human player', '1'], ['Scripted AI traffic cars', '6'], ['Imported diagnostic GLB model', '1'],
-    ['Traffic signal poles / heads', '2 / 2'], ['Traffic signal lamps', '6']
+  { title: 'FOLIAGE & ENVIRONMENT', items: [
+    ['Imported tree / undergrowth sources', '9'], ['Imported crop GLBs', '13'],
+    ['District foliage placement sets', '7'], ['Wind / LOD / instancing', 'Active'],
+    ['Outdoor environment lighting', 'Poly Haven HDRI']
   ]},
-  { title: 'STAGE 06 CHARACTER SYSTEM', items: [
-    ['Walk / run movement', 'Active'], ['Sprint and jump', 'Active'],
-    ['Procedural gait animation', 'Active'], ['Orbit-follow camera', 'Active'],
-    ['Mobile joystick / action buttons', 'Active'], ['External diagnostic texture map', '1']
+  { title: 'BUILDINGS NOT YET FINISHED', items: [
+    ['Custom measured Nigerian architecture / photogrammetry', 'Not yet'],
+    ['Unique bespoke 2K / 4K facade art per building', 'Not yet'],
+    ['Enterable multi-storey interiors / lifts / stairs', 'Not yet'],
+    ['Additional high-detail VI / Eko Atlantic landmarks', 'Future asset upgrade']
   ]}
 ];
 
@@ -74,8 +75,8 @@ export function mountAssetInventory() {
       `).join('')}
     </section>
   `).join('') + `
-    <p class="asset-note">Stage 08D adds compact procedural surface maps and modular architectural dressing across the retained Yaba/Ikeja building set. Buildings remain replaceable mobile-friendly procedural plot assets rather than scanned or individually authored high-detail GLBs.</p>
-    <p class="asset-note asset-missing"><strong>Still not in this build:</strong> dense crowds with fully rigged walk-cycle animation, the remaining Yaba and Ikeja façade buildings as enterable spaces, multi-storey stairs/elevators, lane-changing city-wide traffic and junction/gridlock AI, keke/motorcycle/bus fleets, individually authored high-detail building GLBs, and unique baked 2K/4K PBR texture sets for every building. The retained Yaba and Ikeja building sets are exterior-only; authored building interiors, multi-storey stairs/elevators and enterable shop interiors remain future work.</p>
+    <p class="asset-note">The former procedural Yaba/Ikeja building-shell set has been removed from the visible building stock. Stage 08P uses locally hosted, licensed Grab3D GLBs with distance-based detail tiers. The Computer Village Electronics Plaza is the sole original building retained and keeps its 2K KTX2/Basis PBR materials.</p>
+    <p class="asset-note asset-missing"><strong>Still to build:</strong> custom Nigerian reference-based architectural models, additional premium skyline landmarks, enterable building interiors, multi-storey stairs and lifts. The current downloaded library is semi-stylised game architecture, not photogrammetry or a measured reproduction of each Nigerian district.</p>
   `;
 
   const setOpen = open => {

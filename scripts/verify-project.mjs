@@ -12,6 +12,10 @@ const facade=await readFile(new URL('../src/stage-08b-building-detail.js',import
 const street=await readFile(new URL('../src/stage-08c-street-infrastructure.js',import.meta.url),'utf8');
 const realism=await readFile(new URL('../src/stage-08d-building-realism.js',import.meta.url),'utf8');
 const stage08e=await readFile(new URL('../src/stage-08e-building-assets.js',import.meta.url),'utf8');
+const stage08p=await readFile(new URL('../src/stage-08p-building-overhaul.js',import.meta.url),'utf8');
+const stage08pGenerator=await readFile(new URL('./generate-stage-08p-building-manifest.mjs',import.meta.url),'utf8');
+const stage08pManifest=JSON.parse(await readFile(new URL('../public/assets/stage-08p-buildings-manifest.json',import.meta.url),'utf8'));
+const grab3dBuildingFiles=await readdir(new URL('../public/assets/buildings/grab3d/',import.meta.url));
 const stage08fProfiler=await readFile(new URL('../src/stage-08f-device-profiler.js',import.meta.url),'utf8');
 const stage08g=await readFile(new URL('../src/stage-08g-ikeja-street-life.js',import.meta.url),'utf8');
 const stage08h=await readFile(new URL('../src/stage-08h-ikeja-prop-realism.js',import.meta.url),'utf8');
@@ -152,30 +156,9 @@ assert.match(entry,/import\('\.\/game\.js'\)/,'Engine module must be lazy-loaded
 assert.doesNotMatch(entry,/from ['"]playcanvas['"]/,'Initial entry must not eagerly import PlayCanvas');
 assert.match(game,/createGraphicsDevice/);
 assert.match(game,/pc\.AnimComponentSystem/,'PlayCanvas animation component system must be registered before rigged hero integration');
-assert.match(game,/createStage08ACityExpansion/,'Stage 08A city expansion must be mounted in the live scene');
-assert.match(game,/createStage08BBuildingDetail/,'Stage 08B building detail must be mounted in the live scene');
-assert.match(game,/createStage08CStreetInfrastructure/,'Stage 08C street infrastructure must be mounted in the live scene');
-assert.match(game,/createStage08DBuildingRealism/,'Stage 08D PBR building realism must be mounted in the live scene');
-assert.match(game,/coreBuildings\.push/,'All original Yaba shop blocks must be registered for Stage 08D');
-assert.match(game,/findByTag\('stage08a-building'\)/,'All Stage 08A expansion buildings must be registered for Stage 08D');
-assert.match(realism,/stage08d-static-architecture/,'Stage 08D must use a dedicated static architecture batch group');
-assert.match(realism,/new pc\.Texture/,'Stage 08D must generate shared GPU texture assets');
-assert.match(realism,/makeSurfaceMaps/,'Stage 08D must generate distinct material-specific surface maps');
-assert.match(realism,/makeGlassMap/,'Stage 08D must add a tinted glazing surface map');
-assert.match(realism,/stage08d-core-roof-cap/,'Original Yaba shops must receive finished flat-roof geometry');
-assert.match(realism,/stage08d-side-window-recess/,'All buildings must have side-elevation depth');
-assert.match(expansion,/stage08a-roof/,'Expansion roofs must be upgraded to the Stage 08D PBR roof finish');
-assert.match(realism,/diffuseMap/,'Stage 08D must apply PBR albedo maps');
-assert.match(realism,/normalMap/,'Stage 08D must apply normal maps');
-assert.match(realism,/glossMap/,'Stage 08D must apply gloss maps');
-assert.match(realism,/stage08d-readable-business-sign/,'Stage 08D must create readable local business signs');
-assert.match(realism,/stage08d-home-window-lintel/,'Stage 08D must improve residential architecture');
-assert.match(realism,/buildingsTextured/,'Stage 08D must expose building coverage metadata');
-assert.match(realism,/commercialBuildingsDetailed/);
-assert.match(realism,/residentialBuildingsDetailed/);
-assert.match(realism,/textureResolution/);
-assert.match(realism,/const textureResolution = 1024/,'Stage 08D primary facade PBR maps must be 1K');
-assert.match(realism,/const secondaryTextureResolution = 512/,'Stage 08D secondary PBR maps must be 512px for mobile memory');
+assert.match(game,/createStage08PBuildingOverhaul/,'The imported licensed building overhaul must be mounted in the live scene');
+assert.match(game,/stage08P\.initialize\(\)/,'Stage 08P must remove legacy building shells before loading replacement buildings');
+assert.match(game,/stage08P\.getCollisionProxies\(\)/,'Imported buildings must receive collision proxies');
 
 assert.match(street,/app\.batcher\?\.addGroup\('stage08c-static-street-infrastructure', false, 128\)/,'Stage 08C static street assets must use a bounded static batch group');
 assert.match(street,/entity\.render\.batchGroupId = batchGroup\.id/,'Stage 08C detail meshes must join the static batch group');
@@ -263,11 +246,11 @@ assert.match(controller,/pc\.math\.clamp\(body\.position\[0\],-620,620\)/,'Playe
 assert.match(controller,/pc\.math\.clamp\(body\.position\[2\],-200,790\)/,'Player physics solver must stay within the expanded five-district city length');
 assert.match(game,/knownBounds:\{min:\[-620,-9,-200\],max:\[620,54,790\]\}/,'Runtime diagnostics must report the expanded five-district bounds');
 assert.match(game,/farClip:lowMemoryDevice\?520:680/,'Camera far clip must use the expanded mobile city range');
-for(const feature of ['stage08-ground-west','stage08-ground-east','stage08-main-road-extension','stage08-parallel-road','stage08-cross-street','stage08-commercial-building','stage08-residential-building','stage08-pocket-park']) assert.ok(expansion.includes(feature),`Missing Stage 08A city feature: ${feature}`);
+for(const feature of ['stage08-ground-west','stage08-ground-east','stage08-main-road-extension','stage08-parallel-road','stage08-cross-street','stage08-pocket-park']) assert.ok(expansion.includes(feature),`Missing Stage 08A city feature: ${feature}`);
 assert.match(expansion,/parallelRoads: 2/);
 assert.match(expansion,/crossStreets: 3/);
-assert.match(expansion,/commercialBuildings: 8/);
-assert.match(expansion,/residentialBuildings: 8/);
+assert.match(expansion,/commercialBuildings: 0/);
+assert.match(expansion,/residentialBuildings: 0/);
 assert.match(game,/RenderComponentSystem/);
 assert.match(game,/CameraComponentSystem/);
 assert.match(game,/app\.on\('update'/);
@@ -410,12 +393,12 @@ assert.match(stage08j,/WetFloorSign_01\.glb/,'Stage 08J must import the download
 assert.match(game,/createStage08ICityDistrictExpansion/,'Stage 08I connected Ikeja district geometry must be mounted in the live scene');
 assert.match(game,/ikejaDistrictProxies/,'Stage 08I collision proxy counts must be exposed for QA');
 assert.match(game,/\.\.\.\(stage08I\.groundColliders\|\|\[\]\)/,'Stage 08I outer district ground support must enter the player collision world');
-assert.match(game,/streetColliders:\[.*stage08I\.collisionProxies/,'Stage 08I street/building collision proxies must enter vehicle physics');
+assert.match(game,/streetColliders:\[.*stage08ICollisionProxies/,'Stage 08I legacy building collision proxies must be filtered before the replacement model collision set enters vehicle physics');
 assert.match(game,/debugSetCameraForSmoke/,'The browser smoke mode must be able to frame a district for a real scene screenshot.');
 assert.match(game,/createStage08LDistrictRollout/,'Stage 08L five-district geometry must be mounted in the live scene');
 assert.match(game,/districtRolloutProxies/,'Stage 08L collision proxy count must be exposed');
 assert.match(game,/stage08L\.groundColliders/,'Stage 08L district ground and road surfaces must enter player and vehicle physics');
-assert.match(game,/stage08K,stage08L,stage08M,stage08N,getFoliageState/,'Stage 08L metadata must be exposed through the live game API');
+assert.match(game,/stage08K,stage08L,stage08M,stage08N,stage08P:stage08P\.getState/,'Stage 08L metadata and imported building replacement state must be exposed through the live game API');
 for(const feature of ['Alimosho rooming-house blocks','Lekki gated estate','Victoria Island office/hospitality skyline','Eko Atlantic sheet-pile canal','Ekiti Agbo-Ile courtyard compounds']) assert.ok(stage08l.includes(feature),`Missing Stage 08L district feature contract: ${feature}`);
 for(const feature of ['face-me-face-you-rooming-house','bus-terminal-apron','wetland-water-retention-pond','victoria-office-tower','canal-sheet-pile-wall-west','canal-bridge-deck','seawall-armor-block','tetrapod-cross-arm','agbo-ile-yard','granite-rock-outcrop']) assert.ok(stage08l.includes(feature),`Missing Stage 08L authored asset: ${feature}`);
 assert.match(stage08l,/interDistrictConnectors: 5/,'Five district connectors must be present');
@@ -479,10 +462,31 @@ assert.match(stage08j,/skipped: lowDataMode \? 'data-saver' : 'low-memory-device
 assert.match(stage08e,/\.unload\(\)/,'Distant GLB containers must be evicted from memory');
 assert.ok(stage08eManifest.models.every(model=>typeof model.district==='string'),'Every building must be assigned to a spatial streaming district');
 assert.doesNotMatch(generator,/GIDI|curated-buildings|KHR_texture_basisu/,'The base Stage 08E generator must remain procedural and self-contained. The separate Stage 08F Computer Village hero owns its KTX2 pipeline.');
-assert.equal(stage08eManifest.models.length,48,'Stage 08E must produce an individual GLB placement for all 48 existing buildings');
-assert.equal(buildingFiles.length,48,'All 48 generated building GLBs must exist');
-assert.equal(stage08eManifest.models.filter(model=>model.kind==='residential').length,8);
-assert.equal(stage08eManifest.models.filter(model=>model.kind==='mixed-use').length,6);
+assert.match(game,/stage08P\.update\(playerController\.getState\(\)\.position,remoteDistrictKey\)/,'Imported architecture must stream with player position and CCTV district');
+assert.match(stage08p,/CC0 GLB library/,'Imported building runtime must identify the CC0 asset source');
+assert.match(stage08p,/removeLegacyBuildingGeometry/,'Stage 08P must explicitly remove previous box-built architecture');
+assert.match(stage08p,/getCollisionProxies/,'Stage 08P must supply persistent collision proxies independent of render streaming');
+assert.equal(stage08pManifest.stage,'08P');
+assert.equal(stage08pManifest.license,'CC0-1.0');
+assert.equal(stage08pManifest.placements.length,117,'Stage 08P must have 117 district building placements');
+assert.equal(stage08pManifest.models.length,22,'Stage 08P must reference 22 downloaded source building models');
+assert.ok(stage08pManifest.placements.every(item=>stage08pManifest.models.some(model=>model.slug===item.model)),'Every building placement must reference a licensed source model');
+assert.ok(stage08pManifest.placements.every(item=>Array.isArray(item.position)&&Array.isArray(item.size)&&item.size.every(Number.isFinite)),'All imported building placements must have explicit world transforms and footprint dimensions');
+assert.ok(grab3dBuildingFiles.filter(name=>name.endsWith('.glb')).length>=44,'Full and lightweight Grab3D building GLBs must be shipped as local assets');
+for(const model of stage08pManifest.models){
+ const full=await readFile(new URL('../public'+model.url,import.meta.url));
+ const low=await readFile(new URL('../public'+model.lowUrl,import.meta.url));
+ assert.equal(full.readUInt32LE(0),0x46546c67,model.slug+' full model must be a GLB 2.0 container');
+ assert.equal(low.readUInt32LE(0),0x46546c67,model.slug+' lightweight model must be a GLB 2.0 container');
+ const license=await readFile(new URL('../asset-sources/grab3d-buildings/'+model.slug+'-LICENSE.txt',import.meta.url),'utf8');
+ assert.match(license,/CC0/i,model.slug+' must retain its source CC0 licence');
+ const report=await validator.validateBytes(new Uint8Array(full),{uri:model.slug+'.glb',format:'glb',writeTimestamp:false,maxIssues:100});
+ assert.equal(report.issues.numErrors,0,model.slug+' full GLB Khronos validation errors: '+JSON.stringify(report.issues.messages));
+}
+
+assert.equal(stage08eManifest.models.length,1,'Stage 08E must preserve only the Computer Village landmark.');
+assert.equal(buildingFiles.length,1,'Only the protected Computer Village building GLB may remain in the root building folder.');
+assert.equal(stage08eManifest.models.filter(model=>model.hero===true).length,1,'Only the protected Computer Village landmark remains in the Stage 08E hero manifest.');
 for(const filename of buildingFiles){
  const asset=await readFile(new URL('../public/assets/buildings/'+filename,import.meta.url));
  assert.equal(asset.readUInt32LE(0),0x46546c67,filename+' must be a GLB 2.0 container');
@@ -508,9 +512,9 @@ for(const filename of buildingFiles){
 const publicAssetDirectories=await readdir(new URL('../public/assets/',import.meta.url));
 assert.ok(!publicAssetDirectories.includes('gidi'),'GIDI asset folder must be absent from the shipped game.');
 assert.ok(!publicAssetDirectories.includes('curated-buildings'),'GIDI curated architecture and shared texture folder must be absent.');
-assert.equal(stage08eManifest.models.length,48,'The retained compact city must keep its 48 original Yaba/Ikeja procedural building placements.');
+assert.equal(stage08eManifest.models.length,1,'Stage 08E must contain only the protected Computer Village landmark.');
 assert.ok(stage08eManifest.models.every(model=>typeof model.url==='string'&&model.url.startsWith('/assets/buildings/')),
-  'All retained Stage 08E buildings must use the lightweight procedural asset folder.');
+  'The protected Computer Village landmark must keep its Stage 08E asset path.');
 assert.doesNotMatch(game,/GIDI|gidi|gatewayPath/,
   'The live game source must not instantiate the removed GIDI region or gateway.');
 assert.doesNotMatch(stage08fProfiler,/gidi/i,'The device profiler must not report removed GIDI streaming state.');
@@ -594,11 +598,11 @@ assert.match(simulationCoreTest,/createCharacterVitals/,'Character simulation co
 assert.match(simulationBrowserTest,/debugApplyPlayerDamageForSmoke/,'Character simulation integration test must cover damage and recovery');
 
 console.log('Character simulation checks passed: vitals, behaviour trees, vision/hearing, A-star routing, interactables, facial morphs, live Ara bone IK, blended Bullet ragdoll, posture-aware recovery and motion-feature scoring.');
-console.log('Stage 08E checks passed: 48 compact procedural building placements; eight neighbourhood homes; UVs, three LODs and separate collision proxies verified.');
-console.log('Stage 08A checks passed: expanded terrain, connected road grid, 16 neighbourhood buildings and pocket parks.');
-console.log('Stage 08B checks passed: Nigerian shopfronts, awnings, roller shutters, balconies, security grilles, AC units and rooftop water tanks.');
+console.log('Stage 08E/08F checks passed: the Computer Village 2K KTX2 landmark is the only protected original building; three LODs and separate collision proxy verified.');
+console.log('Stage 08A terrain and road-grid checks passed; all legacy building shells are swept by Stage 08P before play.');
+console.log('Legacy Stage 08B procedural facades are audited but no longer used as visible buildings.');
 console.log('Stage 08C checks passed: static kerbs, storm drains, utility poles and wires, streetlights, road signs, park furniture, bus shelters and roadside stalls with bounded static batching.');
-console.log('Stage 08D checks passed: all 48 building bodies use shared PBR surface maps, original Yaba shopfront upgrades, local business signs and residential facade treatment.');
+console.log('Legacy Stage 08A–08D box-built architecture is no longer used as the visible building stock; Stage 08P replaces it with imported GLBs.');
 console.log('Stage 06 checks passed: procedural human, locomotion, sprint, jump, gait animation, orbit camera and touch controls.');
 console.log('Stage 07 checks passed: landscape HUD, safe areas, stamina feedback, crouch/interact controls and quick slots.');
 console.log('Stage 05 RPG UI checks passed: responsive HUD, menus, touch layout and settings.');

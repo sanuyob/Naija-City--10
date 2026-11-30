@@ -1,4 +1,3 @@
-import './ara-player-smoke.mjs';
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
@@ -77,6 +76,7 @@ try {
     stage08B:scalarFields(game.stage08B),
     stage08C:scalarFields(game.stage08C),
     stage08D:scalarFields(game.stage08D),
+    stage08P:game.getStage08PState?.()||game.stage08P||null,
     stage08G:{...scalarFields(game.stage08G),laneObstructionsRemoved:game.stage08G?.laneObstructionsRemoved||[],districtTraffic:game.stage08G?.districtTraffic||null},
     stage08H:{...scalarFields(game.stage08H),wearDistribution:game.stage08H?.wearDistribution||null,materialFamilyCount:game.stage08H?.materialFamilies?.length??0,materialAssignmentCounts:game.stage08H?.materialAssignmentCounts||{}},
     stage08I:{...scalarFields(game.stage08I),roadNetwork:game.stage08I?.roadNetwork||null,subdistricts:game.stage08I?.subdistricts||[],groundColliders:game.stage08I?.groundColliders||[],collisionProxyCount:game.stage08I?.collisionProxies?.length??0,districtBounds:game.stage08I?.districtBounds||null},
@@ -117,10 +117,10 @@ try {
  if(state.game?.stage08L?.stage!=='08L'||state.game?.stage08L?.district!=='Five-district expansion'||state.game?.stage08L?.districtNames?.length!==5||state.game?.stage08L?.roadNetwork?.interDistrictConnectors!==5||state.game?.stage08L?.mapRecords?.length!==5||state.game?.stage08L?.collisionProxyCount<40||state.game?.stage08L?.groundColliderCount<10||state.game?.worldCollision?.districtRolloutProxies<40||state.game?.stage08L?.batchState?.batchedEntities<30)throw new Error('Stage 08L district geometry, roads, collision, atlas map or static batching failed: '+JSON.stringify(state.game?.stage08L));
  if(state.game?.stage08L?.counts?.alimosho?.roomingHouses!==6||state.game?.stage08L?.counts?.alimosho?.marketStalls!==8||state.game?.stage08L?.counts?.lekki?.estateVillas!==6||state.game?.stage08L?.counts?.victoriaIsland?.officeTowers!==3||state.game?.stage08L?.counts?.ekoAtlantic?.canalBridges!==2||state.game?.stage08L?.counts?.ekoAtlantic?.seawallSegments!==12||state.game?.stage08L?.counts?.ekiti?.courtyardCompounds!==5)throw new Error('Stage 08L district-specific asset counts are incomplete: '+JSON.stringify(state.game?.stage08L?.counts));
  if(state.game?.stage08J?.stage!=='08J'||state.game?.stage08J?.connector?.lengthMetres!==79||state.game?.stage08J?.connector?.startZ!==168||state.game?.stage08J?.connector?.endZ!==247||state.game?.stage08J?.junction?.ikejaCrossStreetZ!==246||state.game?.stage08J?.importedAssets?.length!==2||(!skipOptionalStreetAssets&&state.game?.stage08J?.importedAssets?.some(item=>item.loaded!==true))||(skipOptionalStreetAssets&&state.game?.stage08J?.importedAssets?.some(item=>!item.skipped))||state.game?.stage08J?.assetFailures?.length!==0||state.game?.stage08J?.textureFailures?.length!==0||state.game?.stage08J?.pbrRuntimeResolution!==(skipOptionalStreetAssets?'procedural-fallback':512)||(!skipOptionalStreetAssets&&Object.values(state.game?.stage08J?.pbrMaterials||{}).some(names=>names.length!==3))||state.game?.stage08J?.collisionProxyCount<15||state.game?.worldCollision?.yabaIkejaStreetProxies<15)throw new Error('Stage 08J Yaba–Ikeja connection or device-adaptive street assets failed: '+JSON.stringify(state.game?.stage08J));
- if(state.game?.stage!==10||state.game?.stage08A?.stage!=='08A'||state.game?.stage08A?.parallelRoads!==2||state.game?.stage08A?.crossStreets!==3||state.game?.stage08A?.commercialBuildings!==8||state.game?.stage08A?.residentialBuildings!==8)throw new Error('Stage 08A expansion metadata is incomplete: '+JSON.stringify(state.game?.stage08A));
- if(state.game?.stage08B?.stage!=='08B'||state.game?.stage08B?.commercialFacades!==8||state.game?.stage08B?.residentialFacades!==8||state.game?.stage08B?.detailMeshes<200||state.game?.stage08B?.batching!==true)throw new Error('Stage 08B facade detail metadata is incomplete: '+JSON.stringify(state.game?.stage08B));
+ if(state.game?.stage!==10||state.game?.stage08A?.stage!=='08A'||state.game?.stage08A?.parallelRoads!==2||state.game?.stage08A?.crossStreets!==3||state.game?.stage08A?.commercialBuildings!==0||state.game?.stage08A?.residentialBuildings!==0)throw new Error('Stage 08A expansion metadata is incomplete: '+JSON.stringify(state.game?.stage08A));
+ if(state.game?.stage08B?.stage!=='08B'||state.game?.stage08B?.commercialFacades!==0||state.game?.stage08B?.residentialFacades!==0||state.game?.stage08B?.detailMeshes!==0||state.game?.stage08B?.retired!==true)throw new Error('Stage 08B facade detail metadata is incomplete: '+JSON.stringify(state.game?.stage08B));
  if(state.game?.stage08C?.stage!=='08C'||state.game?.stage08C?.utilityPoles!==16||state.game?.stage08C?.busShelters!==2||state.game?.stage08C?.pocketParksFurnished!==3||state.game?.stage08C?.batching!==true||state.game?.stage08C?.dynamicActorsAdded!==0||state.game?.stage08C?.detailMeshes<150)throw new Error('Stage 08C street infrastructure metadata is incomplete: '+JSON.stringify(state.game?.stage08C));
- if(state.game?.stage08D?.stage!=='08D'||state.game?.stage08D?.buildingsTextured!==48||state.game?.stage08D?.commercialBuildingsDetailed!==40||state.game?.stage08D?.residentialBuildingsDetailed!==8||state.game?.stage08D?.originalYabaBuildings!==32||state.game?.stage08D?.expansionBuildings!==16||state.game?.stage08D?.pbrMaterialFamilies!==10||state.game?.stage08D?.proceduralTextureMaps!==13||state.game?.stage08D?.signVariants!==4||state.game?.stage08D?.textureResolution!==1024||state.game?.stage08D?.secondaryTextureResolution!==512||state.game?.stage08D?.batching!==true||state.game?.stage08D?.detailMeshes<550)throw new Error('Stage 08D building realism metadata is incomplete: '+JSON.stringify(state.game?.stage08D));
+ if(state.game?.stage08D?.stage!=='08D'||state.game?.stage08D?.buildingsTextured!==0||state.game?.stage08D?.detailMeshes!==0||state.game?.stage08P?.expectedBuildings!==117)throw new Error('Legacy procedural architecture must be retired and replaced by Stage 08P imported buildings: '+JSON.stringify({stage08D:state.game?.stage08D,stage08P:state.game?.stage08P}));
  await page.waitForFunction(()=>{const s=window.__NAIJA_GAME__?.getStage08EState?.();return !!s&&(s.loadedBuildings>0||s.failedBuildings>0);},null,{timeout:30000});
  try {
   await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,-65],0));
@@ -159,10 +159,12 @@ try {
   const current=[-5.3,0,-82],attempt=[-6.3,0,-82];
   return {count:state?.collisionProxyCount,mode:state?.collisionMode,radius:state?.collisionRadius,result:resolve?.(current,attempt)};
  });
- if(collisionTest.count!==48||!collisionTest.mode?.includes('persistent')||Math.abs(collisionTest.result?.[0]-(-5.3))>0.001)throw new Error('Persistent building collision test failed: '+JSON.stringify(collisionTest));
+ if(collisionTest.count!==1||!collisionTest.mode?.includes('persistent')||Math.abs(collisionTest.result?.[0]-(-5.3))>0.001)throw new Error('Persistent building collision test failed: '+JSON.stringify(collisionTest));
  const stage08FProfile=await page.evaluate(()=>window.__NAIJA_GAME__?.getStage08FProfile?.());
  if(!stage08FProfile||stage08FProfile.stage!=='08F'||!Array.isArray(stage08FProfile.limitations)||!stage08FProfile.rendering)throw new Error('Stage 08F device profiling API is not exposed: '+JSON.stringify(stage08FProfile));
- if(stage08EState?.stage!=='08E'||stage08EState.expectedBuildings!==48||stage08EState.legacyBodiesHidden<48||stage08EState.loadedBuildings<1||stage08EState.staticBatching!==true)throw new Error('Stage 08E GLB streaming did not replace blockout buildings: '+JSON.stringify(stage08EState));
+ if(stage08EState?.stage!=='08E'||stage08EState.expectedBuildings!==1||stage08EState.loadedBuildings<1||stage08EState.heroBuildingId!=='yaba-core-01')throw new Error('Protected Computer Village 2K landmark failed to load: '+JSON.stringify(stage08EState));
+ const stage08PState=await page.evaluate(()=>window.__NAIJA_GAME__?.getStage08PState?.());
+ if(stage08PState?.stage!=='08P'||stage08PState.expectedBuildings!==117||stage08PState.legacyBuildingEntitiesRemoved<100||stage08PState.loadedBuildings<1||stage08PState.failedLoads.length)throw new Error('Imported 117-building district replacement failed: '+JSON.stringify(stage08PState));
  if(stage08EState.heroBuildingId!=='yaba-core-01'||!stage08EState.heroTextureEncoding.includes('KHR_texture_basisu')||stage08EState.heroPbrMaterials.length!==7||stage08EState.heroLoadError)throw new Error('Computer Village hero GLB/KTX2 runtime load failed: '+JSON.stringify(stage08EState));
  if(state.diag.scene.knownBounds.min[0]!==-620||state.diag.scene.knownBounds.max[0]!==620||state.diag.scene.knownBounds.min[2]!==-200||state.diag.scene.knownBounds.max[2]!==790)throw new Error('Expanded five-district city bounds are not exposed correctly: '+JSON.stringify(state.diag.scene.knownBounds));
  if(state.viewport.w!==844||state.viewport.h!==390)throw new Error('Test viewport is not landscape 844x390: '+JSON.stringify(state.viewport));
@@ -193,13 +195,13 @@ try {
     state.game?.heroAnimationState?.playable!==true||state.game?.heroAnimations?.length<14||
     !['Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount','Ara_DoorOpen','Ara_EnterVehicle','Ara_ExitVehicle'].every(name=>state.game?.heroAnimations?.includes(name))||
     state.game?.mainCharacterId!=='ara-female'||state.game?.hero01Role!=='city-npc'||
-    state.game?.traversalEnabled!==true||state.game?.traversal?.obstacleCount<152||state.game?.traversal?.buildingRouteCount!==48||state.game?.traversal?.buildingAccessPointCount!==192||
+    state.game?.traversalEnabled!==true||state.game?.traversal?.obstacleCount<480||state.game?.traversal?.buildingRouteCount!==118||state.game?.traversal?.buildingAccessPointCount!==472||
     state.game?.companionRoster?.maxActive!==2||state.game?.companionRoster?.commands?.length!==7||
     state.game?.companionRoster?.activeCount!==0||state.game?.pedestrianState?.activeCount!==10||
     state.game?.pedestrianState?.heroNpc?.isPlayer!==false||(state.game?.pedestrianState?.heroNpc?.rigged!==true&&!state.game?.dataOptimization?.hero01NpcSkipped)||
     state.game?.physicsState?.player?.mode!=='ammo-bullet-capsule'||
     state.game?.physicsState?.player?.colliderCount<60||
-    state.game?.worldCollision?.buildingProxies!==48||
+    state.game?.worldCollision?.buildingProxies!==118||
     state.game?.physicsState?.agents?.mode!=='kinematic-capsule'||state.game?.vfxState?.poolSize<12||
     !state.game?.mobileJoystick||!state.game?.cameraOrbit) {
   throw new Error('Ara player, Hero 01 NPC, traversal, physics or companion system was not mounted: '+JSON.stringify(state.game));
@@ -277,7 +279,7 @@ try {
  if(!(await page.locator('.minimap').isVisible())||!(await page.locator('.status').isVisible())||!(await page.locator('.quick-slots').isVisible()))throw new Error('Core landscape RPG HUD zones are not visible');
  const startup=await page.evaluate(()=>({preload:window.__NAIJA_GAME__?.startupPreload,loadingHidden:document.querySelector('#city-loading')?.hidden}));
  const smallStartup=Boolean(state.game?.dataOptimization?.lowMemoryDevice||state.game?.dataOptimization?.lowDataMode);
- const expectedStartupBuildings=smallStartup?8:14,expectedStartupBytes=smallStartup?1.5:2.5;
+ const expectedStartupBuildings=smallStartup?8:15,expectedStartupBytes=smallStartup?6.5:12;
  if(startup.preload?.total!==expectedStartupBuildings||startup.preload?.loaded!==expectedStartupBuildings||startup.preload?.bytes>expectedStartupBytes*1024*1024||startup.preload?.failed!==0||!startup.preload?.ready||!startup.loadingHidden)throw new Error('Nearby Yaba startup preload exceeded its adaptive '+expectedStartupBuildings+'-building/'+expectedStartupBytes+' MiB budget or did not finish: '+JSON.stringify(startup));
  const hudBoxes=await page.evaluate(()=>Object.fromEntries(['#move-joystick','.actions','.quick-slots','.nav'].map(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return [sel,{x:r.x,y:r.y,w:r.width,h:r.height,display:getComputedStyle(el).display}]})));
  if(hudBoxes['#move-joystick'].x>140||hudBoxes['.actions'].x<694||hudBoxes['.nav'].display!=='none')throw new Error('HUD controls are not grouped into clean left/right thumb zones: '+JSON.stringify(hudBoxes));
@@ -286,7 +288,7 @@ try {
  await page.evaluate(()=>document.querySelector('#assets-toggle').click());
  await page.locator('#assets-panel[open]').waitFor({state:'visible'});
  const inventory=await page.locator('#assets-panel').textContent();
- if(!inventory?.includes('Low-poly shop building blocks')||!inventory.includes('STAGE 08B NIGERIAN BUILDING DETAIL')||!inventory.includes('STAGE 08D SEMI-PHOTOREAL BUILDING REALISM')||!inventory.includes('Still not in this build'))throw new Error('Asset inventory contents are incomplete');
+ if(!inventory?.includes('STAGE 08P IMPORTED DISTRICT BUILDINGS')||!inventory.includes('22')||!inventory.includes('PROTECTED COMPUTER VILLAGE LANDMARK')||!inventory.includes('2K')||!inventory.includes('custom Nigerian reference-based architectural models'))throw new Error('Updated imported-building inventory contents are incomplete');
  await page.locator('#assets-close').click();
  await page.evaluate(()=>document.querySelector('#perf-toggle').click());await page.locator('#perf-panel').waitFor({state:'visible'});await page.waitForTimeout(1200);
  if(!/FPS/.test((await page.locator('#perf-panel').textContent())??''))throw new Error('Performance telemetry did not update');
@@ -320,7 +322,7 @@ try {
  console.log('Stage 08H passed: procedural PBR surfaces, varied clean/used/weathered props, material assignment coverage, translucent glazing, detailed props and an Ikeja camera-view screenshot assertion.');
  console.log('Ikeja screenshot metrics: '+JSON.stringify(ikejaVisual));
  console.log('Stage 08C passed: static Nigerian street infrastructure, utilities, drainage, street furniture and bus shelters with mobile-oriented static batching.');
- console.log('Stage 08D passed: semi-photoreal PBR materials and modular facade upgrades across all 48 Yaba district buildings.');
+ console.log('Stage 08P passed: imported CC0 GLB architecture replaces every legacy building outside protected Computer Village.');
  console.log('Stage 06 physics/traversal and environment checks passed with the bundled Ara player rig active.');
  console.log('Render diagnostics: '+JSON.stringify(state.diag));
  console.log('Canvas screenshot metrics: '+JSON.stringify(visual));

@@ -1,0 +1,55 @@
+{
+ "slug": "office-tower",
+ "triangles": 26932,
+ "texture_px": 2048,
+ "triangles_light": 16517,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "office-tower.glb",
+   "bytes": 1842260
+  },
+  "blend": {
+   "name": "office-tower.blend",
+   "bytes": 1318606
+  },
+  "fbx": {
+   "name": "office-tower.fbx",
+   "bytes": 2507084
+  },
+  "obj": {
+   "name": "office-tower-obj.zip",
+   "bytes": 1238586
+  },
+  "usdz": {
+   "name": "office-tower.usdz",
+   "bytes": 2600358
+  },
+  "glb_light": {
+   "name": "office-tower-light.glb",
+   "bytes": 1121124
+  },
+  "fbx_light": {
+   "name": "office-tower-light.fbx",
+   "bytes": 1430044
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "24.000 x 25.550 x 70.008",
+  "triangles": 26932,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "20-storey office tower on a 24 x 24 m lot (ground floor 4.5 m + 19 x 3.2 m), two setbacks (24 / 19.2 / 14.4 m), approx. 74 m tall to the helipad",
+  "notes": "exterior only (closed volume, opaque glass, no interior); front with lobby, revolving door and canopy faces -Y; facades flush with the 24 x 24 m lot (12 m grid of the Cozy Downtown City Kit), only the canopy projects 1.5 m; roof garden, HVAC terrace, rooftop helipad marked with a circle and a star (no letter); no text, no brand; no movable parts",
+  "set": "Cozy Downtown City Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

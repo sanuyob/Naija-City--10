@@ -42,9 +42,9 @@ try {
     vehicle: window.__NAIJA_GAME__.getVehicleState(),
     controls: ['vehicle-controls', 'drive-accelerate', 'drive-brake', 'drive-left', 'drive-right', 'drive-exit'].map(id => !!document.getElementById(id))
   }));
-  if (inventory.buildings !== 48 || inventory.accessPoints !== 192 ||
-      inventory.traversal.buildingRouteCount !== 48 ||
-      inventory.traversal.buildingAccessPointCount !== 192 ||
+  if (inventory.buildings !== 118 || inventory.accessPoints !== 472 ||
+      inventory.traversal.buildingRouteCount !== 118 ||
+      inventory.traversal.buildingAccessPointCount !== 472 ||
       inventory.vehicle.wheelCount !== 4 ||
       !String(inventory.vehicle.modelSource).includes('Ara 3D Gen') ||
       !inventory.vehicle.modelParts?.driverDoor ||

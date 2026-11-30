@@ -1,0 +1,47 @@
+{
+ "slug": "car-dealership",
+ "triangles": 29116,
+ "texture_px": 2048,
+ "triangles_light": null,
+ "texture_px_light": null,
+ "files": {
+  "glb": {
+   "name": "car-dealership.glb",
+   "bytes": 1639096
+  },
+  "blend": {
+   "name": "car-dealership.blend",
+   "bytes": 1237082
+  },
+  "fbx": {
+   "name": "car-dealership.fbx",
+   "bytes": 2619612
+  },
+  "obj": {
+   "name": "car-dealership-obj.zip",
+   "bytes": 1109061
+  },
+  "usdz": {
+   "name": "car-dealership.usdz",
+   "bytes": 2419246
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "24.000 x 24.000 x 8.200",
+  "triangles": 29116,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "car dealership on a 24 x 24 m ground slab (0.15 m): glass showroom 6.9 m tall with offices behind, workshop wing with roller door, forecourt with two display cars, flagpoles 7.4 m",
+  "notes": "glass showroom shows three simplified cozy cars inside (one on a round podium), two more cars on the forecourt; all cars are original simplified shapes without any brand; banners are plain single colours without symbols; car pictogram and wrench symbol instead of lettering; street side faces -Y; no movable parts",
+  "set": "Cozy Downtown City Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

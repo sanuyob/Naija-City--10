@@ -1,0 +1,55 @@
+{
+ "slug": "warehouse",
+ "triangles": 32456,
+ "texture_px": 2048,
+ "triangles_light": 17378,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "warehouse.glb",
+   "bytes": 2765668
+  },
+  "blend": {
+   "name": "warehouse.blend",
+   "bytes": 2154627
+  },
+  "fbx": {
+   "name": "warehouse.fbx",
+   "bytes": 4109276
+  },
+  "obj": {
+   "name": "warehouse-obj.zip",
+   "bytes": 2152642
+  },
+  "usdz": {
+   "name": "warehouse.usdz",
+   "bytes": 3895132
+  },
+  "glb_light": {
+   "name": "warehouse-light.glb",
+   "bytes": 1410864
+  },
+  "fbx_light": {
+   "name": "warehouse-light.fbx",
+   "bytes": 1983356
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "44.000 x 39.300 x 9.540",
+  "triangles": 32456,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "warehouse hall approx. 40 x 25 m, 8.7 m tall (9.5 m with roof lights), loading dock 1.2 m high, yard 44 x 39 m",
+  "notes": "exterior only (closed hall, opaque windows, no interior); front faces -Y; no brand, no text; movable part: warehouse_roller_door (pivot on the top edge of the ground-level roller door: scale Z from 1 towards 0.05 to roll it up)",
+  "set": "Cozy Buildings Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

@@ -68,32 +68,8 @@ export function createStage08ACityExpansion({ app, box, material, m }) {
     }
   }
 
-  // New neighbourhood plots: inner commercial/service blocks and outer residential blocks.
-  const innerZ = [-160, -65, 62, 153];
-  for (const side of [-1, 1]) {
-    innerZ.forEach((z, index) => {
-      const height = 5.2 + (index % 2) * 1.1;
-      const x = side * 20.5;
-      const body = box('stage08-commercial-building', [x, height / 2, z], [8.4, height, 13.5], extra.shops[(index + (side > 0 ? 1 : 0)) % extra.shops.length]);
-      body.tags.add('stage08a-building');
-      const frontX = x - side * 4.28;
-      staticBox('stage08-shopfront-glazing', [frontX, 1.45, z], [0.12, 1.65, 8.6], extra.storefront);
-      const roof = box('stage08-commercial-roof', [x, height + 0.12, z], [8.8, 0.24, 13.9], extra.roof);
-      roof.tags.add('stage08a-roof');
-    });
-  }
-
-  const outerZ = [-155, -72, 65, 150];
-  for (const side of [-1, 1]) {
-    outerZ.forEach((z, index) => {
-      const x = side * 42.5;
-      const height = 4.1 + (index % 3) * 0.45;
-      const body = box('stage08-residential-building', [x, height / 2, z], [9.5, height, 14.5], extra.residential[index % extra.residential.length]);
-      body.tags.add('stage08a-building');
-      const roof = box('stage08-residential-roof', [x, height + 0.13, z], [9.8, 0.26, 14.8], extra.roof);
-      roof.tags.add('stage08a-roof');
-    });
-  }
+  // Legacy box-built commercial and residential shells have been removed. Licensed GLB buildings
+  // are placed and streamed by Stage 08P; roads, pocket parks and street signs remain here.
 
   // Small green pocket parks break up the repeated street grid.
   for (const [x, z] of [[-20, -88], [20, 90], [42, -5]]) {
@@ -110,11 +86,11 @@ export function createStage08ACityExpansion({ app, box, material, m }) {
     expansionBounds: { min: [-48, -1, -205], max: [48, 8, 169] },
     parallelRoads: 2,
     crossStreets: 3,
-    commercialBuildings: 8,
-    residentialBuildings: 8,
+    commercialBuildings: 0,
+    residentialBuildings: 0,
     pocketParks: 3,
     staticBatching: Boolean(batchGroup),
     batchGroupId: batchGroup?.id ?? null,
-    note: 'Procedural blockout geometry; detailed facades and street props belong to later Stage 08 sub-stages.'
+    note: 'Terrain, road network, parks and district signage only; all buildings are imported and streamed by Stage 08P.'
   };
 }

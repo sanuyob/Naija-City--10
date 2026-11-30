@@ -689,4 +689,4 @@ manifest.textureEncoding='Shared KTX2 Basis library for 39 curated Yaba commerci
 manifest.heroPilot={id:assetId,name:hero.name,textureEncoding:hero.textureEncoding,resolution:2048,materials:hero.pbrMaterials,sourceIds:hero.materialSources,license:'CC0-1.0',collisionProxy:'separate simplified envelope; physics runtime integration pending'};
 await writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');
 const bytes=(await readFile(join(buildingDir,heroFile))).length;
-console.log('Stage 08F hero pilot ready: ' + hero.name + '; 2K CC0 PBR sources; KTX2/Basis GLB; ' + (bytes/1024/1024).toFixed(2) + ' MiB; 48-building manifest preserved.');
+console.log('Stage 08F hero pilot ready: ' + hero.name + '; 2K CC0 PBR sources; KTX2/Basis GLB; ' + (bytes/1024/1024).toFixed(2) + ' MiB; single protected Computer Village placement preserved.');

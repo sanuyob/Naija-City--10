@@ -272,7 +272,10 @@ export function createStage08NFoliage({ app, districtRoots = {}, districtSpecs =
     }
     if(destroyed||token!==requestToken)return false;
     const districtRoot=getDistrictRoot(key);
-    for(const data of grouped.values()) {
+    const groupYieldInterval=lowMemoryDevice?1:4;
+    let builtGroups=0;
+    const groupEntries=[...grouped.values()];
+    for(const data of groupEntries) {
       const first=data.items[0].position;
       const root0=assets.get(`${data.asset}:lod0`).resource.instantiateRenderEntity({castShadows:false});
       root0.name=`stage08n-${key}-${data.cell}-${data.asset}-lod0`;
@@ -299,8 +302,11 @@ export function createStage08NFoliage({ app, districtRoots = {}, districtSpecs =
       else if(assetInfo.kind==='grass')state.grassCount+=data.items.length;
       else if(assetInfo.kind==='crop')state.cropCount+=data.items.length;
       else state.staticNatureCount+=data.items.length;
-      await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
-      if(destroyed||token!==requestToken)return false;
+      builtGroups++;
+      if(builtGroups%groupYieldInterval===0||builtGroups===groupEntries.length){
+        await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+        if(destroyed||token!==requestToken)return false;
+      }
     }
     state.loadedDistrict=key;state.loadingDistrict=null;state.ready=true;
     updateVisibility([0,0,0],true);

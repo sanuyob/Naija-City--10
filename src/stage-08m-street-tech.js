@@ -86,12 +86,17 @@ export function createStage08MStreetTech({ app, box, material, entityFactory = n
     return group;
   }
 
-  function cameraUnit(district, position, yaw = 0, cameraName = null, signalPercent = 92) {
+  function cameraUnit(district, position, yaw = 0, cameraName = null, signalPercent = 92, mountStyle = 'wall') {
     const cameraId = 'cctv-' + district + '-' + (surveillanceCameras.filter(camera => camera.districtKey === district).length + 1);
     let pivot = null;
     const group = assembly(district, 'cctv-camera', position, (g, d) => {
-      addBox(g, d, 'cctv-wall-mount', [0, -0.10, 0], [0.48, 0.10, 0.12], m.metal);
-      addBox(g, d, 'cctv-wall-bracket', [0, 0.02, -0.05], [0.11, 0.22, 0.10], m.galvanized);
+      if (mountStyle === 'pole') {
+        addBox(g, d, 'cctv-pole-base', [0, -4.92, 0], [0.42, 0.16, 0.42], m.concrete);
+        addCylinder(g, d, 'cctv-roadside-pole', [0, -2.52, 0], [0.085, 4.95, 0.085], m.galvanized);
+      } else {
+        addBox(g, d, 'cctv-wall-mount', [0, -0.10, 0], [0.48, 0.10, 0.12], m.metal);
+        addBox(g, d, 'cctv-wall-bracket', [0, 0.02, -0.05], [0.11, 0.22, 0.10], m.galvanized);
+      }
       pivot = entityFactory('stage08m-' + district + '-cctv-pan-tilt-' + surveillanceCameras.length);
       pivot.setLocalPosition(0, 0.12, -0.12);
       pivot.setLocalEulerAngles(0, yaw, 0);
@@ -277,14 +282,14 @@ export function createStage08MStreetTech({ app, box, material, entityFactory = n
     });
   }
 
-  function addInteraction(id, name, position, prompt, onInteract) {
-    interactions.push({ id: 'stage08m-' + id, name, position: position.slice(), range: 3.0, prompt, onInteract });
+  function addInteraction(id, name, position, prompt, onInteract, options = {}) {
+    interactions.push({ id: 'stage08m-' + id, name, position: position.slice(), range: 3.0, prompt, onInteract, ...options });
     stats.interactiveDevices++;
   }
 
   // Yaba: dense telecom, retail-payment and surveillance infrastructure.
-  cameraUnit('yaba', [13.0, 5.1, -34], 180, 'Yaba Junction East', 97);
-  cameraUnit('yaba', [-13.0, 5.0, -62], 0, 'Yaba Workshop Row', 93);
+  cameraUnit('yaba', [6.8, 5.1, -34], 180, 'Yaba Junction East', 97, 'pole');
+  cameraUnit('yaba', [-6.8, 5.0, -62], 0, 'Yaba Workshop Row', 93, 'pole');
   telecomCabinet('yaba', [12.2, 0, -53], true);
   posTerminal('yaba', [-13.2, 0, -20]);
 

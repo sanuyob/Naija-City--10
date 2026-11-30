@@ -32,7 +32,7 @@ try{
  if(!['Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount'].every(name=>state.animations.includes(name)))throw Error('Ara ladder traversal clips were not bound to her real skeleton: '+JSON.stringify(state.animations));
  if(Math.abs(state.characterForwardCorrection-180)>.01)throw Error('Ara forward-facing correction failed: '+JSON.stringify(state.characterForwardCorrection));
  const smallStartup=Boolean(state.dataOptimization?.lowMemoryDevice||state.dataOptimization?.lowDataMode);
- const expectedStartupBuildings=smallStartup?8:14,expectedStartupBytes=smallStartup?1.5:2.5;
+ const expectedStartupBuildings=smallStartup?8:15,expectedStartupBytes=smallStartup?6.5:12;
  if(state.startupPreload?.total!==expectedStartupBuildings||state.startupPreload?.loaded!==expectedStartupBuildings||state.startupPreload?.bytes>expectedStartupBytes*1024*1024||state.startupPreload?.failed!==0||!state.startupPreload?.ready||!state.loadingHidden)throw Error('Nearby Yaba startup preload exceeded its device-adaptive '+expectedStartupBuildings+'-building/'+expectedStartupBytes+' MiB budget or did not finish: '+JSON.stringify({preload:state.startupPreload,loadingHidden:state.loadingHidden}));
  if(state.dataOptimization?.startupBuildingRadiusMetres!==(smallStartup?20:35)||state.dataOptimization?.startupBuildings!==expectedStartupBuildings||state.dataOptimization?.startupBuildingBytes>expectedStartupBytes*1024*1024||!state.dataOptimization?.hero01NpcDeferred)throw Error('Mobile first-play download budgets are not active: '+JSON.stringify(state.dataOptimization));
  if(state.objective||state.parkourButton)throw Error('Obstructive objective HUD or duplicate parkour button remains in active controls');
@@ -245,4 +245,7 @@ try{
  if(vfx?.poolSize!==24||vfx.active>vfx.poolSize||vfx.byType?.dust<1||vfx.byType?.jump<1||vfx.byType?.landing<1||vfx.byType?.parkour<1)throw Error('Bounded player VFX events/pool failed: '+JSON.stringify(vfx));
  const relevantErrors=errors.filter(e=>!e.includes('ammo.wasm.js')&&!e.includes('Failed to load resource: net::ERR_EMPTY_RESPONSE')); if(relevantErrors.length)throw Error('Browser errors: '+relevantErrors.join(' | '));
  console.log(JSON.stringify({pass:true,state,walkState,reverseState,runState,sprintOff,animationChecks,collisionProbe,bulletCollision,crouchState,crouchWalkState,standBlocked,standState,jumpPhysics,parkour,jumpActionClip,normalJump,npc,audio,vfx,screenshotBytes:screenshot.length,browserErrors:errors},null,2));
-}finally{if(browser)await browser.close();server.kill('SIGTERM')}
+} finally {
+  try { if (browser) await browser.close(); } catch {}
+  try { server.kill('SIGTERM'); } catch {}
+}

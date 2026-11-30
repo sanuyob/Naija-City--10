@@ -69,7 +69,7 @@ try {
   // Walk to a real CCTV station, open its live scene feed, scan, pan/tilt, zoom and switch cameras.
   await page.evaluate(() => {
     window.__NAIJA_RPG_PAUSED__ = false;
-    window.__NAIJA_GAME__.debugSetPlayerForSmoke([13, 0, -34], 0);
+    window.__NAIJA_GAME__.debugSetPlayerForSmoke([6.8, 0, -34], 0);
   });
   await page.waitForTimeout(180);
   await page.evaluate(() => window.__NAIJA_INTERACT__?.());
@@ -96,7 +96,10 @@ try {
     throw new Error('CCTV scan did not discover a new location on the city map: ' + JSON.stringify({ cctvScan, cctvAfterScan }));
   }
   await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.setPanInput?.(1, 1));
-  await page.waitForTimeout(450);
+  await page.waitForFunction(() => {
+    const feed = window.__NAIJA_GAME__?.getSurveillanceState?.()?.activeFeed;
+    return (feed?.panDegrees || 0) > 0 && (feed?.tiltDegrees || 0) > 0;
+  }, null, { timeout: 15000 });
   const panTilt = await page.evaluate(() => window.__NAIJA_GAME__?.getSurveillanceState?.()?.activeFeed);
   await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.setPanInput?.(0, 0));
   const ptz = await page.evaluate(() => {
@@ -129,7 +132,7 @@ try {
     rootEnabled: window.__NAIJA_GAME__?.stage08L?.districtRoots?.lekki?.enabled,
     districtTraffic: window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.()?.byDistrict?.lekki
   }));
-  await page.waitForTimeout(3600);
+  await page.waitForFunction(startSteps => (window.__NAIJA_GAME__?.getDistrictActivityState?.()?.actorSteps || 0) >= startSteps + 5, remoteStart.activity?.actorSteps || 0, { timeout: 25000 });
   const remoteLive = await page.evaluate(() => ({
     activity: window.__NAIJA_GAME__?.getDistrictActivityState?.(),
     feed: window.__NAIJA_GAME__?.getSurveillanceState?.()?.activeFeed,
@@ -235,9 +238,9 @@ try {
       sparring.effect !== 'brief-stun-and-knockback' || npcCombatState.sparringHits < 1) {
     throw new Error('NPC interaction or friendly sparring failed: ' + JSON.stringify({farmerInteraction,sparring,npcCombatState}));
   }
-  await page.evaluate(() => window.__NAIJA_GAME__.debugSetPlayerForSmoke([13, 0, -15], 180));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetPlayerForSmoke([0, 0, -15], 180));
 
-  await page.evaluate(() => { window.__NAIJA_RPG_PAUSED__ = false; window.__NAIJA_GAME__.debugSetPlayerForSmoke([13, 0, -15], 180); });
+  await page.evaluate(() => { window.__NAIJA_RPG_PAUSED__ = false; window.__NAIJA_GAME__.debugSetPlayerForSmoke([0, 0, -15], 180); });
   const playerBefore = await page.evaluate(() => window.__NAIJA_GAME__?.getPlayerState?.()?.position || []);
   const deployed = await page.evaluate(() => {
     window.__NAIJA_RPG_PAUSED__ = false;
@@ -257,7 +260,7 @@ try {
   });
   await page.waitForFunction(initial => {
     const drone = window.__NAIJA_GAME__?.getScoutDroneState?.();
-    return drone?.active && drone.position?.[2] > initial.position[2] + 0.05 && drone.altitudeMetres > initial.altitudeMetres + 0.05;
+    return drone?.active && drone.flightSeconds > 0.25 && drone.position?.[2] > initial.position[2] + 0.05 && drone.altitudeMetres > initial.altitudeMetres + 0.05;
   }, deployed.state, { timeout: 15000 });
   const flight = await page.evaluate(() => ({
     drone: window.__NAIJA_GAME__?.getScoutDroneState?.(),

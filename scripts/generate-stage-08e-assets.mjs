@@ -1,10 +1,11 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const outDir = join(root, 'public/assets/buildings');
+const heroFile = 'yaba-core-01.glb';
 const materialNames = ['weathered-plaster', 'cast-concrete', 'tinted-glass', 'painted-metal', 'roofing', 'timber'];
 const materialConfig = [
   { color:[0.78,0.70,0.57,1], roughness:0.92, metal:0 },
@@ -192,29 +193,26 @@ function makeGlb(kind,w,h,d,seed) {
   const total=12+8+jp.length+8+bp.length;
   return Buffer.concat([u32(0x46546c67),u32(2),u32(total),u32(jp.length),u32(0x4e4f534a),jp,u32(bp.length),u32(0x004e4942),bp]);
 }
-const placements=[];
-let index=0;
-for(let i=0;i<16;i++) {
-  const z=-82+i*9.5, hL=4+(i%3)*1.3, hR=4.5+((i+1)%3)*1.1;
-  for(const [side,x,bz,h] of [[-1,-9.2,z,hL],[1,9.2,z-2,hR]]) {
-    const mixed=(i%4===0 && side===-1);
-    placements.push({id:'yaba-core-'+String(index+1).padStart(2,'0'),kind:mixed?'mixed-use':'commercial',position:[x,0,bz],rotationY:side<0?180:0,size:[5.2,Math.max(h,mixed?7.4:h),6.8],seed:index++});
-  }
-}
-const shopZ=[-160,-65,62,153];
-for(const side of [-1,1]) shopZ.forEach((z,i)=>placements.push({id:'expansion-shop-'+String(index+1).padStart(2,'0'),kind:i===1?'mixed-use':'commercial',position:[side*20.5,0,z],rotationY:side<0?180:0,size:[8.4,Math.max(5.2+(i%2)*1.1,i===1?7.4:0),13.5],seed:index++}));
-const homeZ=[-155,-72,65,150];
-for(const side of [-1,1]) homeZ.forEach((z,i)=>placements.push({id:'neighbourhood-home-'+String(index+1).padStart(2,'0'),kind:'residential',position:[side*42.5,0,z],rotationY:side<0?180:0,size:[9.5,4.1+(i%3)*0.45,14.5],seed:index++}));
+const placements=[{
+  id:'yaba-core-01', kind:'mixed-use', position:[-9.2,0,-82], rotationY:180,
+  size:[6.5,16.1,6.8], seed:0, district:'west-north', hero:true,
+  name:'Computer Village Electronics Plaza'
+}];
 await mkdir(outDir,{recursive:true});
+// Purge the old generated 47 low-detail building shells. Preserve the sole protected
+// Computer Village GLB and every file in the separately licensed Grab3D library.
+for (const name of await readdir(outDir)) {
+  if (name.endsWith('.glb') && name !== heroFile && !name.includes('/')) await rm(join(outDir,name),{force:true});
+}
 const models=[];
 for(const item of placements) {
   const [w,h,d]=item.size, filename=item.id+'.glb';
   const bytes=makeGlb(item.kind,w,h,d,item.seed);
   await writeFile(join(outDir,filename),bytes);
-  models.push({...item,district:(item.position[0]<0?'west':'east')+'-'+(item.position[2]<0?'north':'south'),url:'/assets/buildings/'+filename,bytes:bytes.length,lodDistances:[75,145],collision:'COLLISION_PROXY'});
+  models.push({...item,url:'/assets/buildings/'+filename,bytes:bytes.length,lodDistances:[75,145],collision:'COLLISION_PROXY'});
 }
 // Keep Stage 08E self-contained: the original Yaba and Ikeja buildings use the procedural mobile GLBs.
 const authoredOverrides=[];
-const manifest={stage:'08E',format:'glTF 2.0 binary',units:'meters',frontAxis:'-X',textureEncoding:'Procedural mobile GLBs use local compact materials; standalone local compact materials',lods:['LOD0','LOD1','LOD2'],streaming:{loadRadius:150,unloadRadius:210,maxConcurrentLoads:2},sharedMaterials:materialNames,models};
+const manifest={stage:'08E',format:'glTF 2.0 binary',units:'meters',frontAxis:'-X',textureEncoding:'Preserved Computer Village landmark; custom 2K PBR KTX2 Basis textures supplied by Stage 08F',lods:['LOD0','LOD1','LOD2'],streaming:{loadRadius:150,unloadRadius:210,maxConcurrentLoads:2},sharedMaterials:materialNames,models};
 await writeFile(join(root,'public/assets/stage-08e-manifest.json'),JSON.stringify(manifest)+'\n');
-console.log('Stage 08E asset generation complete:',models.length,'individual GLB buildings;',models.reduce((n,m)=>n+m.bytes,0),'bytes total.');
+console.log('Stage 08E protected landmark generation complete:',models.length,'building GLB;',models.reduce((n,m)=>n+m.bytes,0),'bytes total.');

@@ -1,0 +1,2470 @@
+{
+  "stage": "08P",
+  "title": "Imported district building replacement library",
+  "format": "glTF 2.0 binary (GLB)",
+  "coordinateSystem": "Y-up, metres; Grab3D authored forward axis is treated as -Z; placement rotations face streets",
+  "license": "CC0-1.0",
+  "source": "Grab3D public-domain models; no paid packs or restricted downloads",
+  "performance": {
+    "nearFullTextureDistance": 82,
+    "visualRadius": 190,
+    "evictionRadius": 235,
+    "maxConcurrentLoads": 2,
+    "lowMemoryUsesLight": true
+  },
+  "models": [
+    {
+      "slug": "mixed-use-building",
+      "nativeSize": [
+        24,
+        17.31,
+        13.43
+      ],
+      "triangles": 39916,
+      "lowTriangles": 21119,
+      "textureFull": "4K",
+      "textureLow": "1K",
+      "fullBytes": 3552784,
+      "lowBytes": 1403448,
+      "page": "https://grab3d.com/models/buildings/mixed-use-building/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/mixed-use-building.glb",
+      "lowUrl": "/assets/buildings/grab3d/mixed-use-building-light.glb"
+    },
+    {
+      "slug": "corner-shop",
+      "nativeSize": [
+        13.35,
+        15.8,
+        13.35
+      ],
+      "triangles": 39976,
+      "lowTriangles": 20389,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 2975920,
+      "lowBytes": 1463096,
+      "page": "https://grab3d.com/models/buildings/corner-shop/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/corner-shop.glb",
+      "lowUrl": "/assets/buildings/grab3d/corner-shop-light.glb"
+    },
+    {
+      "slug": "market-hall",
+      "nativeSize": [
+        24,
+        14.89,
+        24.51
+      ],
+      "triangles": 39166,
+      "lowTriangles": 24024,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 2144360,
+      "lowBytes": 1297084,
+      "page": "https://grab3d.com/models/buildings/market-hall/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/market-hall.glb",
+      "lowUrl": "/assets/buildings/grab3d/market-hall-light.glb"
+    },
+    {
+      "slug": "duplex-house",
+      "nativeSize": [
+        16.39,
+        9.23,
+        14.29
+      ],
+      "triangles": 39938,
+      "lowTriangles": 23419,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 2902800,
+      "lowBytes": 1658408,
+      "page": "https://grab3d.com/models/buildings/duplex-house/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/duplex-house.glb",
+      "lowUrl": "/assets/buildings/grab3d/duplex-house-light.glb"
+    },
+    {
+      "slug": "bungalow",
+      "nativeSize": [
+        12.66,
+        6.2,
+        9.69
+      ],
+      "triangles": 35734,
+      "lowTriangles": 18984,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 2386156,
+      "lowBytes": 1318220,
+      "page": "https://grab3d.com/models/buildings/bungalow/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/bungalow.glb",
+      "lowUrl": "/assets/buildings/grab3d/bungalow-light.glb"
+    },
+    {
+      "slug": "apartment-building",
+      "nativeSize": [
+        15.56,
+        18.3,
+        13.83
+      ],
+      "triangles": 33542,
+      "lowTriangles": 19178,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 2095780,
+      "lowBytes": 1161044,
+      "page": "https://grab3d.com/models/buildings/apartment-building/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/apartment-building.glb",
+      "lowUrl": "/assets/buildings/grab3d/apartment-building-light.glb"
+    },
+    {
+      "slug": "office-building",
+      "nativeSize": [
+        36.1,
+        25.61,
+        22.2
+      ],
+      "triangles": 31676,
+      "lowTriangles": 17426,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 3556896,
+      "lowBytes": 1567248,
+      "page": "https://grab3d.com/models/buildings/office-building/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/office-building.glb",
+      "lowUrl": "/assets/buildings/grab3d/office-building-light.glb"
+    },
+    {
+      "slug": "office-tower",
+      "nativeSize": [
+        24,
+        70.01,
+        25.55
+      ],
+      "triangles": 26932,
+      "lowTriangles": 16517,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 1842260,
+      "lowBytes": 1121124,
+      "page": "https://grab3d.com/models/buildings/office-tower/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/office-tower.glb",
+      "lowUrl": "/assets/buildings/grab3d/office-tower-light.glb"
+    },
+    {
+      "slug": "hotel",
+      "nativeSize": [
+        24,
+        30.12,
+        13.47
+      ],
+      "triangles": 36632,
+      "lowTriangles": 20384,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 2892468,
+      "lowBytes": 1573632,
+      "page": "https://grab3d.com/models/buildings/hotel/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/hotel.glb",
+      "lowUrl": "/assets/buildings/grab3d/hotel-light.glb"
+    },
+    {
+      "slug": "shopping-mall",
+      "nativeSize": [
+        23.92,
+        14.19,
+        25.45
+      ],
+      "triangles": 29572,
+      "lowTriangles": 20046,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 1998936,
+      "lowBytes": 1258220,
+      "page": "https://grab3d.com/models/buildings/shopping-mall/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/shopping-mall.glb",
+      "lowUrl": "/assets/buildings/grab3d/shopping-mall-light.glb"
+    },
+    {
+      "slug": "warehouse",
+      "nativeSize": [
+        44,
+        9.54,
+        39.3
+      ],
+      "triangles": 32456,
+      "lowTriangles": 17378,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 2765668,
+      "lowBytes": 1410864,
+      "page": "https://grab3d.com/models/buildings/warehouse/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/warehouse.glb",
+      "lowUrl": "/assets/buildings/grab3d/warehouse-light.glb"
+    },
+    {
+      "slug": "high-rise-apartment",
+      "nativeSize": [
+        24,
+        51.33,
+        25.45
+      ],
+      "triangles": 44118,
+      "lowTriangles": 23019,
+      "textureFull": "4K",
+      "textureLow": "1K",
+      "fullBytes": 4807180,
+      "lowBytes": 1736584,
+      "page": "https://grab3d.com/models/buildings/high-rise-apartment/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/high-rise-apartment.glb",
+      "lowUrl": "/assets/buildings/grab3d/high-rise-apartment-light.glb"
+    },
+    {
+      "slug": "city-hall",
+      "nativeSize": [
+        24,
+        26.75,
+        25.49
+      ],
+      "triangles": 36624,
+      "lowTriangles": 19196,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 2621644,
+      "lowBytes": 1321464,
+      "page": "https://grab3d.com/models/buildings/city-hall/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/city-hall.glb",
+      "lowUrl": "/assets/buildings/grab3d/city-hall-light.glb"
+    },
+    {
+      "slug": "bank",
+      "nativeSize": [
+        16.9,
+        11.2,
+        16.97
+      ],
+      "triangles": 25956,
+      "lowTriangles": 15980,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 1693592,
+      "lowBytes": 947752,
+      "page": "https://grab3d.com/models/buildings/bank/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/bank.glb",
+      "lowUrl": "/assets/buildings/grab3d/bank-light.glb"
+    },
+    {
+      "slug": "convenience-store",
+      "nativeSize": [
+        12,
+        5.74,
+        13.45
+      ],
+      "triangles": 28558,
+      "lowTriangles": 16224,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 1908380,
+      "lowBytes": 1070672,
+      "page": "https://grab3d.com/models/buildings/convenience-store/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/convenience-store.glb",
+      "lowUrl": "/assets/buildings/grab3d/convenience-store-light.glb"
+    },
+    {
+      "slug": "car-workshop",
+      "nativeSize": [
+        4,
+        3,
+        4
+      ],
+      "triangles": 46319,
+      "lowTriangles": 24849,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 2714632,
+      "lowBytes": 1500208,
+      "page": "https://grab3d.com/models/buildings/car-workshop/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/car-workshop.glb",
+      "lowUrl": "/assets/buildings/grab3d/car-workshop-light.glb"
+    },
+    {
+      "slug": "modern-house",
+      "nativeSize": [
+        14.92,
+        7.8,
+        10
+      ],
+      "triangles": 20376,
+      "lowTriangles": 20376,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 1485516,
+      "lowBytes": 1165200,
+      "page": "https://grab3d.com/models/buildings/modern-house/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/modern-house.glb",
+      "lowUrl": "/assets/buildings/grab3d/modern-house-light.glb"
+    },
+    {
+      "slug": "bus-station",
+      "nativeSize": [
+        24,
+        6.28,
+        24
+      ],
+      "triangles": 38804,
+      "lowTriangles": 20216,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 2554588,
+      "lowBytes": 1382532,
+      "page": "https://grab3d.com/models/buildings/bus-station/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/bus-station.glb",
+      "lowUrl": "/assets/buildings/grab3d/bus-station-light.glb"
+    },
+    {
+      "slug": "department-store",
+      "nativeSize": [
+        24.02,
+        27.17,
+        25.23
+      ],
+      "triangles": 18144,
+      "lowTriangles": 18144,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 1355524,
+      "lowBytes": 1086340,
+      "page": "https://grab3d.com/models/buildings/department-store/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/department-store.glb",
+      "lowUrl": "/assets/buildings/grab3d/department-store-light.glb"
+    },
+    {
+      "slug": "car-dealership",
+      "nativeSize": [
+        24,
+        8.2,
+        24
+      ],
+      "triangles": 29116,
+      "lowTriangles": 29116,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 1639096,
+      "lowBytes": 1373912,
+      "page": "https://grab3d.com/models/buildings/car-dealership/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/car-dealership.glb",
+      "lowUrl": "/assets/buildings/grab3d/car-dealership-light.glb"
+    },
+    {
+      "slug": "general-store",
+      "nativeSize": [
+        10,
+        7.7,
+        10.6
+      ],
+      "triangles": 37266,
+      "lowTriangles": 37266,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 3123436,
+      "lowBytes": 2659788,
+      "page": "https://grab3d.com/models/buildings/general-store/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/general-store.glb",
+      "lowUrl": "/assets/buildings/grab3d/general-store-light.glb"
+    },
+    {
+      "slug": "newsstand-kiosk",
+      "nativeSize": [
+        3.9,
+        3.84,
+        4.34
+      ],
+      "triangles": 17788,
+      "lowTriangles": 17788,
+      "textureFull": "2K",
+      "textureLow": "1K",
+      "fullBytes": 1214448,
+      "lowBytes": 1016532,
+      "page": "https://grab3d.com/models/buildings/newsstand-kiosk/",
+      "low": true,
+      "source": "Grab3D",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://grab3d.com/license/",
+      "url": "/assets/buildings/grab3d/newsstand-kiosk.glb",
+      "lowUrl": "/assets/buildings/grab3d/newsstand-kiosk-light.glb"
+    }
+  ],
+  "placements": [
+    {
+      "id": "yaba-core-02",
+      "district": "yaba",
+      "model": "mixed-use-building",
+      "position": [
+        16.5,
+        0,
+        -84
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        8.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-03",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        -10.399999999999999,
+        0,
+        -72.5
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        7.8,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-04",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        16.5,
+        0,
+        -74.5
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        9.2,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-05",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        -10.399999999999999,
+        0,
+        -63
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        9.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-06",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        16.5,
+        0,
+        -65
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        7.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-07",
+      "district": "yaba",
+      "model": "convenience-store",
+      "position": [
+        -10.399999999999999,
+        0,
+        -53.5
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        7.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-08",
+      "district": "yaba",
+      "model": "convenience-store",
+      "position": [
+        16.5,
+        0,
+        -55.5
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        8.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-09",
+      "district": "yaba",
+      "model": "apartment-building",
+      "position": [
+        -10.399999999999999,
+        0,
+        -44
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        7.8,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-10",
+      "district": "yaba",
+      "model": "apartment-building",
+      "position": [
+        16.5,
+        0,
+        -46
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        9.2,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-11",
+      "district": "yaba",
+      "model": "mixed-use-building",
+      "position": [
+        -10.399999999999999,
+        0,
+        -34.5
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        9.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-12",
+      "district": "yaba",
+      "model": "mixed-use-building",
+      "position": [
+        16.5,
+        0,
+        -36.5
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        7.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-13",
+      "district": "yaba",
+      "model": "convenience-store",
+      "position": [
+        -10.399999999999999,
+        0,
+        -25
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        7.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-14",
+      "district": "yaba",
+      "model": "convenience-store",
+      "position": [
+        16.5,
+        0,
+        -27
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        8.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-15",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        -10.399999999999999,
+        0,
+        -15.5
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        7.8,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-16",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        16.5,
+        0,
+        -17.5
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        9.2,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-17",
+      "district": "yaba",
+      "model": "apartment-building",
+      "position": [
+        -10.399999999999999,
+        0,
+        -6
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        9.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-18",
+      "district": "yaba",
+      "model": "apartment-building",
+      "position": [
+        16.5,
+        0,
+        -8
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        7.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-19",
+      "district": "yaba",
+      "model": "convenience-store",
+      "position": [
+        -10.399999999999999,
+        0,
+        3.5
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        7.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-20",
+      "district": "yaba",
+      "model": "convenience-store",
+      "position": [
+        16.5,
+        0,
+        1.5
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        8.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-21",
+      "district": "yaba",
+      "model": "mixed-use-building",
+      "position": [
+        -10.399999999999999,
+        0,
+        13
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        7.8,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-22",
+      "district": "yaba",
+      "model": "mixed-use-building",
+      "position": [
+        16.5,
+        0,
+        11
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        9.2,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-23",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        -10.399999999999999,
+        0,
+        22.5
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        9.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-24",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        16.5,
+        0,
+        20.5
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        7.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-25",
+      "district": "yaba",
+      "model": "apartment-building",
+      "position": [
+        -10.399999999999999,
+        0,
+        32
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        7.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-26",
+      "district": "yaba",
+      "model": "apartment-building",
+      "position": [
+        16.5,
+        0,
+        30
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        8.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-27",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        -10.399999999999999,
+        0,
+        41.5
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        7.8,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-28",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        16.5,
+        0,
+        39.5
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        9.2,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-29",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        -10.399999999999999,
+        0,
+        51
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        9.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-30",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        16.5,
+        0,
+        49
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        7.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-31",
+      "district": "yaba",
+      "model": "mixed-use-building",
+      "position": [
+        -10.399999999999999,
+        0,
+        60.5
+      ],
+      "rotationY": -90,
+      "size": [
+        6.2,
+        7.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-core-32",
+      "district": "yaba",
+      "model": "mixed-use-building",
+      "position": [
+        16.5,
+        0,
+        58.5
+      ],
+      "rotationY": 90,
+      "size": [
+        6.2,
+        8.1,
+        7.1
+      ],
+      "role": "Lagos shop / mixed use"
+    },
+    {
+      "id": "yaba-expansion-west-1",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        -20.5,
+        0,
+        -160
+      ],
+      "rotationY": -90,
+      "size": [
+        9.2,
+        8,
+        13.3
+      ],
+      "role": "Yaba service frontage"
+    },
+    {
+      "id": "yaba-expansion-west-2",
+      "district": "yaba",
+      "model": "mixed-use-building",
+      "position": [
+        -20.5,
+        0,
+        -65
+      ],
+      "rotationY": -90,
+      "size": [
+        9.2,
+        8,
+        13.3
+      ],
+      "role": "Yaba service frontage"
+    },
+    {
+      "id": "yaba-expansion-west-3",
+      "district": "yaba",
+      "model": "market-hall",
+      "position": [
+        -20.5,
+        0,
+        62
+      ],
+      "rotationY": -90,
+      "size": [
+        9.2,
+        8,
+        13.3
+      ],
+      "role": "Yaba service frontage"
+    },
+    {
+      "id": "yaba-expansion-west-4",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        -20.5,
+        0,
+        153
+      ],
+      "rotationY": -90,
+      "size": [
+        9.2,
+        8,
+        13.3
+      ],
+      "role": "Yaba service frontage"
+    },
+    {
+      "id": "yaba-expansion-east-1",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        20.5,
+        0,
+        -160
+      ],
+      "rotationY": 90,
+      "size": [
+        9.2,
+        8,
+        13.3
+      ],
+      "role": "Yaba service frontage"
+    },
+    {
+      "id": "yaba-expansion-east-2",
+      "district": "yaba",
+      "model": "mixed-use-building",
+      "position": [
+        20.5,
+        0,
+        -65
+      ],
+      "rotationY": 90,
+      "size": [
+        9.2,
+        8,
+        13.3
+      ],
+      "role": "Yaba service frontage"
+    },
+    {
+      "id": "yaba-expansion-east-3",
+      "district": "yaba",
+      "model": "market-hall",
+      "position": [
+        20.5,
+        0,
+        62
+      ],
+      "rotationY": 90,
+      "size": [
+        9.2,
+        8,
+        13.3
+      ],
+      "role": "Yaba service frontage"
+    },
+    {
+      "id": "yaba-expansion-east-4",
+      "district": "yaba",
+      "model": "corner-shop",
+      "position": [
+        20.5,
+        0,
+        153
+      ],
+      "rotationY": 90,
+      "size": [
+        9.2,
+        8,
+        13.3
+      ],
+      "role": "Yaba service frontage"
+    },
+    {
+      "id": "yaba-home-west-1",
+      "district": "yaba",
+      "model": "duplex-house",
+      "position": [
+        -42.5,
+        0,
+        -155
+      ],
+      "rotationY": -90,
+      "size": [
+        11,
+        6,
+        13
+      ],
+      "role": "Yaba neighbourhood residence"
+    },
+    {
+      "id": "yaba-home-west-2",
+      "district": "yaba",
+      "model": "modern-house",
+      "position": [
+        -42.5,
+        0,
+        -72
+      ],
+      "rotationY": -90,
+      "size": [
+        11,
+        6,
+        13
+      ],
+      "role": "Yaba neighbourhood residence"
+    },
+    {
+      "id": "yaba-home-west-3",
+      "district": "yaba",
+      "model": "bungalow",
+      "position": [
+        -42.5,
+        0,
+        65
+      ],
+      "rotationY": -90,
+      "size": [
+        11,
+        6,
+        13
+      ],
+      "role": "Yaba neighbourhood residence"
+    },
+    {
+      "id": "yaba-home-west-4",
+      "district": "yaba",
+      "model": "duplex-house",
+      "position": [
+        -42.5,
+        0,
+        150
+      ],
+      "rotationY": -90,
+      "size": [
+        11,
+        6,
+        13
+      ],
+      "role": "Yaba neighbourhood residence"
+    },
+    {
+      "id": "yaba-home-east-1",
+      "district": "yaba",
+      "model": "bungalow",
+      "position": [
+        42.5,
+        0,
+        -155
+      ],
+      "rotationY": 90,
+      "size": [
+        11,
+        6,
+        13
+      ],
+      "role": "Yaba neighbourhood residence"
+    },
+    {
+      "id": "yaba-home-east-2",
+      "district": "yaba",
+      "model": "duplex-house",
+      "position": [
+        42.5,
+        0,
+        -72
+      ],
+      "rotationY": 90,
+      "size": [
+        11,
+        6,
+        13
+      ],
+      "role": "Yaba neighbourhood residence"
+    },
+    {
+      "id": "yaba-home-east-3",
+      "district": "yaba",
+      "model": "bungalow",
+      "position": [
+        42.5,
+        0,
+        65
+      ],
+      "rotationY": 90,
+      "size": [
+        11,
+        6,
+        13
+      ],
+      "role": "Yaba neighbourhood residence"
+    },
+    {
+      "id": "yaba-home-east-4",
+      "district": "yaba",
+      "model": "modern-house",
+      "position": [
+        42.5,
+        0,
+        150
+      ],
+      "rotationY": 90,
+      "size": [
+        11,
+        6,
+        13
+      ],
+      "role": "Yaba neighbourhood residence"
+    },
+    {
+      "id": "yaba-roadside-kiosk",
+      "district": "yaba",
+      "model": "newsstand-kiosk",
+      "position": [
+        -7.9,
+        0,
+        -17
+      ],
+      "rotationY": 0,
+      "size": [
+        3.9,
+        3.84,
+        4.34
+      ],
+      "role": "Yaba roadside news kiosk"
+    },
+    {
+      "id": "ikeja-corridor-shop-west-1",
+      "district": "ikeja",
+      "model": "mixed-use-building",
+      "position": [
+        -17.4,
+        0,
+        250
+      ],
+      "rotationY": -90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-west-2",
+      "district": "ikeja",
+      "model": "corner-shop",
+      "position": [
+        -17.4,
+        0,
+        270
+      ],
+      "rotationY": -90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-west-3",
+      "district": "ikeja",
+      "model": "corner-shop",
+      "position": [
+        -17.4,
+        0,
+        290
+      ],
+      "rotationY": -90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-west-4",
+      "district": "ikeja",
+      "model": "convenience-store",
+      "position": [
+        -17.4,
+        0,
+        310
+      ],
+      "rotationY": -90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-west-5",
+      "district": "ikeja",
+      "model": "mixed-use-building",
+      "position": [
+        -17.4,
+        0,
+        330
+      ],
+      "rotationY": -90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-west-6",
+      "district": "ikeja",
+      "model": "corner-shop",
+      "position": [
+        -17.4,
+        0,
+        350
+      ],
+      "rotationY": -90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-west-7",
+      "district": "ikeja",
+      "model": "convenience-store",
+      "position": [
+        -17.4,
+        0,
+        370
+      ],
+      "rotationY": -90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-east-1",
+      "district": "ikeja",
+      "model": "mixed-use-building",
+      "position": [
+        17.4,
+        0,
+        250
+      ],
+      "rotationY": 90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-east-2",
+      "district": "ikeja",
+      "model": "corner-shop",
+      "position": [
+        17.4,
+        0,
+        270
+      ],
+      "rotationY": 90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-east-3",
+      "district": "ikeja",
+      "model": "corner-shop",
+      "position": [
+        17.4,
+        0,
+        290
+      ],
+      "rotationY": 90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-east-4",
+      "district": "ikeja",
+      "model": "convenience-store",
+      "position": [
+        17.4,
+        0,
+        310
+      ],
+      "rotationY": 90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-east-5",
+      "district": "ikeja",
+      "model": "mixed-use-building",
+      "position": [
+        17.4,
+        0,
+        330
+      ],
+      "rotationY": 90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-east-6",
+      "district": "ikeja",
+      "model": "corner-shop",
+      "position": [
+        17.4,
+        0,
+        350
+      ],
+      "rotationY": 90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-corridor-shop-east-7",
+      "district": "ikeja",
+      "model": "convenience-store",
+      "position": [
+        17.4,
+        0,
+        370
+      ],
+      "rotationY": 90,
+      "size": [
+        9.2,
+        7.8,
+        13.5
+      ],
+      "role": "Ikeja commercial frontage"
+    },
+    {
+      "id": "ikeja-home-west-1",
+      "district": "ikeja",
+      "model": "duplex-house",
+      "position": [
+        -66,
+        0,
+        230
+      ],
+      "rotationY": -90,
+      "size": [
+        11,
+        6.3,
+        13.2
+      ],
+      "role": "Ikeja residential house"
+    },
+    {
+      "id": "ikeja-home-west-2",
+      "district": "ikeja",
+      "model": "duplex-house",
+      "position": [
+        -66,
+        0,
+        270
+      ],
+      "rotationY": -90,
+      "size": [
+        11,
+        6.3,
+        13.2
+      ],
+      "role": "Ikeja residential house"
+    },
+    {
+      "id": "ikeja-home-west-3",
+      "district": "ikeja",
+      "model": "duplex-house",
+      "position": [
+        -66,
+        0,
+        296
+      ],
+      "rotationY": -90,
+      "size": [
+        11,
+        6.3,
+        13.2
+      ],
+      "role": "Ikeja residential house"
+    },
+    {
+      "id": "ikeja-home-west-4",
+      "district": "ikeja",
+      "model": "duplex-house",
+      "position": [
+        -66,
+        0,
+        360
+      ],
+      "rotationY": -90,
+      "size": [
+        11,
+        6.3,
+        13.2
+      ],
+      "role": "Ikeja residential house"
+    },
+    {
+      "id": "ikeja-home-west-5",
+      "district": "ikeja",
+      "model": "duplex-house",
+      "position": [
+        -66,
+        0,
+        390
+      ],
+      "rotationY": -90,
+      "size": [
+        11,
+        6.3,
+        13.2
+      ],
+      "role": "Ikeja residential house"
+    },
+    {
+      "id": "ikeja-home-west-6",
+      "district": "ikeja",
+      "model": "duplex-house",
+      "position": [
+        -66,
+        0,
+        420
+      ],
+      "rotationY": -90,
+      "size": [
+        11,
+        6.3,
+        13.2
+      ],
+      "role": "Ikeja residential house"
+    },
+    {
+      "id": "ikeja-home-east-1",
+      "district": "ikeja",
+      "model": "bungalow",
+      "position": [
+        66,
+        0,
+        195
+      ],
+      "rotationY": 90,
+      "size": [
+        11,
+        6,
+        13.2
+      ],
+      "role": "Ikeja residential house"
+    },
+    {
+      "id": "ikeja-home-east-2",
+      "district": "ikeja",
+      "model": "modern-house",
+      "position": [
+        66,
+        0,
+        415
+      ],
+      "rotationY": 90,
+      "size": [
+        11,
+        6,
+        13.2
+      ],
+      "role": "Ikeja residential house"
+    },
+    {
+      "id": "ikeja-home-east-3",
+      "district": "ikeja",
+      "model": "bungalow",
+      "position": [
+        66,
+        0,
+        460
+      ],
+      "rotationY": 90,
+      "size": [
+        11,
+        6,
+        13.2
+      ],
+      "role": "Ikeja residential house"
+    },
+    {
+      "id": "ikeja-commercial-1",
+      "district": "ikeja",
+      "model": "convenience-store",
+      "position": [
+        66,
+        0,
+        232
+      ],
+      "rotationY": 90,
+      "size": [
+        12,
+        7.1,
+        14
+      ],
+      "role": "Ikeja mixed-use commercial"
+    },
+    {
+      "id": "ikeja-commercial-2",
+      "district": "ikeja",
+      "model": "convenience-store",
+      "position": [
+        66,
+        0,
+        275
+      ],
+      "rotationY": 90,
+      "size": [
+        12,
+        7.1,
+        14
+      ],
+      "role": "Ikeja mixed-use commercial"
+    },
+    {
+      "id": "ikeja-commercial-3",
+      "district": "ikeja",
+      "model": "shopping-mall",
+      "position": [
+        66,
+        0,
+        355
+      ],
+      "rotationY": 90,
+      "size": [
+        12,
+        7.1,
+        14
+      ],
+      "role": "Ikeja mixed-use commercial"
+    },
+    {
+      "id": "ikeja-commercial-4",
+      "district": "ikeja",
+      "model": "convenience-store",
+      "position": [
+        66,
+        0,
+        395
+      ],
+      "rotationY": 90,
+      "size": [
+        12,
+        7.1,
+        14
+      ],
+      "role": "Ikeja mixed-use commercial"
+    },
+    {
+      "id": "ikeja-transport-hall",
+      "district": "ikeja",
+      "model": "bus-station",
+      "position": [
+        -66,
+        0,
+        190
+      ],
+      "rotationY": -90,
+      "size": [
+        18,
+        9.5,
+        19
+      ],
+      "role": "Ikeja transport interchange"
+    },
+    {
+      "id": "ikeja-pos-kiosk",
+      "district": "ikeja",
+      "model": "newsstand-kiosk",
+      "position": [
+        -10.8,
+        0,
+        300
+      ],
+      "rotationY": 90,
+      "size": [
+        2.8,
+        3,
+        2.8
+      ],
+      "role": "Ikeja POS roadside booth"
+    },
+    {
+      "id": "ikeja-auto-dealership",
+      "district": "ikeja",
+      "model": "car-dealership",
+      "position": [
+        66,
+        0,
+        440
+      ],
+      "rotationY": 90,
+      "size": [
+        24,
+        10,
+        24
+      ],
+      "role": "Ikeja motor sales showroom"
+    },
+    {
+      "id": "ikeja-electronics-department-store",
+      "district": "ikeja",
+      "model": "department-store",
+      "position": [
+        -66,
+        0,
+        470
+      ],
+      "rotationY": -90,
+      "size": [
+        24,
+        23,
+        25
+      ],
+      "role": "Ikeja large electronics retail"
+    },
+    {
+      "id": "alimosho-rooming-house-1",
+      "district": "alimosho",
+      "model": "apartment-building",
+      "position": [
+        -310,
+        0,
+        356
+      ],
+      "rotationY": 0,
+      "size": [
+        18,
+        7.8,
+        13.5
+      ],
+      "role": "Alimosho rooming-house block"
+    },
+    {
+      "id": "alimosho-rooming-house-2",
+      "district": "alimosho",
+      "model": "duplex-house",
+      "position": [
+        -270,
+        0,
+        356
+      ],
+      "rotationY": 180,
+      "size": [
+        18,
+        7.8,
+        13.5
+      ],
+      "role": "Alimosho rooming-house block"
+    },
+    {
+      "id": "alimosho-rooming-house-3",
+      "district": "alimosho",
+      "model": "apartment-building",
+      "position": [
+        -228,
+        0,
+        356
+      ],
+      "rotationY": 0,
+      "size": [
+        18,
+        7.8,
+        13.5
+      ],
+      "role": "Alimosho rooming-house block"
+    },
+    {
+      "id": "alimosho-rooming-house-4",
+      "district": "alimosho",
+      "model": "duplex-house",
+      "position": [
+        -310,
+        0,
+        426
+      ],
+      "rotationY": 180,
+      "size": [
+        18,
+        7.8,
+        13.5
+      ],
+      "role": "Alimosho rooming-house block"
+    },
+    {
+      "id": "alimosho-rooming-house-5",
+      "district": "alimosho",
+      "model": "apartment-building",
+      "position": [
+        -270,
+        0,
+        426
+      ],
+      "rotationY": 0,
+      "size": [
+        18,
+        7.8,
+        13.5
+      ],
+      "role": "Alimosho rooming-house block"
+    },
+    {
+      "id": "alimosho-rooming-house-6",
+      "district": "alimosho",
+      "model": "duplex-house",
+      "position": [
+        -228,
+        0,
+        426
+      ],
+      "rotationY": 180,
+      "size": [
+        18,
+        7.8,
+        13.5
+      ],
+      "role": "Alimosho rooming-house block"
+    },
+    {
+      "id": "alimosho-shop-1",
+      "district": "alimosho",
+      "model": "corner-shop",
+      "position": [
+        -305,
+        0,
+        407
+      ],
+      "rotationY": -90,
+      "size": [
+        13,
+        8,
+        13
+      ],
+      "role": "Alimosho neighbourhood shop"
+    },
+    {
+      "id": "alimosho-shop-2",
+      "district": "alimosho",
+      "model": "corner-shop",
+      "position": [
+        -269,
+        0,
+        407
+      ],
+      "rotationY": 90,
+      "size": [
+        13,
+        8,
+        13
+      ],
+      "role": "Alimosho neighbourhood shop"
+    },
+    {
+      "id": "alimosho-shop-3",
+      "district": "alimosho",
+      "model": "market-hall",
+      "position": [
+        -233,
+        0,
+        407
+      ],
+      "rotationY": -90,
+      "size": [
+        13,
+        8,
+        13
+      ],
+      "role": "Alimosho neighbourhood shop"
+    },
+    {
+      "id": "alimosho-shop-4",
+      "district": "alimosho",
+      "model": "corner-shop",
+      "position": [
+        -197,
+        0,
+        407
+      ],
+      "rotationY": 90,
+      "size": [
+        13,
+        8,
+        13
+      ],
+      "role": "Alimosho neighbourhood shop"
+    },
+    {
+      "id": "alimosho-bus-terminal",
+      "district": "alimosho",
+      "model": "bus-station",
+      "position": [
+        -306,
+        0,
+        440
+      ],
+      "rotationY": 0,
+      "size": [
+        24,
+        7,
+        24
+      ],
+      "role": "Alimosho bus terminal building"
+    },
+    {
+      "id": "alimosho-general-shop",
+      "district": "alimosho",
+      "model": "general-store",
+      "position": [
+        -168,
+        0,
+        368
+      ],
+      "rotationY": 180,
+      "size": [
+        12,
+        9,
+        12
+      ],
+      "role": "Alimosho neighbourhood general shop"
+    },
+    {
+      "id": "lekki-estate-villa-1",
+      "district": "lekki",
+      "model": "modern-house",
+      "position": [
+        195,
+        0,
+        232
+      ],
+      "rotationY": 0,
+      "size": [
+        16,
+        8.8,
+        14
+      ],
+      "role": "Lekki gated-estate villa"
+    },
+    {
+      "id": "lekki-estate-villa-2",
+      "district": "lekki",
+      "model": "duplex-house",
+      "position": [
+        250,
+        0,
+        232
+      ],
+      "rotationY": 180,
+      "size": [
+        16,
+        8.8,
+        14
+      ],
+      "role": "Lekki gated-estate villa"
+    },
+    {
+      "id": "lekki-estate-villa-3",
+      "district": "lekki",
+      "model": "duplex-house",
+      "position": [
+        305,
+        0,
+        232
+      ],
+      "rotationY": 0,
+      "size": [
+        16,
+        8.8,
+        14
+      ],
+      "role": "Lekki gated-estate villa"
+    },
+    {
+      "id": "lekki-estate-villa-4",
+      "district": "lekki",
+      "model": "modern-house",
+      "position": [
+        195,
+        0,
+        308
+      ],
+      "rotationY": 180,
+      "size": [
+        16,
+        8.8,
+        14
+      ],
+      "role": "Lekki gated-estate villa"
+    },
+    {
+      "id": "lekki-estate-villa-5",
+      "district": "lekki",
+      "model": "duplex-house",
+      "position": [
+        250,
+        0,
+        308
+      ],
+      "rotationY": 0,
+      "size": [
+        16,
+        8.8,
+        14
+      ],
+      "role": "Lekki gated-estate villa"
+    },
+    {
+      "id": "lekki-estate-villa-6",
+      "district": "lekki",
+      "model": "duplex-house",
+      "position": [
+        305,
+        0,
+        308
+      ],
+      "rotationY": 180,
+      "size": [
+        16,
+        8.8,
+        14
+      ],
+      "role": "Lekki gated-estate villa"
+    },
+    {
+      "id": "lekki-estate-apartment-1",
+      "district": "lekki",
+      "model": "apartment-building",
+      "position": [
+        310,
+        0,
+        236
+      ],
+      "rotationY": 90,
+      "size": [
+        20,
+        19,
+        23
+      ],
+      "role": "Lekki apartment block"
+    },
+    {
+      "id": "lekki-estate-apartment-2",
+      "district": "lekki",
+      "model": "apartment-building",
+      "position": [
+        310,
+        0,
+        300
+      ],
+      "rotationY": 90,
+      "size": [
+        20,
+        19,
+        23
+      ],
+      "role": "Lekki apartment block"
+    },
+    {
+      "id": "lekki-retail-1",
+      "district": "lekki",
+      "model": "convenience-store",
+      "position": [
+        185,
+        0,
+        328
+      ],
+      "rotationY": 0,
+      "size": [
+        12,
+        6.2,
+        13.5
+      ],
+      "role": "Lekki retail frontage"
+    },
+    {
+      "id": "lekki-retail-2",
+      "district": "lekki",
+      "model": "convenience-store",
+      "position": [
+        213,
+        0,
+        328
+      ],
+      "rotationY": 0,
+      "size": [
+        12,
+        6.2,
+        13.5
+      ],
+      "role": "Lekki retail frontage"
+    },
+    {
+      "id": "lekki-retail-3",
+      "district": "lekki",
+      "model": "convenience-store",
+      "position": [
+        241,
+        0,
+        328
+      ],
+      "rotationY": 0,
+      "size": [
+        12,
+        6.2,
+        13.5
+      ],
+      "role": "Lekki retail frontage"
+    },
+    {
+      "id": "vi-office-tower-1",
+      "district": "victoriaIsland",
+      "model": "office-tower",
+      "position": [
+        192,
+        0,
+        11
+      ],
+      "rotationY": 0,
+      "size": [
+        24,
+        34,
+        25.5
+      ],
+      "role": "Victoria Island corporate tower"
+    },
+    {
+      "id": "vi-office-tower-2",
+      "district": "victoriaIsland",
+      "model": "office-tower",
+      "position": [
+        305,
+        0,
+        11
+      ],
+      "rotationY": 0,
+      "size": [
+        24,
+        40,
+        25.5
+      ],
+      "role": "Victoria Island corporate tower"
+    },
+    {
+      "id": "vi-office-tower-3",
+      "district": "victoriaIsland",
+      "model": "office-tower",
+      "position": [
+        308,
+        0,
+        77
+      ],
+      "rotationY": 0,
+      "size": [
+        24,
+        29,
+        25.5
+      ],
+      "role": "Victoria Island corporate tower"
+    },
+    {
+      "id": "vi-hotel-1",
+      "district": "victoriaIsland",
+      "model": "hotel",
+      "position": [
+        198,
+        0,
+        103
+      ],
+      "rotationY": 180,
+      "size": [
+        25,
+        28,
+        19
+      ],
+      "role": "Victoria Island hotel"
+    },
+    {
+      "id": "vi-hotel-2",
+      "district": "victoriaIsland",
+      "model": "hotel",
+      "position": [
+        303,
+        0,
+        103
+      ],
+      "rotationY": 180,
+      "size": [
+        25,
+        31,
+        19
+      ],
+      "role": "Victoria Island hotel"
+    },
+    {
+      "id": "vi-converted-bungalow",
+      "district": "victoriaIsland",
+      "model": "bungalow",
+      "position": [
+        192,
+        0,
+        77
+      ],
+      "rotationY": 90,
+      "size": [
+        17,
+        5.5,
+        12
+      ],
+      "role": "Victoria Island converted bungalow"
+    },
+    {
+      "id": "eko-office-tower-1",
+      "district": "ekoAtlantic",
+      "model": "office-tower",
+      "position": [
+        432,
+        0,
+        10
+      ],
+      "rotationY": 180,
+      "size": [
+        24,
+        38,
+        26
+      ],
+      "role": "Eko Atlantic high-rise"
+    },
+    {
+      "id": "eko-office-tower-2",
+      "district": "ekoAtlantic",
+      "model": "high-rise-apartment",
+      "position": [
+        482,
+        0,
+        10
+      ],
+      "rotationY": 180,
+      "size": [
+        24,
+        47,
+        26
+      ],
+      "role": "Eko Atlantic high-rise"
+    },
+    {
+      "id": "eko-office-tower-3",
+      "district": "ekoAtlantic",
+      "model": "office-tower",
+      "position": [
+        554,
+        0,
+        11
+      ],
+      "rotationY": 180,
+      "size": [
+        24,
+        42,
+        26
+      ],
+      "role": "Eko Atlantic high-rise"
+    },
+    {
+      "id": "eko-office-tower-4",
+      "district": "ekoAtlantic",
+      "model": "office-tower",
+      "position": [
+        505,
+        0,
+        85
+      ],
+      "rotationY": 180,
+      "size": [
+        24,
+        35,
+        26
+      ],
+      "role": "Eko Atlantic high-rise"
+    },
+    {
+      "id": "ekiti-compound-house-1",
+      "district": "ekiti",
+      "model": "bungalow",
+      "position": [
+        -308,
+        0,
+        610
+      ],
+      "rotationY": 0,
+      "size": [
+        13.5,
+        7.4,
+        11.5
+      ],
+      "role": "Ekiti agbo-ile compound house"
+    },
+    {
+      "id": "ekiti-compound-house-2",
+      "district": "ekiti",
+      "model": "duplex-house",
+      "position": [
+        -250,
+        0,
+        610
+      ],
+      "rotationY": 90,
+      "size": [
+        13.5,
+        7.4,
+        11.5
+      ],
+      "role": "Ekiti agbo-ile compound house"
+    },
+    {
+      "id": "ekiti-compound-house-3",
+      "district": "ekiti",
+      "model": "bungalow",
+      "position": [
+        -192,
+        0,
+        610
+      ],
+      "rotationY": 0,
+      "size": [
+        13.5,
+        7.4,
+        11.5
+      ],
+      "role": "Ekiti agbo-ile compound house"
+    },
+    {
+      "id": "ekiti-compound-house-4",
+      "district": "ekiti",
+      "model": "duplex-house",
+      "position": [
+        -308,
+        0,
+        692
+      ],
+      "rotationY": 90,
+      "size": [
+        13.5,
+        7.4,
+        11.5
+      ],
+      "role": "Ekiti agbo-ile compound house"
+    },
+    {
+      "id": "ekiti-compound-house-5",
+      "district": "ekiti",
+      "model": "bungalow",
+      "position": [
+        -250,
+        0,
+        692
+      ],
+      "rotationY": 0,
+      "size": [
+        13.5,
+        7.4,
+        11.5
+      ],
+      "role": "Ekiti agbo-ile compound house"
+    }
+  ]
+}

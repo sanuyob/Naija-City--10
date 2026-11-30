@@ -1,0 +1,55 @@
+{
+ "slug": "apartment-building",
+ "triangles": 33542,
+ "texture_px": 2048,
+ "triangles_light": 19178,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "apartment-building.glb",
+   "bytes": 2095780
+  },
+  "blend": {
+   "name": "apartment-building.blend",
+   "bytes": 1314144
+  },
+  "fbx": {
+   "name": "apartment-building.fbx",
+   "bytes": 2314044
+  },
+  "obj": {
+   "name": "apartment-building-obj.zip",
+   "bytes": 935301
+  },
+  "usdz": {
+   "name": "apartment-building.usdz",
+   "bytes": 2782361
+  },
+  "glb_light": {
+   "name": "apartment-building-light.glb",
+   "bytes": 1161044
+  },
+  "fbx_light": {
+   "name": "apartment-building-light.fbx",
+   "bytes": 1376220
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "15.560 x 13.825 x 18.300",
+  "triangles": 33542,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "five-storey apartment building, approx. 15.6 x 13.8 m incl. balconies and steps, 18.3 m tall to the stair head",
+  "notes": "exterior only (closed building, opaque windows, no interior); front faces -Y; roof terrace with deck, pergola and planters; no signs; no movable parts",
+  "set": "Cozy Buildings Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

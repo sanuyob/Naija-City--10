@@ -3,8 +3,8 @@ const ARCHIVE_STORAGE_KEY = 'naija-city-surveillance-archive-v1';
 const MAX_ARCHIVE_RECORDS = 48;
 
 export const CITY_SURVEILLANCE_DISCOVERABLES = Object.freeze([
-  { id: 'poi-yaba-junction', name: 'Yaba Junction', category: 'landmark', district: 'Yaba', position: [13, 0, -8], description: 'A busy Yaba street junction with local shops and pedestrian crossings.' },
-  { id: 'poi-yaba-service-row', name: 'Yaba Workshop Row', category: 'service', district: 'Yaba', position: [-13, 0, -88], description: 'A row of neighbourhood repair and service workshops.' },
+  { id: 'poi-yaba-junction', name: 'Yaba Junction', category: 'landmark', district: 'Yaba', position: [0, 0, -8], description: 'A busy Yaba street junction with local shops and pedestrian crossings.' },
+  { id: 'poi-yaba-service-row', name: 'Yaba Workshop Row', category: 'service', district: 'Yaba', position: [0, 0, -88], description: 'A row of neighbourhood repair and service workshops.' },
   { id: 'poi-alimosho-terminal', name: 'Alimosho Community Terminal', category: 'transport', district: 'Alimosho', position: [-336, 0, 454], description: 'A local bus and shared-transport interchange.' },
   { id: 'poi-lekki-estate-park', name: 'Lekki Estate Green', category: 'public', district: 'Lekki', position: [319, 0, 332], description: 'A landscaped shared green space inside the Lekki estate district.' },
   { id: 'poi-vi-plaza', name: 'Victoria Island Plaza', category: 'office', district: 'Victoria Island', position: [280, 0, 73], description: 'A commercial plaza surrounded by offices and modern street services.' },

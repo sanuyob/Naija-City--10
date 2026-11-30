@@ -60,8 +60,8 @@ try {
   assert.equal(saverOn.optimization.progressiveBuildingRadiusMetres, 85, 'Data Saver narrows background building streaming');
   assert.equal(saverOn.optimization.heroBuildingActivationRadiusMetres, 48, 'Data Saver defers the large district anchor');
   assert.equal(saverOn.optimization.startupBuildingRadiusMetres, 20, 'Data Saver limits startup to a compact 20m radius');
-  assert.equal(saverOn.preload.total, 8, 'Data Saver loads only the eight nearest buildings at startup');
-  assert.ok(saverOn.preload.bytes <= 1.5 * 1024 * 1024, 'Data Saver startup buildings stay below 1.5 MiB');
+  assert.equal(saverOn.preload.total, 8, 'Data Saver loads only the eight closest imported Yaba placements at startup');
+  assert.ok(saverOn.preload.bytes <= 6.5 * 1024 * 1024, 'Data Saver startup GLBs stay below 6.5 MiB');
   assert.equal(saverOn.optimization.optionalStreetDownloadsSkipped, true, 'Data Saver defers optional street downloads');
   assert.equal(saverOn.stage08J?.dataSaver?.enabled, true, 'Data Saver skips optional Stage 08J textures and imported props');
   assert.equal(saverOn.stage08J?.optionalAssetsSkipped, true, 'The runtime records the skipped optional assets');
@@ -85,7 +85,7 @@ try {
   assert.equal(saverOff.optimization.manualDataSaver, false, 'The runtime identifies the explicit OFF choice');
   assert.equal(saverOff.optimization.manualDataSaverOverride, true, 'The saved OFF preference remains authoritative after reload');
   assert.equal(saverOff.optimization.startupBuildingRadiusMetres, 20, 'Low-memory mobile devices retain the compact startup radius even with Data Saver OFF');
-  assert.equal(saverOff.optimization.startupBuildings, 8, 'Low-memory mobile devices preload only the eight closest buildings');
+  assert.equal(saverOff.optimization.startupBuildings, 8, 'Low-memory mobile devices preload only the eight closest imported building placements');
   assert.equal(saverOff.optimization.optionalStreetDownloadsSkipped, true, 'Low-memory devices avoid optional street downloads without enabling Data Saver');
   assert.ok(saverOff.loadingHidden, 'The game starts with Data Saver disabled too');
   assert.deepEqual(errors, [], 'No browser errors occur while changing and restoring Data Saver');
