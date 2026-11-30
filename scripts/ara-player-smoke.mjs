@@ -238,7 +238,7 @@ try{
  if(npc?.isPlayer!==false||!npc?.moved||(npc?.rigged!==true&&!state.dataOptimization?.hero01NpcSkipped))throw Error('Hero 01 NPC role or low-memory fallback broken: '+JSON.stringify({npc,optimization:state.dataOptimization}));
  const audio=await page.evaluate(()=>window.__NAIJA_GAME__?.getAudioState?.());
  if(!audio?.unlocked||audio.state!=='running'||audio.played?.jump<1||audio.played?.landing<1||audio.played?.parkour<1)throw Error('Jump, landing and parkour sounds did not unlock or fire from real gameplay actions: '+JSON.stringify(audio));
- const screenshot=await page.locator('#application').screenshot({animations:'disabled'});
+ const screenshot=await page.screenshot({animations:'disabled',clip:await page.locator('#application').boundingBox()});
  await mkdir('out',{recursive:true});
  await page.screenshot({path:'out/ara-player-smoke.png',fullPage:false});
  const vfx=await page.evaluate(()=>window.__NAIJA_GAME__?.getVfxState?.());
