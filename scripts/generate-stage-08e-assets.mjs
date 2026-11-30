@@ -194,9 +194,9 @@ function makeGlb(kind,w,h,d,seed) {
   return Buffer.concat([u32(0x46546c67),u32(2),u32(total),u32(jp.length),u32(0x4e4f534a),jp,u32(bp.length),u32(0x004e4942),bp]);
 }
 const placements=[{
-  id:'yaba-core-01', kind:'mixed-use', position:[-9.2,0,-82], rotationY:180,
-  size:[6.5,16.1,6.8], seed:0, district:'west-north', hero:true,
-  name:'Computer Village Electronics Plaza'
+  id:'yaba-core-01', kind:'mixed-use', position:[-36,0,310], rotationY:180,
+  size:[6.5,16.1,6.8], seed:0, district:'Ikeja', hero:true,
+  name:'Ikeja Computer Village Electronics Plaza'
 }];
 await mkdir(outDir,{recursive:true});
 // Purge the old generated 47 low-detail building shells. Preserve the sole protected

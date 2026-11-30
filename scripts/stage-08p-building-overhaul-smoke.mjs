@@ -26,20 +26,27 @@ try {
     const s = window.__NAIJA_GAME__?.getStage08PState?.();
     return s && s.loadedBuildings > 0 && s.visibleBuildings > 0;
   }, null, { timeout: 60000 });
+  await page.evaluate(() => window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([-36, 0, 310], 180));
   await page.waitForFunction(() => window.__NAIJA_GAME__?.getStage08EState?.()?.heroBuildingLoaded === true, null, { timeout: 90000 });
   const yaba = await page.evaluate(() => ({
     hero: window.__NAIJA_GAME__.getStage08EState(),
     buildings: window.__NAIJA_GAME__.getStage08PState(),
     collisions: window.__NAIJA_GAME__.worldCollision
   }));
-  if (yaba.hero.expectedBuildings !== 1 || yaba.hero.heroBuildingId !== 'yaba-core-01' || !yaba.hero.heroTextureEncoding.includes('KHR_texture_basisu')) {
+  if (yaba.hero.expectedBuildings !== 1 || yaba.hero.heroBuildingId !== 'yaba-core-01' || yaba.hero.buildings?.[0]?.district !== 'Ikeja' || yaba.hero.buildings?.[0]?.position?.[2] !== 310 || !yaba.hero.heroTextureEncoding.includes('KHR_texture_basisu')) {
     throw new Error('Protected Computer Village 2K PBR landmark changed or failed: ' + JSON.stringify(yaba.hero));
   }
   if (yaba.buildings.expectedBuildings !== 117 || yaba.buildings.loadedBuildings < 1 || yaba.buildings.visibleBuildings < 1 || yaba.buildings.legacyBuildingEntitiesRemoved < 100 || yaba.buildings.failedLoads.length) {
     throw new Error('Imported building replacement did not initialise cleanly: ' + JSON.stringify(yaba.buildings));
   }
 
-  const districtResults = [];
+  await page.waitForFunction(() => {
+    const state = window.__NAIJA_GAME__?.getStage08PState?.();
+    return state?.placements?.some(item => item.district === 'ikeja' && item.visible);
+  }, null, { timeout: 45000 });
+  const ikejaBuildings = await page.evaluate(() => window.__NAIJA_GAME__.getStage08PState().placements.filter(item => item.district === 'ikeja' && item.visible));
+  if (!ikejaBuildings.length) throw new Error('No imported Ikeja buildings visible beside the protected Computer Village landmark.');
+  const districtResults = [{ district: 'ikeja', visibleImportedBuildings: ikejaBuildings.length, modelTypes: [...new Set(ikejaBuildings.map(item => item.model))], loadedModelTiers: yaba.buildings.loadedModelTiers.length, failures: 0 }];
   for (const district of [
     { key: 'lekki', position: [250, 0, 270] },
     { key: 'victoriaIsland', position: [250, 0, 45] },

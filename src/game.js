@@ -854,6 +854,26 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       return {frames,completed:!!(target&&state?.occupied&&state.position[0]>Number(target.x??Infinity)&&
         state.position[2]<Number(target.z??-Infinity)&&(state.dynamics?.measuredWheelContacts||0)>=3&&state.speedKmh>5),vehicle:state};
     };
+    gameApi.debugAdvanceVehicleEntryForSmoke=(targetPhase='door',maxFrames=360,dt=1/60)=>{
+      const target=String(targetPhase||'door');
+      if(!['door','seat','occupied'].includes(target))throw new Error('Unknown vehicle-entry smoke target phase: '+target);
+      const limit=Math.max(1,Math.min(720,Math.floor(Number(maxFrames)||360)));
+      const step=Math.max(1/120,Math.min(.05,Number(dt)||1/60));
+      const animationSystem=app.systems?.anim;
+      let frames=0,state=vehicleSystem?.getState?.()||null;
+      const reached=()=>target==='occupied'?state?.occupied===true:target==='door'?
+        state?.entryPhase==='door'&&state?.modelParts?.driverDoorAngle>15:
+        state?.entryPhase==='seat'&&state?.entryAnimation==='Ara_EnterVehicle';
+      for(let i=0;i<limit;i++){
+        vehicleSystem?.update(step);
+        animationSystem?.onAnimationUpdate?.(step);
+        vfxSystem.update(step);
+        frames++;
+        state=vehicleSystem?.getState?.()||null;
+        if(reached())break;
+      }
+      return {frames,completed:reached(),targetPhase:target,animationSystemAvailable:!!animationSystem?.onAnimationUpdate,vehicle:state};
+    };
     gameApi.debugSetVehiclePositionForSmoke=(position,yaw=0)=>vehicleSystem?.debugSetPositionForSmoke?.(position,yaw)||false;
     gameApi.debugProbeVehicleColliderForSmoke=()=>{
       const vehicle=vehicleSystem?.getState?.()||{};
@@ -907,19 +927,19 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
         expectedDuration:(playerController.getClipDuration?.('Ara_LadderMount')||.75)+Math.ceil(route.height/.4)*(playerController.getClipDuration?.('Ara_LadderClimb')||.958)+(playerController.getClipDuration?.('Ara_LadderDismount')||.75)};
     };
     gameApi.debugProbeWorldCollisionForSmoke=()=>({
-      buildingBlocked:playerPhysics.canFitCapsule?.([-9.2,0,-82],1.8)===false,
-      roadwayClear:playerPhysics.canFitCapsule?.([0,0,-82],1.8)===true,
+      buildingBlocked:playerPhysics.canFitCapsule?.([-36,0,310],1.8)===false,
+      roadwayClear:playerPhysics.canFitCapsule?.([0,0,310],1.8)===true,
       corridorProxies:playerWorldColliders.length,
       physics:playerPhysics.getState()
     });
     gameApi.debugProbeBulletCollisionForSmoke=()=>{
-      const start=[-16,0,-82];
+      const start=[-45,0,310];
       playerController.setPositionForSmoke(start,90);
       const actor={position:start.slice(),velocity:[0,0,0],grounded:true};
       for(let i=0;i<60;i++)playerPhysics.step(actor,[3,0,0],.05);
       playerController.setPositionForSmoke([0,0,0],0);
-      return {startX:start[0],endX:actor.position[0],buildingBoundaryX:-12.45,
-        stoppedByBuilding:actor.position[0]<-12.5,physics:playerPhysics.getState()};
+      return {startX:start[0],endX:actor.position[0],buildingBoundaryX:-39.25,
+        stoppedByBuilding:actor.position[0]<-39.3,physics:playerPhysics.getState()};
     };
     gameApi.debugAdvanceTraversalForSmoke=(frames=90)=>{
       const count=Math.max(1,Math.min(180,Math.floor(Number(frames)||90)));

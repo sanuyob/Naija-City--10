@@ -76,28 +76,20 @@ try {
       enteringState.controllerEnabled || enteringState.bodyEnabled !== true || !enteringState.hudHidden) {
     throw new Error('Visible, collision-aware vehicle approach did not start: ' + JSON.stringify(enteringState));
   }
-  await page.waitForFunction(() => {
-    const car=window.__NAIJA_GAME__?.getVehicleState?.();
-    return car?.entryPhase==='door' && car?.entryAnimation==='Ara_DoorOpen' && car?.modelParts?.driverDoorAngle>15;
-  }, null, { timeout: 45000 });
+  const doorAdvance=await page.evaluate(()=>window.__NAIJA_GAME__.debugAdvanceVehicleEntryForSmoke('door',360,1/60));
+  if(!doorAdvance.completed||!doorAdvance.animationSystemAvailable)throw new Error('Vehicle entry did not reach the driver-door phase: '+JSON.stringify(doorAdvance));
   const doorPose=await page.evaluate(()=>({vehicle:window.__NAIJA_GAME__.getVehicleState(),animation:window.__NAIJA_GAME__.getHeroAnimationState()}));
-  if(doorPose.animation.activeClip!=='Ara_DoorOpen'||!doorPose.vehicle.entering){
+  if(doorPose.animation.activeClip!=='Ara_DoorOpen'||!doorPose.vehicle.entering||doorPose.vehicle.modelParts.driverDoorAngle<=15){
     throw new Error('Ara must visibly play the dedicated door-opening pose: '+JSON.stringify(doorPose));
   }
-  await page.waitForFunction(() => {
-    const car=window.__NAIJA_GAME__?.getVehicleState?.();
-    return car?.entryPhase==='seat' && car?.entryAnimation==='Ara_EnterVehicle';
-  }, null, { timeout: 15000 });
+  const seatAdvance=await page.evaluate(()=>window.__NAIJA_GAME__.debugAdvanceVehicleEntryForSmoke('seat',120,1/60));
+  if(!seatAdvance.completed||!seatAdvance.animationSystemAvailable)throw new Error('Vehicle entry did not reach the seat phase: '+JSON.stringify(seatAdvance));
   const seatPose=await page.evaluate(()=>({vehicle:window.__NAIJA_GAME__.getVehicleState(),animation:window.__NAIJA_GAME__.getHeroAnimationState(),visible:window.__NAIJA_GAME__.getPlayerState().visible}));
   if(seatPose.animation.activeClip!=='Ara_EnterVehicle'||!seatPose.visible||seatPose.vehicle.playerCarColliderReady!==true){
     throw new Error('Ara must play the dedicated seat-entry pose while visible: '+JSON.stringify(seatPose));
   }
-  try {
-    await page.waitForFunction(() => window.__NAIJA_GAME__?.getVehicleState?.().occupied === true, null, { timeout: 20000 });
-  } catch (error) {
-    const state=await page.evaluate(()=>window.__NAIJA_GAME__?.getVehicleState?.());
-    if(!state?.occupied)throw new Error('Vehicle entry did not complete: '+JSON.stringify({state,browserErrors:errors,waitError:error.message}));
-  }
+  const occupiedAdvance=await page.evaluate(()=>window.__NAIJA_GAME__.debugAdvanceVehicleEntryForSmoke('occupied',120,1/60));
+  if(!occupiedAdvance.completed||!occupiedAdvance.vehicle?.occupied)throw new Error('Vehicle entry did not complete the seat transition: '+JSON.stringify(occupiedAdvance));
   const seated = await page.evaluate(() => ({
     vehicle:window.__NAIJA_GAME__.getVehicleState(),
     controllerEnabled:window.__NAIJA_GAME__.getPlayerState().controlEnabled,
@@ -209,8 +201,8 @@ try {
   }
   await page.waitForFunction(() => window.__NAIJA_GAME__?.getVehicleState?.().modelParts?.driverDoorAngle < 2, null, { timeout: 15000 });
 
-  const ladderStart=await page.evaluate(()=>window.__NAIJA_GAME__.debugStartBuildingTraversalForSmoke('yaba-core-01','ladder'));
-  if(!ladderStart.started)throw new Error('Could not start a live Yaba building ladder climb: '+JSON.stringify(ladderStart));
+  const ladderStart=await page.evaluate(()=>window.__NAIJA_GAME__.debugStartBuildingTraversalForSmoke('yaba-core-01','ladder')); // Protected Computer Village ladder route is now in Ikeja.
+  if(!ladderStart.started)throw new Error('Could not start a live Ikeja Computer Village ladder climb: '+JSON.stringify(ladderStart));
   // Run the real PlayCanvas AnimComponentSystem and Bullet solver together at
   // deterministic 50 ms steps. Unlike the old helper, this advances the
   // imported skeletal animation on every physics step and samples limb motion.

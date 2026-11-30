@@ -19,6 +19,8 @@ assert.deepEqual(rootBuildingFiles, ['yaba-core-01.glb'], 'Computer Village must
 assert.equal(heroManifest.models.length, 1, 'The Computer Village landmark must be the only Stage 08E building.');
 assert.equal(heroManifest.models[0].id, 'yaba-core-01');
 assert.equal(heroManifest.models[0].pbrResolution, 2048);
+assert.equal(heroManifest.models[0].district, 'Ikeja');
+assert.deepEqual(heroManifest.models[0].position, [-36, 0, 310], 'Protected Computer Village must be positioned in Ikeja.');
 
 const districts = manifest.placements.reduce((out, item) => {
   out[item.district] = (out[item.district] || 0) + 1;

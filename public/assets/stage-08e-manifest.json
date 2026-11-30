@@ -3,7 +3,7 @@
   "format": "glTF 2.0 binary",
   "units": "meters",
   "frontAxis": "-X",
-  "textureEncoding": "Shared KTX2 Basis library for 39 curated Yaba commercial/mixed-use assets; the Stage 08F Computer Village hero uses its own 10 KTX2 maps; 8 neighbourhood-home GLBs retain their existing embedded PNG maps",
+  "textureEncoding": "The preserved Ikeja Computer Village landmark uses its original 10 KTX2/Basis PBR maps; all other district buildings are imported Grab3D GLBs managed by Stage 08P.",
   "lods": [
     "LOD0",
     "LOD1",
@@ -27,9 +27,9 @@
       "id": "yaba-core-01",
       "kind": "mixed-use",
       "position": [
-        -9.2,
+        -36,
         0,
-        -82
+        310
       ],
       "rotationY": 180,
       "size": [
@@ -38,9 +38,9 @@
         6.8
       ],
       "seed": 0,
-      "district": "west-north",
+      "district": "Ikeja",
       "hero": true,
-      "name": "Computer Village Electronics Plaza",
+      "name": "Ikeja Computer Village Electronics Plaza",
       "url": "/assets/buildings/yaba-core-01.glb",
       "bytes": 143084,
       "lodDistances": [
@@ -68,7 +68,7 @@
   ],
   "heroPilot": {
     "id": "yaba-core-01",
-    "name": "Computer Village Electronics Plaza",
+    "name": "Ikeja Computer Village Electronics Plaza",
     "textureEncoding": "KTX2 Basis Universal (KHR_texture_basisu)",
     "resolution": 2048,
     "materials": [

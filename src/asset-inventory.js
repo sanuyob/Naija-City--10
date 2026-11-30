@@ -11,7 +11,7 @@ const INVENTORY = [
     ['Persistent imported-building collision proxies', '117']
   ]},
   { title: 'PROTECTED COMPUTER VILLAGE LANDMARK', items: [
-    ['Original Computer Village Electronics Plaza', '1 · retained'],
+    ['Ikeja Computer Village Electronics Plaza', '1 · retained'],
     ['PBR materials', '7'], ['Embedded KTX2 / Basis maps', '10'],
     ['Texture resolution', '2K'], ['Geometry levels of detail', '3'],
     ['Independent collision proxy', '1']
@@ -75,7 +75,7 @@ export function mountAssetInventory() {
       `).join('')}
     </section>
   `).join('') + `
-    <p class="asset-note">The former procedural Yaba/Ikeja building-shell set has been removed from the visible building stock. Stage 08P uses locally hosted, licensed Grab3D GLBs with distance-based detail tiers. The Computer Village Electronics Plaza is the sole original building retained and keeps its 2K KTX2/Basis PBR materials.</p>
+    <p class="asset-note">The former procedural Yaba/Ikeja building-shell set has been removed from the visible building stock. Stage 08P uses locally hosted, licensed Grab3D GLBs with distance-based detail tiers. The Ikeja Computer Village Electronics Plaza is the sole original building retained and keeps its 2K KTX2/Basis PBR materials.</p>
     <p class="asset-note asset-missing"><strong>Still to build:</strong> custom Nigerian reference-based architectural models, additional premium skyline landmarks, enterable building interiors, multi-storey stairs and lifts. The current downloaded library is semi-stylised game architecture, not photogrammetry or a measured reproduction of each Nigerian district.</p>
   `;
 

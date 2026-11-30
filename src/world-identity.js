@@ -54,7 +54,7 @@ export function buildWorldIdentityRecords({ stage08EState = {} } = {}) {
     add({
       id:'stage08E-' + id, name, category, position:building.position,
       signPosition:(()=>{const yaw=(Number(building.rotationY)||0)*Math.PI/180,depth=Number(building.size?.[2])||6.8;return [building.position[0]+Math.sin(yaw)*depth*.52,building.position[1]+(Number(building.size?.[1])||5)*.78,building.position[2]-Math.cos(yaw)*depth*.52];})(),
-      district:'Yaba', enterable:false, source:'stage08E',
+      district:building.district||'Yaba', enterable:false, source:'stage08E',
       description:'Exterior building · no enterable interior is currently authored for this structure.'
     });
   }

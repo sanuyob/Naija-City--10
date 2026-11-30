@@ -122,9 +122,8 @@ try {
  if(state.game?.stage08B?.stage!=='08B'||state.game?.stage08B?.commercialFacades!==0||state.game?.stage08B?.residentialFacades!==0||state.game?.stage08B?.detailMeshes!==0||state.game?.stage08B?.retired!==true)throw new Error('Stage 08B facade detail metadata is incomplete: '+JSON.stringify(state.game?.stage08B));
  if(state.game?.stage08C?.stage!=='08C'||state.game?.stage08C?.utilityPoles!==16||state.game?.stage08C?.busShelters!==2||state.game?.stage08C?.pocketParksFurnished!==3||state.game?.stage08C?.batching!==true||state.game?.stage08C?.dynamicActorsAdded!==0||state.game?.stage08C?.detailMeshes<150)throw new Error('Stage 08C street infrastructure metadata is incomplete: '+JSON.stringify(state.game?.stage08C));
  if(state.game?.stage08D?.stage!=='08D'||state.game?.stage08D?.buildingsTextured!==0||state.game?.stage08D?.detailMeshes!==0||state.game?.stage08P?.expectedBuildings!==117)throw new Error('Legacy procedural architecture must be retired and replaced by Stage 08P imported buildings: '+JSON.stringify({stage08D:state.game?.stage08D,stage08P:state.game?.stage08P}));
- await page.waitForFunction(()=>{const s=window.__NAIJA_GAME__?.getStage08EState?.();return !!s&&(s.loadedBuildings>0||s.failedBuildings>0);},null,{timeout:30000});
  try {
-  await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,-65],0));
+  await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([-36,0,310],180));
  await page.waitForFunction(()=>window.__NAIJA_GAME__?.getStage08EState?.()?.heroBuildingLoaded===true,null,{timeout:60000});
  await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
  } catch(error) {
@@ -133,7 +132,7 @@ try {
    status:document.querySelector('#status')?.textContent,
    assetStatus:document.querySelector('#asset-status')?.textContent
   }));
-  throw new Error('Computer Village KTX2 hero failed to load within 60 seconds: '+JSON.stringify({diagnostic,errors})+'; '+error.message);
+  throw new Error('Ikeja Computer Village KTX2 hero failed to load within 60 seconds: '+JSON.stringify({diagnostic,errors})+'; '+error.message);
  }
  await page.waitForTimeout(220);
  await page.evaluate(()=>{window.__NAIJA_RPG_PAUSED__=true;});
@@ -155,18 +154,20 @@ try {
   await writeFile(new URL('yaba-daylight-audit.json',reviewDir),JSON.stringify({...daylightAudit,displayLuminance:daylightMetrics},null,2));
  }
  console.log('DAYLIGHT_BASELINE_AUDIT '+JSON.stringify({...daylightAudit,displayLuminance:daylightMetrics}));
- await page.evaluate(()=>{window.__NAIJA_RPG_PAUSED__=false;});
+ await page.evaluate(()=>{window.__NAIJA_RPG_PAUSED__=false;window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([-36,0,310],180);});
+ await page.waitForFunction(()=>window.__NAIJA_GAME__?.getStage08EState?.()?.heroBuildingLoaded===true,null,{timeout:45000});
  const stage08EState=await page.evaluate(()=>window.__NAIJA_GAME__?.getStage08EState?.());
  const collisionTest=await page.evaluate(()=>{
   const state=window.__NAIJA_GAME__?.getStage08EState?.();
   const resolve=window.__NAIJA_GAME__?.resolveBuildingMovement;
-  const current=[-5.3,0,-82],attempt=[-6.3,0,-82];
+  const current=[-32.3,0,310],attempt=[-33.3,0,310];
   return {count:state?.collisionProxyCount,mode:state?.collisionMode,radius:state?.collisionRadius,result:resolve?.(current,attempt)};
  });
- if(collisionTest.count!==1||!collisionTest.mode?.includes('persistent')||Math.abs(collisionTest.result?.[0]-(-5.3))>0.001)throw new Error('Persistent building collision test failed: '+JSON.stringify(collisionTest));
+ if(collisionTest.count!==1||!collisionTest.mode?.includes('persistent')||Math.abs(collisionTest.result?.[0]-(-32.3))>0.001)throw new Error('Persistent Ikeja Computer Village collision test failed: '+JSON.stringify(collisionTest));
  const stage08FProfile=await page.evaluate(()=>window.__NAIJA_GAME__?.getStage08FProfile?.());
  if(!stage08FProfile||stage08FProfile.stage!=='08F'||!Array.isArray(stage08FProfile.limitations)||!stage08FProfile.rendering)throw new Error('Stage 08F device profiling API is not exposed: '+JSON.stringify(stage08FProfile));
- if(stage08EState?.stage!=='08E'||stage08EState.expectedBuildings!==1||stage08EState.loadedBuildings<1||stage08EState.heroBuildingId!=='yaba-core-01')throw new Error('Protected Computer Village 2K landmark failed to load: '+JSON.stringify(stage08EState));
+ if(stage08EState?.stage!=='08E'||stage08EState.expectedBuildings!==1||stage08EState.loadedBuildings<1||stage08EState.heroBuildingId!=='yaba-core-01'||stage08EState.buildings?.[0]?.district!=='Ikeja'||stage08EState.buildings?.[0]?.position?.[2]!==310)throw new Error('Protected Ikeja Computer Village 2K landmark failed to load in Ikeja: '+JSON.stringify(stage08EState));
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
  const stage08PState=await page.evaluate(()=>window.__NAIJA_GAME__?.getStage08PState?.());
  if(stage08PState?.stage!=='08P'||stage08PState.expectedBuildings!==117||stage08PState.legacyBuildingEntitiesRemoved<100||stage08PState.loadedBuildings<1||stage08PState.failedLoads.length)throw new Error('Imported 117-building district replacement failed: '+JSON.stringify(stage08PState));
  if(stage08EState.heroBuildingId!=='yaba-core-01'||!stage08EState.heroTextureEncoding.includes('KHR_texture_basisu')||stage08EState.heroPbrMaterials.length!==7||stage08EState.heroLoadError)throw new Error('Computer Village hero GLB/KTX2 runtime load failed: '+JSON.stringify(stage08EState));
@@ -333,12 +334,12 @@ try {
  await page.evaluate(()=>{window.__NAIJA_RPG_PAUSED__=false;});
  if(errors.length)throw new Error('Browser errors: '+errors.join(' | '));
  await page.setViewportSize({width:390,height:844});await page.locator('#orientation-notice').waitFor({state:'visible'});await page.setViewportSize({width:844,height:390});await page.locator('#orientation-notice').waitFor({state:'hidden'});
- console.log('Stage 08B passed: eight commercial and eight residential facades with modular Nigerian-inspired detail.');
+ console.log('Stage 08B passed: legacy box-built facades are retired; all visible buildings are downloaded GLBs or the protected Ikeja landmark.');
  console.log('Stage 08G passed: Ikeja commercial corridor, vendor props, POS kiosk, wheelbarrow, handcart, litter hotspots, open drainage, cleared carriageway, two moving traffic vehicles and static pedestrian silhouettes.');
  console.log('Stage 08H passed: procedural PBR surfaces, varied clean/used/weathered props, material assignment coverage, translucent glazing, detailed props and an Ikeja camera-view screenshot assertion.');
  console.log('Ikeja screenshot metrics: '+JSON.stringify(ikejaVisual));
  console.log('Stage 08C passed: static Nigerian street infrastructure, utilities, drainage, street furniture and bus shelters with mobile-oriented static batching.');
- console.log('Stage 08P passed: imported CC0 GLB architecture replaces every legacy building outside protected Computer Village.');
+ console.log('Stage 08P passed: imported CC0 GLB architecture replaces every legacy building; Ikeja Computer Village remains the sole protected original landmark.');
  console.log('Stage 06 physics/traversal and environment checks passed with the bundled Ara player rig active.');
  console.log('Render diagnostics: '+JSON.stringify(state.diag));
  console.log('Canvas screenshot metrics: '+JSON.stringify(visual));
