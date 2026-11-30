@@ -136,7 +136,7 @@ try {
  }
  await page.waitForTimeout(220);
  await page.evaluate(()=>{window.__NAIJA_RPG_PAUSED__=true;});
- const daylightScreenshot=await page.locator('#application').screenshot({animations:'disabled'});
+ const daylightScreenshot=await page.screenshot({animations:'disabled',clip:await page.locator('#application').boundingBox()});
  const daylightAudit=await page.evaluate(()=>{
   const game=window.__NAIJA_GAME__,diag=window.__NAIJA_RENDER_DIAGNOSTICS__||{};
   return {capture:'Yaba spawn after nearby building load',viewport:{width:innerWidth,height:innerHeight},
@@ -263,7 +263,7 @@ try {
  console.log('Ara QA passed: bundled Female Executive rig is the playable character, and Hero 01 remains an independently moving NPC.');
 
  if(state.game?.assets?.modelsLoaded!==1||state.game?.assets?.texturesLoaded!==1||state.game?.assets?.failures?.length)throw new Error('GLB/texture pipeline did not complete: '+JSON.stringify(state.game?.assets));
- const screenshot=await page.locator('#application').screenshot({animations:'disabled'});
+ const screenshot=await page.screenshot({animations:'disabled',clip:await page.locator('#application').boundingBox()});
  const visual=await page.evaluate(async encoded=>{
    const image=new Image();image.src='data:image/png;base64,'+encoded;await image.decode();
    const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
@@ -300,7 +300,7 @@ try {
   window.__NAIJA_GAME__.debugSetCameraForSmoke([0,10,382],[0,1.5,310]);
  });
  await page.waitForTimeout(160);
- const ikejaScreenshot=await page.locator('#application').screenshot({animations:'disabled'});
+ const ikejaScreenshot=await page.screenshot({animations:'disabled',clip:await page.locator('#application').boundingBox()});
  await writeFile(new URL('ikeja-daylight-full.png',reviewDir),ikejaScreenshot);
  const ikejaPreview=makeReviewPreview(ikejaScreenshot);
  await writeFile(new URL('ikeja-daylight-preview.png',reviewDir),ikejaPreview);
