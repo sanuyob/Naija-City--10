@@ -322,7 +322,7 @@ assert.equal(glb.readUInt32LE(0),0x46546c67,'Diagnostic model must be a valid GL
 assert.deepEqual([...texture.subarray(0,8)],[137,80,78,71,13,10,26,10],'Diagnostic texture must be a PNG');
 assert.match(css,/height:\s*min\(100dvh,\s*1600px\)\s*!important/,'Canvas must fit the viewport and cap pathological tall browser dimensions');
 assert.match(css,/max-height:\s*1600px\s*!important/,'Canvas drawing surface must not allocate an enormous framebuffer');
-assert.match(smoke,/locator\('#application'\)\.screenshot/,'Browser smoke test must inspect a real canvas screenshot');
+assert.match(smoke,/page\.screenshot\(\{animations:'disabled',clip:await page\.locator\('#application'\)\.boundingBox\(\)\}\)/,'Browser smoke test must capture the live canvas using a clipped page screenshot without waiting for element stability');
 assert.match(smoke,/browserErrors/,'Ara browser smoke must collect and reject runtime errors');
 assert.match(smoke,/walkState/,'Ara browser smoke must exercise real mobile joystick locomotion');
 assert.match(smoke,/reverseState/,'Ara browser smoke must verify clean reverse movement');
