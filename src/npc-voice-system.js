@@ -38,6 +38,7 @@ export function createNpcVoiceSystem({ app, lowMemoryDevice = false } = {}) {
     errors: 0,
     currentSpeaker: null,
     currentVoiceKey: null,
+    lastVoiceKey: null,
     lastError: null,
     lowMemoryDevice
   };
@@ -144,6 +145,7 @@ export function createNpcVoiceSystem({ app, lowMemoryDevice = false } = {}) {
     state.plays++;
     state.currentSpeaker = speaker || key;
     state.currentVoiceKey = key;
+    state.lastVoiceKey = key;
     return { ok: true, mode: state.mode, key, speaker };
   }
 
