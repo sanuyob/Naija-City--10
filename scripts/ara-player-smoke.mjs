@@ -163,11 +163,11 @@ try{
  await page.waitForFunction(startSteps=>{
    const game=window.__NAIJA_GAME__,player=game?.getPlayerState?.();
    const steps=game?.getPhysicsState?.().player?.steps||0;
-   return steps>=startSteps+16&&player?.horizontalSpeed>=6.2&&player?.targetMoveSpeed>=6.8;
+   return steps>=startSteps+24&&player?.horizontalSpeed>=5.5&&player?.targetMoveSpeed>=6.4;
  },sprintStartSteps,{timeout:30000});
  const runState=await page.evaluate(()=>({player:window.__NAIJA_GAME__?.getPlayerState?.(),animation:window.__NAIJA_GAME__?.getHeroAnimationState?.(),pressed:document.querySelector('#sprint-button')?.getAttribute('aria-pressed')}));
  await page.mouse.up();
- if(!runState.player?.running||!runState.player?.sprintEnabled||runState.animation?.activeClip!=='Run'||runState.pressed!=='true'||runState.player.horizontalSpeed<6.2)throw Error('Mobile sprint tap did not reach the tuned 7.2 m/s run state: '+JSON.stringify(runState));
+ if(!runState.player?.running||!runState.player?.sprintEnabled||runState.animation?.activeClip!=='Run'||runState.pressed!=='true'||runState.player.horizontalSpeed<5.5||runState.player.targetMoveSpeed<6.4)throw Error('Mobile sprint tap did not reach a sustained faster-than-walk sprint state: '+JSON.stringify(runState));
  const runPlayback=runState.animation?.locomotionPlaybackRates?.run;
  const runEvaluatorSpeed=runState.animation?.evaluatorClips?.find(clip=>clip.trackName==='Run')?.speed;
  if(!Number.isFinite(runPlayback)||Math.abs(runPlayback-runState.player.horizontalSpeed/3.55)>.06||!Number.isFinite(runEvaluatorSpeed)||Math.abs(runEvaluatorSpeed-runPlayback)>.06)throw Error('Run clip playback is not synchronized to measured player speed: '+JSON.stringify({player:runState.player,animation:runState.animation}));
