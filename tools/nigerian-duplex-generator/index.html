@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naija Duplex Lab</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#10151d;color:#e8edf5}header{padding:14px 18px;border-bottom:1px solid #293343;display:flex;gap:12px;align-items:center;justify-content:space-between}h1{font-size:17px;margin:0}small{color:#9eacbf}main{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:calc(100vh - 58px)}#view{min-height:400px;position:relative}aside{overflow:auto;padding:16px;background:#171f2b;border-left:1px solid #293343}label{display:block;font-size:12px;color:#b8c5d6;margin:14px 0 6px}input,select,button{width:100%;padding:10px;border-radius:8px;border:1px solid #3a485d;background:#222d3d;color:#eef4fb}button{cursor:pointer;background:#315d9b;border:0;font-weight:650;margin-top:10px}button.secondary{background:#303d50}output{float:right;color:#e9f2ff}.note{font-size:11px;line-height:1.5;color:#9eacbf;margin-top:14px}.tag{font-size:10px;color:#a7c9ff;letter-spacing:.12em;text-transform:uppercase}#status{font-size:11px;color:#a8c6ef;margin-top:9px}.top-actions{display:flex;gap:8px}.top-actions button{width:auto;margin:0;padding:8px 12px}@media(max-width:760px){main{grid-template-columns:1fr;height:auto}#view{height:58vh;min-height:360px}aside{border-left:0;border-top:1px solid #293343;overflow:visible}.top-actions{display:none}}
+</style>
+</head>
+<body>
+<header><div><div class="tag">NAIJA CITY · ARCHITECTURE TOOLS</div><h1>Naija Duplex Lab</h1><small>Procedural contemporary Nigerian family duplex · Three.js</small></div><div class="top-actions"><button id="exportTop">Export GLB</button></div></header>
+<main><section id="view"></section><aside>
+<div class="tag">Design controls</div>
+<label>Facade character</label><select id="style"><option value="lekki">Contemporary Lagos / Lekki</option><option value="ekiti">Modern Ekiti family home</option><option value="classic">Classic Nigerian duplex</option></select>
+<label>Exterior finish</label><select id="finish"><option value="warm">Warm ivory + charcoal</option><option value="white">White + stone grey</option><option value="sand">Sand + earth brown</option></select>
+<label>Building width <output id="widthOut">15 m</output></label><input id="width" type="range" min="12" max="18" value="15" step=".5">
+<label>Building depth <output id="depthOut">11 m</output></label><input id="depth" type="range" min="9" max="14" value="11" step=".5">
+<label>Balcony</label><select id="balcony"><option value="wrap">Front balcony</option><option value="corner">Corner balcony</option><option value="none">No balcony</option></select>
+<label>Roof treatment</label><select id="roof"><option value="parapet">Flat roof + parapet</option><option value="hip">Low-pitch roof</option></select>
+<label>Compound</label><select id="compound"><option value="full">Perimeter wall + sliding gate</option><option value="low">Low wall + metal fence</option><option value="none">No compound</option></select>
+<label>Random seed <output id="seedOut">12</output></label><input id="seed" type="range" min="1" max="99" value="12">
+<button id="generate">Regenerate design</button><button id="export" class="secondary">Download GLB for PlayCanvas</button><div id="status">Ready · orbit, zoom and inspect the model</div>
+<p class="note">Scale is in metres. This is a game-asset concept generator, not a construction drawing. Use real local photo references and a qualified architect for any real building. GLB export includes the generated geometry and materials.</p>
+</aside></main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/controls/OrbitControls.js';
+import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/exporters/GLTFExporter.js';
+const host=document.querySelector('#view');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#aabac7');scene.fog=new THREE.Fog('#aabac7',65,150);
+const camera=new THREE.PerspectiveCamera(42,1,.1,250);camera.position.set(24,18,27);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,4,0);controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xe5f2ff,0x786653,2.0));const sun=new THREE.DirectionalLight(0xffedcf,3.2);sun.position.set(-18,30,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const root=new THREE.Group();scene.add(root);
+const mat=(c,r=.78,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const concrete=mat('#ded8cc'),dark=mat('#303943'),glass=new THREE.MeshPhysicalMaterial({color:'#8eb9ca',metalness:.12,roughness:.16,transparent:true,opacity:.48}),frame=mat('#343b42',.42,.55),stone=mat('#8d877d'),paving=mat('#777b7a'),grass=mat('#667b58'),roofmat=mat('#555e64'),wood=mat('#654b35');
+function box(parent,w,h,d,x,y,z,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(parent,r1,r2,h,x,y,z,material,seg=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function clear(){while(root.children.length){const o=root.children.pop();o.geometry?.dispose();}}
+function build(){
+clear();const W=+width.value,D=+depth.value,style=document.querySelector('#style').value,roof=document.querySelector('#roof').value,bal=document.querySelector('#balcony').value,compound=document.querySelector('#compound').value,seed=+document.querySelector('#seed').value;
+let wall=concrete,accent=dark,trim=stone;if(document.querySelector('#finish').value==='white'){wall=mat('#e9e9e4');accent=mat('#4b535a');trim=mat('#b2b7b8')}if(document.querySelector('#finish').value==='sand'){wall=mat('#c9b394');accent=mat('#51463b');trim=mat('#8c765b')}
+const rand=(n)=>{let x=Math.sin(n*127.1+seed*311.7)*43758.5453;return x-Math.floor(x)};
+const ground=box(root,42,.18,38,0,-.12,0,grass);ground.receiveShadow=true;
+box(root,W+1,.35,D+1,0,.18,0,paving);
+const H1=3.35,H2=3.15,y0=.38;
+box(root,W,.28,D,0,y0,0,accent);
+box(root,W,.25,D,0,y0+H1,0,accent);
+box(root,W,.28,D,0,y0+H1+H2,0,accent);
+const front=D/2;
+function facadeFloor(y,h,upper=false){
+const z=front+.06;const side=W/2;
+const n=5,step=W/n;
+for(let i=0;i<n;i++){
+const x=-side+step*(i+.5),opening= i===0||i===4 ? .0 : (upper&&i===2?.0:1);
+if(!opening){box(root,step-.12,h-.18,.28,x,y+h/2,z,wall);continue}
+const ww=step*.58,wh=h*.56,wy=y+h*.22;
+box(root,(step-ww)/2,h-.18,.28,x-(ww+(step-ww)/2)/2,y+h/2,z,wall);
+box(root,(step-ww)/2,h-.18,.28,x+(ww+(step-ww)/2)/2,y+h/2,z,wall);
+box(root,ww,(h-wh)/2,.28,x,y+(h-wh)/4,z,wall);
+box(root,ww,(h-wh)/2,.28,x,y+h-(h-wh)/4,z,wall);
+box(root,ww-.12,wh-.12,.08,x,y+wh/2+wy,z+.16,glass);
+for(let k=-1;k<=1;k++){box(root,.055,wh,.10,x+k*ww/3,y+wh/2+wy,z+.22,frame)}
+box(root,ww+.12,.09,.18,x,y+wy,z+.24,frame);
+box(root,ww+.12,.09,.18,x,y+wy+wh,z+.24,frame);
+if(style!=='classic'){box(root,.09,wh+.12,.18,x-ww/2-.04,y+wy+wh/2,z+.23,frame);box(root,.09,wh+.12,.18,x+ww/2+.04,y+wy+wh/2,z+.23,frame)}
+}
+}
+facadeFloor(y0+.28,H1-.28,false);facadeFloor(y0+H1+.25,H2-.25,true);
+// Side and rear walls with restrained window rhythm
+for(const s of [-1,1]){box(root,.28,H1+H2,D,s*(W/2-.02),y0+(H1+H2)/2,0,wall);for(let f=0;f<2;f++)for(let j=0;j<3;j++){const zz=-D/2+1.8+j*(D-3.6)/2;box(root,.12,1.35,.95,s*(W/2+.17),y0+f*H1+1.9,zz,glass);box(root,.10,1.48,.07,s*(W/2+.24),y0+f*H1+1.9,zz,frame)}}
+box(root,W,H1+H2,.25,0,y0+(H1+H2)/2,-D/2,wall);
+// Entry porch and door
+box(root,2.3,.18,1.8,-W*.22,.55,front+1.05,stone);box(root,1.25,2.55,.16,-W*.22,1.85,front+.32,wood);box(root,.08,2.65,.08,-W*.22-.68,1.85,front+.32,frame);box(root,.08,2.65,.08,-W*.22+.68,1.85,front+.32,frame);
+for(let i=0;i<3;i++)box(root,2.4,.17,.42,-W*.22,.2+i*.17,front+1.65-i*.42,stone);
+// Balcony slab and balustrade
+if(bal!=='none'){const bw=bal==='wrap'?W*.72:W*.46,bx=bal==='wrap'?W*.08:W*.28,bz=front+.95;box(root,bw,.22,1.55,bx,y0+H1+.16,bz,accent);box(root,bw,.12,.12,bx,y0+H1+1.08,bz+.72,frame);for(let i=0;i<14;i++)box(root,.055,.88,.055,bx-bw/2+i*bw/13,y0+H1+.62,bz+.72,frame);box(root,.12,.12,1.5,bx-bw/2,y0+H1+1.08,bz,frame);box(root,.12,.12,1.5,bx+bw/2,y0+H1+1.08,bz,frame)}
+// facade accent bands, columns, sun shades
+for(let f=0;f<2;f++){const yy=y0+f*H1;box(root,W+.18,.18,.48,0,yy+.15,front+.16,accent);for(const x of [-W*.43,W*.43])box(root,.38,H1-.25,.42,x,yy+(H1-.25)/2,front+.24,trim)}
+box(root,W+.35,.22,D+.35,0,y0+H1+H2+.08,0,accent);
+if(roof==='parapet'){box(root,W+.35,.95,.22,0,y0+H1+H2+.62,D/2,wall);box(root,W+.35,.95,.22,0,y0+H1+H2+.62,-D/2,wall);box(root,.22,.95,D+.35,-W/2,y0+H1+H2+.62,0,wall);box(root,.22,.95,D+.35,W/2,y0+H1+H2+.62,0,wall);box(root,2.2,.55,1.7,W*.28,y0+H1+H2+.55,-D*.22,roofmat);cylinder(root,.65,.65,1.35,W*.28,y0+H1+H2+1.35,-D*.22,roofmat,16)}
+else{const r=new THREE.Mesh(new THREE.ConeGeometry(W*.72,2.3,4),roofmat);r.rotation.y=Math.PI/4;r.position.set(0,y0+H1+H2+1.25,0);r.scale.set(1,1,D/W);root.add(r)}
+// AC condenser units and security grilles
+for(let f=0;f<2;f++)for(let i=0;i<3;i++){const x=-W*.32+i*W*.32;box(root,.8,.55,.42,x,y0+f*H1+2.35,front+.42,accent);for(let q=0;q<4;q++)box(root,.035,.42,.03,x-.25+q*.16,y0+f*H1+2.35,front+.65,frame)}
+// Compound perimeter
+if(compound!=='none'){const wallH=compound==='full'?2.35:1.15,cy=-.02,cz=front+6.3,sideW=W/2+6,sideD=D/2+6;box(root,sideW*2,wallH,.32,0,cy+wallH/2,cz+sideD,wall);box(root,.32,wallH,sideD*2,-sideW,cy+wallH/2,cz,wall);box(root,.32,wallH,sideD*2,sideW,cy+wallH/2,cz,wall);
+const gateW=5.2;box(root,gateW,.12,.18,0,cy+wallH-.06,cz-sideD,accent);for(let i=0;i<22;i++)box(root,.08,wallH-.12,.12,-gateW/2+i*gateW/21,cy+(wallH-.12)/2,cz-sideD,frame);
+if(compound==='full'){for(let x=-sideW+1;x<sideW;x+=2.5)cylinder(root,.055,.055,.5,x,wallH+.2,cz+sideD,frame,8)}
+}
+// drive apron + two parking bays, landscaped edges
+box(root,5.8,.08,7.0,0,.04,front+10,paving);for(let i=0;i<4;i++){cylinder(root,.12,.1,.5,-W*.45+i*.28,.25,front+3.4,trim,8)}
+for(let i=0;i<7;i++){const x=-W*.48+i*(W*.96/6);cylinder(root,.13,.22,.32,x,.3,front+5.1,grass,8);cylinder(root,.025,.025,1.3,x,.95,front+5.1,grass,6)}
+// path lights
+for(const x of [-W*.42,W*.42]){cylinder(root,.07,.07,2.3,x,1.15,front+3.0,frame,8);cylinder(root,.18,.18,.12,x,2.3,front+3.0,mat('#f3dfaa'),12)}
+root.position.set(0,0,0);controls.target.set(0,4,front+2);document.querySelector('#status').textContent='Generated · seed '+seed+' · '+W+'m × '+D+'m footprint';
+}
+const width=document.querySelector('#width'),depth=document.querySelector('#depth');
+function sync(){document.querySelector('#widthOut').textContent=width.value+' m';document.querySelector('#depthOut').textContent=depth.value+' m';document.querySelector('#seedOut').textContent=document.querySelector('#seed').value}
+function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}
+new ResizeObserver(resize).observe(host);resize();document.querySelector('#generate').onclick=()=>{sync();build()};
+for(const id of ['width','depth','seed'])document.getElementById(id).addEventListener('input',sync);
+for(const id of ['style','finish','balcony','roof','compound'])document.getElementById(id).addEventListener('change',build);
+async function exportGLB(){document.querySelector('#status').textContent='Preparing GLB…';const exporter=new GLTFExporter();try{const data=await exporter.parseAsync(root,{binary:true,onlyVisible:true});const blob=new Blob([data],{type:'model/gltf-binary'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='NAIJA_CITY_NIGERIAN_DUPLEX.glb';a.click();URL.revokeObjectURL(a.href);document.querySelector('#status').textContent='GLB exported · import into PlayCanvas';}catch(e){document.querySelector('#status').textContent='Export failed: '+e.message}}
+document.querySelector('#export').onclick=exportGLB;document.querySelector('#exportTop').onclick=exportGLB;
+build();function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+</script></body></html>
