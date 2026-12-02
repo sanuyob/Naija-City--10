@@ -207,7 +207,7 @@ await mkdir(dirname(modelPath),{recursive:true});await writeFile(modelPath,glb);
 const manifest={
   stage:'08R',title:'Alimosho older Nigerian family duplex',format:'glTF 2.0 binary (GLB)',license:'Original Naija City generated asset',coordinateSystem:'Y-up, metres',
   models:[{slug:'alimosho-old-nigerian-duplex',nativeSize:[20.58,8.70,20.89],triangles:groups.reduce((sum,g)=>sum+g.i.length/3,0),meshGroups:nodes.length,texturePolicy:'Shared PBR material colour values; no external bitmap textures',url:'/assets/buildings/alimosho-old-nigerian-duplex.glb',lowUrl:'/assets/buildings/alimosho-old-nigerian-duplex.glb',fullBytes:glb.length,lowBytes:glb.length}],
-  placements:[{id:'alimosho-old-family-duplex-01',district:'alimosho',model:'alimosho-old-nigerian-duplex',position:[-185,0.08,445],rotationY:0,size:[20.58,8.70,20.89],role:'Older two-storey family duplex with walled compound, metal gate, balcony, burglar-proof windows, hipped roof and roof tank',collisionBoxes:[
+  placements:[{id:'alimosho-old-family-duplex-01',assetStage:'08R',district:'alimosho',model:'alimosho-old-nigerian-duplex',position:[-185,0.08,445],rotationY:0,size:[20.58,8.70,20.89],role:'Older two-storey family duplex with walled compound, metal gate, balcony, burglar-proof windows, hipped roof and roof tank',collisionBoxes:[
     {id:'main-house',position:[0,4.15,0],halfExtents:[6.5,4.15,5.7]},
     {id:'left-boundary',position:[-10.12,0.85,0],halfExtents:[0.17,0.85,10.1]},
     {id:'right-boundary',position:[10.12,0.85,0],halfExtents:[0.17,0.85,10.1]},
