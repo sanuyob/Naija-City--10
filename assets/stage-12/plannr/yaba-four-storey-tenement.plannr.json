@@ -528,7 +528,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 1,
         "kind": "door",
         "host": {
           "room": "30198989-0000-4000-8000-000000000004",
@@ -546,7 +546,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 1,
         "kind": "door",
         "host": {
           "room": "30198989-0000-4000-8000-000000000006",
@@ -564,7 +564,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 1,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000004",
@@ -582,7 +582,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 1,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000006",
@@ -600,7 +600,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 1,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000004",
@@ -618,7 +618,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 1,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000006",
@@ -636,7 +636,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 2,
         "kind": "door",
         "host": {
           "room": "30198989-0000-4000-8000-000000000007",
@@ -654,7 +654,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 2,
         "kind": "door",
         "host": {
           "room": "30198989-0000-4000-8000-000000000009",
@@ -672,7 +672,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 2,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000007",
@@ -690,7 +690,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 2,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000009",
@@ -708,7 +708,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 2,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000007",
@@ -726,7 +726,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 2,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000009",
@@ -744,7 +744,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 3,
         "kind": "door",
         "host": {
           "room": "30198989-0000-4000-8000-000000000010",
@@ -762,7 +762,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 3,
         "kind": "door",
         "host": {
           "room": "30198989-0000-4000-8000-000000000012",
@@ -780,7 +780,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 3,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000010",
@@ -798,7 +798,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 3,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000012",
@@ -816,7 +816,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 3,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000010",
@@ -834,7 +834,7 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.opening",
       "data": {
-        "level": 0,
+        "level": 3,
         "kind": "window",
         "host": {
           "room": "30198989-0000-4000-8000-000000000012",
