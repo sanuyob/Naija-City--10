@@ -118,3 +118,24 @@ npm run test:stage-09
 ```
 
 The Stage 09 test checks exact tile dimensions and total area, the 250 m/1 km hierarchy, non-overlapping district tiles, unique district IDs, connected inter-district road graph and presence of required production stages.
+
+## Mandatory building-authoring pipeline (no PlayCanvas authoring)
+
+The three approved repositories are the building-production toolchain. Keep building authoring and editing outside the Naija City PlayCanvas runtime:
+
+1. **BuildGen — structural concept and procedural shell**  
+   Repository: https://github.com/ctrl-cheeb-del/buildgen  
+   Use its four-elevation reference workflow and procedural Three.js geometry generation as the concept/shell stage. Keep the 1 unit = 1 metre convention, realistic footprints, Y-up origin and district-specific silhouette. BuildGen's upstream project is a live AI city application and its pipeline relies on external image/LLM services; do not claim those hosted services have run unless they are actually configured and executed.
+
+2. **Plannr + Construction plugin — architectural refinement**  
+   Repositories: https://github.com/MatthiasDM/plannr-modeller and https://github.com/MatthiasDM/plannr-plugins  
+   Install the Construction plugin from the plugin repository. Use semantic storeys, rooms, shared walls, actual door/window openings, and flat/gable/hip/shed roof definitions. Refine room proportions, verandas, balconies, stairs, compound walls and service spaces. Export the reviewed model as GLB from Plannr. The plugin's documented construction assumptions are Belgian masonry conventions; use its geometry tools for visual modelling only and do not present them as Nigerian structural or building-code specifications.
+
+3. **Mesh Editor — game-asset cleanup and export**  
+   Repository: https://github.com/peer2p/mesheditor  
+   Import the Plannr GLB. Inspect normals, disconnected parts, manifold/watertight issues where relevant, UVs, material slots and mesh density; retopologize/decimate where needed; preserve silhouette and material separation; export GLB/GLTF. Record before/after triangle counts and file sizes. Keep simplified collision as a separate deliverable rather than relying on the detailed render mesh.
+
+4. **Naija City acceptance gate**  
+   Validate each exported GLB (glTF structure, units, Y-up orientation, bounds, materials, texture references, mesh count and triangle count), create a separate collision proxy, and attach a manifest with source repository/version, generation settings, district archetype, scale and validation report. Only after this gate may the asset be referenced by the PlayCanvas runtime. PlayCanvas is a consumer of finished assets, never the building authoring or mesh-editing tool.
+
+The six Stage 09 GLBs currently committed are **first-pass procedural prototypes**, not evidence that the upstream BuildGen, Plannr Construction plugin and Mesh Editor applications have already processed them. They must pass through this toolchain before being promoted to production-approved district assets.
