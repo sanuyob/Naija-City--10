@@ -108,7 +108,7 @@ function makeModel(slug,nativeSize,build){
       box(4,px,y-0.36,z-d/2,0.055,0.46,0.055);
     }
   }
-  build({box,frontWindow,frontDoor,hipRoof,flatRoof,tank,column,balcony});
+  build({box,frontWindow,frontDoor,hipRoof,gableRoof,flatRoof,tank,column,balcony});
   const chunks=[];let offset=0;const bufferViews=[],accessors=[],meshes=[],nodes=[];
   function addArray(array,componentType,target,itemSize,withBounds=false){
     const data=Buffer.from(array.buffer,array.byteOffset,array.byteLength);
