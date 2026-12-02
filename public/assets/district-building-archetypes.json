@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "title": "Naija City district building archetypes",
+  "scope": ["Yaba", "Alimosho", "Ekiti Uplands / Ado-Ekiti"],
+  "evidencePolicy": "District-specific typology is grounded in the cited studies and field reporting. Construction systems not specified by those sources are marked as visual modelling assumptions, not engineering facts.",
+  "pipeline": [
+    {
+      "stage": "08R-BuildGen-inspired",
+      "purpose": "Generate a structurally legible shell: floor plates, wall masses, roof, porch and site envelope.",
+      "currentImplementation": "Original parametric JavaScript GLB generator. This is not execution of the native Houdini/Unreal BuildGen HDA."
+    },
+    {
+      "stage": "08R-Plannr-style",
+      "purpose": "Add architectural layout and readable local detail: openings, doors, balcony, security bars, gutters, tank, boundary walls and gate.",
+      "currentImplementation": "Parametric feature geometry authored in the generator. This is not an imported-and-edited project in the native Plannr app."
+    },
+    {
+      "stage": "08R-Mesh-Editor-style",
+      "purpose": "Consolidate geometry by material family and export an optimized GLB with a small draw-mesh count.",
+      "currentImplementation": "11 material-group meshes, PBR base colours, Y-up metres, no external bitmap textures. This is not an actual native Mesh Editor session."
+    }
+  ],
+  "districts": {
+    "yaba": [
+      {
+        "id": "yaba-heritage-bungalow",
+        "displayName": "Older Yaba bungalow",
+        "floors": "1",
+        "massing": "Detached low-rise house, usually set back from the street in the historic residential fabric.",
+        "visibleFeatures": ["Large rectangular windows", "Projecting window sills", "Decorative mouldings or trim", "Veranda or shaded entry", "Older garden or setback", "Later security gate or bars where renovated"],
+        "materials": ["Rendered masonry", "Painted exterior", "Timber or metal window frames", "Pitched or hipped roof variants"],
+        "evidence": ["yaba-field-report-2015"],
+        "confidence": "medium",
+        "notes": "The report describes converted colonial bungalows and older, sometimes dilapidated historic houses on Moleye Street; do not copy one façade to every Yaba property."
+      },
+      {
+        "id": "yaba-face-me-face-you",
+        "displayName": "Face-me-I-face-you rooming house",
+        "floors": "1-2",
+        "massing": "Narrow long block with small rooms accessed from a shared central passage/corridor.",
+        "visibleFeatures": ["Repeated door and window rhythm", "Shared front or side circulation", "Simple concrete stair where there is an upper floor", "Small balconies or drying areas", "Security grilles"],
+        "materials": ["Masonry walls", "Concrete floor/slab", "Paint or exposed blockwork", "Simple metal roof or flat roof/parapet variants"],
+        "evidence": ["yaba-field-report-2015", "face-me-face-you-2022"],
+        "confidence": "medium",
+        "notes": "The central-corridor plan is characteristic; avoid turning the frontage into a sequence of unrelated detached houses."
+      },
+      {
+        "id": "yaba-box-tenement",
+        "displayName": "Three- to four-storey tenement",
+        "floors": "3-4",
+        "massing": "Boxy narrow-plot urban block, often with repetitive vertical window and balcony bays.",
+        "visibleFeatures": ["Stacked window rows", "Small projecting balconies", "Simple parapet or roof edge", "Ground-level utility/service frontage", "Security gate and perimeter wall"],
+        "materials": ["Rendered or exposed masonry", "Concrete floor bands", "Aluminium windows", "Painted steel grilles"],
+        "evidence": ["yaba-field-report-2015"],
+        "confidence": "medium",
+        "notes": "The Yaba field report explicitly describes ubiquitous boxy three- and four-storey tenement houses."
+      },
+      {
+        "id": "yaba-1980s-apartment-block",
+        "displayName": "1980s apartment block",
+        "floors": "2-4",
+        "massing": "Post-war / late twentieth-century apartment massing, set among earlier bungalows and newer infill.",
+        "visibleFeatures": ["Repeated stacked windows", "Balconies or shared access", "Boxy façade", "Simple roofline", "Later repainting, security bars or added service equipment"],
+        "materials": ["Rendered masonry", "Concrete", "Painted steel", "Aluminium glazing"],
+        "evidence": ["yaba-field-report-2015"],
+        "confidence": "medium"
+      },
+      {
+        "id": "yaba-mixed-use-infill",
+        "displayName": "Mixed-use shop and flats",
+        "floors": "1-4",
+        "massing": "Ground-floor shop or service frontage with residential floors or rooms above.",
+        "visibleFeatures": ["Roller shutter or security grille", "Signboard and awning", "Upper-level windows", "Service meters and cables", "Narrow plot frontage"],
+        "materials": ["Painted/rendered masonry", "Metal shutters", "Aluminium windows", "Concrete slab"],
+        "evidence": ["yaba-field-report-2015"],
+        "confidence": "medium",
+        "notes": "Use as a distinct asset family for the commercial edges; not every Yaba road is mixed use."
+      },
+      {
+        "id": "yaba-informal-edge-dwelling",
+        "displayName": "Informal edge dwelling",
+        "floors": "1",
+        "massing": "Small low-rise dwelling on a constrained or lagoon-edge site.",
+        "visibleFeatures": ["Exposed blockwork", "Timber additions", "Lightweight roof", "Raised or irregular site edge"],
+        "materials": ["Cinder/concrete block", "Timber", "Corrugated sheet"],
+        "evidence": ["yaba-field-report-2015"],
+        "confidence": "medium",
+        "notes": "A contextual edge typology only. It should not be used as a generic representation of the whole district."
+      }
+    ],
+    "alimosho": [
+      {
+        "id": "alimosho-detached-duplex",
+        "displayName": "Detached family duplex",
+        "floors": "2",
+        "massing": "Independent two-storey home within a private plot, often with a walled compound.",
+        "visibleFeatures": ["Balcony or porch", "Window burglar-proofing", "Compound gate and wall", "External water storage", "Driveway or paved entry", "Outdoor service equipment"],
+        "materials": ["Rendered masonry", "Concrete bands/slabs", "Metal window grilles", "Aluminium frames", "Varied pitched, hipped or flat roof forms"],
+        "evidence": ["alimosho-estate-study-2026"],
+        "confidence": "medium",
+        "notes": "The 2026 study sampled detached duplexes in three private estates; the sample does not establish a district-wide percentage."
+      },
+      {
+        "id": "alimosho-semi-detached-duplex",
+        "displayName": "Semi-detached duplex pair",
+        "floors": "2",
+        "massing": "Paired houses sharing one party wall, with separate entrances and compound access.",
+        "visibleFeatures": ["Mirrored or near-mirrored façade", "Two entrance doors", "Separate gate bays", "Repeated windows and balcony details"],
+        "materials": ["Rendered masonry", "Concrete", "Painted metal security grilles", "Roof sheet or parapet"],
+        "evidence": ["alimosho-estate-study-2026"],
+        "confidence": "medium"
+      },
+      {
+        "id": "alimosho-block-of-flats",
+        "displayName": "Low-rise block of flats",
+        "floors": "2-4",
+        "massing": "Shared apartment block, either with internal stair access or external shared circulation.",
+        "visibleFeatures": ["Stacked windows", "Shared stair or landing", "Balconies or drying rails", "Security gate", "Water storage/service yard"],
+        "materials": ["Masonry", "Concrete", "Painted steel", "Aluminium windows"],
+        "evidence": ["alimosho-estate-study-2026"],
+        "confidence": "medium",
+        "notes": "Blocks of flats were one of the housing typologies explicitly included in the Alimosho estate study."
+      },
+      {
+        "id": "alimosho-rooming-house",
+        "displayName": "Rooming house / face-me-I-face-you",
+        "floors": "1-2",
+        "massing": "Compact rental-room block, often close to the street and mixed with shops.",
+        "visibleFeatures": ["Repeated doors/windows", "Shared access", "Simple canopy", "Security bars", "Service cables and water storage"],
+        "materials": ["Masonry or exposed blockwork", "Concrete", "Corrugated or sheet roof variants"],
+        "evidence": ["alimosho-estate-study-2026", "yoruba-architecture-2017"],
+        "confidence": "low-medium",
+        "notes": "This typology is used in the existing Naija City Alimosho district blockout; further street-level survey is needed to estimate how common it is locally."
+      },
+      {
+        "id": "alimosho-neighbourhood-shop",
+        "displayName": "Roadside lock-up shop",
+        "floors": "1",
+        "massing": "Small street-facing shop or service unit, frequently attached to or below residential space.",
+        "visibleFeatures": ["Roller shutter or steel grille", "Sign fascia", "Projecting canopy", "Small service counter"],
+        "materials": ["Rendered or exposed blockwork", "Metal shutter", "Steel canopy", "Concrete apron"],
+        "evidence": ["alimosho-estate-study-2026"],
+        "confidence": "low-medium",
+        "notes": "The housing study is not a shopfront survey; use this as a game-world archetype requiring local visual verification."
+      },
+      {
+        "id": "alimosho-market-transport",
+        "displayName": "Market stall and transport shed",
+        "floors": "1",
+        "massing": "Open-sided canopy, market counter or transport waiting shed rather than an enclosed residence.",
+        "visibleFeatures": ["Lightweight canopy", "Open sides", "Counter or bench", "Signboards", "Drainage and roadside loading edge"],
+        "materials": ["Steel posts", "Sheet roofing", "Timber or masonry counters", "Concrete apron"],
+        "evidence": [],
+        "confidence": "low",
+        "notes": "Included as neighbourhood functional infrastructure based on the current game district concept, not as a measured Alimosho typology study result."
+      }
+    ],
+    "ekiti": [
+      {
+        "id": "ekiti-urban-core-bungalow",
+        "displayName": "Ado-Ekiti urban-core bungalow",
+        "floors": "1",
+        "massing": "Single-family detached home; the 2022 study reports this as the most significant urban-core typology in its sample.",
+        "visibleFeatures": ["Simple front porch or veranda", "Modest window rhythm", "Pitched roof or later replacement roof", "Compound setback/wall", "Ageing paint and repaired roof details in older stock"],
+        "materials": ["Masonry, earth or mixed historic wall fabric depending on age", "Cement render/paint", "Roof sheet and timber/steel support variants"],
+        "evidence": ["ado-housing-typology-2022", "ado-housing-quality-study"],
+        "confidence": "medium",
+        "notes": "The study found single-family bungalows at 48.1% in its urban-core sample; this is not a statewide percentage."
+      },
+      {
+        "id": "ekiti-face-me-face-you",
+        "displayName": "Ado-Ekiti face-me-I-face-you",
+        "floors": "1-2",
+        "massing": "Rooming-house plan with rooms arranged along a shared corridor or shared access zone.",
+        "visibleFeatures": ["Repeated room doors", "Narrow veranda/corridor", "Simple window bays", "Shared courtyard or frontage"],
+        "materials": ["Historic earth/mud or brick variants", "Later cement-block walls", "Concrete floors", "Metal roof sheets"],
+        "evidence": ["ado-housing-typology-2022", "yoruba-architecture-2017"],
+        "confidence": "medium",
+        "notes": "The 2022 study reports face-me-I-face-you housing at 34.2% in its urban-core sample."
+      },
+      {
+        "id": "ekiti-yoruba-courtyard-compound",
+        "displayName": "Yoruba courtyard family compound",
+        "floors": "Mostly 1 in traditional forms",
+        "massing": "Rooms or wings organized around a shared open courtyard, often enclosed by a perimeter wall with a principal entrance.",
+        "visibleFeatures": ["Central open court", "Several room wings", "Shared shaded threshold/veranda", "Perimeter compound wall", "Simple gate and service yard"],
+        "materials": ["Historical earth/mud, timber and later brick/block variants", "Thatch historically, with corrugated or aluminium sheet roofs in later adaptations"],
+        "evidence": ["yoruba-architecture-2017"],
+        "confidence": "medium",
+        "notes": "Keep the open courtyard legible; do not turn the compound into one solid rectangular apartment block."
+      },
+      {
+        "id": "ekiti-transitional-semi-detached",
+        "displayName": "Transitional semi-detached house",
+        "floors": "1-2",
+        "massing": "Paired or closely grouped family homes at the transitional edge of the city.",
+        "visibleFeatures": ["Two entrance zones", "Repeated roof form", "Small yards", "Front veranda or porch"],
+        "materials": ["Masonry", "Concrete", "Painted render", "Sheet roof"],
+        "evidence": ["ado-housing-typology-2022"],
+        "confidence": "medium"
+      },
+      {
+        "id": "ekiti-periphery-storey-home",
+        "displayName": "Peripheral storey house / duplex",
+        "floors": "2-3",
+        "massing": "Larger family house or duplex on a more spacious plot than dense urban-core housing.",
+        "visibleFeatures": ["Balcony or porch", "Compound wall", "Water tank", "Roof variety", "More setback and yard"],
+        "materials": ["Masonry", "Concrete", "Aluminium windows", "Metal roof sheets"],
+        "evidence": ["ado-housing-typology-2022"],
+        "confidence": "low-medium",
+        "notes": "Storey buildings are present in the study zones, but the study indicates a stronger role for them outside the urban core."
+      },
+      {
+        "id": "ekiti-aged-urban-house",
+        "displayName": "Ageing urban-core house",
+        "floors": "1-2",
+        "massing": "Older bungalow or rooming-house massing with visible repair history and varied maintenance condition.",
+        "visibleFeatures": ["Faded or patchy render", "Roof repair/replacement sections", "Weathered doors and window frames", "Uneven paint and repaired sills"],
+        "materials": ["Mixed historic and later masonry", "Concrete or screed floor", "Replaced roof sheets and joinery"],
+        "evidence": ["ado-housing-quality-study"],
+        "confidence": "medium",
+        "notes": "The quality study reports poor condition in some roofs, doors, windows, walls, ceilings and floors. Use this for aged-asset variants, not as a blanket description of Ekiti."
+      }
+    ]
+  },
+  "constructionVisualBaseline": {
+    "note": "Visible modelling assumptions for game art only. They are not site-specific structural specifications, proof of actual hidden construction, or instructions for building a real house.",
+    "commonUrbanMasonryLook": ["Cement-rendered or painted walls", "Concrete floor bands and porch slabs", "Aluminium or steel-framed windows", "External security grilles", "Sheet roof or parapet variants", "Rainwater gutter/downpipe", "Compound wall and metal gate"],
+    "traditionalYorubaLook": ["Courtyard-centred plan", "Room wings and shaded thresholds", "Earth, timber, brick and later block material variants depending on age", "Historic thatch and later sheet-roof adaptations"],
+    "climateAndSiteDetails": ["Shaded verandas and overhangs", "Cross-ventilated window placement", "Roof drainage", "Raised plinths where visually appropriate", "Open or covered roadside drains where district evidence supports them", "External water storage as a visible service feature where appropriate"]
+  },
+  "sources": [
+    {
+      "id": "yaba-field-report-2015",
+      "title": "How Long is Now? Lagos's fast-evolving architectural landscape",
+      "author": "Allyn Gaestel",
+      "date": "2015-07-21",
+      "url": "https://www.icwa.org/how-long-is-now-lagos-fast-evolving-architectural-landscape/",
+      "scope": "Yaba street-level architectural observation",
+      "methodNote": "Field reporting, not a citywide building census."
+    },
+    {
+      "id": "alimosho-estate-study-2026",
+      "title": "An Evaluation of Private Housing Estate Adequacy in Alimosho Local Government Area of Lagos State, Nigeria",
+      "authors": ["Abiola Benjamin Obayomi", "Toyin Funmilayo Ogunleye"],
+      "date": "2026-08-26",
+      "url": "https://ejournal.um.edu.my/index.php/IJPS/article/download/66683/20637/209864",
+      "scope": "Three private estates in Alimosho; sample includes block-of-flats, semi-detached and detached duplex typologies.",
+      "methodNote": "373 questionnaires distributed; 212 retrieved. Findings are about the selected estates and respondents, not all Alimosho buildings."
+    },
+    {
+      "id": "ado-housing-typology-2022",
+      "title": "Urbanization and Housing Typologies in an Urbanizing City: Ado-Ekiti, Nigeria as a Case Study",
+      "authors": ["Awe Foluso Charles", "Akinluyi Muyiwa Lawrence"],
+      "date": "2022-06-16",
+      "url": "https://doi.org/10.11648/j.ijaaa.20220802.16",
+      "scope": "Ado-Ekiti urban core, transitional and periphery zones.",
+      "methodNote": "The 48.1% bungalow and 34.2% face-me-I-face-you figures refer to the urban-core study sample, not the entire state."
+    },
+    {
+      "id": "ado-housing-quality-study",
+      "title": "Assessment of Housing Quality in Urban Core of Ado-Ekiti, Nigeria",
+      "authors": ["Foluso Charles Awe", "Funso IsolaOwa Afolabi"],
+      "url": "https://www.iiste.org/Journals/index.php/CER/article/download/37765/38849",
+      "scope": "Building-element condition in Ado-Ekiti urban core.",
+      "methodNote": "The study notes poor condition in some roofs, doors, windows, walls, ceilings and floors; it does not mean all Ado-Ekiti housing is dilapidated."
+    },
+    {
+      "id": "yoruba-architecture-2017",
+      "title": "The Transformation of Aesthetics in Architecture from Traditional to Modern Architecture: A case study of the Yoruba (southwestern) region of Nigeria",
+      "author": "Femi Emmanuel Arenibafo",
+      "date": "2017-01-02",
+      "url": "https://doi.org/10.25034/1761.1(1)35-44",
+      "scope": "Regional Yoruba architectural form and aesthetic transitions.",
+      "methodNote": "Regional historical context; not a detailed survey of every Ekiti town."
+    }
+  ]
+}
