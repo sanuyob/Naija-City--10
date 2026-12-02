@@ -1,0 +1,770 @@
+{
+  "version": 1,
+  "units": "m",
+  "layers": [
+    {
+      "id": "30198989-0000-4000-8000-000000009000",
+      "name": "Architecture",
+      "visible": true,
+      "color": "#D8C6A4"
+    }
+  ],
+  "materials": [
+    {
+      "id": "30198989-0000-4000-8000-000000009001",
+      "name": "Default",
+      "color": "#F4F2EE",
+      "opacity": 1
+    }
+  ],
+  "entities": [
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000001",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "West home level 1 front living",
+        "level": 0,
+        "points": [
+          [
+            -10.8,
+            -10.2
+          ],
+          [
+            0,
+            -10.2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            -10.8,
+            -2
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000002",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "West home level 1 middle room",
+        "level": 0,
+        "points": [
+          [
+            -10.8,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            -10.8,
+            4
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000003",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "West home level 1 rear room",
+        "level": 0,
+        "points": [
+          [
+            -10.8,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            10.2
+          ],
+          [
+            -10.8,
+            10.2
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000004",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "West home level 2 front living",
+        "level": 1,
+        "points": [
+          [
+            -10.8,
+            -10.2
+          ],
+          [
+            0,
+            -10.2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            -10.8,
+            -2
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000005",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "West home level 2 middle room",
+        "level": 1,
+        "points": [
+          [
+            -10.8,
+            -2
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            -10.8,
+            4
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000006",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "West home level 2 rear room",
+        "level": 1,
+        "points": [
+          [
+            -10.8,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            10.2
+          ],
+          [
+            -10.8,
+            10.2
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000007",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "East home level 1 front living",
+        "level": 0,
+        "points": [
+          [
+            0,
+            -10.2
+          ],
+          [
+            10.8,
+            -10.2
+          ],
+          [
+            10.8,
+            -2
+          ],
+          [
+            0,
+            -2
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000008",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "East home level 1 middle room",
+        "level": 0,
+        "points": [
+          [
+            0,
+            -2
+          ],
+          [
+            10.8,
+            -2
+          ],
+          [
+            10.8,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000009",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "East home level 1 rear room",
+        "level": 0,
+        "points": [
+          [
+            0,
+            4
+          ],
+          [
+            10.8,
+            4
+          ],
+          [
+            10.8,
+            10.2
+          ],
+          [
+            0,
+            10.2
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000010",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "East home level 2 front living",
+        "level": 1,
+        "points": [
+          [
+            0,
+            -10.2
+          ],
+          [
+            10.8,
+            -10.2
+          ],
+          [
+            10.8,
+            -2
+          ],
+          [
+            0,
+            -2
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000011",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "East home level 2 middle room",
+        "level": 1,
+        "points": [
+          [
+            0,
+            -2
+          ],
+          [
+            10.8,
+            -2
+          ],
+          [
+            10.8,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000012",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "East home level 2 rear room",
+        "level": 1,
+        "points": [
+          [
+            0,
+            4
+          ],
+          [
+            10.8,
+            4
+          ],
+          [
+            10.8,
+            10.2
+          ],
+          [
+            0,
+            10.2
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000100",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000001",
+          "edge": 0
+        },
+        "along": 5.4,
+        "width": 1,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000101",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000003",
+          "edge": 2
+        },
+        "along": 5.4,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000102",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000001",
+          "edge": 2
+        },
+        "along": 5.4,
+        "width": 0.9,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000103",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 1,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000004",
+          "edge": 0
+        },
+        "along": 5.4,
+        "width": 1.5,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000104",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 1,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000006",
+          "edge": 2
+        },
+        "along": 5.4,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000105",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 1,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000004",
+          "edge": 2
+        },
+        "along": 5.4,
+        "width": 0.9,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000106",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000007",
+          "edge": 0
+        },
+        "along": 5.4,
+        "width": 1,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000107",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000009",
+          "edge": 2
+        },
+        "along": 5.4,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000108",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000007",
+          "edge": 2
+        },
+        "along": 5.4,
+        "width": 0.9,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000109",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 1,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000010",
+          "edge": 0
+        },
+        "along": 5.4,
+        "width": 1.5,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000110",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 1,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000012",
+          "edge": 2
+        },
+        "along": 5.4,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000111",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 1,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000010",
+          "edge": 2
+        },
+        "along": 5.4,
+        "width": 0.9,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000112",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.roof",
+      "data": {
+        "style": "hip",
+        "pitchHeight": 2,
+        "overhang": 0.35,
+        "vergeOverhang": 0.25,
+        "ridgeAlongX": true,
+        "min": [
+          -11.2,
+          -10.6
+        ],
+        "max": [
+          11.2,
+          10.6
+        ],
+        "levels": 2,
+        "rafterSize": [
+          0.063,
+          0.175
+        ],
+        "rafterSpacing": 0.6,
+        "purlinSize": [
+          0.1,
+          0.25
+        ],
+        "purlinSpan": 2.4,
+        "plateHeight": 0.075,
+        "covering": "metal",
+        "enabled": true
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000113",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.stair",
+      "data": {
+        "name": "East home stair",
+        "level": 0,
+        "origin": [
+          5.4,
+          0.5
+        ],
+        "bearing": 90,
+        "width": 1.05,
+        "going": 0.28,
+        "risers": 18,
+        "kind": "quarterTurn",
+        "turnAfter": 6,
+        "turnsRight": true,
+        "treadThickness": 0.045,
+        "nosing": 0.02,
+        "stringer": 0.05,
+        "wellOpening": true
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000114",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.stair",
+      "data": {
+        "name": "East home stair",
+        "level": 0,
+        "origin": [
+          5.4,
+          0.5
+        ],
+        "bearing": 90,
+        "width": 1.05,
+        "going": 0.28,
+        "risers": 18,
+        "kind": "quarterTurn",
+        "turnAfter": 6,
+        "turnsRight": true,
+        "treadThickness": 0.045,
+        "nosing": 0.02,
+        "stringer": 0.05,
+        "wellOpening": true
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "30198989-0000-4000-8000-000000009002",
+      "name": "Stage 12 plan",
+      "camera": [
+        18,
+        22.68,
+        38.16,
+        0,
+        4.409999999999999,
+        0,
+        0,
+        1,
+        0
+      ],
+      "fov": 35
+    }
+  ],
+  "components": [],
+  "extensions": {
+    "construction": {
+      "storeys": [
+        {
+          "id": "30198989-0000-4000-8000-000000009100",
+          "name": "Ground floor",
+          "height": 3.3
+        },
+        {
+          "id": "30198989-0000-4000-8000-000000009101",
+          "name": "Level 2",
+          "height": 3.1
+        }
+      ],
+      "groundLevel": 0,
+      "wallThickness": 0.18,
+      "floorThickness": 0.14,
+      "cavity": {
+        "enabled": false,
+        "innerLeaf": 0.09,
+        "cavity": 0.06,
+        "outerLeaf": 0.09
+      }
+    }
+  },
+  "_naijaCity": {
+    "assetId": "alimosho-semi-detached-duplex-pair",
+    "title": "Alimosho semi-detached duplex pair",
+    "coordinateSystem": "Y-up, metres",
+    "purpose": "Semantic architectural refinement seed; reconcile dimensions against the BuildGen result before approval.",
+    "notForConstruction": "Game-art documentation only. Not a structural design or construction drawing."
+  }
+}

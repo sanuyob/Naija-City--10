@@ -1,0 +1,484 @@
+{
+  "version": 1,
+  "units": "m",
+  "layers": [
+    {
+      "id": "30198989-0000-4000-8000-000000009000",
+      "name": "Architecture",
+      "visible": true,
+      "color": "#D8C6A4"
+    }
+  ],
+  "materials": [
+    {
+      "id": "30198989-0000-4000-8000-000000009001",
+      "name": "Default",
+      "color": "#F4F2EE",
+      "opacity": 1
+    }
+  ],
+  "entities": [
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000001",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "North family room wing",
+        "level": 0,
+        "points": [
+          [
+            -10.2,
+            -12
+          ],
+          [
+            10.2,
+            -12
+          ],
+          [
+            10.2,
+            -5
+          ],
+          [
+            -10.2,
+            -5
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000002",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "South family room wing",
+        "level": 0,
+        "points": [
+          [
+            -10.2,
+            5
+          ],
+          [
+            10.2,
+            5
+          ],
+          [
+            10.2,
+            12
+          ],
+          [
+            -10.2,
+            12
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000003",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "West family room wing",
+        "level": 0,
+        "points": [
+          [
+            -12,
+            -4.8
+          ],
+          [
+            -5,
+            -4.8
+          ],
+          [
+            -5,
+            4.8
+          ],
+          [
+            -12,
+            4.8
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000004",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "East family room wing",
+        "level": 0,
+        "points": [
+          [
+            5,
+            -4.8
+          ],
+          [
+            12,
+            -4.8
+          ],
+          [
+            12,
+            4.8
+          ],
+          [
+            5,
+            4.8
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000100",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000001",
+          "edge": 2
+        },
+        "along": 10.2,
+        "width": 1.15,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000101",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000002",
+          "edge": 0
+        },
+        "along": 10.2,
+        "width": 1.15,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000102",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000003",
+          "edge": 1
+        },
+        "along": 4.8,
+        "width": 1.15,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000103",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000004",
+          "edge": 3
+        },
+        "along": 4.8,
+        "width": 1.15,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000104",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000001",
+          "edge": 0
+        },
+        "along": 5.1,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000105",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000002",
+          "edge": 2
+        },
+        "along": 5.1,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000106",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000003",
+          "edge": 3
+        },
+        "along": 4.8,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000107",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000004",
+          "edge": 1
+        },
+        "along": 4.8,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000108",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.roof",
+      "data": {
+        "style": "hip",
+        "pitchHeight": 1.15,
+        "overhang": 0.35,
+        "vergeOverhang": 0.25,
+        "ridgeAlongX": true,
+        "min": [
+          -10.5,
+          -12.3
+        ],
+        "max": [
+          10.5,
+          -4.8
+        ],
+        "levels": 1,
+        "rafterSize": [
+          0.063,
+          0.175
+        ],
+        "rafterSpacing": 0.6,
+        "purlinSize": [
+          0.1,
+          0.25
+        ],
+        "purlinSpan": 2.4,
+        "plateHeight": 0.075,
+        "covering": "metal",
+        "enabled": true
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000109",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.roof",
+      "data": {
+        "style": "hip",
+        "pitchHeight": 1.15,
+        "overhang": 0.35,
+        "vergeOverhang": 0.25,
+        "ridgeAlongX": true,
+        "min": [
+          -10.5,
+          4.8
+        ],
+        "max": [
+          10.5,
+          12.3
+        ],
+        "levels": 1,
+        "rafterSize": [
+          0.063,
+          0.175
+        ],
+        "rafterSpacing": 0.6,
+        "purlinSize": [
+          0.1,
+          0.25
+        ],
+        "purlinSpan": 2.4,
+        "plateHeight": 0.075,
+        "covering": "metal",
+        "enabled": true
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000110",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.roof",
+      "data": {
+        "style": "hip",
+        "pitchHeight": 1.15,
+        "overhang": 0.35,
+        "vergeOverhang": 0.25,
+        "ridgeAlongX": true,
+        "min": [
+          -12.3,
+          -5.1
+        ],
+        "max": [
+          -4.8,
+          5.1
+        ],
+        "levels": 1,
+        "rafterSize": [
+          0.063,
+          0.175
+        ],
+        "rafterSpacing": 0.6,
+        "purlinSize": [
+          0.1,
+          0.25
+        ],
+        "purlinSpan": 2.4,
+        "plateHeight": 0.075,
+        "covering": "metal",
+        "enabled": true
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000111",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.roof",
+      "data": {
+        "style": "hip",
+        "pitchHeight": 1.15,
+        "overhang": 0.35,
+        "vergeOverhang": 0.25,
+        "ridgeAlongX": true,
+        "min": [
+          4.8,
+          -5.1
+        ],
+        "max": [
+          12.3,
+          5.1
+        ],
+        "levels": 1,
+        "rafterSize": [
+          0.063,
+          0.175
+        ],
+        "rafterSpacing": 0.6,
+        "purlinSize": [
+          0.1,
+          0.25
+        ],
+        "purlinSpan": 2.4,
+        "plateHeight": 0.075,
+        "covering": "metal",
+        "enabled": true
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "30198989-0000-4000-8000-000000009002",
+      "name": "Stage 12 plan",
+      "camera": [
+        20.400000000000002,
+        11.520000000000001,
+        45.9,
+        0,
+        2.2399999999999998,
+        0,
+        0,
+        1,
+        0
+      ],
+      "fov": 35
+    }
+  ],
+  "components": [],
+  "extensions": {
+    "construction": {
+      "storeys": [
+        {
+          "id": "30198989-0000-4000-8000-000000009100",
+          "name": "Ground floor",
+          "height": 2.9
+        }
+      ],
+      "groundLevel": 0,
+      "wallThickness": 0.18,
+      "floorThickness": 0.14,
+      "cavity": {
+        "enabled": false,
+        "innerLeaf": 0.09,
+        "cavity": 0.06,
+        "outerLeaf": 0.09
+      }
+    }
+  },
+  "_naijaCity": {
+    "assetId": "ekiti-yoruba-courtyard-compound",
+    "title": "Ekiti traditional Yoruba courtyard compound",
+    "coordinateSystem": "Y-up, metres",
+    "purpose": "Semantic architectural refinement seed; reconcile dimensions against the BuildGen result before approval.",
+    "notForConstruction": "Game-art documentation only. Not a structural design or construction drawing."
+  }
+}

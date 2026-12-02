@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "stage": "12",
+  "title": "Six prototype architectural toolchain work orders",
+  "status": "HANDOFF_PREPARED_NATIVE_MODELLING_PENDING",
+  "pipeline": [
+    {
+      "tool": "BuildGen",
+      "role": "Structural generation",
+      "deliverable": "Houdini/Unreal structural shell and geometry interchange export",
+      "status": "PENDING_HOUDINI_GENERATION"
+    },
+    {
+      "tool": "Plannr Construction",
+      "role": "Architectural refinement",
+      "deliverable": "Native Plannr document plus refined exported model",
+      "status": "PENDING_BUILDGEN_HANDOFF"
+    },
+    {
+      "tool": "Mesh Editor",
+      "role": "Asset finishing",
+      "deliverable": "Validated full and low-detail self-contained GLB files",
+      "status": "PENDING_PLANNR_REFINEMENT"
+    },
+    {
+      "tool": "Naija City",
+      "role": "Asset integration",
+      "deliverable": "Approved GLBs accepted by existing Stage 08P building loader",
+      "status": "INTEGRATION_CONTRACT_PREPARED"
+    }
+  ],
+  "assets": [
+    {
+      "slug": "yaba-historic-bungalow",
+      "title": "Yaba historic bungalow",
+      "plannrDocument": "assets/stage-12/plannr/yaba-historic-bungalow.plannr.json"
+    },
+    {
+      "slug": "yaba-face-me-face-you-rooming-house",
+      "title": "Yaba face-me-I-face-you rooming house",
+      "plannrDocument": "assets/stage-12/plannr/yaba-face-me-face-you-rooming-house.plannr.json"
+    },
+    {
+      "slug": "yaba-four-storey-tenement",
+      "title": "Yaba four-storey tenement",
+      "plannrDocument": "assets/stage-12/plannr/yaba-four-storey-tenement.plannr.json"
+    },
+    {
+      "slug": "ekiti-yoruba-courtyard-compound",
+      "title": "Ekiti traditional Yoruba courtyard compound",
+      "plannrDocument": "assets/stage-12/plannr/ekiti-yoruba-courtyard-compound.plannr.json"
+    },
+    {
+      "slug": "alimosho-semi-detached-duplex-pair",
+      "title": "Alimosho semi-detached duplex pair",
+      "plannrDocument": "assets/stage-12/plannr/alimosho-semi-detached-duplex-pair.plannr.json"
+    },
+    {
+      "slug": "alimosho-low-rise-apartment-block",
+      "title": "Alimosho low-rise apartment block",
+      "plannrDocument": "assets/stage-12/plannr/alimosho-low-rise-apartment-block.plannr.json"
+    }
+  ],
+  "policy": [
+    "No building generation, modelling or mesh refinement in PlayCanvas.",
+    "PlayCanvas is a runtime consumer only.",
+    "Do not modify NPC, pedestrian, dialogue, voice, traffic-agent or character systems in Stage 12.",
+    "Do not replace source GLBs unless both full and low Mesh Editor exports pass the importer validation.",
+    "The Stage 09 manifest and placement collision boxes remain the source of runtime placement until an explicit reviewed update."
+  ]
+}

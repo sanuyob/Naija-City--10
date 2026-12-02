@@ -1,0 +1,633 @@
+{
+  "schemaVersion": 1,
+  "stage": "12",
+  "title": "Naija City six-building BuildGen input sheet",
+  "status": "PENDING_HOUDINI_GENERATION",
+  "coordinateSystem": {
+    "units": "metres",
+    "worldAxes": {
+      "x": "east-west",
+      "y": "elevation",
+      "z": "north-south"
+    },
+    "planCoordinates": "[x,z], Y-up"
+  },
+  "buildGenTool": {
+    "repository": "https://github.com/AlexKorotkin-creator/BuildingGenerator",
+    "versionNote": "Use the BuildGen HDA from the repository release compatible with Houdini 21.0 and Unreal Engine 5.8.",
+    "requirements": [
+      "Houdini 21.0 Indie or commercial",
+      "Unreal Engine 5.8",
+      "Houdini Engine plugin for Unreal",
+      "A workstation with sufficient memory for Houdini and Unreal to hold geometry concurrently"
+    ],
+    "actualExecution": "NOT_RUN — external Houdini/Unreal session is intentionally pending.",
+    "correction": "The ctrl-cheeb-del/buildgen link currently written in earlier Stage 09 notes identifies a different MistralVerse project, not this Houdini HDA. Use the AlexKorotkin-creator/BuildingGenerator repository for the structural BuildGen pass."
+  },
+  "parameterReference": {
+    "closeLoop": "closeloop=true",
+    "groundSlab": "makefloor=true",
+    "intermediateSlab": "makeceiling=true on levels requiring an upper floor",
+    "stairs": "makestairs=true for multi-storey buildings",
+    "columns": "makecolumns=true only for the typologies flagged for a visual column grid; set stairs/shaft first before freezing columns",
+    "roof": "makeroof=true; provide correctly sized roof/parapet block sources in the roof slots",
+    "collision": {
+      "ucxmode": "UCX From Block Silhouette",
+      "ucxcell": 0.25,
+      "ucxthick": 0.3,
+      "ucxmax": 24,
+      "ucxparts": true,
+      "ucxglassmode": "Auto Detect Panes"
+    }
+  },
+  "generationOrder": [
+    "Start Houdini shared-memory session, then connect Unreal Houdini Engine to it",
+    "Place block-source actors/HDAs in the Unreal viewport before the BuildGen HDA",
+    "Assign the closed contour curve before setting side counts and block slots",
+    "Set number of sides before adding per-side slots",
+    "Assign block sources while Houdini Engine cooking is paused, then resume",
+    "Generate stairs/shafts before freezing columns; set collision wall thickness before freezing blocks",
+    "Bake the completed structural shell in Unreal and export a geometry interchange file for the next review pass"
+  ],
+  "interchangeCaveat": "This JSON is a human/operator input sheet for the HDA, not a native Houdini project and not a script that can automatically cook the HDA. No automatic BuildGen-to-Plannr document converter has been verified. The Plannr project seeds below are semantic room/opening/roof documents to reconcile against the built shell.",
+  "buildings": [
+    {
+      "assetId": "yaba-historic-bungalow",
+      "title": "Yaba historic bungalow",
+      "district": "yaba",
+      "targetEnvelopeMeters": [
+        16.7,
+        8.4,
+        15.4
+      ],
+      "nominalFootprintMeters": [
+        16.7,
+        15.4
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "main-house",
+          "outline": [
+            [
+              -7.7,
+              -7
+            ],
+            [
+              7.7,
+              -7
+            ],
+            [
+              7.7,
+              7
+            ],
+            [
+              -7.7,
+              7
+            ]
+          ],
+          "storeys": 1
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.25
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": false,
+        "makestairs": false,
+        "makecolumns": false,
+        "colspacing": null,
+        "colwidth": null,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "hip",
+      "plannrSeed": "assets/stage-12/plannr/yaba-historic-bungalow.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "assets/stage-12/mesh-editor-exports/full/yaba-historic-bungalow.glb",
+        "lowGlb": "assets/stage-12/mesh-editor-exports/low/yaba-historic-bungalow.glb",
+        "runtimeDestination": "public/assets/buildings/stage-09/yaba-historic-bungalow.glb"
+      }
+    },
+    {
+      "assetId": "yaba-face-me-face-you-rooming-house",
+      "title": "Yaba face-me-I-face-you rooming house",
+      "district": "yaba",
+      "targetEnvelopeMeters": [
+        23.1,
+        5.8,
+        13.8
+      ],
+      "nominalFootprintMeters": [
+        23.1,
+        13.8
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "rooming-house",
+          "outline": [
+            [
+              -11.2,
+              -6.5
+            ],
+            [
+              11.2,
+              -6.5
+            ],
+            [
+              11.2,
+              6.5
+            ],
+            [
+              -11.2,
+              6.5
+            ]
+          ],
+          "storeys": 1
+        }
+      ],
+      "storeyHeightsMeters": [
+        3
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": false,
+        "makestairs": false,
+        "makecolumns": false,
+        "colspacing": null,
+        "colwidth": null,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "gable",
+      "plannrSeed": "assets/stage-12/plannr/yaba-face-me-face-you-rooming-house.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "assets/stage-12/mesh-editor-exports/full/yaba-face-me-face-you-rooming-house.glb",
+        "lowGlb": "assets/stage-12/mesh-editor-exports/low/yaba-face-me-face-you-rooming-house.glb",
+        "runtimeDestination": "public/assets/buildings/stage-09/yaba-face-me-face-you-rooming-house.glb"
+      }
+    },
+    {
+      "assetId": "yaba-four-storey-tenement",
+      "title": "Yaba four-storey tenement",
+      "district": "yaba",
+      "targetEnvelopeMeters": [
+        18.8,
+        16.6,
+        15.8
+      ],
+      "nominalFootprintMeters": [
+        18.8,
+        15.8
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "tenement-shell",
+          "outline": [
+            [
+              -8.9,
+              -7.4
+            ],
+            [
+              8.9,
+              -7.4
+            ],
+            [
+              8.9,
+              7.4
+            ],
+            [
+              -8.9,
+              7.4
+            ]
+          ],
+          "storeys": 4
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.3,
+        3,
+        3,
+        3
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": true,
+        "makestairs": [
+          {
+            "name": "Shared stair flight 1",
+            "level": 0,
+            "origin": [
+              0,
+              4.8
+            ],
+            "bearing": 180,
+            "risers": 18
+          },
+          {
+            "name": "Shared stair flight 2",
+            "level": 1,
+            "origin": [
+              0,
+              4.8
+            ],
+            "bearing": 180,
+            "risers": 18
+          },
+          {
+            "name": "Shared stair flight 3",
+            "level": 2,
+            "origin": [
+              0,
+              4.8
+            ],
+            "bearing": 180,
+            "risers": 18
+          }
+        ],
+        "makecolumns": true,
+        "colspacing": 4.5,
+        "colwidth": 0.3,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "flat",
+      "plannrSeed": "assets/stage-12/plannr/yaba-four-storey-tenement.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "assets/stage-12/mesh-editor-exports/full/yaba-four-storey-tenement.glb",
+        "lowGlb": "assets/stage-12/mesh-editor-exports/low/yaba-four-storey-tenement.glb",
+        "runtimeDestination": "public/assets/buildings/stage-09/yaba-four-storey-tenement.glb"
+      }
+    },
+    {
+      "assetId": "ekiti-yoruba-courtyard-compound",
+      "title": "Ekiti traditional Yoruba courtyard compound",
+      "district": "ekiti",
+      "targetEnvelopeMeters": [
+        25.5,
+        6.4,
+        25.5
+      ],
+      "nominalFootprintMeters": [
+        25.5,
+        25.5
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "north-wing",
+          "outline": [
+            [
+              -10.2,
+              -12
+            ],
+            [
+              10.2,
+              -12
+            ],
+            [
+              10.2,
+              -5
+            ],
+            [
+              -10.2,
+              -5
+            ]
+          ],
+          "storeys": 1
+        },
+        {
+          "id": "south-wing",
+          "outline": [
+            [
+              -10.2,
+              5
+            ],
+            [
+              10.2,
+              5
+            ],
+            [
+              10.2,
+              12
+            ],
+            [
+              -10.2,
+              12
+            ]
+          ],
+          "storeys": 1
+        },
+        {
+          "id": "west-wing",
+          "outline": [
+            [
+              -12,
+              -4.8
+            ],
+            [
+              -5,
+              -4.8
+            ],
+            [
+              -5,
+              4.8
+            ],
+            [
+              -12,
+              4.8
+            ]
+          ],
+          "storeys": 1
+        },
+        {
+          "id": "east-wing",
+          "outline": [
+            [
+              5,
+              -4.8
+            ],
+            [
+              12,
+              -4.8
+            ],
+            [
+              12,
+              4.8
+            ],
+            [
+              5,
+              4.8
+            ]
+          ],
+          "storeys": 1
+        }
+      ],
+      "storeyHeightsMeters": [
+        2.9
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": false,
+        "makestairs": false,
+        "makecolumns": false,
+        "colspacing": null,
+        "colwidth": null,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "multi-wing-hip",
+      "plannrSeed": "assets/stage-12/plannr/ekiti-yoruba-courtyard-compound.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "assets/stage-12/mesh-editor-exports/full/ekiti-yoruba-courtyard-compound.glb",
+        "lowGlb": "assets/stage-12/mesh-editor-exports/low/ekiti-yoruba-courtyard-compound.glb",
+        "runtimeDestination": "public/assets/buildings/stage-09/ekiti-yoruba-courtyard-compound.glb"
+      }
+    },
+    {
+      "assetId": "alimosho-semi-detached-duplex-pair",
+      "title": "Alimosho semi-detached duplex pair",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        22.5,
+        12.6,
+        21.2
+      ],
+      "nominalFootprintMeters": [
+        22.5,
+        21.2
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "paired-duplexes",
+          "outline": [
+            [
+              -10.8,
+              -10.2
+            ],
+            [
+              10.8,
+              -10.2
+            ],
+            [
+              10.8,
+              10.2
+            ],
+            [
+              -10.8,
+              10.2
+            ]
+          ],
+          "storeys": 2,
+          "partyWallX": 0
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.3,
+        3.1
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": true,
+        "makestairs": [
+          {
+            "name": "East home stair",
+            "level": 0,
+            "origin": [
+              5.4,
+              0.5
+            ],
+            "bearing": 90,
+            "risers": 18
+          },
+          {
+            "name": "East home stair",
+            "level": 0,
+            "origin": [
+              5.4,
+              0.5
+            ],
+            "bearing": 90,
+            "risers": 18
+          }
+        ],
+        "makecolumns": true,
+        "colspacing": 4.8,
+        "colwidth": 0.3,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "hip",
+      "plannrSeed": "assets/stage-12/plannr/alimosho-semi-detached-duplex-pair.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "assets/stage-12/mesh-editor-exports/full/alimosho-semi-detached-duplex-pair.glb",
+        "lowGlb": "assets/stage-12/mesh-editor-exports/low/alimosho-semi-detached-duplex-pair.glb",
+        "runtimeDestination": "public/assets/buildings/stage-09/alimosho-semi-detached-duplex-pair.glb"
+      }
+    },
+    {
+      "assetId": "alimosho-low-rise-apartment-block",
+      "title": "Alimosho low-rise apartment block",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        21.5,
+        15.5,
+        21.5
+      ],
+      "nominalFootprintMeters": [
+        21.5,
+        21.5
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "apartment-block",
+          "outline": [
+            [
+              -10.1,
+              -10.1
+            ],
+            [
+              10.1,
+              -10.1
+            ],
+            [
+              10.1,
+              10.1
+            ],
+            [
+              -10.1,
+              10.1
+            ]
+          ],
+          "storeys": 3
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.2,
+        3,
+        3
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": true,
+        "makestairs": [
+          {
+            "name": "Shared apartment stair 1",
+            "level": 0,
+            "origin": [
+              0,
+              7.4
+            ],
+            "bearing": 180,
+            "risers": 17
+          },
+          {
+            "name": "Shared apartment stair 2",
+            "level": 1,
+            "origin": [
+              0,
+              7.4
+            ],
+            "bearing": 180,
+            "risers": 17
+          }
+        ],
+        "makecolumns": true,
+        "colspacing": 4.5,
+        "colwidth": 0.3,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "flat",
+      "plannrSeed": "assets/stage-12/plannr/alimosho-low-rise-apartment-block.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "assets/stage-12/mesh-editor-exports/full/alimosho-low-rise-apartment-block.glb",
+        "lowGlb": "assets/stage-12/mesh-editor-exports/low/alimosho-low-rise-apartment-block.glb",
+        "runtimeDestination": "public/assets/buildings/stage-09/alimosho-low-rise-apartment-block.glb"
+      }
+    }
+  ],
+  "notes": [
+    "All dimensions in this sheet are game-art starting assumptions aligned to the Stage 09 prototype envelopes, not building-code dimensions or structural engineering advice.",
+    "For the Ekiti compound, generate four separate room-wing units so the central courtyard remains open; do not roof over the courtyard.",
+    "The semi-detached duplex pair uses a shared party-wall line and separate entry/access treatment.",
+    "Do not alter legacy world positions or scale old scenes as part of building modelling."
+  ]
+}
