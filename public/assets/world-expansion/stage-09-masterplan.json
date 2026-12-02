@@ -1,0 +1,706 @@
+{
+  "schemaVersion": 1,
+  "stage": "09",
+  "title": "Naija City 175 km2 connected-world masterplan",
+  "status": "planning-baseline",
+  "units": "metres",
+  "worldAxes": {
+    "x": "east-west",
+    "y": "elevation",
+    "z": "north-south"
+  },
+  "scale": {
+    "districtWidth": 5000,
+    "districtDepth": 5000,
+    "districtAreaKm2": 25,
+    "districtCount": 7,
+    "totalDistrictAreaKm2": 175,
+    "planningCellSize": 250,
+    "cellsPerAxis": 20,
+    "cellsPerDistrict": 400,
+    "totalPlanningCells": 2800,
+    "subregionSize": 1000,
+    "subregionsPerAxis": 5
+  },
+  "worldEnvelope": {
+    "minX": -12500,
+    "maxX": 7500,
+    "minZ": -2500,
+    "maxZ": 7500,
+    "width": 20000,
+    "depth": 10000
+  },
+  "grid": {
+    "columns": 4,
+    "rows": 2,
+    "cellSize": 5000,
+    "layout": [
+      [
+        "alimosho",
+        "ikeja",
+        "yaba",
+        "victoria-island"
+      ],
+      [
+        "ekiti-uplands",
+        null,
+        "lekki",
+        "eko-atlantic"
+      ]
+    ],
+    "reservedCells": [
+      {
+        "column": 1,
+        "row": 1,
+        "role": "lagoon-estuary-wetland-transition",
+        "buildable": false,
+        "notes": "Keep this as a natural/water transition and infrastructure corridor; do not silently convert it into another named district."
+      }
+    ]
+  },
+  "coordinateContract": {
+    "playerStartDistrict": "yaba",
+    "playerStart": [
+      0,
+      0,
+      0
+    ],
+    "tileCoordinates": "Each district has a local 0..5000 metre tile. Convert local coordinates to world coordinates by adding tileOrigin.",
+    "tileOriginMeaning": "South-west / minimum-X, minimum-Z corner of the district tile.",
+    "legacyScenes": "Existing compact coordinates are preserved until each district root, physics proxies, map records, NPCs, traffic and asset placements have all been migrated together.",
+    "legacyTransform": "worldPosition = legacyPosition + legacyCoordinateOffset; apply the same offset to entity roots, collision/ground proxies, nav data, world-map records and AI routes exactly once.",
+    "migrationRule": "Do not scale legacy scenes. Rebase complete district roots from their declared legacy anchor to the new district centre, then validate the whole connected gameplay stack."
+  },
+  "districts": [
+    {
+      "id": "alimosho",
+      "name": "Alimosho",
+      "column": 0,
+      "row": 0,
+      "tileOrigin": [
+        -12500,
+        0,
+        -2500
+      ],
+      "worldCenter": [
+        -10000,
+        0
+      ],
+      "legacyCenter": [
+        -250,
+        390
+      ],
+      "legacyCoordinateOffset": [
+        -9750,
+        0,
+        -390
+      ],
+      "terrain": "lagos-mainland-lowland-with-drainage",
+      "density": "mixed-residential",
+      "densityBands": {
+        "core": "medium-high",
+        "middle": "medium",
+        "edge": "low"
+      },
+      "buildingFamilies": [
+        "rooming-house",
+        "semi-detached-duplex",
+        "detached-family-duplex",
+        "low-rise-apartment",
+        "neighbourhood-shop",
+        "market-shed"
+      ],
+      "streetIdentity": "rooming-house rows, estate edges, local markets, bus stops, drains and overhead utilities"
+    },
+    {
+      "id": "ikeja",
+      "name": "Ikeja",
+      "column": 1,
+      "row": 0,
+      "tileOrigin": [
+        -7500,
+        0,
+        -2500
+      ],
+      "worldCenter": [
+        -5000,
+        0
+      ],
+      "legacyCenter": [
+        0,
+        320
+      ],
+      "legacyCoordinateOffset": [
+        -5000,
+        0,
+        -320
+      ],
+      "terrain": "lagos-mainland-urban-lowland",
+      "density": "mixed-commercial-residential",
+      "densityBands": {
+        "core": "high",
+        "middle": "medium-high",
+        "edge": "low-medium"
+      },
+      "buildingFamilies": [
+        "commercial-mixed-use",
+        "office-block",
+        "civic-building",
+        "apartment-block",
+        "bungalow",
+        "transport-terminal",
+        "market-building"
+      ],
+      "streetIdentity": "commercial streets, civic districts, airport approaches, office blocks and established residential streets"
+    },
+    {
+      "id": "yaba",
+      "name": "Yaba",
+      "column": 2,
+      "row": 0,
+      "tileOrigin": [
+        -2500,
+        0,
+        -2500
+      ],
+      "worldCenter": [
+        0,
+        0
+      ],
+      "legacyCenter": [
+        0,
+        0
+      ],
+      "legacyCoordinateOffset": [
+        0,
+        0,
+        0
+      ],
+      "terrain": "lagos-mainland-urban-lowland",
+      "density": "high-mixed-urban",
+      "densityBands": {
+        "core": "high",
+        "middle": "high-medium",
+        "edge": "medium"
+      },
+      "buildingFamilies": [
+        "historic-bungalow",
+        "face-me-face-you",
+        "three-four-storey-tenement",
+        "1980s-apartment",
+        "mixed-use-shop-flat",
+        "institutional-building"
+      ],
+      "streetIdentity": "irregular historic plots, old bungalows beside tenements, rooming houses, shopfronts, campus and technology streets"
+    },
+    {
+      "id": "victoria-island",
+      "name": "Victoria Island",
+      "column": 3,
+      "row": 0,
+      "tileOrigin": [
+        2500,
+        0,
+        -2500
+      ],
+      "worldCenter": [
+        5000,
+        0
+      ],
+      "legacyCenter": [
+        250,
+        45
+      ],
+      "legacyCoordinateOffset": [
+        4750,
+        0,
+        -45
+      ],
+      "terrain": "lagos-coastal-lowland",
+      "density": "high-commercial-waterfront",
+      "densityBands": {
+        "core": "high",
+        "middle": "high-medium",
+        "edge": "medium"
+      },
+      "buildingFamilies": [
+        "office-tower",
+        "hotel",
+        "mixed-use-podium-tower",
+        "converted-bungalow",
+        "apartment-block",
+        "waterfront-public-space"
+      ],
+      "streetIdentity": "office and hotel clusters, older converted houses, landscaped boulevards, parking and waterfront edges"
+    },
+    {
+      "id": "ekiti-uplands",
+      "name": "Ekiti Uplands",
+      "column": 0,
+      "row": 1,
+      "tileOrigin": [
+        -12500,
+        0,
+        2500
+      ],
+      "worldCenter": [
+        -10000,
+        5000
+      ],
+      "legacyCenter": [
+        -250,
+        650
+      ],
+      "legacyCoordinateOffset": [
+        -9750,
+        0,
+        4350
+      ],
+      "terrain": "ekiti-upland-ridges-granite-and-laterite",
+      "density": "low-medium-town-and-rural",
+      "densityBands": {
+        "core": "medium",
+        "middle": "low-medium",
+        "edge": "low"
+      },
+      "buildingFamilies": [
+        "yoruba-courtyard-compound",
+        "urban-core-bungalow",
+        "face-me-face-you",
+        "transitional-semi-detached",
+        "peripheral-duplex",
+        "community-building"
+      ],
+      "streetIdentity": "green hills, granite outcrops, laterite lanes, traditional courtyards and low-rise neighbourhood cores"
+    },
+    {
+      "id": "lekki",
+      "name": "Lekki",
+      "column": 2,
+      "row": 1,
+      "tileOrigin": [
+        -2500,
+        0,
+        2500
+      ],
+      "worldCenter": [
+        0,
+        5000
+      ],
+      "legacyCenter": [
+        250,
+        270
+      ],
+      "legacyCoordinateOffset": [
+        -250,
+        0,
+        4730
+      ],
+      "terrain": "coastal-lowland-wetland-and-sand",
+      "density": "mixed-estate-and-corridor",
+      "densityBands": {
+        "core": "medium-high",
+        "middle": "medium",
+        "edge": "low"
+      },
+      "buildingFamilies": [
+        "modern-duplex",
+        "semi-detached-duplex",
+        "gated-villa",
+        "mid-rise-apartment",
+        "retail-plaza",
+        "estate-gatehouse"
+      ],
+      "streetIdentity": "estate entrances, mixed-use corridors, wetland buffers, canals and modern residential plots"
+    },
+    {
+      "id": "eko-atlantic",
+      "name": "Eko Atlantic",
+      "column": 3,
+      "row": 1,
+      "tileOrigin": [
+        2500,
+        0,
+        2500
+      ],
+      "worldCenter": [
+        5000,
+        5000
+      ],
+      "legacyCenter": [
+        500,
+        45
+      ],
+      "legacyCoordinateOffset": [
+        4500,
+        0,
+        4955
+      ],
+      "terrain": "engineered-coastal-platform-and-sea-defence",
+      "density": "planned-high-rise-waterfront",
+      "densityBands": {
+        "core": "high",
+        "middle": "medium-high",
+        "edge": "low-medium"
+      },
+      "buildingFamilies": [
+        "office-tower",
+        "residential-tower",
+        "mixed-use-podium-tower",
+        "hotel",
+        "retail-podium",
+        "waterfront-plaza"
+      ],
+      "streetIdentity": "planned superblocks, broad boulevards, waterfront promenade, canals and sea-defence edge"
+    }
+  ],
+  "roadNetwork": {
+    "principle": "Design and validate the inter-district road graph before subdividing building plots.",
+    "links": [
+      {
+        "id": "alimosho-ikeja-spine",
+        "from": "alimosho",
+        "to": "ikeja",
+        "class": "primary-arterial",
+        "surface": "asphalt",
+        "start": [
+          -7700,
+          0
+        ],
+        "end": [
+          -7300,
+          0
+        ],
+        "bridge": false,
+        "notes": "Continuous mainland trunk with collector-road feeders."
+      },
+      {
+        "id": "ikeja-yaba-spine",
+        "from": "ikeja",
+        "to": "yaba",
+        "class": "primary-arterial",
+        "surface": "asphalt",
+        "start": [
+          -2700,
+          0
+        ],
+        "end": [
+          -2300,
+          0
+        ],
+        "bridge": false,
+        "notes": "Mainland corridor; intersections and frontage access are authored after alignment."
+      },
+      {
+        "id": "yaba-victoria-island-link",
+        "from": "yaba",
+        "to": "victoria-island",
+        "class": "primary-arterial",
+        "surface": "asphalt",
+        "start": [
+          2300,
+          0
+        ],
+        "end": [
+          2700,
+          0
+        ],
+        "bridge": true,
+        "notes": "Island connection with bridge approaches, drainage transitions and clear route continuity."
+      },
+      {
+        "id": "victoria-island-eko-link",
+        "from": "victoria-island",
+        "to": "eko-atlantic",
+        "class": "coastal-arterial",
+        "surface": "asphalt",
+        "start": [
+          5000,
+          2300
+        ],
+        "end": [
+          5000,
+          2700
+        ],
+        "bridge": false,
+        "notes": "Planned waterfront connector."
+      },
+      {
+        "id": "eko-lekki-link",
+        "from": "eko-atlantic",
+        "to": "lekki",
+        "class": "coastal-arterial",
+        "surface": "asphalt",
+        "start": [
+          2700,
+          5000
+        ],
+        "end": [
+          2300,
+          5000
+        ],
+        "bridge": true,
+        "notes": "Causeway/bridge treatment where the selected waterway alignment requires it."
+      },
+      {
+        "id": "alimosho-ekiti-highway",
+        "from": "alimosho",
+        "to": "ekiti-uplands",
+        "class": "regional-highway",
+        "surface": "mixed-asphalt-laterite",
+        "start": [
+          -10000,
+          2300
+        ],
+        "end": [
+          -10000,
+          2700
+        ],
+        "bridge": false,
+        "notes": "Regional transition gradually changes from Lagos arterial surfaces to greener upland roads."
+      },
+      {
+        "id": "yaba-lekki-water-crossing",
+        "from": "yaba",
+        "to": "lekki",
+        "class": "primary-arterial",
+        "surface": "asphalt",
+        "start": [
+          0,
+          2300
+        ],
+        "end": [
+          0,
+          2700
+        ],
+        "bridge": true,
+        "notes": "Additional cross-water link; use a proper bridge/causeway corridor, not a straight ground-level strip."
+      }
+    ],
+    "gameArtRoadWidthsMetres": {
+      "regionalHighway": [
+        28,
+        36
+      ],
+      "primaryArterial": [
+        22,
+        30
+      ],
+      "districtCollector": [
+        14,
+        20
+      ],
+      "residential": [
+        8,
+        12
+      ],
+      "estate": [
+        7,
+        11
+      ],
+      "market": [
+        7,
+        12
+      ],
+      "ruralLaterite": [
+        6,
+        9
+      ],
+      "serviceLane": [
+        4,
+        7
+      ]
+    },
+    "widthNote": "These are provisional in-game modelling envelopes for readability and traffic layout, not Nigerian civil-engineering standards or real construction specifications.",
+    "surfacePalette": [
+      "fresh-asphalt",
+      "weathered-asphalt",
+      "patched-asphalt",
+      "concrete-paving",
+      "laterite",
+      "compacted-gravel"
+    ],
+    "requiredRoadsideSystems": [
+      "lane-markings-and-faded-markings",
+      "kerbs-and-shoulders",
+      "open-and-covered-drains",
+      "drain-grates",
+      "culverts",
+      "sidewalks-and-footpaths",
+      "junction-aprons",
+      "bridge-decks-and-rails",
+      "streetlights",
+      "utility-poles-and-overhead-lines",
+      "direction-signs",
+      "bus-stops",
+      "parking-and-loading-bays",
+      "keke-bus-car-and-pedestrian-support"
+    ]
+  },
+  "terrain": {
+    "tileSize": 250,
+    "heightfieldResolution": "profile-driven; select after profiling the target phone",
+    "rules": [
+      "Each road follows sampled terrain height and has a controlled road-bed cut/fill envelope.",
+      "Avoid flattening complete district tiles; only road corridors, building pads and selected public plazas receive local grading.",
+      "Use district-specific biome masks and terrain materials.",
+      "Build 250m streamed chunks from 1km subregion summaries; keep water, bridges and culverts as explicit authored systems."
+    ],
+    "districtProfiles": {
+      "lagos": [
+        "low-relief urban ground",
+        "coastal sand and fill transitions",
+        "wetlands and retention areas",
+        "canals and open drainage"
+      ],
+      "ekiti": [
+        "rolling ridges",
+        "granite outcrops",
+        "laterite soils and tracks",
+        "tree cover and green valleys"
+      ],
+      "ekoAtlantic": [
+        "engineered waterfront platform",
+        "canals",
+        "promenade",
+        "coastal defence and open water"
+      ]
+    }
+  },
+  "streaming": {
+    "hierarchy": [
+      "world",
+      "district-5km-tile",
+      "subregion-1km",
+      "environment-cell-250m",
+      "asset"
+    ],
+    "cellsPerDistrict": 400,
+    "nearDetailMetres": 120,
+    "activeCellRadiusMetres": {
+      "lowMemory": 375,
+      "standard": 625
+    },
+    "unloadHysteresisMetres": 150,
+    "loadingOrder": [
+      "essential-collision-and-player-route",
+      "primary-and-collector-roads",
+      "terrain-and-water",
+      "nearby-building-shells",
+      "nearby-street-props",
+      "foliage-and-distant-decoration"
+    ],
+    "profileRule": "These are starting values for profiling, not certified performance targets. The low-memory profile must be measured on the actual target handset before raising concurrency or draw distance.",
+    "perCellData": [
+      "cell-bounds",
+      "terrain-chunk-reference",
+      "road-spline-ids",
+      "building-plot-ids",
+      "asset-instance-transforms",
+      "collision-proxies",
+      "navigation-links",
+      "foliage-instance-batches",
+      "lighting-and-audio-zone-ids"
+    ]
+  },
+  "mobileBudgets": {
+    "deviceClass": "low-end Android baseline",
+    "drawCalls": "Use PlayCanvas' documented 100-200 low-end mobile range as a warning envelope, not a guaranteed frame budget; profile the real scene and include HUD/UI draw calls.",
+    "geometry": "Keep far-field buildings and road furniture simplified; high-detail interiors and hidden building backs are not loaded at distance.",
+    "textures": "Use Basis-compressed texture variants; share trim sheets and district material atlases; load small maps first.",
+    "meshes": "Use meshopt compression for faster glTF decode where appropriate; prefer low-poly collision separate from render meshes.",
+    "simulation": "Throttle far NPC/traffic updates by distance and use deterministic route data.",
+    "concurrency": "Start with one asset load at a time on low-memory/low-data profiles, then measure before increasing."
+  },
+  "rollout": {
+    "stages": [
+      {
+        "id": "09",
+        "name": "World-scale masterplan and coordinate migration",
+        "deliverables": [
+          "seven 5km district tiles",
+          "district tile transforms",
+          "inter-district road graph",
+          "1km and 250m cell schema",
+          "world bounds and map coordinate contract"
+        ]
+      },
+      {
+        "id": "10",
+        "name": "Road and asphalt production",
+        "deliverables": [
+          "spline-based road ribbons",
+          "junction and roundabout meshes",
+          "arterial/collector/local hierarchy",
+          "PBR asphalt and repair variants",
+          "kerbs sidewalks drains grates culverts",
+          "bridges and route continuity tests"
+        ]
+      },
+      {
+        "id": "11",
+        "name": "Terrain and biome production",
+        "deliverables": [
+          "Lagos lowland terrain",
+          "Ekiti hills/ridges/granite",
+          "Lekki wetlands and water buffers",
+          "Eko Atlantic engineered waterfront",
+          "terrain-aware road and building pads"
+        ]
+      },
+      {
+        "id": "12",
+        "name": "District architecture catalogue",
+        "deliverables": [
+          "six requested master GLBs",
+          "district archetype variants",
+          "plot and façade randomization with deterministic seeds",
+          "collision and GLB validation",
+          "district-specific asset manifests"
+        ]
+      },
+      {
+        "id": "13",
+        "name": "Street life and environmental dressing",
+        "deliverables": [
+          "utility networks",
+          "streetlights and signage",
+          "market and roadside props",
+          "bus/keke/car routes",
+          "trees, grass, weather and audio zones"
+        ]
+      },
+      {
+        "id": "14",
+        "name": "Streaming, LOD and mobile performance",
+        "deliverables": [
+          "hierarchical cell streamer",
+          "far/near building tiers",
+          "instanced repeat props",
+          "Basis textures and meshopt GLBs",
+          "device profiling and soak tests"
+        ]
+      },
+      {
+        "id": "15",
+        "name": "Connected-country simulation and release QA",
+        "deliverables": [
+          "inter-district GPS routes",
+          "NPC and vehicle route graph",
+          "transport terminals",
+          "district ambience and day/night",
+          "full map, physics and performance validation"
+        ]
+      }
+    ]
+  },
+  "references": {
+    "playcanvasOptimization": "https://developer.playcanvas.com/user-manual/optimization/guidelines/",
+    "playcanvasLoadingUnloading": "https://developer.playcanvas.com/user-manual/assets/loading-unloading/",
+    "playcanvasTextureCompression": "https://developer.playcanvas.com/user-manual/optimization/texture-compression/",
+    "playcanvasCompressedMeshes": "https://developer.playcanvas.com/user-manual/graphics/meshes/compressed-meshes/",
+    "epicCitySamplePCG": "https://dev.epicgames.com/documentation/unreal-engine/city-sample-pcg-for-unreal-engine",
+    "epicWorldPartition": "https://dev.epicgames.com/documentation/unreal-engine/world-partition-in-unreal-engine",
+    "pokiSimplyCityCaseStudy": "https://medium.com/poki/building-multiplayer-open-world-web-games-that-run-everywhere-b0b2afb4940c"
+  }
+}
