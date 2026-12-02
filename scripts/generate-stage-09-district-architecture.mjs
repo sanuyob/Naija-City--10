@@ -80,7 +80,7 @@ function makeModel(slug,nativeSize,build){
       quad(mat,frontRidge,rf,rb,backRidge);
       tri(mat,lf,rf,frontRidge);
       tri(mat,rb,lb,backRidge);
-      box(4,cx-w/2,eave-0.07,cz,w?0.12:0.12,0.12,d+0.35);
+      box(4,cx-w/2,eave-0.07,cz,0.12,0.12,d+0.35);
       box(4,cx+w/2,eave-0.07,cz,0.12,0.12,d+0.35);
     }else{
       const lf=[cx-w/2,eave,cz-d/2],rf=[cx+w/2,eave,cz-d/2],lb=[cx-w/2,eave,cz+d/2],rb=[cx+w/2,eave,cz+d/2];
@@ -156,7 +156,7 @@ function makeModel(slug,nativeSize,build){
 }
 
 const assets=[
-  makeModel('yaba-historic-bungalow',[16.7,8.4,15.4],({box,frontWindow,frontDoor,hipRoof,column})=>{
+  makeModel('yaba-historic-bungalow',[16.7,8.4,15.4],({box,frontWindow,frontDoor,hipRoof,gableRoof,column})=>{
     box(2,0,0.18,0,15.8,0.36,13.6);
     box(0,0,2.15,0,14.6,4.0,11.6);
     box(1,0,4.15,0,14.9,0.18,11.9);
