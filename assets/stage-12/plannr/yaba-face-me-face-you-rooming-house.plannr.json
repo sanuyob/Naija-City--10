@@ -57,39 +57,6 @@
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.room",
       "data": {
-        "name": "Room A0",
-        "level": 0,
-        "points": [
-          [
-            -10.8,
-            -10
-          ],
-          [
-            -1.1,
-            -10
-          ],
-          [
-            -1.1,
-            -6.1
-          ],
-          [
-            -10.8,
-            -6.1
-          ]
-        ],
-        "hasFloor": true,
-        "hasCeiling": false,
-        "finishes": {
-          "floor": "construction.concrete"
-        }
-      }
-    },
-    {
-      "kind": "custom",
-      "id": "30198989-0000-4000-8000-000000000003",
-      "layer": "30198989-0000-4000-8000-000000009000",
-      "type": "construction.room",
-      "data": {
         "name": "Room A1",
         "level": 0,
         "points": [
@@ -103,11 +70,11 @@
           ],
           [
             -1.1,
-            -2.1
+            -2
           ],
           [
             -10.8,
-            -2.1
+            -2
           ]
         ],
         "hasFloor": true,
@@ -119,7 +86,7 @@
     },
     {
       "kind": "custom",
-      "id": "30198989-0000-4000-8000-000000000004",
+      "id": "30198989-0000-4000-8000-000000000003",
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.room",
       "data": {
@@ -136,11 +103,44 @@
           ],
           [
             -1.1,
-            1.9
+            2
           ],
           [
             -10.8,
-            1.9
+            2
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000004",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Room A3",
+        "level": 0,
+        "points": [
+          [
+            -10.8,
+            2
+          ],
+          [
+            -1.1,
+            2
+          ],
+          [
+            -1.1,
+            6
+          ],
+          [
+            -10.8,
+            6
           ]
         ],
         "hasFloor": true,
@@ -153,39 +153,6 @@
     {
       "kind": "custom",
       "id": "30198989-0000-4000-8000-000000000005",
-      "layer": "30198989-0000-4000-8000-000000009000",
-      "type": "construction.room",
-      "data": {
-        "name": "Room B0",
-        "level": 0,
-        "points": [
-          [
-            1.1,
-            -10
-          ],
-          [
-            10.8,
-            -10
-          ],
-          [
-            10.8,
-            -6.1
-          ],
-          [
-            1.1,
-            -6.1
-          ]
-        ],
-        "hasFloor": true,
-        "hasCeiling": false,
-        "finishes": {
-          "floor": "construction.concrete"
-        }
-      }
-    },
-    {
-      "kind": "custom",
-      "id": "30198989-0000-4000-8000-000000000006",
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.room",
       "data": {
@@ -202,11 +169,11 @@
           ],
           [
             10.8,
-            -2.1
+            -2
           ],
           [
             1.1,
-            -2.1
+            -2
           ]
         ],
         "hasFloor": true,
@@ -218,7 +185,7 @@
     },
     {
       "kind": "custom",
-      "id": "30198989-0000-4000-8000-000000000007",
+      "id": "30198989-0000-4000-8000-000000000006",
       "layer": "30198989-0000-4000-8000-000000009000",
       "type": "construction.room",
       "data": {
@@ -235,11 +202,44 @@
           ],
           [
             10.8,
-            1.9
+            2
           ],
           [
             1.1,
-            1.9
+            2
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000007",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Room B3",
+        "level": 0,
+        "points": [
+          [
+            1.1,
+            2
+          ],
+          [
+            10.8,
+            2
+          ],
+          [
+            10.8,
+            6
+          ],
+          [
+            1.1,
+            6
           ]
         ],
         "hasFloor": true,
