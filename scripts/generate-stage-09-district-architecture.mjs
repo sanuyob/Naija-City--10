@@ -72,6 +72,16 @@ function makeModel(slug,nativeSize,build){
     box(4,0,eave-0.08,-d/2,w+0.4,0.10,0.16);
     box(4,0,eave-0.08,d/2,w+0.4,0.10,0.16);
   }
+  function gableRoof(w,d,eave,ridge,mat=3){
+    const lf=[-w/2,eave,-d/2],rf=[w/2,eave,-d/2],lb=[-w/2,eave,d/2],rb=[w/2,eave,d/2];
+    const frontRidge=[0,ridge,-d/2],backRidge=[0,ridge,d/2];
+    quad(mat,lf,frontRidge,backRidge,lb);
+    quad(mat,frontRidge,rf,rb,backRidge);
+    tri(mat,lf,rf,frontRidge);
+    tri(mat,rb,lb,backRidge);
+    box(4,0,eave-0.07,-d/2,w+0.35,0.12,0.16);
+    box(4,0,eave-0.07,d/2,w+0.35,0.12,0.16);
+  }
   function flatRoof(w,d,y){
     box(3,0,y,0,w+0.45,0.28,d+0.45);
     box(2,0,y+0.26,-d/2,w+0.6,0.42,0.20);
@@ -163,7 +173,7 @@ const assets=[
     for(let x=-2.4;x<=2.41;x+=0.35)box(4,x,0.92,-6.88,0.055,1.30,0.055);
     box(4,0,1.55,-6.88,5.1,0.07,0.08);
   }),
-  makeModel('yaba-face-me-face-you-rooming-house',[22.8,5.8,12.6],({box,frontWindow,frontDoor})=>{
+  makeModel('yaba-face-me-face-you-rooming-house',[22.8,5.8,13.2],({box,frontWindow,frontDoor,gableRoof})=>{
     box(2,0,0.15,0,22.2,0.3,12.0);
     box(0,0,2.55,0,21.2,4.65,10.6);
     box(2,0,0.25,-6.08,21.8,0.25,1.15);
@@ -182,20 +192,13 @@ const assets=[
       box(4,x,2.95,-6.55,0.07,0.07,0.07);
     }
     box(2,0,0.12,6.24,20.9,0.22,0.18);
-    // Low gable roof.
-    const ridgeY=5.58,eaveY=4.95,halfW=11.25,d=12.45;
-    const a=[0,ridgeY,-0.5],b=[0,ridgeY,0.5],lf=[-halfW,eaveY,-d/2],rf=[halfW,eaveY,-d/2],lb=[-halfW,eaveY,d/2],rb=[halfW,eaveY,d/2];
-    const g=3;
-    // The two long roof slopes and gable end caps are built as quads/triangles via box-like fascia.
-    // A simple pitched silhouette is expressed with layered fascia strips, keeping the room plan readable.
-    box(g,0,5.27,0,22.8,0.12,12.8);
-    box(4,0,5.02,-6.35,22.9,0.09,0.12);
-    for(let x=-9.8;x<=9.81;x+=2.0)box(4,x,5.14,-6.38,0.05,0.22,0.08);
+    // Pitched corrugated-roof silhouette, with shared eaves along the veranda.
+    gableRoof(22.7,12.8,4.92,5.62);
     // Rear service doors and rainwater collection.
     for(let room=0;room<6;room++){const x=-8.65+room*3.46;box(7,x,1.35,5.38,0.92,2.2,0.12);}
     box(2,0,0.45,6.0,5.0,0.7,1.0);
   }),
-  makeModel('yaba-four-storey-tenement',[18.8,15.2,13.8],({box,frontWindow,frontDoor,flatRoof,balcony,tank})=>{
+  makeModel('yaba-four-storey-tenement',[18.8,16.6,15.8],({box,frontWindow,frontDoor,flatRoof,balcony,tank})=>{
     const w=18,d=13,h=14.2;
     box(2,0,0.18,0,w+0.7,0.36,d+0.7);
     box(0,0,h/2,0,w,h,d);
@@ -267,7 +270,7 @@ const assets=[
     box(10,-2.6,0.35,2.2,0.9,0.65,0.9);
     box(11,4.0,0.9,3.2,0.9,1.8,0.9);
   }),
-  makeModel('alimosho-semi-detached-duplex-pair',[22.5,11.7,17.5],({box,frontWindow,frontDoor,hipRoof,balcony,tank,column})=>{
+  makeModel('alimosho-semi-detached-duplex-pair',[22.5,12.6,21.2],({box,frontWindow,frontDoor,hipRoof,balcony,tank,column})=>{
     box(2,0,0.18,0,22.0,0.36,17.0);
     for(const side of [-1,1]){
       const x=side*5.55;
@@ -290,7 +293,7 @@ const assets=[
     box(2,0,4.0,0,0.35,7.6,13.4);
     box(2,0,0.75,8.6,22.2,1.5,0.3);
   }),
-  makeModel('alimosho-low-rise-apartment-block',[21.5,15.5,15.8],({box,frontWindow,frontDoor,flatRoof,balcony,tank})=>{
+  makeModel('alimosho-low-rise-apartment-block',[21.5,15.5,21.5],({box,frontWindow,frontDoor,flatRoof,balcony,tank})=>{
     const w=20.2,d=14.3,floors=3,fh=3.35,h=floors*fh+0.9;
     box(2,0,0.18,0,w+0.5,0.36,d+0.5);
     box(0,0,h/2,0,w,h,d);
@@ -327,6 +330,7 @@ const assets=[
 await mkdir(BUILDINGS,{recursive:true});
 const manifest={
   stage:'09',
+  coordinateFrame:'legacy-compact-world',
   title:'Naija City district-specific architecture starter batch',
   format:'glTF 2.0 binary (GLB)',
   license:'Original Naija City generated assets',
@@ -335,11 +339,11 @@ const manifest={
   models:[],
   placements:[
     {id:'yaba-historic-bungalow-01',district:'yaba',model:'yaba-historic-bungalow',position:[-28,0,-130],rotationY:0,size:[16.4,8.4,14.2],role:'One-storey Yaba heritage bungalow with shaded veranda, sash-style openings, deep sills, trim and a modest compound edge.',collisionBoxes:[{id:'house',position:[0,3.7,0],halfExtents:[7.3,3.7,5.8]}]},
-    {id:'yaba-face-me-face-you-01',district:'yaba',model:'yaba-face-me-face-you-rooming-house',position:[-42,0,115],rotationY:0,size:[22.8,5.8,12.6],role:'Six-room Lagos rooming house with repeated doors, shared veranda and service edge.',collisionBoxes:[{id:'room-wing',position:[0,2.45,0],halfExtents:[10.6,2.3,5.3]}]},
-    {id:'yaba-four-storey-tenement-01',district:'yaba',model:'yaba-four-storey-tenement',position:[38,0,160],rotationY:0,size:[18.8,15.2,13.8],role:'Four-storey Lagos tenement with repeated protected windows, shallow balconies and street-level shop bays.',collisionBoxes:[{id:'main-block',position:[0,7.1,0],halfExtents:[9,7.1,6.5]}]},
+    {id:'yaba-face-me-face-you-01',district:'yaba',model:'yaba-face-me-face-you-rooming-house',position:[-42,0,115],rotationY:0,size:[22.8,5.8,13.2],role:'Six-room Lagos rooming house with repeated doors, shared veranda and service edge.',collisionBoxes:[{id:'room-wing',position:[0,2.45,0],halfExtents:[10.6,2.3,5.3]}]},
+    {id:'yaba-four-storey-tenement-01',district:'yaba',model:'yaba-four-storey-tenement',position:[38,0,160],rotationY:0,size:[18.8,16.6,15.8],role:'Four-storey Lagos tenement with repeated protected windows, shallow balconies and street-level shop bays.',collisionBoxes:[{id:'main-block',position:[0,7.1,0],halfExtents:[9,7.1,6.5]}]},
     {id:'ekiti-yoruba-courtyard-compound-01',district:'ekiti',model:'ekiti-yoruba-courtyard-compound',position:[-250,0,650],rotationY:0,size:[25.5,6.4,25.5],role:'Four-wing Yoruba family compound facing a clear unroofed central courtyard with a perimeter wall and controlled entrance.',collisionBoxes:[{id:'north-wing',position:[0,2.1,-9],halfExtents:[8.4,2.1,2.7]},{id:'south-wing',position:[0,2.1,9],halfExtents:[8.4,2.1,2.7]},{id:'west-wing',position:[-9,2.1,0],halfExtents:[2.7,2.1,6.4]},{id:'east-wing',position:[9,2.1,0],halfExtents:[2.7,2.1,6.4]}]},
-    {id:'alimosho-semi-detached-duplex-pair-01',district:'alimosho',model:'alimosho-semi-detached-duplex-pair',position:[-235,0,390],rotationY:0,size:[22.5,11.7,17.5],role:'Two attached but independently entered homes with separate balcony, driveway and gate treatment.',collisionBoxes:[{id:'left-home',position:[-5.55,4.0,0],halfExtents:[5.4,4.0,6.6]},{id:'right-home',position:[5.55,4.0,0],halfExtents:[5.4,4.0,6.6]}]},
-    {id:'alimosho-low-rise-apartment-01',district:'alimosho',model:'alimosho-low-rise-apartment-block',position:[-300,0,455],rotationY:0,size:[21.5,15.5,15.8],role:'Three-storey walk-up apartment block with stair core, shared landings, balconies, laundry rails and roof tanks.',collisionBoxes:[{id:'apartment-block',position:[0,7.1,0],halfExtents:[10.1,7.1,7.2]}]}
+    {id:'alimosho-semi-detached-duplex-pair-01',district:'alimosho',model:'alimosho-semi-detached-duplex-pair',position:[-235,0,390],rotationY:0,size:[22.5,12.6,21.2],role:'Two attached but independently entered homes with separate balcony, driveway and gate treatment.',collisionBoxes:[{id:'left-home',position:[-5.55,4.0,0],halfExtents:[5.4,4.0,6.6]},{id:'right-home',position:[5.55,4.0,0],halfExtents:[5.4,4.0,6.6]}]},
+    {id:'alimosho-low-rise-apartment-01',district:'alimosho',model:'alimosho-low-rise-apartment-block',position:[-300,0,455],rotationY:0,size:[21.5,15.5,21.5],role:'Three-storey walk-up apartment block with stair core, shared landings, balconies, laundry rails and roof tanks.',collisionBoxes:[{id:'apartment-block',position:[0,7.1,0],halfExtents:[10.1,7.1,7.2]}]}
   ]
 };
 for(const asset of assets){
