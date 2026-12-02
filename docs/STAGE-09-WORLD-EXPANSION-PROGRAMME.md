@@ -139,3 +139,11 @@ The three approved repositories are the building-production toolchain. Keep buil
    Validate each exported GLB (glTF structure, units, Y-up orientation, bounds, materials, texture references, mesh count and triangle count), create a separate collision proxy, and attach a manifest with source repository/version, generation settings, district archetype, scale and validation report. Only after this gate may the asset be referenced by the PlayCanvas runtime. PlayCanvas is a consumer of finished assets, never the building authoring or mesh-editing tool.
 
 The six Stage 09 GLBs currently committed are **first-pass procedural prototypes**, not evidence that the upstream BuildGen, Plannr Construction plugin and Mesh Editor applications have already processed them. They must pass through this toolchain before being promoted to production-approved district assets.
+
+## Stage 10 road graph baseline
+
+The first local-road graph is now generated at `public/assets/world-expansion/stage-10-road-network.json` by `scripts/generate-stage-10-road-network.mjs`. It defines **270 district-local junction nodes, 349 local road edges and all 7 cross-district links**. The regression test verifies that each district's local graph is connected, every node and control point stays inside its 5 km tile, and the combined seven-district graph is connected through the inter-district links.
+
+The local patterns are district-specific: Yaba's irregular historic street fabric, Ikeja's commercial/civic grid, Alimosho's residential loops, Ekiti's ridge-following laterite roads, Lekki's estate loops, Victoria Island's boulevard pattern and Eko Atlantic's planned superblocks/promenade. Road widths remain provisional game-art values.
+
+**This is a connected centreline/route graph, not finished road geometry.** Stage 10 still needs spline sampling, terrain-conforming road ribbons, junction aprons, asphalt/laterite PBR surfaces, markings, shoulders, kerbs, drainage, sidewalks, bridges, streetlights and utility dressing. That geometry must be tested against Stage 11 terrain before the roads are considered production-complete.
