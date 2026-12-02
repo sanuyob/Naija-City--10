@@ -38,7 +38,7 @@
     "assets:foliage:lod": "node scripts/build-foliage-lods.mjs",
     "test:lighting": "node scripts/world-lighting-smoke.mjs",
     "test:npc-voice": "node scripts/npc-voice-system.test.mjs && node scripts/npc-dialogue-smoke.mjs",
-    "assets:08p": "node scripts/generate-stage-08p-building-manifest.mjs",
+    "assets:08p": "node scripts/generate-naija-old-duplex-glb.mjs && node scripts/generate-stage-08p-building-manifest.mjs",
     "test:building-overhaul": "node scripts/stage-08p-building-overhaul.test.mjs && node scripts/stage-08p-building-overhaul-smoke.mjs"
   },
   "dependencies": {

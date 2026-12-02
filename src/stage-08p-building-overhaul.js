@@ -54,7 +54,7 @@ export function createStage08PBuildingOverhaul({
     expectedBuildings: 0, visibleBuildings: 0, loadedBuildings: 0,
     highDetailInstances: 0, lightweightInstances: 0,
     loadedModelTiers: [], pendingLoads: 0, preloadBytes: 0, failedLoads: [],
-    source: 'Grab3D CC0 GLB library', texturePolicy: lowMemoryDevice ? '1K lightweight GLB only' : '2K/4K near, 1K distant',
+    source: 'Original and licensed GLB sources', texturePolicy: lowMemoryDevice ? '1K lightweight GLB only' : '2K/4K near, 1K distant',
     lodNearMetres: 82, renderRadiusMetres: 190, evictionRadiusMetres: 235
   };
   const records = [];
@@ -118,7 +118,7 @@ export function createStage08PBuildingOverhaul({
     const spec = modelSpecs.get(model);
     if (!spec) return Promise.reject(new Error('Unknown imported building model ' + model));
     const url = tier === 'low' ? (spec.lowUrl || spec.url) : spec.url;
-    const cacheKey = model + ':' + tier + ':' + url;
+    const cacheKey = model + ':' + url;
     if (assetPromises.has(cacheKey)) return assetPromises.get(cacheKey);
     const promise = new Promise((resolve, reject) => {
       const asset = new pc.Asset('stage08p-' + model + '-' + tier, 'container', { url: assetUrl(url) });
@@ -214,7 +214,7 @@ export function createStage08PBuildingOverhaul({
       position: [item.position[0], item.position[1] + item.size[1] / 2, item.position[2]],
       halfExtents: [item.size[0] / 2, item.size[1] / 2, item.size[2] / 2],
       rotationY: Number(item.rotationY) || 0,
-      source: 'stage08p-grab3d-cc0'
+      source: 'stage08p-imported-glb'
     }));
   }
 
@@ -271,15 +271,18 @@ export function createStage08PBuildingOverhaul({
       record.desiredTier = lowMemoryDevice || lowDataMode || distance >= nearDistance ? 'low' : 'high';
       let tier = record.desiredTier;
       try {
-        let cacheKey = record.model + ':' + tier + ':' + (tier === 'low' ? (record.spec.lowUrl || record.spec.url) : record.spec.url);
-        const isNewSource = !assetObjects.has(cacheKey) && !sourceKeys.has(cacheKey);
+        let requestedUrl = tier === 'low' ? (record.spec.lowUrl || record.spec.url) : record.spec.url;
+        let cacheKey = record.model + ':' + requestedUrl;
+        let isNewSource = !assetObjects.has(cacheKey) && !sourceKeys.has(cacheKey);
         let asset;
         try {
           asset = await loadAsset(record.model, tier);
         } catch (error) {
           if (tier !== 'high' || !record.spec.lowUrl || record.spec.lowUrl === record.spec.url) throw error;
           tier = 'low';
-          cacheKey = record.model + ':low:' + record.spec.lowUrl;
+          requestedUrl = record.spec.lowUrl;
+          cacheKey = record.model + ':' + requestedUrl;
+          isNewSource = !assetObjects.has(cacheKey) && !sourceKeys.has(cacheKey);
           asset = await loadAsset(record.model, 'low');
           record.desiredTier = 'low';
         }
