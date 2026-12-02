@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "stage": "12",
+  "status": "PENDING_EXTERNAL_MESH_EDITOR_PASS",
+  "tool": {
+    "repository": "https://github.com/peer2p/mesheditor",
+    "license": "Apache-2.0"
+  },
+  "required": [
+    "Import the Plannr GLB export",
+    "Remove duplicate/degenerate geometry and disconnected accidental fragments",
+    "Recompute/verify normals and inspect hard/soft edges",
+    "Create non-overlapping UVs; check texel density and texture orientation",
+    "Use PBR base colour, metallic, roughness and normal maps where needed; keep materials consolidated",
+    "Embed texture images in the GLB or otherwise make the delivery self-contained",
+    "Prepare a distinct reduced low-detail GLB; low detail must have fewer triangles than full detail",
+    "Simplify collision separately from visible geometry; preserve doorways, courtyards and traversable entrances",
+    "Export glTF 2.0 binary GLB in metres, Y-up, with no external dependencies"
+  ],
+  "outputPolicy": {
+    "fullDirectory": "assets/stage-12/mesh-editor-exports/full/",
+    "lowDirectory": "assets/stage-12/mesh-editor-exports/low/",
+    "requiredPerAsset": [
+      "<slug>.glb in full/",
+      "<slug>.glb in low/"
+    ],
+    "collisionSource": "Retain/adjust collisionBoxes from Stage 09 placements after validating the final footprint. Do not derive runtime collision from every decorative mesh."
+  },
+  "validation": {
+    "glb2": true,
+    "positionNormalUvAccessors": true,
+    "pbrMaterials": true,
+    "embeddedImages": true,
+    "separateLodFiles": true,
+    "lowTriangleCountLessThanFull": true,
+    "fileNameMustMatchWorkOrderSlug": true
+  },
+  "deviceBudgetPolicy": "Use shared materials and modest texture sizes. Set final byte/triangle ceilings after measuring on the target Android device; do not invent a universal performance guarantee."
+}
