@@ -72,15 +72,26 @@ function makeModel(slug,nativeSize,build){
     box(4,0,eave-0.08,-d/2,w+0.4,0.10,0.16);
     box(4,0,eave-0.08,d/2,w+0.4,0.10,0.16);
   }
-  function gableRoof(w,d,eave,ridge,mat=3){
-    const lf=[-w/2,eave,-d/2],rf=[w/2,eave,-d/2],lb=[-w/2,eave,d/2],rb=[w/2,eave,d/2];
-    const frontRidge=[0,ridge,-d/2],backRidge=[0,ridge,d/2];
-    quad(mat,lf,frontRidge,backRidge,lb);
-    quad(mat,frontRidge,rf,rb,backRidge);
-    tri(mat,lf,rf,frontRidge);
-    tri(mat,rb,lb,backRidge);
-    box(4,0,eave-0.07,-d/2,w+0.35,0.12,0.16);
-    box(4,0,eave-0.07,d/2,w+0.35,0.12,0.16);
+  function gableRoof(w,d,eave,ridge,mat=3,cx=0,cz=0,axis='z'){
+    if(axis==='x'){
+      const lf=[cx-w/2,eave,cz-d/2],rf=[cx+w/2,eave,cz-d/2],lb=[cx-w/2,eave,cz+d/2],rb=[cx+w/2,eave,cz+d/2];
+      const frontRidge=[cx-w/2,ridge,cz],backRidge=[cx+w/2,ridge,cz];
+      quad(mat,lf,frontRidge,backRidge,lb);
+      quad(mat,frontRidge,rf,rb,backRidge);
+      tri(mat,lf,rf,frontRidge);
+      tri(mat,rb,lb,backRidge);
+      box(4,cx-w/2,eave-0.07,cz,w?0.12:0.12,0.12,d+0.35);
+      box(4,cx+w/2,eave-0.07,cz,0.12,0.12,d+0.35);
+    }else{
+      const lf=[cx-w/2,eave,cz-d/2],rf=[cx+w/2,eave,cz-d/2],lb=[cx-w/2,eave,cz+d/2],rb=[cx+w/2,eave,cz+d/2];
+      const frontRidge=[cx,ridge,cz-d/2],backRidge=[cx,ridge,cz+d/2];
+      quad(mat,lf,frontRidge,backRidge,lb);
+      quad(mat,frontRidge,rf,rb,backRidge);
+      tri(mat,lf,rf,frontRidge);
+      tri(mat,rb,lb,backRidge);
+      box(4,cx,eave-0.07,cz-d/2,w+0.35,0.12,0.16);
+      box(4,cx,eave-0.07,cz+d/2,w+0.35,0.12,0.16);
+    }
   }
   function flatRoof(w,d,y){
     box(3,0,y,0,w+0.45,0.28,d+0.45);
@@ -145,7 +156,7 @@ function makeModel(slug,nativeSize,build){
 }
 
 const assets=[
-  makeModel('yaba-historic-bungalow',[16.4,8.4,14.2],({box,frontWindow,frontDoor,hipRoof,column})=>{
+  makeModel('yaba-historic-bungalow',[16.7,8.4,15.4],({box,frontWindow,frontDoor,hipRoof,column})=>{
     box(2,0,0.18,0,15.8,0.36,13.6);
     box(0,0,2.15,0,14.6,4.0,11.6);
     box(1,0,4.15,0,14.9,0.18,11.9);
@@ -173,7 +184,7 @@ const assets=[
     for(let x=-2.4;x<=2.41;x+=0.35)box(4,x,0.92,-6.88,0.055,1.30,0.055);
     box(4,0,1.55,-6.88,5.1,0.07,0.08);
   }),
-  makeModel('yaba-face-me-face-you-rooming-house',[22.8,5.8,13.2],({box,frontWindow,frontDoor,gableRoof})=>{
+  makeModel('yaba-face-me-face-you-rooming-house',[23.1,5.8,13.8],({box,frontWindow,frontDoor,gableRoof})=>{
     box(2,0,0.15,0,22.2,0.3,12.0);
     box(0,0,2.55,0,21.2,4.65,10.6);
     box(2,0,0.25,-6.08,21.8,0.25,1.15);
@@ -256,8 +267,8 @@ const assets=[
         for(let z=wing.z-wing.d/2+1.3;z<=wing.z+wing.d/2-1.0;z+=3.4)box(6,inner+(wing.x<0?0.08:-0.08),2.3,z,0.06,1.1,1.0);
       }
       // Four separate low-profile roof wings, keeping the open court visibly clear.
-      box(3,wing.x,4.28,wing.z,wing.w+0.65,0.28,wing.d+0.65);
-      box(13,wing.x,4.5,wing.z,wing.w+0.25,0.12,wing.d+0.25);
+      gableRoof(wing.w+0.65,wing.d+0.65,4.28,5.18,3,wing.x,wing.z,Math.abs(wing.z)>0?'x':'z');
+      box(13,wing.x,4.35,wing.z,wing.w+0.25,0.12,wing.d+0.25);
     }
     // Outer compound wall and a single main gate; the court is not blocked.
     for(const x of [-12.35,12.35])box(2,x,1.15,0,0.28,2.3,24.8);
@@ -338,8 +349,8 @@ const manifest={
   texturePolicy:'PBR material factors in this master pass; shared district texture atlases and Basis-compressed variants are a later texture pass.',
   models:[],
   placements:[
-    {id:'yaba-historic-bungalow-01',district:'yaba',model:'yaba-historic-bungalow',position:[-28,0,-130],rotationY:0,size:[16.4,8.4,14.2],role:'One-storey Yaba heritage bungalow with shaded veranda, sash-style openings, deep sills, trim and a modest compound edge.',collisionBoxes:[{id:'house',position:[0,3.7,0],halfExtents:[7.3,3.7,5.8]}]},
-    {id:'yaba-face-me-face-you-01',district:'yaba',model:'yaba-face-me-face-you-rooming-house',position:[-42,0,115],rotationY:0,size:[22.8,5.8,13.2],role:'Six-room Lagos rooming house with repeated doors, shared veranda and service edge.',collisionBoxes:[{id:'room-wing',position:[0,2.45,0],halfExtents:[10.6,2.3,5.3]}]},
+    {id:'yaba-historic-bungalow-01',district:'yaba',model:'yaba-historic-bungalow',position:[-28,0,-130],rotationY:0,size:[16.7,8.4,15.4],role:'One-storey Yaba heritage bungalow with shaded veranda, sash-style openings, deep sills, trim and a modest compound edge.',collisionBoxes:[{id:'house',position:[0,3.7,0],halfExtents:[7.3,3.7,5.8]}]},
+    {id:'yaba-face-me-face-you-01',district:'yaba',model:'yaba-face-me-face-you-rooming-house',position:[-42,0,115],rotationY:0,size:[23.1,5.8,13.8],role:'Six-room Lagos rooming house with repeated doors, shared veranda and service edge.',collisionBoxes:[{id:'room-wing',position:[0,2.45,0],halfExtents:[10.6,2.3,5.3]}]},
     {id:'yaba-four-storey-tenement-01',district:'yaba',model:'yaba-four-storey-tenement',position:[38,0,160],rotationY:0,size:[18.8,16.6,15.8],role:'Four-storey Lagos tenement with repeated protected windows, shallow balconies and street-level shop bays.',collisionBoxes:[{id:'main-block',position:[0,7.1,0],halfExtents:[9,7.1,6.5]}]},
     {id:'ekiti-yoruba-courtyard-compound-01',district:'ekiti',model:'ekiti-yoruba-courtyard-compound',position:[-250,0,650],rotationY:0,size:[25.5,6.4,25.5],role:'Four-wing Yoruba family compound facing a clear unroofed central courtyard with a perimeter wall and controlled entrance.',collisionBoxes:[{id:'north-wing',position:[0,2.1,-9],halfExtents:[8.4,2.1,2.7]},{id:'south-wing',position:[0,2.1,9],halfExtents:[8.4,2.1,2.7]},{id:'west-wing',position:[-9,2.1,0],halfExtents:[2.7,2.1,6.4]},{id:'east-wing',position:[9,2.1,0],halfExtents:[2.7,2.1,6.4]}]},
     {id:'alimosho-semi-detached-duplex-pair-01',district:'alimosho',model:'alimosho-semi-detached-duplex-pair',position:[-235,0,390],rotationY:0,size:[22.5,12.6,21.2],role:'Two attached but independently entered homes with separate balcony, driveway and gate treatment.',collisionBoxes:[{id:'left-home',position:[-5.55,4.0,0],halfExtents:[5.4,4.0,6.6]},{id:'right-home',position:[5.55,4.0,0],halfExtents:[5.4,4.0,6.6]}]},
