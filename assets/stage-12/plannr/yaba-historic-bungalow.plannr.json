@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "units": "m",
+  "layers": [
+    {
+      "id": "30198988-0000-4000-8000-000000009000",
+      "name": "Architecture",
+      "visible": true,
+      "color": "#D8C6A4"
+    }
+  ],
+  "materials": [
+    {
+      "id": "30198988-0000-4000-8000-000000009001",
+      "name": "Default",
+      "color": "#F4F2EE",
+      "opacity": 1
+    }
+  ],
+  "entities": [
+    {
+      "kind": "custom",
+      "id": "30198988-0000-4000-8000-000000000001",
+      "layer": "30198988-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Living room",
+        "level": 0,
+        "points": [
+          [
+            -7,
+            -6.5
+          ],
+          [
+            0,
+            -6.5
+          ],
+          [
+            0,
+            -0.1
+          ],
+          [
+            -7,
+            -0.1
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198988-0000-4000-8000-000000000002",
+      "layer": "30198988-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Kitchen",
+        "level": 0,
+        "points": [
+          [
+            0,
+            -6.5
+          ],
+          [
+            7,
+            -6.5
+          ],
+          [
+            7,
+            -0.1
+          ],
+          [
+            0,
+            -0.1
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198988-0000-4000-8000-000000000003",
+      "layer": "30198988-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Bedroom 1",
+        "level": 0,
+        "points": [
+          [
+            -7,
+            0.1
+          ],
+          [
+            0,
+            0.1
+          ],
+          [
+            0,
+            6.5
+          ],
+          [
+            -7,
+            6.5
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198988-0000-4000-8000-000000000004",
+      "layer": "30198988-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Dining / second reception",
+        "level": 0,
+        "points": [
+          [
+            0,
+            0.1
+          ],
+          [
+            7,
+            0.1
+          ],
+          [
+            7,
+            6.5
+          ],
+          [
+            0,
+            6.5
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198988-0000-4000-8000-000000000100",
+      "layer": "30198988-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198988-0000-4000-8000-000000000001",
+          "edge": 0
+        },
+        "along": 3.5,
+        "width": 1,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198988-0000-4000-8000-000000000101",
+      "layer": "30198988-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198988-0000-4000-8000-000000000001",
+          "edge": 0
+        },
+        "along": 1.7,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198988-0000-4000-8000-000000000102",
+      "layer": "30198988-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198988-0000-4000-8000-000000000002",
+          "edge": 0
+        },
+        "along": 3.5,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198988-0000-4000-8000-000000000103",
+      "layer": "30198988-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198988-0000-4000-8000-000000000003",
+          "edge": 2
+        },
+        "along": 3.5,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198988-0000-4000-8000-000000000104",
+      "layer": "30198988-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198988-0000-4000-8000-000000000004",
+          "edge": 2
+        },
+        "along": 3.5,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198988-0000-4000-8000-000000000105",
+      "layer": "30198988-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198988-0000-4000-8000-000000000001",
+          "edge": 2
+        },
+        "along": 3.5,
+        "width": 0.92,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198988-0000-4000-8000-000000000106",
+      "layer": "30198988-0000-4000-8000-000000009000",
+      "type": "construction.roof",
+      "data": {
+        "style": "hip",
+        "pitchHeight": 2,
+        "overhang": 0.35,
+        "vergeOverhang": 0.25,
+        "ridgeAlongX": true,
+        "min": [
+          -8,
+          -7.3
+        ],
+        "max": [
+          8,
+          7.3
+        ],
+        "levels": 1,
+        "rafterSize": [
+          0.063,
+          0.175
+        ],
+        "rafterSpacing": 0.6,
+        "purlinSize": [
+          0.1,
+          0.25
+        ],
+        "purlinSpan": 2.4,
+        "plateHeight": 0.075,
+        "covering": "metal",
+        "enabled": true
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "30198988-0000-4000-8000-000000009002",
+      "name": "Stage 12 plan",
+      "camera": [
+        13.36,
+        15.120000000000001,
+        27.720000000000002,
+        0,
+        2.94,
+        0,
+        0,
+        1,
+        0
+      ],
+      "fov": 35
+    }
+  ],
+  "components": [],
+  "extensions": {
+    "construction": {
+      "storeys": [
+        {
+          "id": "30198988-0000-4000-8000-000000009100",
+          "name": "Ground floor",
+          "height": 3.25
+        }
+      ],
+      "groundLevel": 0,
+      "wallThickness": 0.18,
+      "floorThickness": 0.14,
+      "cavity": {
+        "enabled": false,
+        "innerLeaf": 0.09,
+        "cavity": 0.06,
+        "outerLeaf": 0.09
+      }
+    }
+  },
+  "_naijaCity": {
+    "assetId": "yaba-historic-bungalow",
+    "title": "Yaba historic bungalow",
+    "coordinateSystem": "Y-up, metres",
+    "purpose": "Semantic architectural refinement seed; reconcile dimensions against the BuildGen result before approval.",
+    "notForConstruction": "Game-art documentation only. Not a structural design or construction drawing."
+  }
+}
