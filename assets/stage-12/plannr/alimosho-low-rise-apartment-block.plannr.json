@@ -1,0 +1,1288 @@
+{
+  "version": 1,
+  "units": "m",
+  "layers": [
+    {
+      "id": "30198989-0000-4000-8000-000000009000",
+      "name": "Architecture",
+      "visible": true,
+      "color": "#D8C6A4"
+    }
+  ],
+  "materials": [
+    {
+      "id": "30198989-0000-4000-8000-000000009001",
+      "name": "Default",
+      "color": "#F4F2EE",
+      "opacity": 1
+    }
+  ],
+  "entities": [
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000001",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 1 shared stair hall",
+        "level": 0,
+        "points": [
+          [
+            -1.1,
+            -10
+          ],
+          [
+            1.1,
+            -10
+          ],
+          [
+            1.1,
+            10
+          ],
+          [
+            -1.1,
+            10
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000002",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 1 west apartment living room",
+        "level": 0,
+        "points": [
+          [
+            -9.8,
+            -10
+          ],
+          [
+            -1.1,
+            -10
+          ],
+          [
+            -1.1,
+            -1
+          ],
+          [
+            -9.8,
+            -1
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000003",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 1 west apartment bedroom",
+        "level": 0,
+        "points": [
+          [
+            -9.8,
+            -1
+          ],
+          [
+            -1.1,
+            -1
+          ],
+          [
+            -1.1,
+            4
+          ],
+          [
+            -9.8,
+            4
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000004",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 1 west apartment kitchen / service",
+        "level": 0,
+        "points": [
+          [
+            -9.8,
+            4
+          ],
+          [
+            -1.1,
+            4
+          ],
+          [
+            -1.1,
+            10
+          ],
+          [
+            -9.8,
+            10
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000005",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 1 east apartment living room",
+        "level": 0,
+        "points": [
+          [
+            1.1,
+            -10
+          ],
+          [
+            9.8,
+            -10
+          ],
+          [
+            9.8,
+            -1
+          ],
+          [
+            1.1,
+            -1
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000006",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 1 east apartment bedroom",
+        "level": 0,
+        "points": [
+          [
+            1.1,
+            -1
+          ],
+          [
+            9.8,
+            -1
+          ],
+          [
+            9.8,
+            4
+          ],
+          [
+            1.1,
+            4
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000007",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 1 east apartment kitchen / service",
+        "level": 0,
+        "points": [
+          [
+            1.1,
+            4
+          ],
+          [
+            9.8,
+            4
+          ],
+          [
+            9.8,
+            10
+          ],
+          [
+            1.1,
+            10
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000008",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 2 shared stair hall",
+        "level": 1,
+        "points": [
+          [
+            -1.1,
+            -10
+          ],
+          [
+            1.1,
+            -10
+          ],
+          [
+            1.1,
+            10
+          ],
+          [
+            -1.1,
+            10
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000009",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 2 west apartment living room",
+        "level": 1,
+        "points": [
+          [
+            -9.8,
+            -10
+          ],
+          [
+            -1.1,
+            -10
+          ],
+          [
+            -1.1,
+            -1
+          ],
+          [
+            -9.8,
+            -1
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000010",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 2 west apartment bedroom",
+        "level": 1,
+        "points": [
+          [
+            -9.8,
+            -1
+          ],
+          [
+            -1.1,
+            -1
+          ],
+          [
+            -1.1,
+            4
+          ],
+          [
+            -9.8,
+            4
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000011",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 2 west apartment kitchen / service",
+        "level": 1,
+        "points": [
+          [
+            -9.8,
+            4
+          ],
+          [
+            -1.1,
+            4
+          ],
+          [
+            -1.1,
+            10
+          ],
+          [
+            -9.8,
+            10
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000012",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 2 east apartment living room",
+        "level": 1,
+        "points": [
+          [
+            1.1,
+            -10
+          ],
+          [
+            9.8,
+            -10
+          ],
+          [
+            9.8,
+            -1
+          ],
+          [
+            1.1,
+            -1
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000013",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 2 east apartment bedroom",
+        "level": 1,
+        "points": [
+          [
+            1.1,
+            -1
+          ],
+          [
+            9.8,
+            -1
+          ],
+          [
+            9.8,
+            4
+          ],
+          [
+            1.1,
+            4
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000014",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 2 east apartment kitchen / service",
+        "level": 1,
+        "points": [
+          [
+            1.1,
+            4
+          ],
+          [
+            9.8,
+            4
+          ],
+          [
+            9.8,
+            10
+          ],
+          [
+            1.1,
+            10
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000015",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 3 shared stair hall",
+        "level": 2,
+        "points": [
+          [
+            -1.1,
+            -10
+          ],
+          [
+            1.1,
+            -10
+          ],
+          [
+            1.1,
+            10
+          ],
+          [
+            -1.1,
+            10
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000016",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 3 west apartment living room",
+        "level": 2,
+        "points": [
+          [
+            -9.8,
+            -10
+          ],
+          [
+            -1.1,
+            -10
+          ],
+          [
+            -1.1,
+            -1
+          ],
+          [
+            -9.8,
+            -1
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000017",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 3 west apartment bedroom",
+        "level": 2,
+        "points": [
+          [
+            -9.8,
+            -1
+          ],
+          [
+            -1.1,
+            -1
+          ],
+          [
+            -1.1,
+            4
+          ],
+          [
+            -9.8,
+            4
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000018",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 3 west apartment kitchen / service",
+        "level": 2,
+        "points": [
+          [
+            -9.8,
+            4
+          ],
+          [
+            -1.1,
+            4
+          ],
+          [
+            -1.1,
+            10
+          ],
+          [
+            -9.8,
+            10
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000019",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 3 east apartment living room",
+        "level": 2,
+        "points": [
+          [
+            1.1,
+            -10
+          ],
+          [
+            9.8,
+            -10
+          ],
+          [
+            9.8,
+            -1
+          ],
+          [
+            1.1,
+            -1
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000020",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 3 east apartment bedroom",
+        "level": 2,
+        "points": [
+          [
+            1.1,
+            -1
+          ],
+          [
+            9.8,
+            -1
+          ],
+          [
+            9.8,
+            4
+          ],
+          [
+            1.1,
+            4
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000021",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.room",
+      "data": {
+        "name": "Floor 3 east apartment kitchen / service",
+        "level": 2,
+        "points": [
+          [
+            1.1,
+            4
+          ],
+          [
+            9.8,
+            4
+          ],
+          [
+            9.8,
+            10
+          ],
+          [
+            1.1,
+            10
+          ]
+        ],
+        "hasFloor": true,
+        "hasCeiling": false,
+        "finishes": {
+          "floor": "construction.concrete"
+        }
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000100",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000002",
+          "edge": 1
+        },
+        "along": 4.5,
+        "width": 0.92,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000101",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000005",
+          "edge": 3
+        },
+        "along": 4.5,
+        "width": 0.92,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000102",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000002",
+          "edge": 0
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000103",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000005",
+          "edge": 0
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000104",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000003",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000105",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000006",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000106",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000004",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000107",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000007",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000108",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000009",
+          "edge": 1
+        },
+        "along": 4.5,
+        "width": 0.92,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000109",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000012",
+          "edge": 3
+        },
+        "along": 4.5,
+        "width": 0.92,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000110",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000009",
+          "edge": 0
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000111",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000012",
+          "edge": 0
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000112",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000010",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000113",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000013",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000114",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000011",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000115",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000014",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000116",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000016",
+          "edge": 1
+        },
+        "along": 4.5,
+        "width": 0.92,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000117",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "door",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000019",
+          "edge": 3
+        },
+        "along": 4.5,
+        "width": 0.92,
+        "height": 2.08,
+        "sill": 0
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000118",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000016",
+          "edge": 0
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000119",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000019",
+          "edge": 0
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000120",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000017",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000121",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000020",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000122",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000018",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000123",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.opening",
+      "data": {
+        "level": 0,
+        "kind": "window",
+        "host": {
+          "room": "30198989-0000-4000-8000-000000000021",
+          "edge": 2
+        },
+        "along": 4.35,
+        "width": 1.35,
+        "height": 1.25,
+        "sill": 0.95
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000124",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.roof",
+      "data": {
+        "style": "flat",
+        "pitchHeight": 0,
+        "overhang": 0.35,
+        "vergeOverhang": 0.25,
+        "ridgeAlongX": true,
+        "min": [
+          -10.7,
+          -10.7
+        ],
+        "max": [
+          10.7,
+          10.7
+        ],
+        "levels": 3,
+        "rafterSize": [
+          0.063,
+          0.175
+        ],
+        "rafterSpacing": 0.6,
+        "purlinSize": [
+          0.1,
+          0.25
+        ],
+        "purlinSpan": 2.4,
+        "plateHeight": 0.075,
+        "covering": "metal",
+        "enabled": true
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000125",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.stair",
+      "data": {
+        "name": "Shared apartment stair 1",
+        "level": 0,
+        "origin": [
+          0,
+          7.4
+        ],
+        "bearing": 180,
+        "width": 1.05,
+        "going": 0.28,
+        "risers": 17,
+        "kind": "quarterTurn",
+        "turnAfter": 6,
+        "turnsRight": true,
+        "treadThickness": 0.045,
+        "nosing": 0.02,
+        "stringer": 0.05,
+        "wellOpening": true
+      }
+    },
+    {
+      "kind": "custom",
+      "id": "30198989-0000-4000-8000-000000000126",
+      "layer": "30198989-0000-4000-8000-000000009000",
+      "type": "construction.stair",
+      "data": {
+        "name": "Shared apartment stair 2",
+        "level": 1,
+        "origin": [
+          0,
+          7.4
+        ],
+        "bearing": 180,
+        "width": 1.05,
+        "going": 0.28,
+        "risers": 17,
+        "kind": "quarterTurn",
+        "turnAfter": 6,
+        "turnsRight": true,
+        "treadThickness": 0.045,
+        "nosing": 0.02,
+        "stringer": 0.05,
+        "wellOpening": true
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "30198989-0000-4000-8000-000000009002",
+      "name": "Stage 12 plan",
+      "camera": [
+        17.2,
+        27.900000000000002,
+        38.7,
+        0,
+        5.425,
+        0,
+        0,
+        1,
+        0
+      ],
+      "fov": 35
+    }
+  ],
+  "components": [],
+  "extensions": {
+    "construction": {
+      "storeys": [
+        {
+          "id": "30198989-0000-4000-8000-000000009100",
+          "name": "Ground floor",
+          "height": 3.2
+        },
+        {
+          "id": "30198989-0000-4000-8000-000000009101",
+          "name": "Level 2",
+          "height": 3
+        },
+        {
+          "id": "30198989-0000-4000-8000-000000009102",
+          "name": "Level 3",
+          "height": 3
+        }
+      ],
+      "groundLevel": 0,
+      "wallThickness": 0.18,
+      "floorThickness": 0.14,
+      "cavity": {
+        "enabled": false,
+        "innerLeaf": 0.09,
+        "cavity": 0.06,
+        "outerLeaf": 0.09
+      }
+    }
+  },
+  "_naijaCity": {
+    "assetId": "alimosho-low-rise-apartment-block",
+    "title": "Alimosho low-rise apartment block",
+    "coordinateSystem": "Y-up, metres",
+    "purpose": "Semantic architectural refinement seed; reconcile dimensions against the BuildGen result before approval.",
+    "notForConstruction": "Game-art documentation only. Not a structural design or construction drawing."
+  }
+}
