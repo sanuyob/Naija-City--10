@@ -92,22 +92,31 @@ export function createStage08PBuildingOverhaul({
   }
 
   async function fetchManifest() {
-    const response = await fetch(assetUrl('assets/stage-08p-buildings-manifest.json'), { cache: 'force-cache' });
-    if (!response.ok) throw new Error('Stage 08P building manifest HTTP ' + response.status);
-    const manifest = await response.json();
-    if (manifest.stage !== '08P' || !Array.isArray(manifest.models) || !Array.isArray(manifest.placements)) {
-      throw new Error('Invalid Stage 08P imported-building manifest');
-    }
-    for (const model of manifest.models) modelSpecs.set(model.slug, model);
-    for (const item of manifest.placements) {
-      const spec = modelSpecs.get(item.model);
-      if (!spec) throw new Error('Missing model specification for ' + item.model);
-      const anchor = new pc.Entity('stage08p-' + item.id);
-      anchor.tags.add('stage08p-imported-building');
-      anchor.setPosition(item.position[0], item.position[1], item.position[2]);
-      anchor.setEulerAngles(0, Number(item.rotationY) || 0, 0);
-      getRoot(item.district).addChild(anchor);
-      records.push({ ...item, spec, anchor, visual: null, tier: null, desiredTier: null, pendingTier: null, distance: Infinity, inRange: false });
+    const sources = [
+      { path: 'assets/stage-08p-buildings-manifest.json', stage: '08P' },
+      { path: 'assets/stage-08r-alimosho-duplex-manifest.json', stage: '08R' }
+    ];
+    for (const source of sources) {
+      const response = await fetch(assetUrl(source.path), { cache: 'force-cache' });
+      if (!response.ok) throw new Error('Stage ' + source.stage + ' building manifest HTTP ' + response.status);
+      const manifest = await response.json();
+      if (manifest.stage !== source.stage || !Array.isArray(manifest.models) || !Array.isArray(manifest.placements)) {
+        throw new Error('Invalid Stage ' + source.stage + ' imported-building manifest');
+      }
+      for (const model of manifest.models) {
+        if (modelSpecs.has(model.slug)) throw new Error('Duplicate imported building model slug: ' + model.slug);
+        modelSpecs.set(model.slug, model);
+      }
+      for (const item of manifest.placements) {
+        const spec = modelSpecs.get(item.model);
+        if (!spec) throw new Error('Missing model specification for ' + item.model);
+        const anchor = new pc.Entity('stage08p-' + item.id);
+        anchor.tags.add('stage08p-imported-building');
+        anchor.setPosition(item.position[0], item.position[1], item.position[2]);
+        anchor.setEulerAngles(0, Number(item.rotationY) || 0, 0);
+        getRoot(item.district).addChild(anchor);
+        records.push({ ...item, spec, anchor, visual: null, tier: null, desiredTier: null, pendingTier: null, distance: Infinity, inRange: false });
+      }
     }
     state.expectedBuildings = records.length;
     state.ready = true;
@@ -209,13 +218,31 @@ export function createStage08PBuildingOverhaul({
   }
 
   function getCollisionProxies() {
-    return records.map(item => ({
-      id: 'building-' + item.id,
-      position: [item.position[0], item.position[1] + item.size[1] / 2, item.position[2]],
-      halfExtents: [item.size[0] / 2, item.size[1] / 2, item.size[2] / 2],
-      rotationY: Number(item.rotationY) || 0,
-      source: 'stage08p-grab3d-cc0'
-    }));
+    return records.flatMap(item => {
+      if (Array.isArray(item.collisionBoxes) && item.collisionBoxes.length) {
+        const yaw = Number(item.rotationY) || 0;
+        const c = Math.cos(yaw * Math.PI / 180);
+        const s = Math.sin(yaw * Math.PI / 180);
+        return item.collisionBoxes.map(part => ({
+          id: 'building-' + item.id + '-' + part.id,
+          position: [
+            item.position[0] + part.position[0] * c + part.position[2] * s,
+            item.position[1] + part.position[1],
+            item.position[2] - part.position[0] * s + part.position[2] * c
+          ],
+          halfExtents: part.halfExtents.slice(),
+          rotationY: yaw,
+          source: item.assetStage === '08R' ? 'stage08r-original' : 'stage08p-grab3d-cc0'
+        }));
+      }
+      return [{
+        id: 'building-' + item.id,
+        position: [item.position[0], item.position[1] + item.size[1] / 2, item.position[2]],
+        halfExtents: [item.size[0] / 2, item.size[1] / 2, item.size[2] / 2],
+        rotationY: Number(item.rotationY) || 0,
+        source: 'stage08p-grab3d-cc0'
+      }];
+    });
   }
 
   function update(playerPosition, remoteDistrictKey = null) {
