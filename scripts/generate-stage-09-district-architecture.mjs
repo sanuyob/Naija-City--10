@@ -238,7 +238,7 @@ const assets=[
     tank(-5.8,3.2,h+0.4);tank(5.8,3.2,h+0.4);
     box(4,8.95,7.1,3.0,0.12,14.0,0.12);
   }),
-  makeModel('ekiti-yoruba-courtyard-compound',[25.5,6.4,25.5],({box,frontWindow,frontDoor,hipRoof,column})=>{
+  makeModel('ekiti-yoruba-courtyard-compound',[25.5,6.4,25.5],({box,frontWindow,frontDoor,hipRoof,gableRoof,column})=>{
     box(9,0,0.04,0,24.8,0.08,24.8);
     // Four distinct room wings frame an open courtyard; the centre remains unroofed.
     const wings=[
