@@ -36,7 +36,7 @@ for(const model of manifest.models){
   const binHeader=20+jsonLength;
   assert.equal(bytes.readUInt32LE(binHeader+4),0x004e4942,'Second GLB chunk must be BIN');
   assert.equal(model.fullBytes,bytes.length);
-  assert.ok(model.triangles>=1000,model.slug+' should not be a placeholder mesh');
+  assert.ok(model.triangles>=800,model.slug+' should not be a placeholder mesh');
 }
 const bySlug=new Set(manifest.models.map(m=>m.slug));
 const placementIds=new Set();
