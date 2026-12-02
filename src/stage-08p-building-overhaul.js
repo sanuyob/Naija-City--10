@@ -94,7 +94,8 @@ export function createStage08PBuildingOverhaul({
   async function fetchManifest() {
     const sources = [
       { path: 'assets/stage-08p-buildings-manifest.json', stage: '08P' },
-      { path: 'assets/stage-08r-alimosho-duplex-manifest.json', stage: '08R' }
+      { path: 'assets/stage-08r-alimosho-duplex-manifest.json', stage: '08R' },
+      { path: 'assets/stage-09-district-architecture-manifest.json', stage: '09' }
     ];
     for (const source of sources) {
       const response = await fetch(assetUrl(source.path), { cache: 'force-cache' });
@@ -127,7 +128,7 @@ export function createStage08PBuildingOverhaul({
     const spec = modelSpecs.get(model);
     if (!spec) return Promise.reject(new Error('Unknown imported building model ' + model));
     const url = tier === 'low' ? (spec.lowUrl || spec.url) : spec.url;
-    const cacheKey = model + ':' + tier + ':' + url;
+    const cacheKey = model + ':' + url;
     if (assetPromises.has(cacheKey)) return assetPromises.get(cacheKey);
     const promise = new Promise((resolve, reject) => {
       const asset = new pc.Asset('stage08p-' + model + '-' + tier, 'container', { url: assetUrl(url) });
@@ -298,7 +299,7 @@ export function createStage08PBuildingOverhaul({
       record.desiredTier = lowMemoryDevice || lowDataMode || distance >= nearDistance ? 'low' : 'high';
       let tier = record.desiredTier;
       try {
-        let cacheKey = record.model + ':' + tier + ':' + (tier === 'low' ? (record.spec.lowUrl || record.spec.url) : record.spec.url);
+        let cacheKey = record.model + ':' + (tier === 'low' ? (record.spec.lowUrl || record.spec.url) : record.spec.url);
         const isNewSource = !assetObjects.has(cacheKey) && !sourceKeys.has(cacheKey);
         let asset;
         try {
@@ -306,7 +307,7 @@ export function createStage08PBuildingOverhaul({
         } catch (error) {
           if (tier !== 'high' || !record.spec.lowUrl || record.spec.lowUrl === record.spec.url) throw error;
           tier = 'low';
-          cacheKey = record.model + ':low:' + record.spec.lowUrl;
+          cacheKey = record.model + ':' + record.spec.lowUrl;
           asset = await loadAsset(record.model, 'low');
           record.desiredTier = 'low';
         }
