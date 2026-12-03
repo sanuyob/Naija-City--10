@@ -98,8 +98,16 @@ export function createStage08PBuildingOverhaul({
     if (manifest.stage !== '08P' || !Array.isArray(manifest.models) || !Array.isArray(manifest.placements)) {
       throw new Error('Invalid Stage 08P imported-building manifest');
     }
-    for (const model of manifest.models) modelSpecs.set(model.slug, model);
-    for (const item of manifest.placements) {
+    const manifests = [manifest];
+    const alimoshoResponse = await fetch(assetUrl('assets/fictional-lagos/alimosho/stage-08q-alimosho-buildings-manifest.json'), { cache: 'force-cache' });
+    if (!alimoshoResponse.ok) throw new Error('Alimosho Stage 08Q building manifest HTTP ' + alimoshoResponse.status);
+    const alimoshoManifest = await alimoshoResponse.json();
+    if (alimoshoManifest.stage !== '08P' || !Array.isArray(alimoshoManifest.models) || !Array.isArray(alimoshoManifest.placements)) {
+      throw new Error('Invalid Alimosho Stage 08Q building manifest');
+    }
+    manifests.push(alimoshoManifest);
+    for (const source of manifests) for (const model of source.models) modelSpecs.set(model.slug, model);
+    for (const source of manifests) for (const item of source.placements) {
       const spec = modelSpecs.get(item.model);
       if (!spec) throw new Error('Missing model specification for ' + item.model);
       const anchor = new pc.Entity('stage08p-' + item.id);
@@ -107,8 +115,11 @@ export function createStage08PBuildingOverhaul({
       anchor.setPosition(item.position[0], item.position[1], item.position[2]);
       anchor.setEulerAngles(0, Number(item.rotationY) || 0, 0);
       getRoot(item.district).addChild(anchor);
-      records.push({ ...item, spec, anchor, visual: null, tier: null, desiredTier: null, pendingTier: null, distance: Infinity, inRange: false });
+      records.push({ ...item, spec, anchor, visual: null, variantMaterials: [], tier: null, desiredTier: null, pendingTier: null, distance: Infinity, inRange: false });
     }
+    state.source = 'Naija City reviewed Plannr + Mesh Editor GLBs; Grab3D CC0 retail assets';
+    state.expectedModels = modelSpecs.size;
+    state.alimoshoBuildings = alimoshoManifest.placements.length;
     state.expectedBuildings = records.length;
     state.ready = true;
     return state;
@@ -139,6 +150,44 @@ export function createStage08PBuildingOverhaul({
     return promise;
   }
 
+  const paintPalettes = [
+    [0.83, 0.78, 0.70], [0.71, 0.55, 0.48], [0.60, 0.64, 0.58],
+    [0.78, 0.72, 0.61], [0.73, 0.67, 0.57], [0.54, 0.62, 0.64], [0.66, 0.52, 0.43]
+  ];
+
+  function releaseVisual(record) {
+    if (record.visual) record.visual.destroy();
+    record.visual = null;
+    for (const material of record.variantMaterials || []) {
+      try { material.destroy(); } catch {}
+    }
+    record.variantMaterials = [];
+  }
+
+  function applyPaintVariant(visual, variant, model) {
+    // Keep the deliberately different ivory, peach and sage plaster materials on the custom pillar-front duplex.
+    if (model === 'pillar-front-duplex') return [];
+    const tint = paintPalettes[Math.abs(Number(variant) || 0) % paintPalettes.length];
+    const materialCopies = new Map();
+    for (const render of visual.findComponents('render') || []) {
+      for (const meshInstance of render.meshInstances || []) {
+        const material = meshInstance.material;
+        const name = String(material?.name || '');
+        if (!material || !/(plaster|paint)/i.test(name)) continue;
+        let copy = materialCopies.get(material);
+        if (!copy) {
+          copy = material.clone();
+          if (copy.diffuse?.set) copy.diffuse.set(tint[0], tint[1], tint[2]);
+          else if (copy.albedoColor?.set) copy.albedoColor.set(tint[0], tint[1], tint[2]);
+          copy.update?.();
+          materialCopies.set(material, copy);
+        }
+        meshInstance.material = copy;
+      }
+    }
+    return [...materialCopies.values()];
+  }
+
   function createVisual(record, asset, tier) {
     const spec = record.spec;
     const native = spec.nativeSize;
@@ -146,14 +195,16 @@ export function createStage08PBuildingOverhaul({
     const visual = asset.resource.instantiateRenderEntity();
     visual.name = 'stage08p-model-' + record.id + '-' + tier;
     visual.setLocalScale(size[0] / native[0], size[1] / native[1], size[2] / native[2]);
+    const variantMaterials = applyPaintVariant(visual, record.paintVariant, record.model);
     for (const render of visual.findComponents('render')) {
       render.castShadows = false;
       render.receiveShadows = true;
     }
     applyShadowPolicy(visual);
     record.anchor.addChild(visual);
-    if (record.visual) record.visual.destroy();
+    releaseVisual(record);
     record.visual = visual;
+    record.variantMaterials = variantMaterials;
     record.tier = tier;
     record.pendingTier = null;
     return visual;
@@ -234,8 +285,7 @@ export function createStage08PBuildingOverhaul({
       record.anchor.enabled = record.inRange;
       if (!record.inRange) {
         if (distance > evictionRadius && record.visual) {
-          record.visual.destroy();
-          record.visual = null;
+          releaseVisual(record);
           record.tier = null;
         }
         continue;
@@ -300,7 +350,7 @@ export function createStage08PBuildingOverhaul({
 
   function destroy() {
     destroyed = true;
-    for (const record of records) record.anchor.destroy();
+    for (const record of records) { releaseVisual(record); record.anchor.destroy(); }
     for (const asset of assetObjects.values()) {
       try { app.assets.remove(asset); asset.unload(); } catch {}
     }

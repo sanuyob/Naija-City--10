@@ -34,10 +34,10 @@ export function mountWorldMapUI(root) {
   const canvas=overlay.querySelector('#city-world-map'),ctx=canvas.getContext('2d');
   const search=overlay.querySelector('#world-map-search');
   let records=[],player=[-6.1,.12,-40],heading=0,filter='all',query='',zoom=1,pan={x:0,y:0},selected=null,waypoint=null,drag=null;
-  const bounds={minX:-620,maxX:620,minZ:-200,maxZ:790},districts=[
+  const bounds={minX:-6200,maxX:700,minZ:-2200,maxZ:3000},districts=[
     {name:'YABA',x:0,z:-5,rx:68,rz:155},
     {name:'IKEJA',x:0,z:320,rx:110,rz:150},
-    {name:'ALIMOSHO',x:-250,z:390,rx:92,rz:82},
+    {name:'ALIMOSHO',x:-3300,z:390,rx:2500,rz:2500},
     {name:'EKITI',x:-250,z:650,rx:96,rz:88},
     {name:'LEKKI',x:250,z:270,rx:92,rz:78},
     {name:'VICTORIA ISLAND',x:250,z:45,rx:90,rz:74},
@@ -76,7 +76,7 @@ export function mountWorldMapUI(root) {
     for(const d of districts)for(let k=-2;k<=2;k++){let a=xy(d.x-95,d.z+k*42),b=xy(d.x+95,d.z+k*42);ctx.strokeStyle='rgba(190,198,174,.24)';ctx.lineWidth=Math.max(1.3,4*t.scale);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();a=xy(d.x+k*42,d.z-95);b=xy(d.x+k*42,d.z+95);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
     // Main connectors link the compact Yaba–Ikeja core to five district slices.
     ctx.strokeStyle='rgba(215,184,120,.74)';ctx.lineWidth=Math.max(2.2,12*t.scale);ctx.lineCap='round';
-    const links=[[[-83,320],[-168,390]],[[83,320],[168,270]],[[83,205],[250,45]],[[335,45],[405,45]],[[-250,472],[-250,562]]];
+    const links=[[[-83,320],[-168,390]],[[83,320],[168,270]],[[83,205],[250,45]],[[335,45],[405,45]],[[-250,472],[-250,562]],[[-800,390],[-250,390]]];
     for(const link of links){const a=xy(link[0][0],link[0][1]),b=xy(link[1][0],link[1][1]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
     if(waypoint){a=xy(player[0],player[2]);b=xy(waypoint.position[0],waypoint.position[2]);ctx.setLineDash([9,8]);ctx.strokeStyle='#ffc76d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);}
     const shown=visible(),clusters=new Map();
