@@ -131,8 +131,8 @@ try {
     const trace = result.trace || [];
     const expected = mode === 'run' ? 'Run' : 'Walk';
     const targetSpeed = mode === 'run' ? 7.2 : 1.55;
-    const stable = trace.filter(sample => sample.clip === expected && sample.moving && sample.grounded &&
-      sample.horizontalSpeed >= targetSpeed * 0.88);
+    const stable = trace.filter(sample => sample.clip === expected && sample.activeState === 'Locomotion' &&
+      sample.moving && sample.grounded && sample.horizontalSpeed >= targetSpeed * 0.88);
     if (stable.length < 80) throw new Error(`${mode} did not hold a stable grounded locomotion state: ${JSON.stringify({ stable: stable.length, last: result.player })}`);
     const playback = stable.at(-1)?.locomotionPlaybackRates?.[mode] || 1;
     const left = measureSoleSlide(stable, 'left', mode);
@@ -149,6 +149,7 @@ try {
       sampleCount: stable.length,
       horizontalSpeedMps: Number((speeds.reduce((a, b) => a + b, 0) / Math.max(1, speeds.length)).toFixed(3)),
       playbackRate: Number((playback || 0).toFixed(3)),
+      locomotionBlendSpeed: Number((stable.at(-1)?.locomotionPlaybackRates?.blendSpeed ?? NaN).toFixed?.(3) ?? NaN),
       leftSole: left,
       rightSole: right,
       evaluator: evaluator.filter(clip => clip.playing)
@@ -158,8 +159,14 @@ try {
   const walk = await sampleGait('walk');
   const run = await sampleGait('run');
   for (const report of [walk, run]) {
-    if (report.activeState !== report.expectedClip || report.leftSole.contacts < 10 || report.rightSole.contacts < 10 || report.leftSole.pairs < 4 || report.rightSole.pairs < 4 || report.leftSole.pairs + report.rightSole.pairs < 10) {
-      throw new Error(`${report.mode} failed to produce measurable sole contact: ${JSON.stringify(report)}`);
+    const blendSpeed=report.mode==='walk'?report.locomotionBlendSpeed:report.locomotionBlendSpeed;
+    if (report.activeState !== 'Locomotion' || !Number.isFinite(blendSpeed) ||
+        (report.mode==='walk'&&(blendSpeed<1.0||blendSpeed>2.2)) ||
+        (report.mode==='run'&&blendSpeed<3.40) ||
+        report.leftSole.contacts < 10 || report.rightSole.contacts < 10 ||
+        report.leftSole.pairs < 4 || report.rightSole.pairs < 4 ||
+        report.leftSole.pairs + report.rightSole.pairs < 10) {
+      throw new Error(`${report.mode} failed blend-tree/sole-contact validation: ${JSON.stringify(report)}`);
     }
     const maxAllowedStep = report.mode === 'walk' ? 0.010 : 0.010;
     if (Math.max(report.leftSole.maxStepM, report.rightSole.maxStepM) > maxAllowedStep) throw new Error(`${report.mode} planted-sole slide exceeded ${maxAllowedStep}m: ${JSON.stringify({left:report.leftSole,right:report.rightSole})}`);
