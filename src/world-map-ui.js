@@ -28,7 +28,7 @@ export function mountWorldMapUI(root) {
       </div>
       <aside class="world-map-info"><small id="world-map-district">CITY OVERVIEW</small><h3 id="world-map-place-title">Select a location</h3><p id="world-map-place-description">Choose a map symbol to inspect a destination.</p><div class="world-map-status" id="world-map-place-status">MAP LOCATION</div><button id="world-map-set-waypoint" disabled>SET GPS DESTINATION</button><div class="world-map-distance" id="world-map-distance">Your position is shown by the white arrow.</div><div class="world-map-legend"><b>MAP LEGEND</b><span><i class="legend-enterable"></i> Enterable building</span><span><i class="legend-exterior"></i> Exterior-only location</span><span><i class="legend-player"></i> Your position</span><span><i class="legend-waypoint"></i> GPS destination</span></div></aside>
     </div>
-    <footer class="world-map-footer">CITY ATLAS · SCHEMATIC ROAD VIEW · NORTH UP <span>DRAG TO PAN · PINCH/WHEEL TO ZOOM</span></footer>`;
+    <footer class="world-map-footer">WORLD ATLAS · TERRAIN / WATER / CONNECTED DISTRICT ROADS · NORTH UP <span>DRAG TO PAN · WHEEL TO ZOOM · LAGOS CORE INSET</span></footer>`;
   root.appendChild(overlay);
 
   const canvas=overlay.querySelector('#city-world-map'),ctx=canvas.getContext('2d');
@@ -65,20 +65,134 @@ export function mountWorldMapUI(root) {
   function draw(){
     if(overlay.hidden)return;
     const w=canvas.width,h=canvas.height,t=transform();
-    ctx.clearRect(0,0,w,h);ctx.fillStyle='#101d1a';ctx.fillRect(0,0,w,h);
+    ctx.clearRect(0,0,w,h);
+    const background=ctx.createLinearGradient(0,0,w,h);
+    background.addColorStop(0,'#162a25');background.addColorStop(.52,'#10211f');background.addColorStop(1,'#0d1a1c');
+    ctx.fillStyle=background;ctx.fillRect(0,0,w,h);
     const xy=(x,z)=>point(x,z,t);
-    // Subtle topographic grid and district footprints.
-    ctx.strokeStyle='rgba(210,220,210,.045)';ctx.lineWidth=1;
-    for(let x=0;x<w;x+=55){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
-    for(let y=0;y<h;y+=55){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-    for(const d of districts){const p=xy(d.x,d.z);ctx.beginPath();ctx.ellipse(p.x,p.y,d.rx*t.scale,d.rz*t.scale,0,0,Math.PI*2);ctx.fillStyle='rgba(77,111,83,.14)';ctx.fill();ctx.strokeStyle='rgba(143,174,135,.2)';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='rgba(210,220,201,.62)';ctx.font='600 14px Arial';ctx.textAlign='center';ctx.fillText(d.name,p.x,p.y-d.rz*t.scale-10);}
-    // Local block grids show the structure of each authored neighbourhood.
-    for(const d of districts)for(let k=-2;k<=2;k++){let a=xy(d.x-95,d.z+k*42),b=xy(d.x+95,d.z+k*42);ctx.strokeStyle='rgba(190,198,174,.24)';ctx.lineWidth=Math.max(1.3,4*t.scale);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();a=xy(d.x+k*42,d.z-95);b=xy(d.x+k*42,d.z+95);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-    // Main connectors link the compact Yaba–Ikeja core to five district slices.
-    ctx.strokeStyle='rgba(215,184,120,.74)';ctx.lineWidth=Math.max(2.2,12*t.scale);ctx.lineCap='round';
-    const links=[[[-83,320],[-168,390]],[[83,320],[168,270]],[[83,205],[250,45]],[[335,45],[405,45]],[[-250,472],[-250,562]],[[-800,390],[-250,390]]];
-    for(const link of links){const a=xy(link[0][0],link[0][1]),b=xy(link[1][0],link[1][1]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-    if(waypoint){a=xy(player[0],player[2]);b=xy(waypoint.position[0],waypoint.position[2]);ctx.setLineDash([9,8]);ctx.strokeStyle='#ffc76d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);}
+    const path=(points,stroke,width=1,fill=null)=>{
+      if(!points.length)return;
+      ctx.beginPath();const first=xy(points[0][0],points[0][1]);ctx.moveTo(first.x,first.y);
+      for(let i=1;i<points.length;i++){const p=xy(points[i][0],points[i][1]);ctx.lineTo(p.x,p.y);}
+      if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+      if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.65,width*t.scale);ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();}
+    };
+    const road=(points,width=16,major=false)=>{
+      path(points,major?'rgba(8,18,18,.86)':'rgba(8,17,17,.62)',width+5);
+      path(points,major?'rgba(200,184,142,.82)':'rgba(135,145,124,.67)',width+1.5);
+      path(points,major?'rgba(77,91,80,.96)':'rgba(50,65,58,.96)',width);
+      if(major){ctx.save();ctx.setLineDash([7,7]);path(points,'rgba(225,204,147,.72)',1.1);ctx.restore();}
+    };
+    const polygon=(points,fill,stroke=null)=>path(points,stroke,1.4,fill);
+
+    ctx.strokeStyle='rgba(189,205,184,.045)';ctx.lineWidth=1;
+    for(let x=0;x<w;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+    for(let y=0;y<h;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+
+    // Lagoon edge and Atlantic water are represented as an irregular coastline.
+    ctx.save();ctx.beginPath();let p=xy(118,-210);ctx.moveTo(p.x,p.y);
+    p=xy(220,-164);ctx.bezierCurveTo(p.x-12,p.y-38,p.x+42,p.y-24,p.x,p.y);
+    p=xy(380,-95);ctx.bezierCurveTo(p.x-72,p.y-38,p.x+15,p.y+12,p.x,p.y);
+    p=xy(735,-118);ctx.bezierCurveTo(p.x-60,p.y-10,p.x+38,p.y+44,p.x,p.y);
+    p=xy(735,-410);ctx.lineTo(p.x,p.y);p=xy(95,-410);ctx.lineTo(p.x,p.y);ctx.closePath();
+    const water=ctx.createLinearGradient(0,h*.42,w,h);water.addColorStop(0,'rgba(23,83,91,.76)');water.addColorStop(1,'rgba(7,42,51,.94)');
+    ctx.fillStyle=water;ctx.fill();ctx.strokeStyle='rgba(104,171,173,.36)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+
+    const palettes={
+      yaba:{fill:'rgba(155,132,93,.22)',edge:'rgba(214,177,121,.62)'},
+      ikeja:{fill:'rgba(121,151,123,.18)',edge:'rgba(169,202,157,.60)'},
+      alimosho:{fill:'rgba(118,157,111,.14)',edge:'rgba(172,194,143,.62)'},
+      ekiti:{fill:'rgba(83,145,91,.28)',edge:'rgba(147,201,126,.70)'},
+      lekki:{fill:'rgba(79,142,133,.25)',edge:'rgba(126,199,177,.67)'},
+      victoriaIsland:{fill:'rgba(135,156,166,.22)',edge:'rgba(174,205,208,.70)'},
+      ekoAtlantic:{fill:'rgba(119,151,168,.24)',edge:'rgba(180,214,223,.68)'}
+    };
+    for(const d of districts){
+      const p=xy(d.x,d.z),key=d.name.toLowerCase().replaceAll(' ','');
+      const style=palettes[key]||palettes.alimosho;
+      ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(9,d.rx*t.scale),Math.max(9,d.rz*t.scale),0,0,Math.PI*2);
+      ctx.fillStyle=style.fill;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=style.edge;ctx.stroke();
+    }
+
+    // Alimosho's true 5km tile, market corridors and denser residential street lattice.
+    const alimosho=[[-5800,-2110],[-1050,-2110],[-820,-1860],[-800,2490],[-1100,2890],[-5480,2890],[-5800,2570]];
+    polygon(alimosho,'rgba(113,158,104,.035)','rgba(181,207,151,.70)');
+    for(let row=0;row<8;row++){const z=-1710+row*570;road([[-5660,z],[-5000,z-35],[-4310,z+28],[-3620,z-16],[-2940,z+44],[-2250,z-24],[-1560,z+20],[-940,z+5]],row%3===0?22:13,row%3===0);}
+    for(let col=0;col<7;col++){const x=-5310+col*690;road([[x,-1950],[x-55,-1280],[x+36,-660],[x-28,0],[x+48,680],[x-42,1330],[x+10,2020],[x+75,2750]],col%2===0?15:10);}
+    for(let i=0;i<18;i++){const x=-5450+(i%6)*760+(Math.floor(i/6)%2)*120,z=-1560+Math.floor(i/6)*1240;road([[x,z],[x+115,z+42],[x+245,z+28],[x+325,z+130]],6);}
+
+    // Ekiti ridge contours and granite outcrops.
+    const ek=xy(-250,650);
+    for(let i=0;i<9;i++){ctx.beginPath();ctx.ellipse(ek.x,ek.y,(18+i*11)*t.scale,(22+i*9)*t.scale,-.35,0,Math.PI*2);ctx.strokeStyle='rgba(172,207,139,'+(.20-i*.012)+')';ctx.lineWidth=1.2;ctx.stroke();}
+    for(let i=0;i<7;i++){const x=-330+i*24,z=560+(i%3)*58;polygon([[x,z],[x+12,z+18],[x+35,z+10],[x+27,z-8]],'rgba(151,158,132,.17)','rgba(185,190,165,.28)');}
+
+    // Lekki gated-estate crescents, retention wetland fingers and access loops.
+    road([[145,338],[188,317],[230,304],[280,288],[340,264],[395,247]],8);
+    road([[178,216],[215,244],[259,254],[304,248],[350,222],[391,198]],7);
+    for(let ring=0;ring<3;ring++){const c=xy(250,270);ctx.beginPath();ctx.ellipse(c.x,c.y,(44+ring*12)*t.scale,(35+ring*10)*t.scale,-.16,0,Math.PI*2);ctx.strokeStyle='rgba(180,207,171,.34)';ctx.lineWidth=Math.max(1,2.5*t.scale);ctx.stroke();}
+    for(let i=0;i<5;i++){const x=180+i*42,z=302-i*13;const a=xy(x-12,z-20),b=xy(x+18,z-18);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(a.x+18*t.scale,a.y-18*t.scale,b.x,b.y);ctx.strokeStyle='rgba(75,157,151,.55)';ctx.lineWidth=Math.max(1,3*t.scale);ctx.stroke();}
+
+    // Older irregular Yaba frontages, Ikeja's electronics plaza streets,
+    // VI boulevard and the planned Eko Atlantic waterfront superblocks.
+    road([[-70,-153],[-36,-110],[-4,-82],[30,-46],[66,-12],[78,38],[90,85],[84,142]],13,true);
+    road([[-66,-96],[-20,-66],[22,-37],[64,-4]],7);road([[-60,35],[-18,16],[18,28],[57,57]],7);road([[-74,-30],[-46,-3],[-20,34],[-12,73]],6);
+    road([[-100,244],[-62,278],[-30,316],[0,350],[44,385],[85,430],[113,468]],16,true);
+    road([[-95,385],[-52,354],[-7,326],[44,294],[95,270]],10);road([[-105,280],[-62,311],[-22,344],[12,385],[58,424],[98,450]],7);
+    road([[156,336],[193,305],[230,270],[267,236],[304,201],[345,169],[384,134]],13,true);
+    road([[180,200],[215,222],[252,240],[294,240],[340,226],[383,203]],8);
+    road([[158,45],[198,53],[237,62],[282,68],[331,68],[386,62],[438,48],[492,42]],18,true);
+    road([[190,106],[222,81],[256,53],[293,18],[332,-15],[370,-45]],8);
+    road([[398,116],[430,89],[462,61],[500,34],[540,12],[585,-6]],10,true);
+    road([[508,90],[545,58],[585,22],[622,-15]],7);
+
+    const blockSets=[
+      {cx:0,cz:-5,cols:5,rows:7,dx:23,dz:37,jitter:8,fill:'rgba(193,158,112,.24)'},
+      {cx:0,cz:320,cols:6,rows:6,dx:27,dz:34,jitter:6,fill:'rgba(167,185,155,.20)'},
+      {cx:250,cz:45,cols:4,rows:4,dx:39,dz:31,jitter:5,fill:'rgba(190,210,210,.22)'},
+      {cx:500,cz:45,cols:4,rows:3,dx:45,dz:32,jitter:5,fill:'rgba(191,216,223,.20)'},
+      {cx:-250,cz:650,cols:3,rows:3,dx:46,dz:42,jitter:13,fill:'rgba(115,174,103,.24)'}
+    ];
+    for(const set of blockSets)for(let row=0;row<set.rows;row++)for(let col=0;col<set.cols;col++){
+      const seed=(row*17+col*31+Math.round(set.cx*3)+Math.round(set.cz))||1;
+      const jx=((Math.abs(seed*13)%11)-5)*set.jitter*.1,jz=((Math.abs(seed*7)%13)-6)*set.jitter*.1;
+      const x=set.cx+(col-(set.cols-1)/2)*set.dx+jx,z=set.cz+(row-(set.rows-1)/2)*set.dz+jz;
+      const bw=set.dx*(.52+((seed%4)*.055)),bd=set.dz*(.48+((seed%3)*.07));
+      polygon([[x-bw/2,z-bd/2],[x+bw/2,z-bd/2+2],[x+bw/2-2,z+bd/2],[x-bw/2+1,z+bd/2-2]],set.fill,'rgba(205,207,183,.22)');
+    }
+
+    road([[-820,390],[-650,370],[-475,345],[-290,325],[-105,320],[0,320]],15,true);
+    road([[-105,320],[-72,253],[-40,175],[-9,90],[0,-5],[86,-15],[164,26],[250,45],[382,45],[500,45]],12,true);
+
+    // Core inset makes the compact Lagos districts readable without lying
+    // about the actual 5km Alimosho footprint in the main atlas.
+    const inset={x:w-326,y:18,width:306,height:230};
+    ctx.save();ctx.fillStyle='rgba(7,19,19,.94)';ctx.strokeStyle='rgba(190,210,186,.54)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(inset.x,inset.y,inset.width,inset.height,12);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.roundRect(inset.x+5,inset.y+5,inset.width-10,inset.height-10,9);ctx.clip();
+    ctx.fillStyle='rgba(25,45,39,.98)';ctx.fillRect(inset.x+5,inset.y+5,inset.width-10,inset.height-10);
+    ctx.fillStyle='rgba(220,231,211,.92)';ctx.font='700 11px Arial';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('LAGOS CORE · DISTRICT DETAIL',inset.x+14,inset.y+12);
+    const coreScale=.205,corePoint=(x,z)=>({x:inset.x+inset.width/2+(x+140)*coreScale,y:inset.y+inset.height/2-(z-430)*coreScale+7});
+    const coreRoad=(points,width=3)=>{ctx.beginPath();const p=corePoint(points[0][0],points[0][1]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=corePoint(points[i][0],points[i][1]);ctx.lineTo(q.x,q.y);}ctx.strokeStyle='rgba(189,176,136,.82)';ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();};
+    ctx.beginPath();let q=corePoint(138,240);ctx.moveTo(q.x,q.y);q=corePoint(730,210);ctx.bezierCurveTo(q.x-30,q.y-25,q.x+40,q.y+15,q.x,q.y);q=corePoint(730,-5);ctx.lineTo(q.x,q.y);q=corePoint(140,-5);ctx.lineTo(q.x,q.y);ctx.closePath();ctx.fillStyle='rgba(20,91,102,.78)';ctx.fill();
+    const coreDistricts=[
+      {name:'YABA',x:0,z:-5,rx:64,rz:145,color:'rgba(189,147,99,.37)'},
+      {name:'IKEJA',x:0,z:320,rx:105,rz:142,color:'rgba(159,185,148,.30)'},
+      {name:'LEKKI',x:250,z:270,rx:92,rz:78,color:'rgba(99,164,149,.36)'},
+      {name:'VI',x:250,z:45,rx:88,rz:70,color:'rgba(165,194,198,.32)'},
+      {name:'EKO ATLANTIC',x:500,z:45,rx:110,rz:75,color:'rgba(158,194,210,.34)'},
+      {name:'EKITI',x:-250,z:650,rx:92,rz:88,color:'rgba(115,175,104,.34)'}
+    ];
+    for(const d of coreDistricts){const p=corePoint(d.x,d.z);ctx.beginPath();ctx.ellipse(p.x,p.y,d.rx*coreScale,d.rz*coreScale,0,0,Math.PI*2);ctx.fillStyle=d.color;ctx.fill();ctx.strokeStyle='rgba(216,226,205,.55)';ctx.lineWidth=1;ctx.stroke();}
+    coreRoad([[-86,320],[-50,272],[-20,200],[0,125],[0,-5],[75,-3],[160,20],[250,45],[382,45],[500,45]]);
+    coreRoad([[-85,372],[-40,340],[0,320],[44,285],[90,262]]);
+    coreRoad([[150,340],[210,302],[260,250],[315,210],[365,176]]);
+    coreRoad([[160,45],[215,52],[270,63],[330,65],[390,51],[455,45],[530,42]]);
+    coreRoad([[-320,650],[-270,670],[-220,640],[-180,655]]);
+    ctx.fillStyle='rgba(235,239,224,.88)';ctx.font='700 8px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const d of coreDistricts){const p=corePoint(d.x,d.z);ctx.fillText(d.name,p.x,p.y);}
+    ctx.restore();
+
+    if(waypoint){const a=xy(player[0],player[2]),b=xy(waypoint.position[0],waypoint.position[2]);ctx.setLineDash([9,8]);ctx.strokeStyle='#ffc76d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);}
     const shown=visible(),clusters=new Map();
     for(const item of shown){const p=xy(item.position[0],item.position[2]);if(p.x<8||p.x>w-8||p.y<8||p.y>h-8)continue;const key=Math.floor(p.x/30)+':'+Math.floor(p.y/30);if(!clusters.has(key))clusters.set(key,[]);clusters.get(key).push({item,p});}
     for(const group of clusters.values()){
