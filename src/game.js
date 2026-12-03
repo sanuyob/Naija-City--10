@@ -275,12 +275,26 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   const stage08J=await createStage08JYabaIkejaNetworkAndStreets({app,box,material,lowDataMode,skipOptionalDownloads:skipOptionalStreetDownloads});
   const stage08K=await createStage08KYabaHeritageFrontages({app,box,material,lowMemoryDevice});
   const stage08L=createStage08LDistrictRollout({app,box,material,lowMemoryDevice});
+  // Yaba and Ikeja are playable start districts too. Give them the same
+  // district-root contract used by NPCs, foliage and imported vehicle fleets.
+  const cityDistrictRoots={...stage08L.districtRoots};
+  const cityDistrictSpecs={
+    yaba:{label:'Yaba',center:[0,-5],half:[68,155],description:'Older Lagos mixed-use shopfronts, repair workshops, markets and student streets.'},
+    ikeja:{label:'Ikeja',center:[0,320],half:[110,150],description:'Electronics plazas, offices, transport interchanges and busy service roads.'},
+    ...stage08L.districts
+  };
+  for(const key of ['yaba','ikeja']){
+    if(!cityDistrictRoots[key]){
+      cityDistrictRoots[key]=new pc.Entity('naija-city-district-'+key);
+      app.root.addChild(cityDistrictRoots[key]);
+    }
+  }
   const { createStage08RAlimoshoExpansion } = await import('./stage-08r-alimosho-expansion.js');
-  const stage08R=createStage08RAlimoshoExpansion({app});
+  const stage08R=createStage08RAlimoshoExpansion({app,applyShadowPolicy:worldLighting.applyToEntity});
   await stage08R.initialize();
-  const stage08N=createStage08NFoliage({app,districtRoots:stage08L.districtRoots,districtSpecs:stage08L.districts,lowMemoryDevice});
+  const stage08N=createStage08NFoliage({app,districtRoots:cityDistrictRoots,districtSpecs:cityDistrictSpecs,lowMemoryDevice});
   const stage08M=createStage08MStreetTech({app,box,material});
-  const stage08P=createStage08PBuildingOverhaul({app,districtRoots:stage08L.districtRoots,lowMemoryDevice,lowDataMode,applyShadowPolicy:worldLighting.applyToEntity});
+  const stage08P=createStage08PBuildingOverhaul({app,districtRoots:cityDistrictRoots,lowMemoryDevice,lowDataMode,applyShadowPolicy:worldLighting.applyToEntity});
   await stage08P.initialize();
   const startupPreload=await stage08P.preloadArea([0,0,0],startupBuildingRadiusMetres,progress=>{
     window.__NAIJA_RPG_UI__?.updateLoading?.({percent:90+(progress.percent||0)*.08,label:'Streaming licensed Yaba buildings…'});
@@ -580,10 +594,10 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   window.__NAIJA_RPG_UI__?.refreshEquipmentUI?.(fieldEquipment.getState());
   window.__NAIJA_RPG_UI__?.setDroneState?.(fieldEquipment.getDroneState());
 
-  const realNpcDistricts=['alimosho','lekki','victoriaIsland','ekoAtlantic','ekiti'];
-  const districtActivity=createDistrictActivitySystem({app,districtRoots:stage08L.districtRoots,lowMemoryDevice,realNpcDistricts});
+  const realNpcDistricts=['yaba','ikeja','alimosho','lekki','victoriaIsland','ekoAtlantic','ekiti'];
+  const districtActivity=createDistrictActivitySystem({app,districtRoots:cityDistrictRoots,lowMemoryDevice,realNpcDistricts});
   const districtNpcSystem=createDistrictNpcSystem({
-    app,districtRoots:stage08L.districtRoots,physics:actorPhysics,lowMemoryDevice,
+    app,districtRoots:cityDistrictRoots,physics:actorPhysics,lowMemoryDevice,
     getPlayerState:()=>playerController.getState(),
     onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
     onDialogue:(dialogue,choose,position)=>window.__NAIJA_RPG_UI__?.showNpcDialogue?.(dialogue,choose,voice=>npcVoiceSystem.speak({...voice,position:voice.position||position}),()=>npcVoiceSystem.stop()),
@@ -592,16 +606,17 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   const unregisterNpcInteractions=districtNpcSystem.registerInteractions(interactionSystem);
   let remoteDistrictKey=null;
   const worldIdentityRecords=[...buildWorldIdentityRecords({stage08EState:stage08E.getState()}),...(stage08L.mapRecords||[]),...(stage08R.mapRecords||[])];
+  const worldMapRecords=[...worldIdentityRecords,...(stage08P.mapRecords||[])];
   const worldSignage=createWorldSignage({root:document.getElementById('rpg-interface'),camera,canvas});
   worldSignage.setRecords(worldIdentityRecords);
   worldSignage.update(playerController.getState().position);
-  window.__NAIJA_RPG_UI__?.setWorldMapData?.(worldIdentityRecords);
+  window.__NAIJA_RPG_UI__?.setWorldMapData?.(worldMapRecords);
   citySurveillance=createCitySurveillanceSystem({
     playerController,
     mapRecords:worldIdentityRecords,
     hasLineOfSight:(from,to)=>hasClearLineOfSight(from,to,navigationColliders,.03),
     onMapRecordsChanged:records=>{
-      window.__NAIJA_RPG_UI__?.setWorldMapData?.(records);
+      window.__NAIJA_RPG_UI__?.setWorldMapData?.([...records,...(stage08P.mapRecords||[])]);
       worldSignage.setRecords(records);
     },
     onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
@@ -652,7 +667,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   });
   const cityTrafficAI=createCityTrafficAI({traffic,junctionZ});
   const districtVehicleTraffic=createDistrictVehicleTraffic({
-    app, districtRoots:stage08L.districtRoots, districtSpecs:stage08L.districts, lowMemoryDevice
+    app, districtRoots:cityDistrictRoots, districtSpecs:cityDistrictSpecs, lowMemoryDevice
   });
   vehicleSystem?.setDistrictTrafficSystem?.(districtVehicleTraffic);
   policePatrolSystem=createPolicePatrolSystem({app,playerPhysics,lowMemoryDevice,onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message)});
@@ -691,7 +706,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     vehicleSystem?.update(step);
     companionSystem.update(step);
     const playerState=playerController.getState();
-    const localDistrict=remoteDistrictKey || Object.entries(stage08L.districts||{}).find(([key,spec])=>
+    const localDistrict=remoteDistrictKey || Object.entries(cityDistrictSpecs||{}).find(([key,spec])=>
       Math.abs(playerState.position[0]-spec.center[0])<=spec.half[0] &&
       Math.abs(playerState.position[2]-spec.center[1])<=spec.half[1]
     )?.[0] || null;
