@@ -532,9 +532,9 @@ assert.match(actorPhysics,/agentSeparations/,'Shared actor solver separates NPC 
 assert.match(pedestrians,/noticing-player/,'Ambient pedestrians respond to player proximity');
 assert.match(pedestrians,/routeChanges/,'Ambient pedestrians use waypoint routes');
 assert.match(vfx,/poolSize/,'VFX system uses a bounded reusable pool');
-assert.match(traversal,/Hero01_LedgePullUp/,'Parkour includes ledge traversal');
+assert.match(traversal,/Ara_LedgePullUp/,'Parkour includes Ara-rig ledge traversal');
 assert.match(traversal,/Ara_LadderClimb/,'Ara has a dedicated ladder climbing animation');
-assert.match(traversal,/Hero01_WallHop/,'Parkour includes wall-hop traversal');
+assert.match(traversal,/Ara_WallHop/,'Parkour includes Ara-rig wall-hop traversal');
 assert.match(companions,/solver\.step/,'Companions use shared collision-aware physics');
 assert.match(controller,/jumpBuffer/,'Player has buffered and coyote-time jumping');
 assert.match(controller,/onEffect\?\.\("landing"/,'Player landings emit VFX');
