@@ -12,6 +12,7 @@ const stage08p = fs.readFileSync(path.join(root, 'src/stage-08p-building-overhau
 const stage08l = fs.readFileSync(path.join(root, 'src/stage-08l-district-rollout.js'), 'utf8');
 const stage08r = fs.readFileSync(path.join(root, 'src/stage-08r-alimosho-expansion.js'), 'utf8');
 const game = fs.readFileSync(path.join(root, 'src/game.js'), 'utf8');
+const rpg = fs.readFileSync(path.join(root, 'src/rpg-ui.js'), 'utf8');
 const player = fs.readFileSync(path.join(root, 'src/third-person-controller.js'), 'utf8');
 const map = fs.readFileSync(path.join(root, 'src/world-map-ui.js'), 'utf8');
 
@@ -93,6 +94,11 @@ assert.match(stage08p, /paintPalettes/);
 assert.match(stage08l, /five-kilometre-tile-gateway/);
 assert.match(stage08l, /legacyCenter/);
 assert.match(stage08r, /tileMetres: \[5000, 5000\]/);
+assert.match(stage08r, /mapRoadSegments = \(roadMeta\.groundColliders/);
+assert.match(map, /for\(const segment of roads\)/, 'The atlas must draw the reviewed Alimosho road network.');
+assert.match(map, /setRoads\(next\)/);
+assert.match(rpg, /setWorldMapRoads:worldMapUI\.setRoads/);
+assert.match(game, /setWorldMapRoads\?\.\(stage08R\.mapRoadSegments/);
 assert.match(stage08r, /groundColliders = \[/, 'Alimosho must expose walkable ground and road collider descriptors');
 assert.match(game, /\.\.\.\(stage08R\.groundColliders\|\|\[\]\)/, 'Alimosho ground and road colliders must be included in player physics');
 assert.ok(game.includes("...(stage08R.groundColliders||[]).filter(item=>item.surface==='asphalt')"), 'Alimosho roads must be included in vehicle street collision descriptors');
