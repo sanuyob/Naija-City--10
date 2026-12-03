@@ -131,31 +131,66 @@ export function mountWorldMapUI(root) {
     for(let col=0;col<7;col++){const x=-5310+col*690;road([[x,-1950],[x-55,-1280],[x+36,-660],[x-28,0],[x+48,680],[x-42,1330],[x+10,2020],[x+75,2750]],col%2===0?15:10);}
     for(let i=0;i<18;i++){const x=-5450+(i%6)*760+(Math.floor(i/6)%2)*120,z=-1560+Math.floor(i/6)*1240;road([[x,z],[x+115,z+42],[x+245,z+28],[x+325,z+130]],6);}
 
-    // Alimosho neighbourhood parcels: compact compound clusters, shop rows,
-    // market yards and larger low-density plots. These are map footprints,
-    // not substitutes for the streamed 3D building assets.
-    for(let row=0;row<8;row++){
-      for(let col=0;col<7;col++){
-        const blockX=-5620+col*675+(row%2)*72;
-        const blockZ=-1840+row*540;
-        const commercial=(row===2&&col>=2&&col<=4)||(row===5&&col===1);
-        const warehouse=row===6&&col>=5;
-        const footprintFill=warehouse?'rgba(170,176,151,.29)':commercial?'rgba(199,169,118,.34)':'rgba(181,185,143,.25)';
-        for(let r=0;r<4;r++){
-          for(let c=0;c<5;c++){
-            const seed=(row*97+col*53+r*23+c*17)%19;
-            const x=blockX+46+c*92+(r%2)*12+(seed%5)*3;
-            const z=blockZ+42+r*104+(seed%4)*4;
-            const w=warehouse?62:commercial?34+(seed%4)*5:22+(seed%5)*4;
-            const d=warehouse?46:commercial?27+(seed%3)*4:18+(seed%4)*3;
-            polygon([[x-w/2,z-d/2],[x+w/2,z-d/2+2],[x+w/2-2,z+d/2],[x-w/2+1,z+d/2-1]],footprintFill,'rgba(218,218,188,.30)');
-          }
-        }
-        if((row+col)%4===0){
-          const parkX=blockX+310,parkZ=blockZ+238;
-          polygon([[parkX-28,parkZ-18],[parkX+28,parkZ-14],[parkX+24,parkZ+22],[parkX-30,parkZ+18]],'rgba(62,118,77,.28)','rgba(133,180,121,.32)');
-        }
+    // Draw the real imported building placements from Stage 08P/08Q.
+    // The map no longer invents substitute block footprints: each outline is
+    // derived from the same model position, footprint size and yaw as the GLB.
+    const footprintColours={
+      home:'rgba(202,170,120,.62)',shop:'rgba(229,190,117,.72)',
+      public:'rgba(145,183,187,.68)',office:'rgba(149,186,173,.68)',
+      landmark:'rgba(207,207,184,.60)'
+    };
+    for(const record of records){
+      if(!Array.isArray(record.position)||!Array.isArray(record.size)||record.size.length<3)continue;
+      const width=Math.max(.7,Math.abs(Number(record.size[0])||0)*t.scale*.90);
+      const depth=Math.max(.7,Math.abs(Number(record.size[2])||0)*t.scale*.90);
+      if(width<.42&&depth<.42)continue;
+      const center=xy(record.position[0],record.position[2]);
+      if(center.x<-Math.max(width,16)||center.x>w+Math.max(width,16)||center.y<-Math.max(depth,16)||center.y>h+Math.max(depth,16))continue;
+      const yaw=-(Number(record.rotationY)||0)*Math.PI/180;
+      const zoomDetail=zoom>=2.2;
+      ctx.save();
+      ctx.translate(center.x,center.y);
+      ctx.rotate(yaw);
+      ctx.beginPath();
+      ctx.rect(-width/2,-depth/2,width,depth);
+      ctx.fillStyle=footprintColours[record.category]||footprintColours.landmark;
+      ctx.fill();
+      ctx.strokeStyle=zoomDetail?'rgba(244,234,201,.76)':'rgba(226,218,190,.34)';
+      ctx.lineWidth=Math.max(.45,Math.min(1.35,t.scale*(zoomDetail?1.1:.62)));
+      ctx.stroke();
+      if(zoomDetail&&width>3.5&&depth>3.5){
+        ctx.beginPath();
+        ctx.moveTo(-width*.34,-depth*.22);
+        ctx.lineTo(width*.34,-depth*.22);
+        ctx.strokeStyle='rgba(246,239,211,.36)';
+        ctx.lineWidth=Math.max(.45,.75*t.scale);
+        ctx.stroke();
       }
+      ctx.restore();
+    }
+
+    // Alimosho neighbourhood labels are anchored to the authored resident
+    // hubs used by the NPC roster, not arbitrarily scattered map decorations.
+    const neighbourhoods=[
+      {name:'KATANGOWA',x:-5360,z:-1560},
+      {name:'OKE-ODO',x:-5028,z:-1260},
+      {name:'IYANA-IPAJA',x:-4590,z:-890},
+      {name:'IKOTUN',x:-4775,z:-1086},
+      {name:'EGBEDA',x:-2140,z:-560},
+      {name:'SHASHA',x:-3028,z:2070}
+    ];
+    for(const area of neighbourhoods){
+      const point=xy(area.x,area.z);
+      if(point.x<16||point.x>w-16||point.y<16||point.y>h-16)continue;
+      ctx.save();
+      ctx.font=zoom>=2.2?'700 11px Arial':'700 8px Arial';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle='rgba(8,22,19,.72)';
+      const labelWidth=ctx.measureText(area.name).width+10;
+      ctx.fillRect(point.x-labelWidth/2,point.y-7,labelWidth,14);
+      ctx.fillStyle='rgba(235,240,220,.88)';
+      ctx.fillText(area.name,point.x,point.y);
+      ctx.restore();
     }
 
     const alimoshoLabel=xy(-3300,390);
@@ -243,6 +278,18 @@ export function mountWorldMapUI(root) {
     for(const d of coreDistricts){const p=corePoint(d.x,d.z);ctx.fillText(d.name,p.x,p.y);}
     ctx.restore();
 
+    // A live scale bar makes the city overview and 5km Alimosho tile legible
+    // at every zoom level.
+    const scaleMetres=500,scalePixels=scaleMetres*t.scale;
+    ctx.save();
+    ctx.fillStyle='rgba(5,15,16,.78)';
+    ctx.fillRect(18,h-42,Math.max(112,scalePixels+24),26);
+    ctx.strokeStyle='rgba(237,225,191,.88)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(28,h-25);ctx.lineTo(28+scalePixels,h-25);ctx.moveTo(28,h-30);ctx.lineTo(28,h-20);ctx.moveTo(28+scalePixels,h-30);ctx.lineTo(28+scalePixels,h-20);ctx.stroke();
+    ctx.fillStyle='rgba(243,239,222,.92)';ctx.font='700 10px Arial';ctx.textAlign='left';ctx.textBaseline='bottom';
+    ctx.fillText('500 m',30+scalePixels,h-29);
+    ctx.restore();
+
     if(waypoint){const a=xy(player[0],player[2]),b=xy(waypoint.position[0],waypoint.position[2]);ctx.setLineDash([9,8]);ctx.strokeStyle='#ffc76d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);}
     const shown=visible(),clusters=new Map();
     for(const item of shown){const p=xy(item.position[0],item.position[2]);if(p.x<8||p.x>w-8||p.y<8||p.y>h-8)continue;const key=Math.floor(p.x/30)+':'+Math.floor(p.y/30);if(!clusters.has(key))clusters.set(key,[]);clusters.get(key).push({item,p});}
@@ -280,5 +327,5 @@ export function mountWorldMapUI(root) {
   canvas.addEventListener('pointerup',e=>{if(!drag)return;if(!drag.moved){const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*canvas.width,py=(e.clientY-r.top)/r.height*canvas.height,t=transform(),groups=new Map();for(const item of visible()){const p=point(item.position[0],item.position[2],t);if(p.x<8||p.x>canvas.width-8||p.y<8||p.y>canvas.height-8)continue;const key=Math.floor(p.x/30)+':'+Math.floor(p.y/30);if(!groups.has(key))groups.set(key,[]);groups.get(key).push({item,p});}const hits=[...groups.values()].map(group=>({group,x:group.reduce((n,v)=>n+v.p.x,0)/group.length,y:group.reduce((n,v)=>n+v.p.y,0)/group.length})).sort((a,b)=>Math.hypot(a.x-px,a.y-py)-Math.hypot(b.x-px,b.y-py));const hit=hits[0];if(hit&&Math.hypot(hit.x-px,hit.y-py)<26){if(hit.group.length>1){const factor=1.8;zoom=Math.min(10,zoom*factor);pan.x=canvas.width/2-(hit.x-canvas.width/2)*factor;pan.y=canvas.height/2-(hit.y-canvas.height/2)*factor;selected=null;}else selected=hit.group[0].item;}else selected=null;draw();}drag=null;});
   canvas.addEventListener('pointercancel',()=>{drag=null;});
   canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(4,zoom*(e.deltaY<0?1.12:.89)));draw();},{passive:false});
-  return {open,close,setData,setRoads,setPlayerPosition,setWaypoint,getState:()=>({count:records.length,visible:visible().length,roadSegments:roads.length,filter,zoom,heading,selected:selected?.id||null,waypoint:waypoint?.id||null})};
+  return {open,close,setData,setRoads,setPlayerPosition,setWaypoint,getState:()=>({count:records.length,visible:visible().length,buildingFootprints:records.filter(record=>Array.isArray(record.size)).length,roadSegments:roads.length,filter,zoom,heading,selected:selected?.id||null,waypoint:waypoint?.id||null})};
 }
