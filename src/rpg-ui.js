@@ -859,7 +859,7 @@ export function mountRPGInterface() {
     stage: 7, ready: true, panels: Object.keys(views), setVitals, setCameraMode, setDistrictLabel, setWorldActivity, setInteractionPrompt, setVehicleMode, setEconomy, showToast, showNpcDialogue, setNpcVoiceEnabled, closeNpcDialogue,
     open, close, requirePlayerCharacter, setPlayerCharacterReady, updateLoading, finishLoading,
     setVehicleControlsMode, getVehicleControlsMode:()=>vehicleControlsMode,
-    setWorldMapData:worldMapUI.setData, setWorldMapPlayerPosition:worldMapUI.setPlayerPosition, getWorldMapState:worldMapUI.getState,
+    setWorldMapData:worldMapUI.setData, setWorldMapRoads:worldMapUI.setRoads, setWorldMapPlayerPosition:worldMapUI.setPlayerPosition, getWorldMapState:worldMapUI.getState,
     isPlayerCharacterRequired: () => characterRequired,
     refreshEquipmentUI,
     setDroneState,
