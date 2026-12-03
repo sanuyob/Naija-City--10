@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const districts = Object.keys(DISTRICT_VEHICLE_ROSTERS);
-assert.deepEqual(districts.sort(), ['alimosho', 'ekoAtlantic', 'ekiti', 'lekki', 'victoriaIsland'].sort());
+assert.deepEqual(districts.sort(), ['yaba', 'ikeja', 'alimosho', 'ekoAtlantic', 'ekiti', 'lekki', 'victoriaIsland'].sort());
 const types = new Set();
 let total = 0;
 let carCount = 0;
@@ -19,7 +19,7 @@ for (const [district, roster] of Object.entries(DISTRICT_VEHICLE_ROSTERS)) {
     if (DISTRICT_VEHICLE_PROFILES[type].car) carCount++;
   }
 }
-assert.equal(total, 50);
+assert.equal(total, 70);
 assert.ok(types.has('saloon') && types.has('suv') && types.has('hatchback') && types.has('taxi'));
 assert.ok(types.has('danfo') && types.has('minibus') && types.has('city-bus'));
 assert.ok(!types.has('coaster'), 'Coaster roster entry was replaced by a model that matches the actual city-bus asset');
@@ -47,6 +47,10 @@ for (const type of types) {
   assert.match(readFileSync(licensePath, 'utf8'), /CC0 1\.0 Universal/, `${descriptor.id} must retain CC0 provenance`);
 }
 assert.ok(DISTRICT_VEHICLE_ROSTERS.ekoAtlantic.filter(([type]) => DISTRICT_VEHICLE_PROFILES[type].car).length >= 7);
+assert.equal(DISTRICT_VEHICLE_ROSTERS.yaba.length, 10, 'Yaba start district has its own imported vehicle fleet');
+assert.equal(DISTRICT_VEHICLE_ROSTERS.ikeja.length, 10, 'Ikeja electronics district has its own imported vehicle fleet');
 assert.ok(DISTRICT_VEHICLE_ROSTERS.ekiti.some(([type]) => type === 'tractor'));
 assert.ok(DISTRICT_VEHICLE_ROSTERS.alimosho.some(([type]) => type === 'danfo'));
-console.log(JSON.stringify({ result: 'PASS', districts: districts.length, vehicles: total, uniqueTypes: types.size, assetModels: [...new Set([...types].map(type => DISTRICT_VEHICLE_ASSETS[type].id))].length, carCount, carShare: `${(carCount / total * 100).toFixed(1)}%`, byDistrict: Object.fromEntries(Object.entries(DISTRICT_VEHICLE_ROSTERS).map(([key, items]) => [key, items.map(([type]) => type)])) }, null, 2));
+const uniqueGlbFiles = new Set([...types].map(type => DISTRICT_VEHICLE_ASSETS[type].file));
+assert.equal(uniqueGlbFiles.size, 16, 'the traffic roster uses the 16 downloaded GLB files without claiming extra models');
+console.log(JSON.stringify({ result: 'PASS', districts: districts.length, vehicles: total, uniqueTypes: types.size, uniqueGlbFiles: uniqueGlbFiles.size, carCount, carShare: `${(carCount / total * 100).toFixed(1)}%`, byDistrict: Object.fromEntries(Object.entries(DISTRICT_VEHICLE_ROSTERS).map(([key, items]) => [key, items.map(([type]) => type)])) }, null, 2));
