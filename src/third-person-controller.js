@@ -51,7 +51,7 @@ export function createThirdPersonController(app, camera, canvas, {
   let smoothedTurnInput = 0;
   let controlEnabled = true;
   const cameraProbe = new pc.Vec3();
-  const cameraDistance = 2.2;
+  const cameraDistance = 1.85; // Tighter shoulder-follow framing without removing the character silhouette.
   const cameraTarget = new pc.Vec3();
   const desiredCamera = new pc.Vec3();
   const smoothedCamera = camera.getPosition().clone();
