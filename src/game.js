@@ -284,7 +284,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     ...stage08L.districts,
     // This populated Alimosho hub is the traffic/NPC/foliage anchor; the
     // Stage 08R tile centre remains separate for full 5km footprint activation.
-    alimosho:{...stage08L.districts.alimosho,center:[-5000,-1400],half:[2500,2500]}
+    alimosho:{...stage08L.districts.alimosho,center:[-5000,-1400],boundsCenter:[-3300,390],half:[2500,2500]}
   };
   for(const key of ['yaba','ikeja']){
     if(!cityDistrictRoots[key]){
@@ -709,10 +709,11 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     vehicleSystem?.update(step);
     companionSystem.update(step);
     const playerState=playerController.getState();
-    const localDistrict=remoteDistrictKey || Object.entries(cityDistrictSpecs||{}).find(([key,spec])=>
-      Math.abs(playerState.position[0]-spec.center[0])<=spec.half[0] &&
-      Math.abs(playerState.position[2]-spec.center[1])<=spec.half[1]
-    )?.[0] || null;
+    const localDistrict=remoteDistrictKey || Object.entries(cityDistrictSpecs||{}).find(([key,spec])=>{
+      const boundsCenter=spec.boundsCenter||spec.center;
+      return Math.abs(playerState.position[0]-boundsCenter[0])<=spec.half[0] &&
+        Math.abs(playerState.position[2]-boundsCenter[1])<=spec.half[1];
+    })?.[0] || null;
     districtVehicleTraffic.update(step,playerState.position,remoteDistrictKey || localDistrict);
     districtActivity.setActiveDistrict(localDistrict);
     districtNpcSystem.setActiveDistrict(localDistrict);
