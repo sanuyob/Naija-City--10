@@ -22,6 +22,16 @@ export function mountWorldMapUI(root) {
         <button data-map-filter="all" class="active">ALL</button><button data-map-filter="shop">SHOPS</button><button data-map-filter="home">HOMES</button><button data-map-filter="office">OFFICES</button><button data-map-filter="hotel">HOTELS</button><button data-map-filter="activity">ACTIVITIES</button><button data-map-filter="service">SERVICES</button><button data-map-filter="restaurant">FOOD</button><button data-map-filter="bank">BANKS</button><button data-map-filter="hospital">HEALTH</button><button data-map-filter="public">PUBLIC</button><button data-map-filter="mechanic">MECHANICS</button><button data-map-filter="fuel">FUEL</button><button data-map-filter="transport">TRANSPORT</button><button data-map-filter="barber">BARBERS</button><button data-map-filter="pharmacy">PHARMACY</button><button data-map-filter="landmark">LANDMARKS</button>
       </div>
     </div>
+    <nav class="world-map-visits" aria-label="Quick visit districts">
+      <span>VISIT DISTRICT</span>
+      <button type="button" data-visit-district="yaba">YABA</button>
+      <button type="button" data-visit-district="ikeja">IKEJA</button>
+      <button type="button" data-visit-district="alimosho">ALIMOSHO</button>
+      <button type="button" data-visit-district="lekki">LEKKI</button>
+      <button type="button" data-visit-district="victoriaIsland">VI</button>
+      <button type="button" data-visit-district="ekoAtlantic">EKO ATLANTIC</button>
+      <button type="button" data-visit-district="ekiti">EKITI</button>
+    </nav>
     <div class="world-map-layout">
       <div class="world-map-frame"><canvas id="city-world-map" width="1100" height="760" aria-label="Interactive Naija City map. Pan, zoom and select locations."></canvas>
         <div class="world-map-zoom"><button data-map-action="zoom-in" aria-label="Zoom in">+</button><button data-map-action="zoom-out" aria-label="Zoom out">−</button><button data-map-action="recenter" aria-label="Center on player">◎</button></div><span class="world-map-north">N ↑</span>
@@ -251,6 +261,14 @@ export function mountWorldMapUI(root) {
   function setPlayerPosition(next,nextHeading=heading){if(Array.isArray(next)&&next.length>=3)player=next.slice(0,3);if(Number.isFinite(nextHeading))heading=nextHeading;draw();}
   function setWaypoint(){if(!selected)return;waypoint=selected;window.__NAIJA_SET_WAYPOINT__?.(selected);updateInfo();draw();window.__NAIJA_RPG_UI__?.showToast?.('GPS DESTINATION · '+selected.name.toUpperCase());}
   overlay.addEventListener('click',e=>{
+    const visit=e.target.closest('[data-visit-district]');
+    if(visit){
+      const key=visit.dataset.visitDistrict;
+      const accepted=window.__NAIJA_GAME__?.visitDistrict?.(key);
+      if(accepted){close();return;}
+      window.__NAIJA_RPG_UI__?.showToast?.('DISTRICT VISIT NOT AVAILABLE');
+      return;
+    }
     if(e.target.closest('[data-map-close]')){close();return;}
     const f=e.target.closest('[data-map-filter]');if(f){filter=f.dataset.mapFilter;overlay.querySelectorAll('[data-map-filter]').forEach(b=>b.classList.toggle('active',b===f));draw();return;}
     const act=e.target.closest('[data-map-action]');if(act){if(act.dataset.mapAction==='zoom-in')zoom=Math.min(10,zoom*1.25);if(act.dataset.mapAction==='zoom-out')zoom=Math.max(.65,zoom/1.25);if(act.dataset.mapAction==='recenter'){zoom=1;pan={x:0,y:0};}draw();return;}
