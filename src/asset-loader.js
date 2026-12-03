@@ -713,34 +713,45 @@ export async function loadHeroCharacter(app, {
         const actionNames = [...tracks.keys()].filter(name =>
           ![defaultClips.idle, defaultClips.walk, defaultClips.run, defaultClips.crouch, defaultClips.crouchWalk].includes(name)
         );
-        // Use separate locomotion states rather than blending Walk and Run.
-        // Their source clips have different foot-contact phases and cycle
-        // durations; mixing them made the stance feet drift even when each
-        // clip's playback rate matched the physics velocity. State transitions
-        // give us one gait authority at a time, with the fade kept short.
+        // Keep idle/walk/run in one PlayCanvas 1D blend state. The controller
+        // drives this parameter from measured Bullet velocity, while the clip
+        // playback rates remain calibrated to Ara's exported foot-contact data.
+        // syncAnimations is deliberately false: her walk/run cycles have
+        // different authored stance phases and must not be forcibly time-warped
+        // to a shared average cycle.
+        const locomotionTree = {
+          type: pc.ANIM_BLEND_1D,
+          parameter: 'locomotionSpeed',
+          syncAnimations: false,
+          children: [
+            { name: 'Idle', point: 0 },
+            { name: 'Walk', point: 1.515 },
+            { name: 'Run', point: 3.55 }
+          ]
+        };
         const stateNames = [...new Set([
-          defaultClips.idle, defaultClips.walk, defaultClips.run,
           defaultClips.crouch, defaultClips.crouchWalk, ...actionNames
         ].filter(Boolean))];
         const states = [
           { name: 'START' },
+          { name: 'Locomotion', loop: true, defaultState: true, blendTree: locomotionTree },
           ...stateNames.map(name => ({ name, loop: loopable.has(name) ||
-            [defaultClips.idle, defaultClips.walk, defaultClips.run,
-             defaultClips.crouch, defaultClips.crouchWalk].includes(name),
-            ...(name === defaultClips.idle ? { defaultState: true } : {}) }))
+            [defaultClips.crouch, defaultClips.crouchWalk].includes(name) }))
         ];
         instanceRoot.anim.loadStateGraph({
-          layers: [{ name: 'Base', states, transitions: [{ from: 'START', to: defaultClips.idle }] }],
-          parameters: {}
+          layers: [{ name: 'Base', states, transitions: [{ from: 'START', to: 'Locomotion' }] }],
+          parameters: {
+            locomotionSpeed: { name: 'locomotionSpeed', type: pc.ANIM_PARAMETER_FLOAT, value: 0 }
+          }
         });
         const layer = instanceRoot.anim.baseLayer;
-        layer.assignAnimation(defaultClips.idle, tracks.get(defaultClips.idle), 1, true);
-        layer.assignAnimation(defaultClips.walk, tracks.get(defaultClips.walk), 1, true);
-        layer.assignAnimation(defaultClips.run, tracks.get(defaultClips.run), 1, true);
+        layer.assignAnimation('Locomotion.Idle', tracks.get(defaultClips.idle), 1, true);
+        layer.assignAnimation('Locomotion.Walk', tracks.get(defaultClips.walk), 1, true);
+        layer.assignAnimation('Locomotion.Run', tracks.get(defaultClips.run), 1, true);
         layer.assignAnimation(defaultClips.crouch, tracks.get(defaultClips.crouch), 1, true);
         layer.assignAnimation(defaultClips.crouchWalk, tracks.get(defaultClips.crouchWalk), 1, true);
         for (const name of actionNames) layer.assignAnimation(name, tracks.get(name), 1, loopable.has(name));
-        layer.transition(defaultClips.idle, .12);
+        layer.transition('Locomotion', .12);
       } else {
         for (const animation of animationAssets) {
           const track = animation?.resource || animation;
