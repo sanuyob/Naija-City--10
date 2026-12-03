@@ -369,6 +369,30 @@ export function createStage08PBuildingOverhaul({
     preloadArea,
     update,
     getCollisionProxies,
+    get mapRecords() {
+      const districtNames = {
+        yaba: 'Yaba', ikeja: 'Ikeja', alimosho: 'Alimosho', lekki: 'Lekki',
+        victoriaIsland: 'Victoria Island', ekoAtlantic: 'Eko Atlantic', ekiti: 'Ekiti'
+      };
+      return records.map(record => {
+        const modelLabel = String(record.model || 'building').replace(/-/g, ' ')
+          .replace(/\b\w/g, letter => letter.toUpperCase());
+        const category = /house|duplex|apartment|tenement|rooming/i.test(record.model) ? 'home'
+          : /shop|market|retail|plaza|store/i.test(record.model) ? 'shop'
+          : /school|clinic|health|terminal|warehouse/i.test(record.model) ? 'public'
+          : 'landmark';
+        const district = districtNames[record.district] || String(record.district || 'City');
+        return {
+          id: 'building-' + record.id,
+          name: district + ' · ' + modelLabel + ' · ' + record.id.slice(-3),
+          category,
+          district,
+          position: record.position.slice(),
+          description: 'Imported exterior building placement. ' + modelLabel + ' model; interior access is not enabled.',
+          enterable: false
+        };
+      });
+    },
     filterLegacyCollisionProxies: list => list.filter(proxy => !isLegacyBuildingCollision(proxy)),
     getState: () => ({ ...state, placements: records.map(record => ({ id: record.id, district: record.district, model: record.model, position: record.position.slice(), size: record.size.slice(), tier: record.tier, distance: Number.isFinite(record.distance) ? Math.round(record.distance) : null, visible: Boolean(record.inRange && record.visual) })) }),
     destroy
