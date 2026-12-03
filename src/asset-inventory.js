@@ -95,7 +95,7 @@ export function mountAssetInventory() {
       `).join('')}
     </section>
   `).join('') + `
-    <p class="asset-note">The city currently has 386 imported building placements from 36 unique GLB models: 22 base-library models and 16 authored Alimosho expansion models. The Alimosho tile is 5km × 5km. Buildings stream by district and distance, so they appear when the player approaches their district, not all at the Yaba spawn. The Computer Village Electronics Plaza remains a separate retained landmark with its 2K KTX2/Basis PBR materials.</p>
+    <p class="asset-note">The city currently has 386 imported building placements from 36 unique GLB models: 22 base-library models and 16 authored Alimosho expansion models. The Alimosho tile is 5km × 5km, roughly 3.3 km west of the Yaba spawn. Its buildings stream in as Ara approaches the district; they are not all visible from Yaba. The atlas draws the reviewed Alimosho road network from the same metadata used by the playable roads. The Computer Village Electronics Plaza remains a separate retained landmark with its 2K KTX2/Basis PBR materials.</p>
     <p class="asset-note asset-missing"><strong>Still to build:</strong> measured Nigerian photogrammetry, bespoke district-specific façade art for more buildings, enterable interiors, multi-storey stairs/lifts, and additional premium skyline landmarks. The current library contains authored and CC0 game-ready exterior models; it is not a measured photogrammetry reconstruction of the districts.</p>
   `;
 
