@@ -299,6 +299,26 @@ function createAraTraversalTracks(root) {
       rightThigh:[[0,0,0],[-30,0,0],[-48,0,0],[-24,0,0],[0,0,0]],
       leftKnee:[[0,0,0],[32,0,0],[54,0,0],[24,0,0],[0,0,0]],
       rightKnee:[[0,0,0],[32,0,0],[54,0,0],[24,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_DodgeLeft',.48,{
+      hips:[[0,0,0],[-.12,.05,0],[-.28,.02,.02],[-.14,0,.02],[0,0,0]],
+      spine:[[0,0,0],[0,0,9],[0,0,16],[0,0,8],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-10,0,-28],[-14,0,-34],[-8,0,-20],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-18,0,18],[-22,0,22],[-12,0,12],[0,0,0]],
+      leftThigh:[[0,0,0],[-8,0,12],[-18,0,24],[-8,0,12],[0,0,0]],
+      rightThigh:[[0,0,0],[8,0,-8],[18,0,-16],[8,0,-8],[0,0,0]],
+      leftKnee:[[0,0,0],[8,0,0],[22,0,0],[10,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[4,0,0],[12,0,0],[5,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_DodgeRight',.48,{
+      hips:[[0,0,0],[.12,.05,0],[.28,.02,.02],[.14,0,.02],[0,0,0]],
+      spine:[[0,0,0],[0,0,-9],[0,0,-16],[0,0,-8],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-18,0,-18],[-22,0,-22],[-12,0,-12],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-10,0,28],[-14,0,34],[-8,0,20],[0,0,0]],
+      leftThigh:[[0,0,0],[8,0,8],[18,0,16],[8,0,8],[0,0,0]],
+      rightThigh:[[0,0,0],[-8,0,-12],[-18,0,-24],[-8,0,-12],[0,0,0]],
+      leftKnee:[[0,0,0],[4,0,0],[12,0,0],[5,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[8,0,0],[22,0,0],[10,0,0],[0,0,0]]
     })
   ];
 }
@@ -630,14 +650,15 @@ export async function loadHeroCharacter(app, {
         'Ara_Crouch','Ara_CrouchWalk','Ara_DoorOpen','Ara_EnterVehicle','Ara_ExitVehicle',
         'Ara_GetUp_FaceUp','Ara_GetUp_FaceDown','Ara_StepUp','Ara_VaultLow','Ara_VaultHigh',
         'Ara_Mantle','Ara_LedgeHang','Ara_LedgeShimmyLeft','Ara_LedgePullUp','Ara_WallRun',
-        'Ara_WallHop','Ara_DropDown','Ara_Landing','Ara_Roll'
+        'Ara_WallHop','Ara_DropDown','Ara_Landing','Ara_Roll','Ara_DodgeLeft','Ara_DodgeRight'
       );
       Object.assign(clipDurations,{
         Ara_Crouch:.96,Ara_CrouchWalk:.96,Ara_DoorOpen:.56,Ara_EnterVehicle:.78,
         Ara_ExitVehicle:.72,Ara_GetUp_FaceUp:1.16,Ara_GetUp_FaceDown:1.16,
         Ara_StepUp:.62,Ara_VaultLow:.92,Ara_VaultHigh:1.06,Ara_Mantle:1.24,
         Ara_LedgeHang:.62,Ara_LedgeShimmyLeft:.56,Ara_LedgePullUp:.82,
-        Ara_WallRun:.68,Ara_WallHop:.52,Ara_DropDown:.58,Ara_Landing:.42,Ara_Roll:.80
+        Ara_WallRun:.68,Ara_WallHop:.52,Ara_DropDown:.58,Ara_Landing:.42,Ara_Roll:.80,
+        Ara_DodgeLeft:.48,Ara_DodgeRight:.48
       });
     }
 
@@ -658,8 +679,8 @@ export async function loadHeroCharacter(app, {
       wallRun: characterId === 'ara-female' ? 'Ara_WallRun' : (findClip([/wall.?run/i]) || null),
       drop: characterId === 'ara-female' ? 'Ara_DropDown' : (findClip([/drop.?down/i]) || null),
       roll: characterId === 'ara-female' ? 'Ara_Roll' : (findClip([/roll/i]) || null),
-      dodgeLeft: findClip([/dodge.*left|left.*dodge/i]) || null,
-      dodgeRight: findClip([/dodge.*right|right.*dodge/i]) || null,
+      dodgeLeft: characterId === 'ara-female' ? 'Ara_DodgeLeft' : (findClip([/dodge.*left|left.*dodge/i]) || null),
+      dodgeRight: characterId === 'ara-female' ? 'Ara_DodgeRight' : (findClip([/dodge.*right|right.*dodge/i]) || null),
       crouch: characterId === 'ara-female' ? 'Ara_Crouch' : (findClip([/crouch|duck/i]) || null),
       crouchWalk: characterId === 'ara-female' ? 'Ara_CrouchWalk' : (findClip([/crouch.*walk|duck.*walk/i]) || null)
     };
