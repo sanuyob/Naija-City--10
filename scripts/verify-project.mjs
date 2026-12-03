@@ -219,7 +219,7 @@ assert.match(controller,/Math\.atan2\(-moveX, -moveZ\)/,'Ara must face her trave
 assert.match(controller,/smoothedMoveSpeed/,'Ground movement must accelerate and decelerate smoothly');
 assert.match(controller,/syncLocomotionPlaybackRates/,'Walk/run animation playback must track actual horizontal movement speed');
 assert.match(controller,/setPlayerEnabled\?\.\(false\)/,'Ladder animation must use one authored root-movement authority with the dynamic capsule detached');
-assert.match(controller,/cameraDistance = 2.75/,'The chase camera must sit closer to the character');
+assert.match(controller,/cameraDistance = 2.2/,'The chase camera must sit closer to the character');
 assert.match(controller,/onSprintPointerDown/,'Sprint must toggle from a real mobile pointer-down event');
 assert.match(controller,/heroCharacterPose/,'Ara parkour fallback must apply distinct procedural action poses');
 assert.match(controller,/physics\.step\(body,horizontal,step\)/,'Parkour must run through the active physics solver');
