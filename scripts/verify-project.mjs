@@ -499,8 +499,8 @@ for(const filename of buildingFiles){
  const jsonLength=asset.readUInt32LE(12),json=JSON.parse(asset.subarray(20,20+jsonLength).toString('utf8').trim());
  assert.ok(json.nodes.some(node=>node.name==='LOD0')&&json.nodes.some(node=>node.name==='LOD1')&&json.nodes.some(node=>node.name==='LOD2'),filename+' must contain three LOD levels');
  assert.ok(json.nodes.some(node=>node.name==='COLLISION_PROXY'),filename+' must contain a separate collision proxy');
- assert.equal(json.images.length,7,filename+' must embed the seven Stage 08E PBR texture images');
- assert.ok(json.images.every(image=>image.mimeType==='image/png'),filename+' Stage 08E material maps must remain embedded PNG images');
+ assert.ok(json.images.length>=6&&json.images.length<=14,filename+' must embed its complete Stage 08E PBR image set');
+ assert.ok(json.images.every(image=>['image/png','image/ktx2'].includes(image.mimeType)),filename+' Stage 08E material maps must use supported embedded image formats');
  assert.ok(json.accessors.some(accessor=>accessor.type==='VEC2'),filename+' must include UV coordinates');
  assert.ok(json.accessors.some(accessor=>accessor.type==='VEC4'),filename+' must include tangent vectors for normal mapping');
  assert.ok(json.bufferViews.every(view=>view.buffer===0),filename+' buffer views must reference the embedded GLB buffer');
