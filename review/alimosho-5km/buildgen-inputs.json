@@ -1,0 +1,1095 @@
+{
+  "schemaVersion": 1,
+  "stage": "ALIMOSHO-REVIEW-01",
+  "title": "Naija City Alimosho thirteen-building BuildGen handoff sheet",
+  "status": "PENDING_HOUDINI_GENERATION \u2014 review models currently generated from Plannr Construction and Mesh Editor; BuildGen not executed",
+  "coordinateSystem": {
+    "units": "metres",
+    "worldAxes": {
+      "x": "east-west",
+      "y": "elevation",
+      "z": "north-south"
+    },
+    "planCoordinates": "[x,z], Y-up"
+  },
+  "buildGenTool": {
+    "repository": "https://github.com/AlexKorotkin-creator/BuildingGenerator",
+    "requirements": [
+      "Houdini 21.0 Indie or commercial",
+      "Unreal Engine 5.8",
+      "Houdini Engine plugin for Unreal",
+      "Workstation memory sufficient to hold Houdini and Unreal geometry concurrently"
+    ],
+    "actualExecution": "NOT_RUN \u2014 Houdini/Unreal operator session remains pending."
+  },
+  "parameterReference": {
+    "closeLoop": "closeloop=true",
+    "groundSlab": "makefloor=true",
+    "upperSlabs": "makeceiling=true on required upper levels",
+    "stairs": "makestairs=true before freezing columns",
+    "columns": "makecolumns=true on multi-storey typologies only",
+    "roof": "makeroof=true; provide roof/parapet block sources",
+    "collision": {
+      "ucxmode": "UCX From Block Silhouette",
+      "ucxcell": 0.25,
+      "ucxthick": 0.3,
+      "ucxmax": 24,
+      "ucxparts": true,
+      "ucxglassmode": "Auto Detect Panes"
+    }
+  },
+  "generationOrder": [
+    "Create closed contour from each structuralGenerationUnit outline.",
+    "Set side count before per-side block slots.",
+    "Assign block-source geometry for wall/opening/edge/parapet classes.",
+    "Set storeys and floor heights from storeyHeightsMeters.",
+    "Generate stairs/shafts before freezing columns.",
+    "Cook, inspect, bake and export structural shell from Houdini Engine.",
+    "Reconcile the resulting shell with the corresponding Plannr semantic seed; no automated converter is claimed.",
+    "Refine openings, fa\u00e7ade details, UV/material and low LOD in Mesh Editor.",
+    "Keep exports under the review directories until user approval."
+  ],
+  "interchangeCaveat": "This file is a human/operator HDA input sheet, not a native Houdini project and not an automatic cooker. The present Plannr Construction models are the review prototypes; BuildGen output is a future optional structural shell comparison/refinement pass.",
+  "artDirection": "Alimosho urban/residential mixture: rooming blocks, semi-detached/detached family homes, walk-up flats, tenements, mixed-use retail, market and civic/service building types. Dimensions are game-art assumptions, not structural engineering.",
+  "buildings": [
+    {
+      "assetId": "face-me-face-you-8room",
+      "title": "Eight-room Face-me-I-face-you rooming house",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        24,
+        4.5,
+        12
+      ],
+      "nominalFootprintMeters": [
+        24,
+        12
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "rooming-house",
+          "outline": [
+            [
+              -12.0,
+              -6.0
+            ],
+            [
+              12.0,
+              -6.0
+            ],
+            [
+              12.0,
+              6.0
+            ],
+            [
+              -12.0,
+              6.0
+            ]
+          ],
+          "storeys": 1
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.0
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": false,
+        "makestairs": false,
+        "makecolumns": false,
+        "colspacing": null,
+        "colwidth": null,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "gable",
+      "plannrSeed": "review/alimosho-5km/plannr/face-me-face-you-8room.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/face-me-face-you-8room.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/face-me-face-you-8room.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "face-me-face-you-2storey",
+      "title": "Two-storey Face-me-I-face-you rooming house",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        23,
+        7.4,
+        12
+      ],
+      "nominalFootprintMeters": [
+        23,
+        12
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "rooming-house",
+          "outline": [
+            [
+              -11.5,
+              -6.0
+            ],
+            [
+              11.5,
+              -6.0
+            ],
+            [
+              11.5,
+              6.0
+            ],
+            [
+              -11.5,
+              6.0
+            ]
+          ],
+          "storeys": 2
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.0,
+        2.9
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": true,
+        "makestairs": [
+          {
+            "name": "face-me-face-you-2storey stair 1",
+            "level": 0,
+            "origin": [
+              0,
+              3.3600000000000003
+            ],
+            "bearing": 180,
+            "risers": 17
+          }
+        ],
+        "makecolumns": true,
+        "colspacing": 4.5,
+        "colwidth": 0.3,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "gable",
+      "plannrSeed": "review/alimosho-5km/plannr/face-me-face-you-2storey.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/face-me-face-you-2storey.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/face-me-face-you-2storey.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "semi-detached-duplex-pair",
+      "title": "Alimosho semi-detached duplex pair",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        22,
+        7.75,
+        20
+      ],
+      "nominalFootprintMeters": [
+        22,
+        20
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "paired-duplexes",
+          "outline": [
+            [
+              -11.0,
+              -10.0
+            ],
+            [
+              11.0,
+              -10.0
+            ],
+            [
+              11.0,
+              10.0
+            ],
+            [
+              -11.0,
+              10.0
+            ]
+          ],
+          "storeys": 2
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.25,
+        3.0
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": true,
+        "makestairs": [
+          {
+            "name": "semi-detached-duplex-pair stair 1",
+            "level": 0,
+            "origin": [
+              0,
+              5.6000000000000005
+            ],
+            "bearing": 180,
+            "risers": 18
+          }
+        ],
+        "makecolumns": true,
+        "colspacing": 4.5,
+        "colwidth": 0.3,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "hip",
+      "plannrSeed": "review/alimosho-5km/plannr/semi-detached-duplex-pair.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/semi-detached-duplex-pair.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/semi-detached-duplex-pair.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "detached-family-duplex-compound",
+      "title": "Detached Alimosho family duplex with walled compound",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        16,
+        7.85,
+        16
+      ],
+      "nominalFootprintMeters": [
+        16,
+        16
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "main-house",
+          "outline": [
+            [
+              -8.0,
+              -8.0
+            ],
+            [
+              8.0,
+              -8.0
+            ],
+            [
+              8.0,
+              8.0
+            ],
+            [
+              -8.0,
+              8.0
+            ]
+          ],
+          "storeys": 2
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.3,
+        3.05
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": true,
+        "makestairs": [
+          {
+            "name": "detached-family-duplex-compound stair 1",
+            "level": 0,
+            "origin": [
+              0,
+              4.48
+            ],
+            "bearing": 180,
+            "risers": 18
+          }
+        ],
+        "makecolumns": true,
+        "colspacing": 4.5,
+        "colwidth": 0.3,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "hip",
+      "plannrSeed": "review/alimosho-5km/plannr/detached-family-duplex-compound.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/detached-family-duplex-compound.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/detached-family-duplex-compound.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "low-rise-apartment-block-3storey",
+      "title": "Three-storey Alimosho low-rise apartment block",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        21,
+        9.5,
+        20
+      ],
+      "nominalFootprintMeters": [
+        21,
+        20
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "apartment-block",
+          "outline": [
+            [
+              -10.5,
+              -10.0
+            ],
+            [
+              10.5,
+              -10.0
+            ],
+            [
+              10.5,
+              10.0
+            ],
+            [
+              -10.5,
+              10.0
+            ]
+          ],
+          "storeys": 3
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.25,
+        3.0,
+        3.0
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": true,
+        "makestairs": [
+          {
+            "name": "low-rise-apartment-block-3storey stair 1",
+            "level": 0,
+            "origin": [
+              0,
+              5.6000000000000005
+            ],
+            "bearing": 180,
+            "risers": 18
+          },
+          {
+            "name": "low-rise-apartment-block-3storey stair 2",
+            "level": 1,
+            "origin": [
+              0,
+              5.6000000000000005
+            ],
+            "bearing": 180,
+            "risers": 17
+          }
+        ],
+        "makecolumns": true,
+        "colspacing": 4.5,
+        "colwidth": 0.3,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "flat",
+      "plannrSeed": "review/alimosho-5km/plannr/low-rise-apartment-block-3storey.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/low-rise-apartment-block-3storey.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/low-rise-apartment-block-3storey.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "tenement-block-4storey",
+      "title": "Four-storey urban tenement / rental apartment building",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        19,
+        12.5,
+        16
+      ],
+      "nominalFootprintMeters": [
+        19,
+        16
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "tenement-shell",
+          "outline": [
+            [
+              -9.5,
+              -8.0
+            ],
+            [
+              9.5,
+              -8.0
+            ],
+            [
+              9.5,
+              8.0
+            ],
+            [
+              -9.5,
+              8.0
+            ]
+          ],
+          "storeys": 4
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.25,
+        3.0,
+        3.0,
+        3.0
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": true,
+        "makestairs": [
+          {
+            "name": "tenement-block-4storey stair 1",
+            "level": 0,
+            "origin": [
+              0,
+              4.48
+            ],
+            "bearing": 180,
+            "risers": 18
+          },
+          {
+            "name": "tenement-block-4storey stair 2",
+            "level": 1,
+            "origin": [
+              0,
+              4.48
+            ],
+            "bearing": 180,
+            "risers": 17
+          },
+          {
+            "name": "tenement-block-4storey stair 3",
+            "level": 2,
+            "origin": [
+              0,
+              4.48
+            ],
+            "bearing": 180,
+            "risers": 17
+          }
+        ],
+        "makecolumns": true,
+        "colspacing": 4.5,
+        "colwidth": 0.3,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "flat",
+      "plannrSeed": "review/alimosho-5km/plannr/tenement-block-4storey.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/tenement-block-4storey.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/tenement-block-4storey.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "mixed-use-shop-flats-3storey",
+      "title": "Three-storey mixed-use shopfront with flats above",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        21,
+        9.75,
+        15
+      ],
+      "nominalFootprintMeters": [
+        21,
+        15
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "mixed-use-block",
+          "outline": [
+            [
+              -10.5,
+              -7.5
+            ],
+            [
+              10.5,
+              -7.5
+            ],
+            [
+              10.5,
+              7.5
+            ],
+            [
+              -10.5,
+              7.5
+            ]
+          ],
+          "storeys": 3
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.5,
+        3.0,
+        3.0
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": true,
+        "makestairs": [
+          {
+            "name": "mixed-use-shop-flats-3storey stair 1",
+            "level": 0,
+            "origin": [
+              0,
+              4.2
+            ],
+            "bearing": 180,
+            "risers": 18
+          },
+          {
+            "name": "mixed-use-shop-flats-3storey stair 2",
+            "level": 1,
+            "origin": [
+              0,
+              4.2
+            ],
+            "bearing": 180,
+            "risers": 17
+          }
+        ],
+        "makecolumns": true,
+        "colspacing": 4.5,
+        "colwidth": 0.3,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "flat",
+      "plannrSeed": "review/alimosho-5km/plannr/mixed-use-shop-flats-3storey.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/mixed-use-shop-flats-3storey.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/mixed-use-shop-flats-3storey.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "neighbourhood-shop-row-7units",
+      "title": "Neighbourhood shop row - seven lock-up retail units",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        29,
+        5.1,
+        10
+      ],
+      "nominalFootprintMeters": [
+        29,
+        10
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "shop-row",
+          "outline": [
+            [
+              -14.5,
+              -5.0
+            ],
+            [
+              14.5,
+              -5.0
+            ],
+            [
+              14.5,
+              5.0
+            ],
+            [
+              -14.5,
+              5.0
+            ]
+          ],
+          "storeys": 1
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.6
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": false,
+        "makestairs": false,
+        "makecolumns": false,
+        "colspacing": null,
+        "colwidth": null,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "gable",
+      "plannrSeed": "review/alimosho-5km/plannr/neighbourhood-shop-row-7units.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/neighbourhood-shop-row-7units.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/neighbourhood-shop-row-7units.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "market-produce-hall",
+      "title": "Covered produce market hall with service rooms",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        34,
+        5.7,
+        22
+      ],
+      "nominalFootprintMeters": [
+        34,
+        22
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "market-hall",
+          "outline": [
+            [
+              -17.0,
+              -11.0
+            ],
+            [
+              17.0,
+              -11.0
+            ],
+            [
+              17.0,
+              11.0
+            ],
+            [
+              -17.0,
+              11.0
+            ]
+          ],
+          "storeys": 1
+        }
+      ],
+      "storeyHeightsMeters": [
+        4.2
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": false,
+        "makestairs": false,
+        "makecolumns": false,
+        "colspacing": null,
+        "colwidth": null,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "gable",
+      "plannrSeed": "review/alimosho-5km/plannr/market-produce-hall.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/market-produce-hall.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/market-produce-hall.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "wholesale-warehouse",
+      "title": "Wholesale storage warehouse / logistics depot",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        39,
+        6.7,
+        24
+      ],
+      "nominalFootprintMeters": [
+        39,
+        24
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "warehouse",
+          "outline": [
+            [
+              -19.5,
+              -12.0
+            ],
+            [
+              19.5,
+              -12.0
+            ],
+            [
+              19.5,
+              12.0
+            ],
+            [
+              -19.5,
+              12.0
+            ]
+          ],
+          "storeys": 1
+        }
+      ],
+      "storeyHeightsMeters": [
+        5.2
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": false,
+        "makestairs": false,
+        "makecolumns": false,
+        "colspacing": null,
+        "colwidth": null,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "gable",
+      "plannrSeed": "review/alimosho-5km/plannr/wholesale-warehouse.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/wholesale-warehouse.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/wholesale-warehouse.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "community-school-block",
+      "title": "Community primary school classroom block",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        25,
+        4.9,
+        14
+      ],
+      "nominalFootprintMeters": [
+        25,
+        14
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "school-block",
+          "outline": [
+            [
+              -12.5,
+              -7.0
+            ],
+            [
+              12.5,
+              -7.0
+            ],
+            [
+              12.5,
+              7.0
+            ],
+            [
+              -12.5,
+              7.0
+            ]
+          ],
+          "storeys": 1
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.4
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": false,
+        "makestairs": false,
+        "makecolumns": false,
+        "colspacing": null,
+        "colwidth": null,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "gable",
+      "plannrSeed": "review/alimosho-5km/plannr/community-school-block.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/community-school-block.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/community-school-block.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "community-health-centre",
+      "title": "Community primary healthcare centre",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        19,
+        4.9,
+        18
+      ],
+      "nominalFootprintMeters": [
+        19,
+        18
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "clinic-block",
+          "outline": [
+            [
+              -9.5,
+              -9.0
+            ],
+            [
+              9.5,
+              -9.0
+            ],
+            [
+              9.5,
+              9.0
+            ],
+            [
+              -9.5,
+              9.0
+            ]
+          ],
+          "storeys": 1
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.4
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": false,
+        "makestairs": false,
+        "makecolumns": false,
+        "colspacing": null,
+        "colwidth": null,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "hip",
+      "plannrSeed": "review/alimosho-5km/plannr/community-health-centre.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/community-health-centre.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/community-health-centre.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    },
+    {
+      "assetId": "local-transport-terminal",
+      "title": "Local bus and keke interchange terminal",
+      "district": "alimosho",
+      "targetEnvelopeMeters": [
+        31,
+        5.3,
+        18
+      ],
+      "nominalFootprintMeters": [
+        31,
+        18
+      ],
+      "structuralGenerationUnits": [
+        {
+          "id": "terminal-hall",
+          "outline": [
+            [
+              -15.5,
+              -9.0
+            ],
+            [
+              15.5,
+              -9.0
+            ],
+            [
+              15.5,
+              9.0
+            ],
+            [
+              -15.5,
+              9.0
+            ]
+          ],
+          "storeys": 1
+        }
+      ],
+      "storeyHeightsMeters": [
+        3.8
+      ],
+      "buildGenParameters": {
+        "closeloop": true,
+        "makefloor": true,
+        "makeceiling": false,
+        "makestairs": false,
+        "makecolumns": false,
+        "colspacing": null,
+        "colwidth": null,
+        "makeroof": true,
+        "ucxmode": "UCX From Block Silhouette",
+        "ucxcell": 0.25,
+        "ucxthick": 0.3,
+        "ucxmax": 24,
+        "ucxparts": true,
+        "ucxglassmode": "Auto Detect Panes"
+      },
+      "suggestedBlockSourceNames": [
+        "CL_0",
+        "EN",
+        "W_1",
+        "W_2+N",
+        "Parapet"
+      ],
+      "roofStyle": "gable",
+      "plannrSeed": "review/alimosho-5km/plannr/local-transport-terminal.plannr.json",
+      "meshEditorTargets": {
+        "fullGlb": "review/alimosho-5km/mesh-editor/full/local-transport-terminal.glb",
+        "lowGlb": "review/alimosho-5km/mesh-editor/low/local-transport-terminal.glb",
+        "runtimeDestination": "NOT_APPROVED \u2014 user inspection required"
+      }
+    }
+  ]
+}

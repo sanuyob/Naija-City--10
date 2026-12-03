@@ -1,0 +1,1441 @@
+{
+  "done": true,
+  "status": "PBR pass complete: 13/13 assets.",
+  "report": [
+    {
+      "slug": "face-me-face-you-8room",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Paint · warm",
+            "Plaster"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253144673_6577",
+            "textureName": "alimosho_face_me_face_you_8r_1",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_face_me_face_you_8r_1_albedo.png",
+            "embeddedNormalName": "alimosho_face_me_face_you_8r_1_normal.png",
+            "materialName": "NaijaCity_face-me-face-you-8room_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Paint · warm"
+            ]
+          },
+          "readyTextureCount": 6
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253145956_9259",
+            "textureName": "alimosho_face_me_face_you_8r_2",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_face_me_face_you_8r_2_albedo.png",
+            "embeddedNormalName": "alimosho_face_me_face_you_8r_2_normal.png",
+            "materialName": "NaijaCity_face-me-face-you-8room_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 10
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel",
+            "Fascia board"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253148368_1771",
+            "textureName": "alimosho_face_me_face_you_8r_3",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_face_me_face_you_8r_3_albedo.png",
+            "embeddedNormalName": "alimosho_face_me_face_you_8r_3_normal.png",
+            "materialName": "NaijaCity_face-me-face-you-8room_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 14
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253149571_9052",
+            "textureName": "alimosho_face_me_face_you_8r_4",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_face_me_face_you_8r_4_albedo.png",
+            "embeddedNormalName": "alimosho_face_me_face_you_8r_4_normal.png",
+            "materialName": "NaijaCity_face-me-face-you-8room_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 4569340,
+        "triangles": 9848,
+        "meshes": 46,
+        "images": 16,
+        "texturedPrimitives": 7,
+        "ack": {
+          "saved": "full/face-me-face-you-8room.glb",
+          "bytes": 4569340
+        }
+      }
+    },
+    {
+      "slug": "face-me-face-you-2storey",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Paint · warm",
+            "Plaster"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253151447_8848",
+            "textureName": "alimosho_face_me_face_you_2s_5",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_face_me_face_you_2s_5_albedo.png",
+            "embeddedNormalName": "alimosho_face_me_face_you_2s_5_normal.png",
+            "materialName": "NaijaCity_face-me-face-you-2storey_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Paint · warm"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete",
+            "Floor infill block"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253152480_5402",
+            "textureName": "alimosho_face_me_face_you_2s_6",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_face_me_face_you_2s_6_albedo.png",
+            "embeddedNormalName": "alimosho_face_me_face_you_2s_6_normal.png",
+            "materialName": "NaijaCity_face-me-face-you-2storey_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel",
+            "Fascia board"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253153127_1497",
+            "textureName": "alimosho_face_me_face_you_2s_7",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_face_me_face_you_2s_7_albedo.png",
+            "embeddedNormalName": "alimosho_face_me_face_you_2s_7_normal.png",
+            "materialName": "NaijaCity_face-me-face-you-2storey_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce",
+            "Wood"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253153782_5655",
+            "textureName": "alimosho_face_me_face_you_2s_8",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_face_me_face_you_2s_8_albedo.png",
+            "embeddedNormalName": "alimosho_face_me_face_you_2s_8_normal.png",
+            "materialName": "NaijaCity_face-me-face-you-2storey_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 7881116,
+        "triangles": 37132,
+        "meshes": 50,
+        "images": 16,
+        "texturedPrimitives": 9,
+        "ack": {
+          "saved": "full/face-me-face-you-2storey.glb",
+          "bytes": 7881116
+        }
+      }
+    },
+    {
+      "slug": "semi-detached-duplex-pair",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Plaster",
+            "Paint · warm"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253155396_6143",
+            "textureName": "alimosho_semi_detached_duple_9",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_semi_detached_duple_9_albedo.png",
+            "embeddedNormalName": "alimosho_semi_detached_duple_9_normal.png",
+            "materialName": "NaijaCity_semi-detached-duplex-pair_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Plaster"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete",
+            "Floor infill block",
+            "balcony-concrete-slab",
+            "balcony-concrete-slab_1912"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253156677_4542",
+            "textureName": "alimosho_semi_detached_duple_10",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_semi_detached_duple_10_albedo.png",
+            "embeddedNormalName": "alimosho_semi_detached_duple_10_normal.png",
+            "materialName": "NaijaCity_semi-detached-duplex-pair_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel",
+            "Fascia board"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253157304_6932",
+            "textureName": "alimosho_semi_detached_duple_11",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_semi_detached_duple_11_albedo.png",
+            "embeddedNormalName": "alimosho_semi_detached_duple_11_normal.png",
+            "materialName": "NaijaCity_semi-detached-duplex-pair_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce",
+            "Wood"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253158029_6063",
+            "textureName": "alimosho_semi_detached_duple_12",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_semi_detached_duple_12_albedo.png",
+            "embeddedNormalName": "alimosho_semi_detached_duple_12_normal.png",
+            "materialName": "NaijaCity_semi-detached-duplex-pair_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 9455236,
+        "triangles": 48064,
+        "meshes": 57,
+        "images": 16,
+        "texturedPrimitives": 11,
+        "ack": {
+          "saved": "full/semi-detached-duplex-pair.glb",
+          "bytes": 9455236
+        }
+      }
+    },
+    {
+      "slug": "detached-family-duplex-compound",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Plaster",
+            "Paint · warm"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253159915_3919",
+            "textureName": "alimosho_detached_family_dup_13",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_detached_family_dup_13_albedo.png",
+            "embeddedNormalName": "alimosho_detached_family_dup_13_normal.png",
+            "materialName": "NaijaCity_detached-family-duplex-compound_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Plaster"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete",
+            "Floor infill block",
+            "balcony-concrete-slab"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253160792_9632",
+            "textureName": "alimosho_detached_family_dup_14",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_detached_family_dup_14_albedo.png",
+            "embeddedNormalName": "alimosho_detached_family_dup_14_normal.png",
+            "materialName": "NaijaCity_detached-family-duplex-compound_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel",
+            "Fascia board"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253161393_6997",
+            "textureName": "alimosho_detached_family_dup_15",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_detached_family_dup_15_albedo.png",
+            "embeddedNormalName": "alimosho_detached_family_dup_15_normal.png",
+            "materialName": "NaijaCity_detached-family-duplex-compound_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce",
+            "Wood"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253162228_744",
+            "textureName": "alimosho_detached_family_dup_16",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_detached_family_dup_16_albedo.png",
+            "embeddedNormalName": "alimosho_detached_family_dup_16_normal.png",
+            "materialName": "NaijaCity_detached-family-duplex-compound_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 6518868,
+        "triangles": 25592,
+        "meshes": 38,
+        "images": 16,
+        "texturedPrimitives": 10,
+        "ack": {
+          "saved": "full/detached-family-duplex-compound.glb",
+          "bytes": 6518868
+        }
+      }
+    },
+    {
+      "slug": "low-rise-apartment-block-3storey",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Plaster",
+            "Paint · warm"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253164138_5217",
+            "textureName": "alimosho_low_rise_apartment__17",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_low_rise_apartment__17_albedo.png",
+            "embeddedNormalName": "alimosho_low_rise_apartment__17_normal.png",
+            "materialName": "NaijaCity_low-rise-apartment-block-3storey_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Plaster"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete",
+            "Floor infill block",
+            "balcony-concrete-slab",
+            "balcony-concrete-slab_5122",
+            "balcony-concrete-slab_5125",
+            "balcony-concrete-slab_5128",
+            "balcony-concrete-slab_5131",
+            "balcony-concrete-slab_5134"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253165945_5116",
+            "textureName": "alimosho_low_rise_apartment__18",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_low_rise_apartment__18_albedo.png",
+            "embeddedNormalName": "alimosho_low_rise_apartment__18_normal.png",
+            "materialName": "NaijaCity_low-rise-apartment-block-3storey_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253166631_3725",
+            "textureName": "alimosho_low_rise_apartment__19",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_low_rise_apartment__19_albedo.png",
+            "embeddedNormalName": "alimosho_low_rise_apartment__19_normal.png",
+            "materialName": "NaijaCity_low-rise-apartment-block-3storey_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce",
+            "Wood"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253167385_8651",
+            "textureName": "alimosho_low_rise_apartment__20",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_low_rise_apartment__20_albedo.png",
+            "embeddedNormalName": "alimosho_low_rise_apartment__20_normal.png",
+            "materialName": "NaijaCity_low-rise-apartment-block-3storey_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 12547800,
+        "triangles": 72056,
+        "meshes": 82,
+        "images": 16,
+        "texturedPrimitives": 14,
+        "ack": {
+          "saved": "full/low-rise-apartment-block-3storey.glb",
+          "bytes": 12547800
+        }
+      }
+    },
+    {
+      "slug": "tenement-block-4storey",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Plaster",
+            "Paint · warm"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253169523_5819",
+            "textureName": "alimosho_tenement_block_4sto_21",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_tenement_block_4sto_21_albedo.png",
+            "embeddedNormalName": "alimosho_tenement_block_4sto_21_normal.png",
+            "materialName": "NaijaCity_tenement-block-4storey_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Plaster"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete",
+            "Floor infill block",
+            "balcony-concrete-slab",
+            "balcony-concrete-slab_7736",
+            "balcony-concrete-slab_7739",
+            "balcony-concrete-slab_7742",
+            "balcony-concrete-slab_7744",
+            "balcony-concrete-slab_7746",
+            "balcony-concrete-slab_7752",
+            "balcony-concrete-slab_7759"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253171400_2307",
+            "textureName": "alimosho_tenement_block_4sto_22",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_tenement_block_4sto_22_albedo.png",
+            "embeddedNormalName": "alimosho_tenement_block_4sto_22_normal.png",
+            "materialName": "NaijaCity_tenement-block-4storey_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253172156_7323",
+            "textureName": "alimosho_tenement_block_4sto_23",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_tenement_block_4sto_23_albedo.png",
+            "embeddedNormalName": "alimosho_tenement_block_4sto_23_normal.png",
+            "materialName": "NaijaCity_tenement-block-4storey_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce",
+            "Wood"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253173046_4760",
+            "textureName": "alimosho_tenement_block_4sto_24",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_tenement_block_4sto_24_albedo.png",
+            "embeddedNormalName": "alimosho_tenement_block_4sto_24_normal.png",
+            "materialName": "NaijaCity_tenement-block-4storey_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 12656588,
+        "triangles": 72458,
+        "meshes": 111,
+        "images": 16,
+        "texturedPrimitives": 16,
+        "ack": {
+          "saved": "full/tenement-block-4storey.glb",
+          "bytes": 12656588
+        }
+      }
+    },
+    {
+      "slug": "mixed-use-shop-flats-3storey",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Plaster",
+            "Paint · warm"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253175324_6520",
+            "textureName": "alimosho_mixed_use_shop_flat_25",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_mixed_use_shop_flat_25_albedo.png",
+            "embeddedNormalName": "alimosho_mixed_use_shop_flat_25_normal.png",
+            "materialName": "NaijaCity_mixed-use-shop-flats-3storey_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Plaster"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete",
+            "Floor infill block"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253176917_3086",
+            "textureName": "alimosho_mixed_use_shop_flat_26",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_mixed_use_shop_flat_26_albedo.png",
+            "embeddedNormalName": "alimosho_mixed_use_shop_flat_26_normal.png",
+            "materialName": "NaijaCity_mixed-use-shop-flats-3storey_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253177671_1615",
+            "textureName": "alimosho_mixed_use_shop_flat_27",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_mixed_use_shop_flat_27_albedo.png",
+            "embeddedNormalName": "alimosho_mixed_use_shop_flat_27_normal.png",
+            "materialName": "NaijaCity_mixed-use-shop-flats-3storey_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce",
+            "Wood"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253178491_5628",
+            "textureName": "alimosho_mixed_use_shop_flat_28",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_mixed_use_shop_flat_28_albedo.png",
+            "embeddedNormalName": "alimosho_mixed_use_shop_flat_28_normal.png",
+            "materialName": "NaijaCity_mixed-use-shop-flats-3storey_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 9961488,
+        "triangles": 51292,
+        "meshes": 33,
+        "images": 16,
+        "texturedPrimitives": 8,
+        "ack": {
+          "saved": "full/mixed-use-shop-flats-3storey.glb",
+          "bytes": 9961488
+        }
+      }
+    },
+    {
+      "slug": "neighbourhood-shop-row-7units",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Plaster",
+            "Paint · warm"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253181026_5061",
+            "textureName": "alimosho_neighbourhood_shop__29",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_neighbourhood_shop__29_albedo.png",
+            "embeddedNormalName": "alimosho_neighbourhood_shop__29_normal.png",
+            "materialName": "NaijaCity_neighbourhood-shop-row-7units_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Plaster"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253181821_656",
+            "textureName": "alimosho_neighbourhood_shop__30",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_neighbourhood_shop__30_albedo.png",
+            "embeddedNormalName": "alimosho_neighbourhood_shop__30_normal.png",
+            "materialName": "NaijaCity_neighbourhood-shop-row-7units_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel",
+            "Fascia board"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253182601_7927",
+            "textureName": "alimosho_neighbourhood_shop__31",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_neighbourhood_shop__31_albedo.png",
+            "embeddedNormalName": "alimosho_neighbourhood_shop__31_normal.png",
+            "materialName": "NaijaCity_neighbourhood-shop-row-7units_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253183435_1288",
+            "textureName": "alimosho_neighbourhood_shop__32",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_neighbourhood_shop__32_albedo.png",
+            "embeddedNormalName": "alimosho_neighbourhood_shop__32_normal.png",
+            "materialName": "NaijaCity_neighbourhood-shop-row-7units_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 4391496,
+        "triangles": 7984,
+        "meshes": 27,
+        "images": 16,
+        "texturedPrimitives": 7,
+        "ack": {
+          "saved": "full/neighbourhood-shop-row-7units.glb",
+          "bytes": 4391496
+        }
+      }
+    },
+    {
+      "slug": "market-produce-hall",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Plaster",
+            "Paint · warm"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253185282_2781",
+            "textureName": "alimosho_market_produce_hall_33",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_market_produce_hall_33_albedo.png",
+            "embeddedNormalName": "alimosho_market_produce_hall_33_normal.png",
+            "materialName": "NaijaCity_market-produce-hall_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Plaster"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253186130_8952",
+            "textureName": "alimosho_market_produce_hall_34",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_market_produce_hall_34_albedo.png",
+            "embeddedNormalName": "alimosho_market_produce_hall_34_normal.png",
+            "materialName": "NaijaCity_market-produce-hall_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel",
+            "Fascia board"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253187003_8478",
+            "textureName": "alimosho_market_produce_hall_35",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_market_produce_hall_35_albedo.png",
+            "embeddedNormalName": "alimosho_market_produce_hall_35_normal.png",
+            "materialName": "NaijaCity_market-produce-hall_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253187982_547",
+            "textureName": "alimosho_market_produce_hall_36",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_market_produce_hall_36_albedo.png",
+            "embeddedNormalName": "alimosho_market_produce_hall_36_normal.png",
+            "materialName": "NaijaCity_market-produce-hall_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 4216036,
+        "triangles": 6012,
+        "meshes": 37,
+        "images": 16,
+        "texturedPrimitives": 7,
+        "ack": {
+          "saved": "full/market-produce-hall.glb",
+          "bytes": 4216036
+        }
+      }
+    },
+    {
+      "slug": "wholesale-warehouse",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Plaster",
+            "Paint · warm"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253190473_2640",
+            "textureName": "alimosho_wholesale_warehouse_37",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_wholesale_warehouse_37_albedo.png",
+            "embeddedNormalName": "alimosho_wholesale_warehouse_37_normal.png",
+            "materialName": "NaijaCity_wholesale-warehouse_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Plaster"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253191398_7848",
+            "textureName": "alimosho_wholesale_warehouse_38",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_wholesale_warehouse_38_albedo.png",
+            "embeddedNormalName": "alimosho_wholesale_warehouse_38_normal.png",
+            "materialName": "NaijaCity_wholesale-warehouse_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel",
+            "Fascia board"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253192287_3236",
+            "textureName": "alimosho_wholesale_warehouse_39",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_wholesale_warehouse_39_albedo.png",
+            "embeddedNormalName": "alimosho_wholesale_warehouse_39_normal.png",
+            "materialName": "NaijaCity_wholesale-warehouse_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253193249_206",
+            "textureName": "alimosho_wholesale_warehouse_40",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_wholesale_warehouse_40_albedo.png",
+            "embeddedNormalName": "alimosho_wholesale_warehouse_40_normal.png",
+            "materialName": "NaijaCity_wholesale-warehouse_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 4284704,
+        "triangles": 5760,
+        "meshes": 16,
+        "images": 16,
+        "texturedPrimitives": 7,
+        "ack": {
+          "saved": "full/wholesale-warehouse.glb",
+          "bytes": 4284704
+        }
+      }
+    },
+    {
+      "slug": "community-school-block",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Plaster",
+            "Paint · warm"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253195247_450",
+            "textureName": "alimosho_community_school_bl_41",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_community_school_bl_41_albedo.png",
+            "embeddedNormalName": "alimosho_community_school_bl_41_normal.png",
+            "materialName": "NaijaCity_community-school-block_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Plaster"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253196228_4321",
+            "textureName": "alimosho_community_school_bl_42",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_community_school_bl_42_albedo.png",
+            "embeddedNormalName": "alimosho_community_school_bl_42_normal.png",
+            "materialName": "NaijaCity_community-school-block_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel",
+            "Fascia board"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253197165_4261",
+            "textureName": "alimosho_community_school_bl_43",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_community_school_bl_43_albedo.png",
+            "embeddedNormalName": "alimosho_community_school_bl_43_normal.png",
+            "materialName": "NaijaCity_community-school-block_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253198172_8276",
+            "textureName": "alimosho_community_school_bl_44",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_community_school_bl_44_albedo.png",
+            "embeddedNormalName": "alimosho_community_school_bl_44_normal.png",
+            "materialName": "NaijaCity_community-school-block_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 4223836,
+        "triangles": 6828,
+        "meshes": 19,
+        "images": 16,
+        "texturedPrimitives": 7,
+        "ack": {
+          "saved": "full/community-school-block.glb",
+          "bytes": 4223836
+        }
+      }
+    },
+    {
+      "slug": "community-health-centre",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Plaster",
+            "Paint · warm"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253200263_1537",
+            "textureName": "alimosho_community_health_ce_45",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_community_health_ce_45_albedo.png",
+            "embeddedNormalName": "alimosho_community_health_ce_45_normal.png",
+            "materialName": "NaijaCity_community-health-centre_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Plaster"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253201302_9919",
+            "textureName": "alimosho_community_health_ce_46",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_community_health_ce_46_albedo.png",
+            "embeddedNormalName": "alimosho_community_health_ce_46_normal.png",
+            "materialName": "NaijaCity_community-health-centre_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel",
+            "Fascia board"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253202296_5702",
+            "textureName": "alimosho_community_health_ce_47",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_community_health_ce_47_albedo.png",
+            "embeddedNormalName": "alimosho_community_health_ce_47_normal.png",
+            "materialName": "NaijaCity_community-health-centre_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253203408_8506",
+            "textureName": "alimosho_community_health_ce_48",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_community_health_ce_48_albedo.png",
+            "embeddedNormalName": "alimosho_community_health_ce_48_normal.png",
+            "materialName": "NaijaCity_community-health-centre_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 4290588,
+        "triangles": 7456,
+        "meshes": 21,
+        "images": 16,
+        "texturedPrimitives": 7,
+        "ack": {
+          "saved": "full/community-health-centre.glb",
+          "bytes": 4290588
+        }
+      }
+    },
+    {
+      "slug": "local-transport-terminal",
+      "families": [
+        {
+          "key": "plaster",
+          "targets": [
+            "Plaster",
+            "Paint · warm"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253205596_6862",
+            "textureName": "alimosho_local_transport_ter_49",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_local_transport_ter_49_albedo.png",
+            "embeddedNormalName": "alimosho_local_transport_ter_49_normal.png",
+            "materialName": "NaijaCity_local-transport-terminal_plaster_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Plaster"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "concrete",
+          "targets": [
+            "Concrete",
+            "Concrete"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253206607_4877",
+            "textureName": "alimosho_local_transport_ter_50",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_local_transport_ter_50_albedo.png",
+            "embeddedNormalName": "alimosho_local_transport_ter_50_normal.png",
+            "materialName": "NaijaCity_local-transport-terminal_concrete_PBR",
+            "style": "stone",
+            "size": 512,
+            "appliedToMeshes": [
+              "Concrete"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "steel",
+          "targets": [
+            "Frame",
+            "Steel",
+            "Fascia board"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253207619_9763",
+            "textureName": "alimosho_local_transport_ter_51",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_local_transport_ter_51_albedo.png",
+            "embeddedNormalName": "alimosho_local_transport_ter_51_normal.png",
+            "materialName": "NaijaCity_local-transport-terminal_steel_PBR",
+            "style": "painted_metal",
+            "size": 512,
+            "appliedToMeshes": [
+              "Frame"
+            ]
+          },
+          "readyTextureCount": 18
+        },
+        {
+          "key": "timber",
+          "targets": [
+            "Timber · spruce"
+          ],
+          "texture": {
+            "status": "ok",
+            "textureId": "ai_tex_1796253208697_2454",
+            "textureName": "alimosho_local_transport_ter_52",
+            "generatorBackend": "procedural",
+            "isAI": false,
+            "embeddedAlbedoName": "alimosho_local_transport_ter_52_albedo.png",
+            "embeddedNormalName": "alimosho_local_transport_ter_52_normal.png",
+            "materialName": "NaijaCity_local-transport-terminal_timber_PBR",
+            "style": "wood",
+            "size": 512,
+            "appliedToMeshes": [
+              "Timber · spruce"
+            ]
+          },
+          "readyTextureCount": 18
+        }
+      ],
+      "full": {
+        "bytes": 4080372,
+        "triangles": 5280,
+        "meshes": 26,
+        "images": 16,
+        "texturedPrimitives": 7,
+        "ack": {
+          "saved": "full/local-transport-terminal.glb",
+          "bytes": 4080372
+        }
+      }
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

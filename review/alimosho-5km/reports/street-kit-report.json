@@ -1,0 +1,145 @@
+{
+  "done": true,
+  "report": {
+    "roads": [
+      {
+        "id": "arterial",
+        "width": 24,
+        "length": 44,
+        "features": [
+          "asphalt PBR",
+          "dashed road markings",
+          "paired kerbs",
+          "wide paved footpaths",
+          "open side drains",
+          "drain grates",
+          "streetlights"
+        ]
+      },
+      {
+        "id": "collector",
+        "width": 12,
+        "length": 42,
+        "features": [
+          "asphalt carriageway",
+          "footpaths",
+          "open drains",
+          "utility poles / insulators"
+        ]
+      },
+      {
+        "id": "residential",
+        "width": 7.5,
+        "length": 34,
+        "features": [
+          "local asphalt lane",
+          "speed table",
+          "kerbs",
+          "footpath",
+          "open drains"
+        ]
+      },
+      {
+        "id": "laterite",
+        "width": 5.5,
+        "length": 30,
+        "features": [
+          "compacted laterite PBR",
+          "earth shoulder",
+          "shallow earth drains",
+          "green verge"
+        ]
+      }
+    ],
+    "props": [
+      "utility pole + transformer + insulators + overhead cable",
+      "streetlight and road sign",
+      "market stall, canopy, counter and produce crates",
+      "bus shelter, route board and bench",
+      "keke static vehicle prop",
+      "danfo-style minibus static prop",
+      "roadside shade tree, bench and waste bin"
+    ],
+    "textures": [
+      {
+        "status": "ok",
+        "textureId": "ai_tex_1796253556622_1495",
+        "textureName": "alimosho_streetscape_asphalt_1",
+        "generatorBackend": "procedural",
+        "isAI": false,
+        "embeddedAlbedoName": "alimosho_streetscape_asphalt_1_albedo.png",
+        "embeddedNormalName": "alimosho_streetscape_asphalt_1_normal.png",
+        "materialName": "NaijaCity Street asphalt PBR",
+        "style": "stone",
+        "size": 512,
+        "appliedToMeshes": [
+          "ASPHALT_arterial_carriageway_24m"
+        ]
+      },
+      {
+        "status": "ok",
+        "textureId": "ai_tex_1796253557058_1595",
+        "textureName": "alimosho_streetscape_concret_2",
+        "generatorBackend": "procedural",
+        "isAI": false,
+        "embeddedAlbedoName": "alimosho_streetscape_concret_2_albedo.png",
+        "embeddedNormalName": "alimosho_streetscape_concret_2_normal.png",
+        "materialName": "NaijaCity Street concrete PBR",
+        "style": "stone",
+        "size": 512,
+        "appliedToMeshes": [
+          "Arterial_paved_footpath"
+        ]
+      },
+      {
+        "status": "ok",
+        "textureId": "ai_tex_1796253557535_2852",
+        "textureName": "alimosho_streetscape_laterit_3",
+        "generatorBackend": "procedural",
+        "isAI": false,
+        "embeddedAlbedoName": "alimosho_streetscape_laterit_3_albedo.png",
+        "embeddedNormalName": "alimosho_streetscape_laterit_3_normal.png",
+        "materialName": "NaijaCity Street laterite PBR",
+        "style": "stone",
+        "size": 512,
+        "appliedToMeshes": [
+          "Laterite_laterised_lane_5.5m"
+        ]
+      },
+      {
+        "status": "ok",
+        "textureId": "ai_tex_1796253558017_6589",
+        "textureName": "alimosho_streetscape_steel_5_4",
+        "generatorBackend": "procedural",
+        "isAI": false,
+        "embeddedAlbedoName": "alimosho_streetscape_steel_5_4_albedo.png",
+        "embeddedNormalName": "alimosho_streetscape_steel_5_4_normal.png",
+        "materialName": "NaijaCity Street steel PBR",
+        "style": "painted_metal",
+        "size": 512,
+        "appliedToMeshes": [
+          "Arterial_streetlight_pole"
+        ]
+      }
+    ],
+    "export": {
+      "bytes": 4054752,
+      "triangles": 9680,
+      "meshes": 227,
+      "materials": 77,
+      "images": 16,
+      "textures": 16,
+      "uvPrimitives": 154,
+      "ack": {
+        "saved": "reports/alimosho-road-and-streetscape-kit.glb",
+        "bytes": 4054752
+      }
+    }
+  },
+  "status": "Street kit exported · 4,054,752 B · 9,680 triangles · 16 maps",
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

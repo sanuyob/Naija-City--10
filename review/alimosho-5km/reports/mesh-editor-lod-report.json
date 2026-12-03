@@ -1,0 +1,912 @@
+{
+  "done": true,
+  "status": "LOD finished: 14/14",
+  "report": [
+    {
+      "slug": "face-me-face-you-8room",
+      "full": {
+        "bytes": 4569340,
+        "triangles": 9848,
+        "meshes": 46,
+        "materials": 42
+      },
+      "low": {
+        "bytes": 4499336,
+        "triangles": 8538,
+        "meshes": 46,
+        "materials": 42
+      },
+      "trianglesReduced": 1310,
+      "percentReduced": 13.3,
+      "retopology": [
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 2616,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 1306,
+            "targetFaces": 1308,
+            "totalVertices": 2610,
+            "totalTriangles": 1306,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Timber · spruce",
+          "before": 2556,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Timber · spruce",
+            "originalTriangles": 2556,
+            "targetFaces": 1278,
+            "totalVertices": 5112,
+            "totalTriangles": 2556,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Plaster",
+          "before": 1808,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Plaster",
+            "originalTriangles": 1808,
+            "targetFaces": 904,
+            "totalVertices": 3612,
+            "totalTriangles": 1808,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/face-me-face-you-8room.glb",
+        "bytes": 4499336
+      }
+    },
+    {
+      "slug": "face-me-face-you-2storey",
+      "full": {
+        "bytes": 7881116,
+        "triangles": 37132,
+        "meshes": 50,
+        "materials": 44
+      },
+      "low": {
+        "bytes": 7119296,
+        "triangles": 24354,
+        "meshes": 50,
+        "materials": 44
+      },
+      "trianglesReduced": 12778,
+      "percentReduced": 34.41,
+      "retopology": [
+        {
+          "mesh": "Floor infill block",
+          "before": 20688,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Floor infill block",
+            "originalTriangles": 10332,
+            "targetFaces": 10344,
+            "totalVertices": 23589,
+            "totalTriangles": 10332,
+            "gameReadiness": "Standard Game Ready"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 4800,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 2378,
+            "targetFaces": 2400,
+            "totalVertices": 4706,
+            "totalTriangles": 2378,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Plaster",
+          "before": 3272,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Plaster",
+            "originalTriangles": 3272,
+            "targetFaces": 1636,
+            "totalVertices": 6512,
+            "totalTriangles": 3272,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/face-me-face-you-2storey.glb",
+        "bytes": 7119296
+      }
+    },
+    {
+      "slug": "semi-detached-duplex-pair",
+      "full": {
+        "bytes": 9455236,
+        "triangles": 48064,
+        "meshes": 57,
+        "materials": 49
+      },
+      "low": {
+        "bytes": 8246528,
+        "triangles": 29594,
+        "meshes": 57,
+        "materials": 49
+      },
+      "trianglesReduced": 18470,
+      "percentReduced": 38.43,
+      "retopology": [
+        {
+          "mesh": "Floor infill block",
+          "before": 34632,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Floor infill block",
+            "originalTriangles": 17288,
+            "targetFaces": 17316,
+            "totalVertices": 43092,
+            "totalTriangles": 17288,
+            "gameReadiness": "Standard Game Ready"
+          }
+        },
+        {
+          "mesh": "Timber · spruce",
+          "before": 5148,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Timber · spruce",
+            "originalTriangles": 5148,
+            "targetFaces": 2574,
+            "totalVertices": 10280,
+            "totalTriangles": 5148,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 2340,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 1214,
+            "targetFaces": 1170,
+            "totalVertices": 2402,
+            "totalTriangles": 1214,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/semi-detached-duplex-pair.glb",
+        "bytes": 8246528
+      }
+    },
+    {
+      "slug": "detached-family-duplex-compound",
+      "full": {
+        "bytes": 6518868,
+        "triangles": 25592,
+        "meshes": 38,
+        "materials": 31
+      },
+      "low": {
+        "bytes": 6011876,
+        "triangles": 16264,
+        "meshes": 38,
+        "materials": 31
+      },
+      "trianglesReduced": 9328,
+      "percentReduced": 36.45,
+      "retopology": [
+        {
+          "mesh": "Floor infill block",
+          "before": 17196,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Floor infill block",
+            "originalTriangles": 8546,
+            "targetFaces": 8598,
+            "totalVertices": 21279,
+            "totalTriangles": 8546,
+            "gameReadiness": "Standard Game Ready"
+          }
+        },
+        {
+          "mesh": "Timber · spruce",
+          "before": 3804,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Timber · spruce",
+            "originalTriangles": 3804,
+            "targetFaces": 1902,
+            "totalVertices": 7592,
+            "totalTriangles": 3804,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 1344,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 666,
+            "targetFaces": 672,
+            "totalVertices": 1289,
+            "totalTriangles": 666,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/detached-family-duplex-compound.glb",
+        "bytes": 6011876
+      }
+    },
+    {
+      "slug": "low-rise-apartment-block-3storey",
+      "full": {
+        "bytes": 12547800,
+        "triangles": 72056,
+        "meshes": 82,
+        "materials": 71
+      },
+      "low": {
+        "bytes": 10640788,
+        "triangles": 40078,
+        "meshes": 82,
+        "materials": 71
+      },
+      "trianglesReduced": 31978,
+      "percentReduced": 44.38,
+      "retopology": [
+        {
+          "mesh": "Floor infill block",
+          "before": 60552,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Floor infill block",
+            "originalTriangles": 30184,
+            "targetFaces": 30276,
+            "totalVertices": 75528,
+            "totalTriangles": 30184,
+            "gameReadiness": "Hero Asset"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 3168,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 1558,
+            "targetFaces": 1584,
+            "totalVertices": 3144,
+            "totalTriangles": 1558,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Plaster",
+          "before": 2304,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Plaster",
+            "originalTriangles": 2304,
+            "targetFaces": 1152,
+            "totalVertices": 4560,
+            "totalTriangles": 2304,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/low-rise-apartment-block-3storey.glb",
+        "bytes": 10640788
+      }
+    },
+    {
+      "slug": "tenement-block-4storey",
+      "full": {
+        "bytes": 12656588,
+        "triangles": 72458,
+        "meshes": 111,
+        "materials": 98
+      },
+      "low": {
+        "bytes": 10730908,
+        "triangles": 40338,
+        "meshes": 111,
+        "materials": 98
+      },
+      "trianglesReduced": 32120,
+      "percentReduced": 44.33,
+      "retopology": [
+        {
+          "mesh": "Floor infill block",
+          "before": 60996,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Floor infill block",
+            "originalTriangles": 30318,
+            "targetFaces": 30498,
+            "totalVertices": 75669,
+            "totalTriangles": 30318,
+            "gameReadiness": "Hero Asset"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 2880,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 1438,
+            "targetFaces": 1440,
+            "totalVertices": 2891,
+            "totalTriangles": 1438,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Plaster",
+          "before": 2112,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Plaster",
+            "originalTriangles": 2112,
+            "targetFaces": 1056,
+            "totalVertices": 4160,
+            "totalTriangles": 2112,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/tenement-block-4storey.glb",
+        "bytes": 10730908
+      }
+    },
+    {
+      "slug": "mixed-use-shop-flats-3storey",
+      "full": {
+        "bytes": 9961488,
+        "triangles": 51292,
+        "meshes": 33,
+        "materials": 28
+      },
+      "low": {
+        "bytes": 8419792,
+        "triangles": 27804,
+        "meshes": 33,
+        "materials": 28
+      },
+      "trianglesReduced": 23488,
+      "percentReduced": 45.79,
+      "retopology": [
+        {
+          "mesh": "Floor infill block",
+          "before": 45468,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Floor infill block",
+            "originalTriangles": 22730,
+            "targetFaces": 22734,
+            "totalVertices": 56766,
+            "totalTriangles": 22730,
+            "gameReadiness": "Standard Game Ready"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 1488,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 738,
+            "targetFaces": 744,
+            "totalVertices": 1449,
+            "totalTriangles": 738,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Plaster",
+          "before": 1056,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Plaster",
+            "originalTriangles": 1056,
+            "targetFaces": 528,
+            "totalVertices": 2064,
+            "totalTriangles": 1056,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/mixed-use-shop-flats-3storey.glb",
+        "bytes": 8419792
+      }
+    },
+    {
+      "slug": "neighbourhood-shop-row-7units",
+      "full": {
+        "bytes": 4391496,
+        "triangles": 7984,
+        "meshes": 27,
+        "materials": 23
+      },
+      "low": {
+        "bytes": 4332736,
+        "triangles": 6938,
+        "meshes": 27,
+        "materials": 23
+      },
+      "trianglesReduced": 1046,
+      "percentReduced": 13.1,
+      "retopology": [
+        {
+          "mesh": "Timber · spruce",
+          "before": 2820,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Timber · spruce",
+            "originalTriangles": 2820,
+            "targetFaces": 1410,
+            "totalVertices": 5640,
+            "totalTriangles": 2820,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 2092,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 1046,
+            "targetFaces": 1046,
+            "totalVertices": 1941,
+            "totalTriangles": 1046,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Plaster",
+          "before": 1428,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Plaster",
+            "originalTriangles": 1428,
+            "targetFaces": 714,
+            "totalVertices": 2832,
+            "totalTriangles": 1428,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/neighbourhood-shop-row-7units.glb",
+        "bytes": 4332736
+      }
+    },
+    {
+      "slug": "market-produce-hall",
+      "full": {
+        "bytes": 4216036,
+        "triangles": 6012,
+        "meshes": 37,
+        "materials": 33
+      },
+      "low": {
+        "bytes": 4200760,
+        "triangles": 5696,
+        "meshes": 37,
+        "materials": 33
+      },
+      "trianglesReduced": 316,
+      "percentReduced": 5.26,
+      "retopology": [
+        {
+          "mesh": "Timber · spruce",
+          "before": 3588,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Timber · spruce",
+            "originalTriangles": 3588,
+            "targetFaces": 1794,
+            "totalVertices": 7176,
+            "totalTriangles": 3588,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 780,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 464,
+            "targetFaces": 390,
+            "totalVertices": 948,
+            "totalTriangles": 464,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Plaster",
+          "before": 540,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Plaster",
+            "originalTriangles": 540,
+            "targetFaces": 300,
+            "totalVertices": 1060,
+            "totalTriangles": 540,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/market-produce-hall.glb",
+        "bytes": 4200760
+      }
+    },
+    {
+      "slug": "wholesale-warehouse",
+      "full": {
+        "bytes": 4284704,
+        "triangles": 5760,
+        "meshes": 16,
+        "materials": 12
+      },
+      "low": {
+        "bytes": 4275376,
+        "triangles": 5566,
+        "meshes": 16,
+        "materials": 12
+      },
+      "trianglesReduced": 194,
+      "percentReduced": 3.37,
+      "retopology": [
+        {
+          "mesh": "Timber · spruce",
+          "before": 3996,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Timber · spruce",
+            "originalTriangles": 3996,
+            "targetFaces": 1998,
+            "totalVertices": 7992,
+            "totalTriangles": 3996,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 624,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 430,
+            "targetFaces": 312,
+            "totalVertices": 849,
+            "totalTriangles": 430,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Plaster",
+          "before": 432,
+          "skipped": "below decimation threshold"
+        }
+      ],
+      "upload": {
+        "saved": "low/wholesale-warehouse.glb",
+        "bytes": 4275376
+      }
+    },
+    {
+      "slug": "community-school-block",
+      "full": {
+        "bytes": 4223836,
+        "triangles": 6828,
+        "meshes": 19,
+        "materials": 15
+      },
+      "low": {
+        "bytes": 4182420,
+        "triangles": 6078,
+        "meshes": 19,
+        "materials": 15
+      },
+      "trianglesReduced": 750,
+      "percentReduced": 10.98,
+      "retopology": [
+        {
+          "mesh": "Timber · spruce",
+          "before": 2748,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Timber · spruce",
+            "originalTriangles": 2748,
+            "targetFaces": 1374,
+            "totalVertices": 5496,
+            "totalTriangles": 2748,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 1488,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 738,
+            "targetFaces": 744,
+            "totalVertices": 1385,
+            "totalTriangles": 738,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Plaster",
+          "before": 1008,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Plaster",
+            "originalTriangles": 1008,
+            "targetFaces": 504,
+            "totalVertices": 2000,
+            "totalTriangles": 1008,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/community-school-block.glb",
+        "bytes": 4182420
+      }
+    },
+    {
+      "slug": "community-health-centre",
+      "full": {
+        "bytes": 4290588,
+        "triangles": 7456,
+        "meshes": 21,
+        "materials": 17
+      },
+      "low": {
+        "bytes": 4267940,
+        "triangles": 7028,
+        "meshes": 21,
+        "materials": 17
+      },
+      "trianglesReduced": 428,
+      "percentReduced": 5.74,
+      "retopology": [
+        {
+          "mesh": "Timber · spruce",
+          "before": 4620,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Timber · spruce",
+            "originalTriangles": 4620,
+            "targetFaces": 2310,
+            "totalVertices": 9224,
+            "totalTriangles": 4620,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 852,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 424,
+            "targetFaces": 426,
+            "totalVertices": 814,
+            "totalTriangles": 424,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Plaster",
+          "before": 612,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Plaster",
+            "originalTriangles": 612,
+            "targetFaces": 306,
+            "totalVertices": 1208,
+            "totalTriangles": 612,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/community-health-centre.glb",
+        "bytes": 4267940
+      }
+    },
+    {
+      "slug": "local-transport-terminal",
+      "full": {
+        "bytes": 4080372,
+        "triangles": 5280,
+        "meshes": 26,
+        "materials": 22
+      },
+      "low": {
+        "bytes": 4062772,
+        "triangles": 4928,
+        "meshes": 26,
+        "materials": 22
+      },
+      "trianglesReduced": 352,
+      "percentReduced": 6.67,
+      "retopology": [
+        {
+          "mesh": "Timber · spruce",
+          "before": 3060,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Timber · spruce",
+            "originalTriangles": 3060,
+            "targetFaces": 1530,
+            "totalVertices": 6120,
+            "totalTriangles": 3060,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Clay block (snelbouw)",
+          "before": 768,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Clay block (snelbouw)",
+            "originalTriangles": 416,
+            "targetFaces": 384,
+            "totalVertices": 837,
+            "totalTriangles": 416,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Plaster",
+          "before": 528,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Plaster",
+            "originalTriangles": 528,
+            "targetFaces": 300,
+            "totalVertices": 1040,
+            "totalTriangles": 528,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/local-transport-terminal.glb",
+        "bytes": 4062772
+      }
+    },
+    {
+      "slug": "alimosho-road-and-streetscape-kit",
+      "full": {
+        "bytes": 4054752,
+        "triangles": 9680,
+        "meshes": 227,
+        "materials": 77
+      },
+      "low": {
+        "bytes": 3977200,
+        "triangles": 7736,
+        "meshes": 227,
+        "materials": 77
+      },
+      "trianglesReduced": 1944,
+      "percentReduced": 20.08,
+      "retopology": [
+        {
+          "mesh": "Roadside_tree_leafy_crown",
+          "before": 1296,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Roadside_tree_leafy_crown",
+            "originalTriangles": 648,
+            "targetFaces": 648,
+            "totalVertices": 406,
+            "totalTriangles": 648,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Roadside_tree_leafy_crown_6386",
+          "before": 1296,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Roadside_tree_leafy_crown_6386",
+            "originalTriangles": 648,
+            "targetFaces": 648,
+            "totalVertices": 407,
+            "totalTriangles": 648,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        },
+        {
+          "mesh": "Roadside_tree_leafy_crown_6387",
+          "before": 1296,
+          "result": {
+            "status": "ok",
+            "mode": "decimate",
+            "meshName": "Roadside_tree_leafy_crown_6387",
+            "originalTriangles": 648,
+            "targetFaces": 648,
+            "totalVertices": 405,
+            "totalTriangles": 648,
+            "gameReadiness": "Mobile / WebGL Ready"
+          }
+        }
+      ],
+      "upload": {
+        "saved": "low/alimosho-road-and-streetscape-kit.glb",
+        "bytes": 3977200
+      }
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}
