@@ -104,7 +104,7 @@ export function createThirdPersonController(app, camera, canvas, {
     const gaitClip=state==='Locomotion'?(Math.hypot(velocity.x,velocity.z)>=2.55?'Run':'Walk'):state;
     if(activeHeroCharacter?.characterId!=='ara-female'||!grounded||!moving||traversalMotion||input.crouch||
        !['Walk','Run'].includes(gaitClip)||layer?.transitioning){resetFootLock();return {active:false,correction:[0,0,0]};}
-    const stance=getAraGaitStance(gaitClip,layer.activeStateProgress);
+    const stance=getAraGaitStance(gaitClip,getLocomotionClipProgress(gaitClip));
     const limbs=activeHeroCharacter.getLimbPositions?.();
     if(!limbs){resetFootLock();return {active:false,correction:[0,0,0]};}
     const baseY=player.getPosition().y;
@@ -278,6 +278,23 @@ export function createThirdPersonController(app, camera, canvas, {
       else if (trackName.includes('run') || trackName.includes('sprint')) clip.speed = runRate;
     }
     return rates;
+  }
+
+  function getLocomotionClipProgress(gaitClip = 'Walk') {
+    const clips = heroVisual?.anim?.baseLayer?._controller?.animEvaluator?.clips;
+    if (!Array.isArray(clips)) return heroVisual?.anim?.baseLayer?.activeStateProgress ?? 0;
+    const run = String(gaitClip).toLowerCase().includes('run');
+    const candidates = clips.filter(clip => {
+      const name = String(clip?.track?.name || clip?.name || '').toLowerCase();
+      return run ? /(run|sprint)/.test(name) : /walk/.test(name);
+    }).sort((a,b) => (Number(b?.blendWeight)||0) - (Number(a?.blendWeight)||0));
+    const clip = candidates[0];
+    const time = Number(clip?.time), duration = Number(clip?.track?.duration);
+    if (!Number.isFinite(time) || !Number.isFinite(duration) || duration <= 0) {
+      return heroVisual?.anim?.baseLayer?.activeStateProgress ?? 0;
+    }
+    const phase = time / duration;
+    return ((phase % 1) + 1) % 1;
   }
 
   function setCrouched(value) {
@@ -1059,8 +1076,9 @@ export function createThirdPersonController(app, camera, canvas, {
 
     if(moving&&grounded&&!traversalMotion){
       const layer = heroVisual?.anim?.baseLayer;
+      const gaitClip = Math.hypot(velocity.x,velocity.z) >= 2.55 ? 'Run' : 'Walk';
       const loopState = ['Locomotion',heroDefaults.walk, heroDefaults.run, heroDefaults.crouchWalk].includes(layer?.activeState);
-      const progress = loopState ? layer.activeStateProgress : null;
+      const progress = loopState ? getLocomotionClipProgress(gaitClip) : null;
       if (Number.isFinite(progress)) {
         const cycle = Math.floor(progress * 2);
         if (lastFootstepProgress !== null && progress + 0.25 < lastFootstepProgress) lastFootstepCycle = -1;
@@ -1391,7 +1409,8 @@ export function createThirdPersonController(app, camera, canvas, {
       layerPlayable: heroVisual?.anim?.baseLayer?.playable ?? null,
       availableStates: heroVisual?.anim?.baseLayer?.states || [],
       locomotionPlaybackRates: syncLocomotionPlaybackRates(Math.hypot(velocity.x,velocity.z)),
-      evaluatorClips: (heroVisual?.anim?.baseLayer?._controller?.animEvaluator?.clips||[]).map(clip=>({name:clip.name,trackName:clip.track?.name||null,speed:clip.speed,playing:clip.playing})),
+      evaluatorClips: (heroVisual?.anim?.baseLayer?._controller?.animEvaluator?.clips||[]).map(clip=>({name:clip.name,trackName:clip.track?.name||null,speed:clip.speed,playing:clip.playing,time:clip.time,duration:clip.track?.duration??null,blendWeight:clip.blendWeight??null})),
+      locomotionClipProgress: getLocomotionClipProgress(Math.hypot(velocity.x,velocity.z)>=2.55?'Run':'Walk'),
       requestedClip: actionClip,
       availableClipCount: availableHeroClips.size,
       source: activeHeroCharacter?.source || 'ara-female-not-installed',
