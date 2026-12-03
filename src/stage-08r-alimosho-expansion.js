@@ -20,6 +20,7 @@ export function createStage08RAlimoshoExpansion({ app, applyShadowPolicy = () =>
   let roadAsset = null;
   let destroyed = false;
   let mapRecords = [];
+  let mapRoadSegments = [];
   let groundColliders = [];
 
   function makeMaterial(name, diffuse, options = {}) {
@@ -190,6 +191,9 @@ export function createStage08RAlimoshoExpansion({ app, applyShadowPolicy = () =>
       enterable: false
     }));
     state.roadPolygons = Number(roadMeta.renderedRoadPolygons) || 0;
+    mapRoadSegments = (roadMeta.groundColliders || []).filter(item => item.surface === 'asphalt').map(item => ({
+      id: item.id, position: item.position.slice(), halfExtents: item.halfExtents.slice(), rotationY: Number(item.rotationY) || 0
+    }));
     state.anchorCount = mapRecords.length;
     groundColliders = [
       { id: 'stage08r-alimosho-5km-ground', position: [TILE_CENTER[0], -0.10, TILE_CENTER[1]], halfExtents: [2500, 0.10, 2500], surface: 'grass' },
@@ -217,6 +221,7 @@ export function createStage08RAlimoshoExpansion({ app, applyShadowPolicy = () =>
     return {
       ...state,
       mapRecords: mapRecords.length,
+      mapRoadSegments: mapRoadSegments.length,
       tileCenter: TILE_CENTER.slice(),
       connectorToIkeja: true,
       connectorPoints: CONNECTOR_POINTS.map(point => point.slice())
@@ -228,12 +233,14 @@ export function createStage08RAlimoshoExpansion({ app, applyShadowPolicy = () =>
     root.destroy();
     if (roadAsset) { try { app.assets.remove(roadAsset); roadAsset.unload(); } catch {} }
     mapRecords = [];
+    mapRoadSegments = [];
     groundColliders = [];
   }
 
   return {
     initialize, update, getState,
     get mapRecords() { return mapRecords; },
+    get mapRoadSegments() { return mapRoadSegments; },
     get groundColliders() { return groundColliders; },
     destroy
   };
