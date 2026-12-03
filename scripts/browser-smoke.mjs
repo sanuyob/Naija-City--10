@@ -197,6 +197,19 @@ try {
  if((state.game?.heroRigSnapshot?.boneCount??0)!==70||(state.game?.heroRigSnapshot?.skinnedMeshCount??0)!==25) {
   throw new Error('Ara rig structure is not valid: '+JSON.stringify(state.game?.heroRigSnapshot));
  }
+ const expectedImportedBuildingProxies=state.game?.stage08P?.expectedBuildings;
+ const expectedTotalBuildingProxies=Number.isFinite(expectedImportedBuildingProxies)?expectedImportedBuildingProxies+1:null;
+ const buildingCollision=state.game?.worldCollision||{};
+ if(expectedTotalBuildingProxies===null||
+    buildingCollision.importedBuildingProxies!==expectedImportedBuildingProxies||
+    buildingCollision.buildingProxies!==expectedTotalBuildingProxies) {
+  throw new Error('Expanded building collision proxies do not match the imported district manifest: '+JSON.stringify({
+   expectedImportedBuildingProxies,expectedTotalBuildingProxies,
+   importedBuildingProxies:buildingCollision.importedBuildingProxies,
+   buildingProxies:buildingCollision.buildingProxies,
+   protectedComputerVillageLandmark:1
+  }));
+ }
  if(!state.game?.thirdPersonCharacter||!state.game?.movement||!state.game?.sprint||!state.game?.jump||
     state.game?.proceduralAnimations!==false||state.game?.characterGeometry!=='rigged-glb'||
     state.game?.playerCharacterReady!==true||state.game?.characterSource!=='ara-3d-gen-female-preset'||
@@ -211,7 +224,7 @@ try {
     state.game?.pedestrianState?.heroNpc?.isPlayer!==false||(state.game?.pedestrianState?.heroNpc?.rigged!==true&&!state.game?.dataOptimization?.hero01NpcSkipped)||
     state.game?.physicsState?.player?.mode!=='ammo-bullet-capsule'||
     state.game?.physicsState?.player?.colliderCount<60||
-    state.game?.worldCollision?.buildingProxies!==118||
+
     state.game?.physicsState?.agents?.mode!=='kinematic-capsule'||state.game?.vfxState?.poolSize<12||
     !state.game?.mobileJoystick||!state.game?.cameraOrbit) {
   throw new Error('Ara player, Hero 01 NPC, traversal, physics or companion system was not mounted: '+JSON.stringify(state.game));
