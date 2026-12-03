@@ -6,7 +6,7 @@ const RAW_ROSTER = [
   ['yaba','gobkit-human015-pack','DeliveryRider','Yaba dispatch rider','delivery-rider','courier-vest',[7,22]],
   ['yaba','gobkit-human015-pack','HotDogVendor','Roadside food vendor','vendor','adire-apron',[6,20]],
   ['yaba','gobkit-human015-pack','HeadChef','Food-stall cook','chef','market-apron',[6,18]],
-  ['yaba','gobkit-human001-pack','OfficeWorker','Yaba office worker','office-worker','smart-casual',[8,18]],
+  ['yaba','gobkit-human001-pack','OfficeLady','Yaba office worker','office-worker','smart-casual',[8,18]],
 
   // Ikeja electronics and business-district staff.
   ['ikeja','gobkit-human002-pack','Accountant','Ikeja accounts officer','office-worker','office-formal',[8,18]],
