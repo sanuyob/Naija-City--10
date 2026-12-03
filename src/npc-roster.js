@@ -1,4 +1,21 @@
 const RAW_ROSTER = [
+  // Yaba street vendors, shop staff and delivery workers. These reuse reviewed
+  // CC0 character models, but are separate district residents with local routes.
+  ['yaba','gobkit-human001-pack','Cashier','Yaba shop cashier','retail-clerk','adire-apron',[7,20]],
+  ['yaba','gobkit-human001-pack','FoodCourier','Yaba food courier','delivery-rider','courier-vest',[7,22]],
+  ['yaba','gobkit-human015-pack','DeliveryRider','Yaba dispatch rider','delivery-rider','courier-vest',[7,22]],
+  ['yaba','gobkit-human015-pack','HotDogVendor','Roadside food vendor','vendor','adire-apron',[6,20]],
+  ['yaba','gobkit-human015-pack','HeadChef','Food-stall cook','chef','market-apron',[6,18]],
+  ['yaba','gobkit-human001-pack','OfficeWorker','Yaba office worker','office-worker','smart-casual',[8,18]],
+
+  // Ikeja electronics and business-district staff.
+  ['ikeja','gobkit-human002-pack','Accountant','Ikeja accounts officer','office-worker','office-formal',[8,18]],
+  ['ikeja','gobkit-human002-pack','ItEngineer','Electronics technician','it-technician','tech-smart',[8,19]],
+  ['ikeja','gobkit-human002-pack','OfficeManager','Plaza office manager','office-worker','office-formal',[8,18]],
+  ['ikeja','gobkit-human002-pack','Receptionist','Service-desk receptionist','receptionist','office-smart',[7,18]],
+  ['ikeja','gobkit-human020-pack','LandSurveyor','Roadside survey technician','site-worker','field-workwear',[7,18]],
+  ['ikeja','gobkit-human020-pack','SitePainter','Sign and shopfront painter','artisan','workwear',[7,18]],
+
   ['alimosho','gobkit-human001-pack','Cashier','Retail cashier','retail-clerk','adire-apron',[7,20]],
   ['alimosho','gobkit-human001-pack','FoodCourier','Food courier','delivery-rider','courier-vest',[7,22]],
   ['alimosho','gobkit-human001-pack','Shoplifter','Street shopper','shopper','ankara-casual',[10,21]],
@@ -70,7 +87,9 @@ const RAW_ROSTER = [
 ];
 
 const ANCHORS = Object.freeze({
-  alimosho: { axis: 'x', span: [-346, -326], fixed: 454, lane: 1.35 },
+  alimosho: { axis: 'x', span: [-5380, -1330], fixed: 390, lane: 5.5 },
+  yaba: { axis: 'z', span: [-86, 48], fixed: -8, lane: 1.35 },
+  ikeja: { axis: 'z', span: [250, 425], fixed: -34, lane: 2.0 },
   lekki: { axis: 'z', span: [318, 338], fixed: 319, lane: 1.35 },
   victoriaIsland: { axis: 'x', span: [281, 301], fixed: 73, lane: 1.35 },
   ekoAtlantic: { axis: 'x', span: [536, 556], fixed: 78, lane: 1.65 },
@@ -97,6 +116,23 @@ const LEGACY_SPAWNS = Object.freeze({
   'ekiti-farm-hand': [-250, 0, 650]
 });
 
+const DISTRICT_SPAWN_POINTS = Object.freeze({
+  // Spread residents across actual Alimosho hubs instead of the retired
+  // [-250, 390] legacy block: Katangowa, Oke-Odo, Iyana-Ipaja, Egbeda,
+  // Ikotun and Shasha are all represented in the 5 km expansion.
+  alimosho: [
+    [-2124,0,-606],[-5028,0,-1260],[-4590,0,-890],[-5360,0,-1560],
+    [-2140,0,-560],[-4775,0,-1086],[-4760,0,-1650],[-4620,0,-900],
+    [-3028,0,2070],[-1640,0,682],[-5395,0,-1575]
+  ],
+  yaba: [
+    [-8,0,-70],[8,0,-50],[-8,0,-25],[8,0,0],[-8,0,22],[8,0,44]
+  ],
+  ikeja: [
+    [-56,0,258],[-28,0,288],[24,0,315],[58,0,345],[-45,0,388],[46,0,420]
+  ]
+});
+
 const slug = value => value.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
 const grouped = new Map();
 for (const row of RAW_ROSTER) grouped.set(row[0], [...(grouped.get(row[0]) || []), row]);
@@ -120,12 +156,15 @@ export const NPC_DEFINITIONS = Object.freeze(RAW_ROSTER.map((row, index) => {
     model === 'FarmHand' && district === 'ekiti'
   ) ? LEGACY_IDS[model] : district + '-' + slug(model);
   const generatedSpawn = config.axis === 'x' ? [along, 0, fixed] : [fixed, 0, along];
-  const spawn = LEGACY_SPAWNS[id] ? LEGACY_SPAWNS[id].slice() : generatedSpawn;
-  const stride = localIndex % 3 === 0 ? 1.4 : 1.0;
-  const cross = side * 0.55;
-  const route = config.axis === 'x'
-    ? [spawn, [along + stride, 0, fixed], [along + stride, 0, fixed + cross], [along, 0, fixed + cross]]
-    : [spawn, [fixed, 0, along + stride], [fixed + cross, 0, along + stride], [fixed + cross, 0, along]];
+  const districtPoints = DISTRICT_SPAWN_POINTS[district];
+  const spawn = districtPoints?.[localIndex]?.slice() || (LEGACY_SPAWNS[id] ? LEGACY_SPAWNS[id].slice() : generatedSpawn);
+  const stride = localIndex % 3 === 0 ? 2.2 : -2.2;
+  const cross = side * 0.8;
+  const route = districtPoints
+    ? [spawn, [spawn[0] + stride, 0, spawn[2]], [spawn[0] + stride, 0, spawn[2] + cross], [spawn[0], 0, spawn[2] + cross]]
+    : config.axis === 'x'
+      ? [spawn, [along + stride * 0.6, 0, fixed], [along + stride * 0.6, 0, fixed + cross], [along, 0, fixed + cross]]
+      : [spawn, [fixed, 0, along + stride * 0.6], [fixed + cross, 0, along + stride * 0.6], [fixed + cross, 0, along]];
 
   return Object.freeze({
     id, district, role, job, model, pack, outfitStyle, schedule: Object.freeze(schedule.slice()),
