@@ -281,7 +281,10 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   const cityDistrictSpecs={
     yaba:{label:'Yaba',center:[0,-5],half:[68,155],description:'Older Lagos mixed-use shopfronts, repair workshops, markets and student streets.'},
     ikeja:{label:'Ikeja',center:[0,320],half:[110,150],description:'Electronics plazas, offices, transport interchanges and busy service roads.'},
-    ...stage08L.districts
+    ...stage08L.districts,
+    // This populated Alimosho hub is the traffic/NPC/foliage anchor; the
+    // Stage 08R tile centre remains separate for full 5km footprint activation.
+    alimosho:{...stage08L.districts.alimosho,center:[-5000,-1400],half:[2500,2500]}
   };
   for(const key of ['yaba','ikeja']){
     if(!cityDistrictRoots[key]){
