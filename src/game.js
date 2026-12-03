@@ -20,6 +20,7 @@ import { createStage08MStreetTech } from './stage-08m-street-tech.js';
 import { createStage08PBuildingOverhaul } from './stage-08p-building-overhaul.js';
 import { createCitySurveillanceSystem } from './city-surveillance-system.js';
 import { createDistrictActivitySystem } from './district-activity-system.js';
+import { createDistrictVehicleTraffic } from './district-vehicle-traffic.js';
 import { createCityEconomy } from './city-economy.js';
 import { createCityTrafficAI } from './city-traffic-ai.js';
 import { buildWorldIdentityRecords, createWorldSignage } from './world-identity.js';
@@ -668,7 +669,6 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     navigationColliders,heroCharacter:null
   });
   const cityTrafficAI=createCityTrafficAI({traffic,junctionZ});
-  const { createDistrictVehicleTraffic } = await import('./district-vehicle-traffic.js');
   const districtVehicleTraffic=createDistrictVehicleTraffic({
     app, districtRoots:cityDistrictRoots, districtSpecs:cityDistrictSpecs, lowMemoryDevice
   });
