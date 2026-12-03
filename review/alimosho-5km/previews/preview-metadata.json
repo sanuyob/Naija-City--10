@@ -1,0 +1,67 @@
+{
+  "assets": [
+    {
+      "slug": "face-me-face-you-8room",
+      "title": "8-room face-me-I-face-you rooming house"
+    },
+    {
+      "slug": "face-me-face-you-2storey",
+      "title": "Two-storey face-me-I-face-you rooming house"
+    },
+    {
+      "slug": "semi-detached-duplex-pair",
+      "title": "Semi-detached duplex pair"
+    },
+    {
+      "slug": "detached-family-duplex-compound",
+      "title": "Detached family duplex and compound"
+    },
+    {
+      "slug": "low-rise-apartment-block-3storey",
+      "title": "Three-storey low-rise apartments"
+    },
+    {
+      "slug": "tenement-block-4storey",
+      "title": "Four-storey tenement block"
+    },
+    {
+      "slug": "mixed-use-shop-flats-3storey",
+      "title": "Mixed-use shopfronts and flats"
+    },
+    {
+      "slug": "neighbourhood-shop-row-7units",
+      "title": "Seven-unit neighbourhood shop row"
+    },
+    {
+      "slug": "market-produce-hall",
+      "title": "Covered produce market hall"
+    },
+    {
+      "slug": "wholesale-warehouse",
+      "title": "Wholesale warehouse / logistics depot"
+    },
+    {
+      "slug": "community-school-block",
+      "title": "Community school block"
+    },
+    {
+      "slug": "community-health-centre",
+      "title": "Community health centre"
+    },
+    {
+      "slug": "local-transport-terminal",
+      "title": "Bus and keke terminal"
+    },
+    {
+      "slug": "alimosho-road-and-streetscape-kit",
+      "title": "Road sections and everyday streetscape kit"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Error loading model from URL: RuntimeError: Unable to load from /alimosho-road-and-streetscape-kit.glb: Not Found\n    at mE (http://127.0.0.1:8080/alimosho-review/mesheditor-element.bundle.js:2:6193770)\n    at n (http://127.0.0.1:8080/alimosho-review/mesheditor-element.bundle.js:2:6197433)\n    at http://127.0.0.1:8080/alimosho-review/mesheditor-element.bundle.js:2:1670645\n    at XMLHttpRequest.e (http://127.0.0.1:8080/alimosho-review/mesheditor-element.bundle.js:2:1672039)"
+  ]
+}

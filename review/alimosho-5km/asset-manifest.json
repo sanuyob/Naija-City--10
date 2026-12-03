@@ -1,0 +1,405 @@
+{
+  "project": "Naija City",
+  "stage": "ALIMOSHO-REVIEW-01",
+  "approvalState": "REVIEW ONLY \u2014 NOT IN GAME",
+  "districtFootprintMetres": [
+    5000,
+    5000
+  ],
+  "planningCells": {
+    "cellSizeMetres": 250,
+    "columns": 20,
+    "rows": 20,
+    "total": 400
+  },
+  "subregions": {
+    "cellSizeMetres": 1000,
+    "columns": 5,
+    "rows": 5,
+    "total": 25
+  },
+  "masterplan": {
+    "entities": 378,
+    "faces": 355,
+    "roadSegments": 74,
+    "civicAndMarketAnchors": 23,
+    "plannrProjectId": "fdb5d112-8a17-459a-9825-2059b570e639"
+  },
+  "modelCount": 13,
+  "fullAndLowModelPairs": 14,
+  "assets": [
+    {
+      "slug": "face-me-face-you-8room",
+      "full": {
+        "bytes": 4569340,
+        "triangles": 9848,
+        "meshes": 46,
+        "materials": 42,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "c6f9a9a75d009242ee5d153a7876bd95f27677b46cd2c85bb349538783e3fb4f"
+      },
+      "low": {
+        "bytes": 4499336,
+        "triangles": 8538,
+        "meshes": 46,
+        "materials": 42,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "2b2979f4ba0ee6f11720c4d5c542e620bc7432389a2c70e1b01c937bfb10fe99"
+      },
+      "reductionPercent": 13.3
+    },
+    {
+      "slug": "face-me-face-you-2storey",
+      "full": {
+        "bytes": 7881116,
+        "triangles": 37132,
+        "meshes": 50,
+        "materials": 44,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 9,
+        "texturedPrimitives": 10,
+        "sha256": "9824b1e1db1d0fdd7a11e822d445f6dcd3ccbf0d03f5d2761c134557900b07ac"
+      },
+      "low": {
+        "bytes": 7119296,
+        "triangles": 24354,
+        "meshes": 50,
+        "materials": 44,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 9,
+        "texturedPrimitives": 10,
+        "sha256": "e35c6a7563287478e628253f1211f245a56beb66d3dbf5c19a96989d827db8ec"
+      },
+      "reductionPercent": 34.41
+    },
+    {
+      "slug": "semi-detached-duplex-pair",
+      "full": {
+        "bytes": 9455236,
+        "triangles": 48064,
+        "meshes": 57,
+        "materials": 49,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 11,
+        "texturedPrimitives": 12,
+        "sha256": "9784e3d943977732f1ee3f3cd89485417543fa3b9198b73bb1228676d5a64d87"
+      },
+      "low": {
+        "bytes": 8246528,
+        "triangles": 29594,
+        "meshes": 57,
+        "materials": 49,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 11,
+        "texturedPrimitives": 12,
+        "sha256": "af6041f3ecd92ebed3953ebae0cc42f4ca5d97aa080ec8bb3c5bd9be0d14dfc8"
+      },
+      "reductionPercent": 38.43
+    },
+    {
+      "slug": "detached-family-duplex-compound",
+      "full": {
+        "bytes": 6518868,
+        "triangles": 25592,
+        "meshes": 38,
+        "materials": 31,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 10,
+        "texturedPrimitives": 11,
+        "sha256": "5fdd5d09ff5814788e927380c41f6f8f04bbb17d623118253c5e883a8afc7fea"
+      },
+      "low": {
+        "bytes": 6011876,
+        "triangles": 16264,
+        "meshes": 38,
+        "materials": 31,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 10,
+        "texturedPrimitives": 11,
+        "sha256": "d478ad5cfd660a50369f4534146baedba5ac6bf26a86a2293a0a1494b7e3575f"
+      },
+      "reductionPercent": 36.45
+    },
+    {
+      "slug": "low-rise-apartment-block-3storey",
+      "full": {
+        "bytes": 12547800,
+        "triangles": 72056,
+        "meshes": 82,
+        "materials": 71,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 14,
+        "texturedPrimitives": 15,
+        "sha256": "a82ce030df19e0ee89d22463cf84c305568886bfb1d56948022f9bf4a13e12fd"
+      },
+      "low": {
+        "bytes": 10640788,
+        "triangles": 40078,
+        "meshes": 82,
+        "materials": 71,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 14,
+        "texturedPrimitives": 15,
+        "sha256": "beb1437eee6f2b70b8df227ab8751f98c0c36e25a5a433de0be74f87ca726d40"
+      },
+      "reductionPercent": 44.38
+    },
+    {
+      "slug": "tenement-block-4storey",
+      "full": {
+        "bytes": 12656588,
+        "triangles": 72458,
+        "meshes": 111,
+        "materials": 98,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 16,
+        "texturedPrimitives": 17,
+        "sha256": "bc8ece5e10f47a0aa95504388b59e5d4796b619bfec96c37e51882e13437d4ed"
+      },
+      "low": {
+        "bytes": 10730908,
+        "triangles": 40338,
+        "meshes": 111,
+        "materials": 98,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 16,
+        "texturedPrimitives": 17,
+        "sha256": "c00d7e50558400d4af762b3852b345293f6d2dd508424696a34f49e3ce842df7"
+      },
+      "reductionPercent": 44.33
+    },
+    {
+      "slug": "mixed-use-shop-flats-3storey",
+      "full": {
+        "bytes": 9961488,
+        "triangles": 51292,
+        "meshes": 33,
+        "materials": 28,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 8,
+        "texturedPrimitives": 9,
+        "sha256": "733d762e58f92c7cae3762f945c0bb421145e8d3de26e44afcc9d3def0b63810"
+      },
+      "low": {
+        "bytes": 8419792,
+        "triangles": 27804,
+        "meshes": 33,
+        "materials": 28,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 8,
+        "texturedPrimitives": 9,
+        "sha256": "fb67750dba9b89aeba65d16e9ba826f5c7638e94a7aa80a7de3b3e8da46325f2"
+      },
+      "reductionPercent": 45.79
+    },
+    {
+      "slug": "neighbourhood-shop-row-7units",
+      "full": {
+        "bytes": 4391496,
+        "triangles": 7984,
+        "meshes": 27,
+        "materials": 23,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "9998cce9c0276e9e54e5ec0632cf08e547ab36c03d1a2f6a23e2e723889fb0f9"
+      },
+      "low": {
+        "bytes": 4332736,
+        "triangles": 6938,
+        "meshes": 27,
+        "materials": 23,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "1446c08ac2f230ff1d2285ee639a9adda980d283fef60054834569fe5bbbf6a3"
+      },
+      "reductionPercent": 13.1
+    },
+    {
+      "slug": "market-produce-hall",
+      "full": {
+        "bytes": 4216036,
+        "triangles": 6012,
+        "meshes": 37,
+        "materials": 33,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "169cf51d752a511d69d2235f443dffc34c77d2c1b05072b8b2d7ed5d1c46ea7e"
+      },
+      "low": {
+        "bytes": 4200760,
+        "triangles": 5696,
+        "meshes": 37,
+        "materials": 33,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "d48d1d7b162fdd9fb1d25d49b010bc28b3ae4201db01dac6a4bf2c4aa92b0514"
+      },
+      "reductionPercent": 5.26
+    },
+    {
+      "slug": "wholesale-warehouse",
+      "full": {
+        "bytes": 4284704,
+        "triangles": 5760,
+        "meshes": 16,
+        "materials": 12,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "242ff46788fac37fe5c5d593d873dcaeea7d843f857a4d2f51662cf14e53896f"
+      },
+      "low": {
+        "bytes": 4275376,
+        "triangles": 5566,
+        "meshes": 16,
+        "materials": 12,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "570d50d38f9219711977ab28c5f569a34fa0337275584a16d14842623af9952e"
+      },
+      "reductionPercent": 3.37
+    },
+    {
+      "slug": "community-school-block",
+      "full": {
+        "bytes": 4223836,
+        "triangles": 6828,
+        "meshes": 19,
+        "materials": 15,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "5f535541cf6c5e69b658e6b39223a412e687dd7ce002b05911893a2691fb07d2"
+      },
+      "low": {
+        "bytes": 4182420,
+        "triangles": 6078,
+        "meshes": 19,
+        "materials": 15,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "d0ac37eaff265ce182e61404a2af26ae23823b7f523ab40e0cf6105bbb2fd7c3"
+      },
+      "reductionPercent": 10.98
+    },
+    {
+      "slug": "community-health-centre",
+      "full": {
+        "bytes": 4290588,
+        "triangles": 7456,
+        "meshes": 21,
+        "materials": 17,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "cf12d894af76b9823f85fc22e028a67d401ff2c9710d9281597b2f72ae2a0502"
+      },
+      "low": {
+        "bytes": 4267940,
+        "triangles": 7028,
+        "meshes": 21,
+        "materials": 17,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "d34bbfe8007ec505ce78aaca6b9b4c9fc338b7ded6b0f14cf7b18f02b04b7a3e"
+      },
+      "reductionPercent": 5.74
+    },
+    {
+      "slug": "local-transport-terminal",
+      "full": {
+        "bytes": 4080372,
+        "triangles": 5280,
+        "meshes": 26,
+        "materials": 22,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "1b69ac177f02c665493bdb97c326ada026e899b622664b807f3f0dc9855e85a6"
+      },
+      "low": {
+        "bytes": 4062772,
+        "triangles": 4928,
+        "meshes": 26,
+        "materials": 22,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 7,
+        "texturedPrimitives": 8,
+        "sha256": "e4a29dd80e368e25ea719dbf536094564d16559ae2284a744f1c03316eeae3b8"
+      },
+      "reductionPercent": 6.67
+    },
+    {
+      "slug": "alimosho-road-and-streetscape-kit",
+      "full": {
+        "bytes": 4054752,
+        "triangles": 9680,
+        "meshes": 227,
+        "materials": 77,
+        "images": 16,
+        "textures": 16,
+        "uvPrimitives": 154
+      },
+      "low": {
+        "bytes": 3977200,
+        "triangles": 7736,
+        "meshes": 227,
+        "materials": 77
+      },
+      "reductionPercent": 20.08
+    }
+  ],
+  "averageTriangleReductionPercent": 23.02,
+  "process": {
+    "BuildGen": "Not executed: Houdini 21 + Unreal Engine environment unavailable.",
+    "Plannr": "13 architectural seeds and 1 masterplan created with semantic Construction room/opening/roof/stair entities.",
+    "MeshEditor": "Full and low GLBs exported. Buildings have four procedural 512 px PBR surface families: plaster, concrete, steel, timber. Street kit has asphalt, concrete, laterite, steel. UV unwrapped and embedded normal/ORM/AO maps."
+  },
+  "limits": [
+    "Game-art dimensions, not construction drawings or engineering.",
+    "Alimosho 5km tile is fictional, not statutory LGA boundary.",
+    "Market/civic anchor placement approximate, not surveyed GIS.",
+    "Road network is planning concept; road kit contains representative modules, not fully modelled roads across all 25 km\u00b2.",
+    "No terrain DEM, detailed elevation survey, parcel GIS or flood hydrology simulation.",
+    "QEM LOD pass simplified up to three principal meshes per model; first-pass tier requires visual review.",
+    "Keke/minibus are static props only; no driving, NPC, pedestrian or traffic systems.",
+    "No PlayCanvas runtime code, manifest or game assets modified."
+  ]
+}

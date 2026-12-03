@@ -1,0 +1,30 @@
+{
+  "project": {
+    "id": "fdb5d112-8a17-459a-9825-2059b570e639",
+    "name": "ALIMOSHO 5KM - District Masterplan Review 01",
+    "createdAt": "2026-12-02T22:50:26.092Z",
+    "updatedAt": "2026-12-02T22:50:26.092Z",
+    "version": 1,
+    "entityCount": 378
+  },
+  "metrics": {
+    "faces": 355,
+    "edges": 0,
+    "groups": 0,
+    "area": 14308659.72,
+    "areaByMaterial": {
+      "Asphalt": 992643.1242,
+      "Concrete": 1896575.0,
+      "Grass": 3175653.2919,
+      "Laterite": 1699266.2532,
+      "Market paint": 143650.0,
+      "Paint warm": 6239400.0,
+      "Water": 161472.0507
+    },
+    "edgeLength": 0.0,
+    "instances": 0,
+    "definitions": 0
+  },
+  "entities": 378,
+  "roadSegments": 74
+}
