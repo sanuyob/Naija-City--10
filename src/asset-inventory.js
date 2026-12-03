@@ -56,7 +56,7 @@ const INVENTORY = [
     ['District work / patrol routes', 'Active'],
     ['Ambient pedestrian actors', '10'],
     ['Ara 3D Gen female player rig', '1 · main player'],
-    ['Ara-native traversal clip set', 'Vault, mantle, ledge, shimmy, pull-up, wall-run, drop, landing, roll']
+    ['Ara-native traversal / evasive clip set', 'Step, vault, mantle, ledge, shimmy, pull-up, wall-run, wall-hop, drop, landing, roll, left/right dodge']
   ]},
   { title: 'STAGE 10 TRAFFIC & VEHICLES', items: [
     ['Unique downloaded vehicle GLB model files', '16'],
