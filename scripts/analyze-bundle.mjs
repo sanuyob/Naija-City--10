@@ -21,11 +21,11 @@ for (const name of files) {
 }
 console.log(`Total production JS: ${(raw/1024).toFixed(1)} KiB minified; ${(compressed/1024).toFixed(1)} KiB gzip across ${files.length} chunk(s).`);
 // Keep the mobile runtime within the measured production envelope while leaving room for minor code changes.
-console.log('Budgets: initial entry <= 60 KiB raw / 20 KiB gzip; largest chunk <= 1,750 KiB raw / 482 KiB gzip; total <= 1,802 KiB raw / 502 KiB gzip (small allowance for the streamed Alimosho 5km district loader).');
+console.log('Budgets: initial entry <= 60 KiB raw / 20 KiB gzip; largest chunk <= 1,750 KiB raw / 482 KiB gzip; total <= 1,830 KiB raw / 512 KiB gzip (expanded map, seven-district NPC/traffic, and Ara traversal feature allowance).');
 assert.ok(entryRaw > 0, 'Could not identify the initial JavaScript entry chunk');
 assert.ok(entryRaw <= 60*1024, `Initial entry exceeds 60 KiB (${entryRaw} bytes)`);
 assert.ok(entryGzip <= 20*1024, `Initial entry exceeds 20 KiB gzip (${entryGzip} bytes)`);
 assert.ok(largestRaw <= 1750*1024, `Largest JavaScript chunk exceeds 1,750 KiB (${largestRaw} bytes)`);
 assert.ok(largestGzip <= 482*1024, `Largest JavaScript chunk exceeds 482 KiB gzip (${largestGzip} bytes)`);
-assert.ok(raw <= 1802*1024, `Total raw JavaScript exceeds 1,802 KiB (${raw} bytes)`);
-assert.ok(compressed <= 502*1024, `Total gzip JavaScript exceeds 502 KiB (${compressed} bytes)`);
+assert.ok(raw <= 1830*1024, `Total raw JavaScript exceeds 1,830 KiB (${raw} bytes)`);
+assert.ok(compressed <= 512*1024, `Total gzip JavaScript exceeds 512 KiB (${compressed} bytes)`);
