@@ -159,7 +159,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       halfExtents = [Math.abs(s.x)/2,Math.abs(s.y)/2,Math.abs(s.z)/2];
       rotationY = item?.entity?.getEulerAngles?.().y || rotationY;
     }
-    if (!position || !halfExtents || halfExtents[1] < 0.18) continue;
+    if (!position || !halfExtents || halfExtents[1] < 0.04) continue;
     addEnvironmentBox(position, halfExtents, rotationY, 'initial', item);
   }
 
@@ -172,7 +172,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       const halfExtents = item?.halfExtents;
       if (!Array.isArray(position) || !Array.isArray(halfExtents) || position.length < 3 || halfExtents.length < 3) continue;
       if (![...position, ...halfExtents].every(Number.isFinite)) continue;
-      if (Math.abs(halfExtents[1]) < 0.18) continue;
+      if (Math.abs(halfExtents[1]) < 0.04) continue;
       const record = addEnvironmentBox(position, halfExtents, Number(item.rotationY) || 0, ownerId, item);
       records.push(record);
     }
