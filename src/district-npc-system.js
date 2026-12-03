@@ -41,6 +41,14 @@ const DIALOGUE_OPTIONS = Object.freeze([
 ]);
 
 const DISTRICT_DIALOGUE = Object.freeze({
+  yaba: {
+    area: 'Yaba moves between old shopfronts, repair stalls, student foot traffic and newer technology businesses. The small side streets are often easier to cross than the main junction.',
+    directions: 'Follow the main road past the kiosk and bus stop. The electronics and repair shops cluster around the busier frontage.'
+  },
+  ikeja: {
+    area: 'Ikeja is a working commercial district: electronics plazas, offices, transport links and repair businesses share the same busy streets.',
+    directions: 'Use the electronics plaza and the main arterial road as landmarks. The service lanes run behind the larger shopfronts.'
+  },
   alimosho: {
     area: 'This part of Alimosho stays busy around the market and bus interchange. When the rain comes, watch the open drains.',
     directions: 'Follow the market road towards the bus terminal. The main junction is the easiest landmark to spot.'
