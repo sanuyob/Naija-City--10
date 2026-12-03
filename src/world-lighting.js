@@ -90,6 +90,65 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
   app.scene.fog.color = new pc.Color(0.46, 0.65, 0.84);
   camera.camera.clearColor = new pc.Color(0.46, 0.65, 0.84);
 
+  // PlayCanvas CameraFrame adds a restrained HDR finishing pass: local contact
+  // shadows (SSAO), clean polygon edges (SMAA) and highlight-only bloom.
+  // Keep the fallback renderer intact when a device cannot create the frame.
+  let cameraFrame = null;
+  let smaaEffect = null;
+  const postProcessingState = {
+    enabled: false, pipeline: 'CameraFrame HDR',
+    ssao: false, smaa: false, bloom: false,
+    ssaoIntensity: 0, ssaoRadiusMetres: 0,
+    bloomIntensity: 0, bloomThreshold: 0,
+    samples: 1, fallback: null
+  };
+  try {
+    if (typeof pc.CameraFrame === 'function') {
+      cameraFrame = new pc.CameraFrame(app, camera.camera);
+      if (cameraFrame.rendering) {
+        cameraFrame.rendering.toneMapping = camera.camera.toneMapping;
+        cameraFrame.rendering.samples = lowMemoryDevice ? 1 : 2;
+        postProcessingState.samples = cameraFrame.rendering.samples;
+      }
+      if (cameraFrame.ssao && pc.SSAOTYPE_COMBINE) {
+        cameraFrame.ssao.type = pc.SSAOTYPE_COMBINE;
+        cameraFrame.ssao.intensity = lowMemoryDevice ? 0.18 : 0.28;
+        cameraFrame.ssao.radius = lowMemoryDevice ? 1.7 : 2.4;
+        cameraFrame.ssao.samples = lowMemoryDevice ? 6 : 12;
+        cameraFrame.ssao.scale = lowMemoryDevice ? 0.5 : 0.75;
+        cameraFrame.ssao.blurEnabled = true;
+        postProcessingState.ssao = true;
+        postProcessingState.ssaoIntensity = cameraFrame.ssao.intensity;
+        postProcessingState.ssaoRadiusMetres = cameraFrame.ssao.radius;
+      }
+      if (cameraFrame.bloom) {
+        cameraFrame.bloom.intensity = lowMemoryDevice ? 0.006 : 0.012;
+        cameraFrame.bloom.threshold = 1.35;
+        postProcessingState.bloom = cameraFrame.bloom.intensity > 0;
+        postProcessingState.bloomIntensity = cameraFrame.bloom.intensity;
+        postProcessingState.bloomThreshold = cameraFrame.bloom.threshold;
+      }
+      if (!lowMemoryDevice && typeof pc.SmaaEffect === 'function') {
+        smaaEffect = new pc.SmaaEffect(app.graphicsDevice);
+        cameraFrame.addEffect(smaaEffect);
+        postProcessingState.smaa = true;
+      }
+      cameraFrame.update();
+      postProcessingState.enabled = postProcessingState.ssao || postProcessingState.bloom || postProcessingState.smaa;
+    }
+  } catch (error) {
+    postProcessingState.fallback = error?.message || String(error);
+    try { smaaEffect?.destroy?.(); } catch {}
+    try { cameraFrame?.destroy?.(); } catch {}
+    smaaEffect = null;
+    cameraFrame = null;
+    postProcessingState.enabled = false;
+    postProcessingState.ssao = false;
+    postProcessingState.smaa = false;
+    postProcessingState.bloom = false;
+    console.warn('Naija City CameraFrame post-processing unavailable; using the scene lighting pipeline:', postProcessingState.fallback);
+  }
+
   // A 1K Poly Haven CC0 outdoor HDRI supplies directional ambient and PBR
   // reflections. The existing sky gradient, visible sun/moon and cloud layer
   // remain the background, so the city is not replaced by a countryside plate.
@@ -554,11 +613,16 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
         nightLighting: { enabled: true, method: 'cool directional moonlight + warm district omni lights + emissive windows', extraLights: activeLocalLightCount, activeDistrict: activeLightingDistrict, availableDistricts: Object.keys(FIXTURES), night: isNight, windowMeshesPrepared: emissiveWindowCount, glowingWindows: isNight ? emissiveWindowCount : 0, windowMaterialVariants: [...emissiveRecords].filter(record => record.kind === 'window').length, glowingLampHeads: isNight ? emissiveLampHeadCount : 0, lampMeshesPrepared: emissiveLampHeadCount },
         skySimulation: 'single batched cloud layer + visible sun/moon discs',
         environmentBake: 'runtime 1K equirectangular HDRI converted to a prefiltered scene envAtlas',
-        environmentLighting: { ...environmentState, active: app.scene.envAtlas === environmentAtlas && environmentState.ready, intensity: app.scene.skyboxIntensity }
+        environmentLighting: { ...environmentState, active: app.scene.envAtlas === environmentAtlas && environmentState.ready, intensity: app.scene.skyboxIntensity },
+        postProcessing: { ...postProcessingState, active: Boolean(cameraFrame?.enabled) }
       };
     },
     destroy() {
       environmentDestroyed = true;
+      try { smaaEffect?.destroy?.(); } catch {}
+      try { cameraFrame?.destroy?.(); } catch {}
+      smaaEffect = null;
+      cameraFrame = null;
       cloudEntity.destroy();
       cloudData.mesh.destroy();
       cloudMaterial.destroy();
