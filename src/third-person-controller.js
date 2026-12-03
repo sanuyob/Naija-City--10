@@ -186,8 +186,15 @@ export function createThirdPersonController(app, camera, canvas, {
     jump: defaults.jump || defaults.idle,
     jumpStart: defaults.jumpStart || defaults.jump || defaults.idle,
     action: defaults.vault || defaults.climb || defaults.jump || defaults.idle,
+    step: defaults.step || defaults.climb || defaults.jump || defaults.idle,
     vault: defaults.vault || defaults.climb || defaults.jump || defaults.idle,
     climb: defaults.climb || defaults.vault || defaults.jump || defaults.idle,
+    ledgeHang: defaults.ledgeHang || defaults.climb || defaults.idle,
+    ledgeShimmy: defaults.ledgeShimmy || defaults.ledgeHang || defaults.climb || defaults.idle,
+    ledgePullUp: defaults.ledgePullUp || defaults.climb || defaults.vault || defaults.idle,
+    wallRun: defaults.wallRun || defaults.run || defaults.vault || defaults.idle,
+    wallHop: defaults.wallHop || defaults.jump || defaults.vault || defaults.idle,
+    drop: defaults.drop || defaults.landing || defaults.idle,
     roll: defaults.roll || defaults.vault || defaults.jump || defaults.idle,
     dodgeLeft: defaults.dodgeLeft || defaults.roll || defaults.run || defaults.idle,
     dodgeRight: defaults.dodgeRight || defaults.roll || defaults.run || defaults.idle,
@@ -203,15 +210,21 @@ export function createThirdPersonController(app, camera, canvas, {
     let key = 'idle';
     if (/dodge.*left|left.*dodge/.test(normalized)) key = 'dodgeLeft';
     else if (/dodge.*right|right.*dodge/.test(normalized)) key = 'dodgeRight';
+    else if (/ledge.*shimmy|shimmy.*ledge/.test(normalized)) key = 'ledgeShimmy';
+    else if (/ledge.*pull|pull.?up/.test(normalized)) key = 'ledgePullUp';
+    else if (/ledge.*hang|hang.*ledge/.test(normalized)) key = 'ledgeHang';
+    else if (/wall.?run/.test(normalized)) key = 'wallRun';
+    else if (/wall.?hop/.test(normalized)) key = 'wallHop';
+    else if (/step.?up|step/.test(normalized)) key = 'step';
+    else if (/drop.?down|drop/.test(normalized)) key = 'drop';
     else if (/roll/.test(normalized)) key = 'roll';
     else if (/jump.*start|take.?off/.test(normalized)) key = 'jumpStart';
     else if (/jump|leap/.test(normalized)) key = 'jump';
-    else if (/walk|shimmy|balance/.test(normalized)) key = 'walk';
-    else if (/step/.test(normalized)) key = 'climb';
+    else if (/walk|balance/.test(normalized)) key = 'walk';
     else if (/run|sprint|jog/.test(normalized)) key = 'run';
-    else if (/vault|wall.?run|wall.?hop/.test(normalized)) key = 'vault';
-    else if (/mantle|climb|ladder|ledge|pullup|pull-up|hang/.test(normalized)) key = 'climb';
-    else if (/land|drop/.test(normalized)) key = 'landing';
+    else if (/vault/.test(normalized)) key = 'vault';
+    else if (/mantle|climb|ladder/.test(normalized)) key = 'climb';
+    else if (/land|landing/.test(normalized)) key = 'landing';
     else if (/crouch/.test(normalized)) key = 'crouch';
     else if (/interact/.test(normalized)) key = 'idle';
     return animationFallbacks[key] || animationFallbacks.action || animationFallbacks.idle || null;
