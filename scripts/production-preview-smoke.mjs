@@ -45,7 +45,7 @@ try {
   if (!camera?.ok) throw new Error('Production build could not open Ekiti CCTV');
   await page.waitForFunction(() => {
     const fleet = window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.();
-    return fleet?.totalVehicles === 50 && fleet.byDistrict?.ekiti?.active === true;
+    return fleet?.totalVehicles === 70 && fleet.byDistrict?.ekiti?.active === true;
   }, null, { timeout: 15000 });
   const ekitiTraffic = await page.evaluate(() => window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.());
   if (ekitiTraffic.activeVehicles !== 10 || ekitiTraffic.byDistrict.ekiti.count !== 10) throw new Error('Ekiti district fleet did not stream ten vehicles: ' + JSON.stringify(ekitiTraffic));
@@ -106,7 +106,7 @@ try {
     };
   }, { farmerInteraction, farmerVisual, cleanerVisual, alimoshoTraffic });
   if (!result.gameReady || result.npcs.failedLoads || result.npcs.definitions !== 64 || result.npcs.sparringHits < 1 ||
-      result.vehicleFleets.total !== 50 || result.vehicleFleets.activeAtFinalCheck !== 10 ||
+      result.vehicleFleets.total !== 70 || result.vehicleFleets.activeAtFinalCheck !== 10 ||
       !farmerInteraction?.ok || !sparring?.ok || !result.deviceProfile || result.deviceProfile.sampleCount < 1 ||
       result.deviceProfile.npcDefinitions !== 64 || !result.deviceProfile.canvas[0] || !result.deviceProfile.canvas[1] || errors.length) {
     throw new Error('Production browser verification failed: ' + JSON.stringify({ result, errors }));
