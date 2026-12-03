@@ -18,7 +18,6 @@ import { createStage08LDistrictRollout } from './stage-08l-district-rollout.js';
 import { createStage08NFoliage } from './stage-08n-foliage.js';
 import { createStage08MStreetTech } from './stage-08m-street-tech.js';
 import { createStage08PBuildingOverhaul } from './stage-08p-building-overhaul.js';
-import { createStage08RAlimoshoExpansion } from './stage-08r-alimosho-expansion.js';
 import { createCitySurveillanceSystem } from './city-surveillance-system.js';
 import { createDistrictActivitySystem } from './district-activity-system.js';
 import { createDistrictNpcSystem } from './district-npc-system.js';
@@ -276,6 +275,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   const stage08J=await createStage08JYabaIkejaNetworkAndStreets({app,box,material,lowDataMode,skipOptionalDownloads:skipOptionalStreetDownloads});
   const stage08K=await createStage08KYabaHeritageFrontages({app,box,material,lowMemoryDevice});
   const stage08L=createStage08LDistrictRollout({app,box,material,lowMemoryDevice});
+  const { createStage08RAlimoshoExpansion } = await import('./stage-08r-alimosho-expansion.js');
   const stage08R=createStage08RAlimoshoExpansion({app});
   await stage08R.initialize();
   const stage08N=createStage08NFoliage({app,districtRoots:stage08L.districtRoots,districtSpecs:stage08L.districts,lowMemoryDevice});
