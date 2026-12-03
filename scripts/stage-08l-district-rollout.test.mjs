@@ -50,7 +50,9 @@ for (const district of ['ALIMOSHO', 'LEKKI', 'VICTORIA ISLAND', 'EKO ATLANTIC', 
   assert.ok(map.includes("name:'" + district + "'"), 'World map must display ' + district);
 }
 assert.match(map, /minX:-6200,maxX:700,minZ:-2200,maxZ:3000/, 'World atlas bounds must include the 5km Alimosho tile and existing city');
-assert.match(map, /const links=/, 'City atlas must show the five inter-district connectors');
+assert.match(map, /road\(\[\[-820,390\],\[-650,370\]/, 'City atlas must show the continuous Alimosho-to-Ikeja connector');
+assert.match(map, /const coreDistricts=/, 'City atlas must retain the enlarged Lagos core district inset');
+assert.match(map, /const alimosho=\[\[-5800,-2110\]/, 'City atlas must outline the full Alimosho 5km tile');
 
 assert.ok(pkg.scripts.verify.includes('stage-08l-district-rollout.test.mjs'), 'Full verification must include the Stage 08L regression test');
 console.log('Stage 08L district rollout tests passed: five authored neighbourhoods, 5km Alimosho tile gateway, map pins, connecting roads, mobile proximity activation, shared surfaces and collision/runtime integration.');
