@@ -103,6 +103,7 @@ assert.match(game, /stage08R\.destroy\(\)/);
 assert.match(player, /clamp\(body\.position\[0\],-6200,700\)/);
 assert.match(player, /clamp\(body\.position\[2\],-2200,3000\)/);
 assert.match(map, /minX:-6200,maxX:700,minZ:-2200,maxZ:3000/);
+assert.match(player, /const cameraDistance = 2\.2;/, 'Third-person follow camera must remain close to Ara with collision-aware positioning.');
 
 console.log(JSON.stringify({
   result: 'PASS',
