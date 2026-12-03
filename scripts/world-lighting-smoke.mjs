@@ -14,6 +14,7 @@ try{
   await page.goto(origin+'?smoke=world-lighting',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__NAIJA_GAME__?.ready&&typeof window.__NAIJA_GAME__?.debugGetWorldLightingStateForSmoke==='function',null,{timeout:120000});
   await page.waitForFunction(()=>window.__NAIJA_GAME__?.debugGetWorldLightingStateForSmoke?.().environmentLighting?.ready===true,null,{timeout:60000});
+  await page.waitForFunction(()=>window.__NAIJA_GAME__?.debugGetWorldLightingStateForSmoke?.().postProcessing?.enabled===true,null,{timeout:30000});
   const lightingState=await page.evaluate(()=>window.__NAIJA_GAME__.debugGetWorldLightingStateForSmoke());
   const environment=lightingState.environmentLighting;
   const post=lightingState.postProcessing;
