@@ -227,7 +227,23 @@ try {
 
     state.game?.physicsState?.agents?.mode!=='kinematic-capsule'||state.game?.vfxState?.poolSize<12||
     !state.game?.mobileJoystick||!state.game?.cameraOrbit) {
-  throw new Error('Ara player, Hero 01 NPC, traversal, physics or companion system was not mounted: '+JSON.stringify(state.game));
+  throw new Error('Ara player, Hero 01 NPC, traversal, physics or companion system was not mounted: '+JSON.stringify({
+   player:{thirdPersonCharacter:state.game?.thirdPersonCharacter,movement:state.game?.movement,sprint:state.game?.sprint,jump:state.game?.jump,
+    proceduralAnimations:state.game?.proceduralAnimations,characterGeometry:state.game?.characterGeometry,
+    playerCharacterReady:state.game?.playerCharacterReady,characterSource:state.game?.characterSource,
+    mainCharacterId:state.game?.mainCharacterId,hero01Role:state.game?.hero01Role,heroAnimations:state.game?.heroAnimations?.length,
+    heroAnimationState:state.game?.heroAnimationState,heroRigSnapshot:state.game?.heroRigSnapshot},
+   traversal:{enabled:state.game?.traversalEnabled,obstacleCount:state.game?.traversal?.obstacleCount,
+    buildingRouteCount:state.game?.traversal?.buildingRouteCount,buildingAccessPointCount:state.game?.traversal?.buildingAccessPointCount},
+   companions:state.game?.companionRoster,
+   pedestrians:{activeCount:state.game?.pedestrianState?.activeCount,heroNpc:state.game?.pedestrianState?.heroNpc},
+   physics:{player:state.game?.physicsState?.player,agents:state.game?.physicsState?.agents},
+   vfx:state.game?.vfxState,
+   worldCollision:{buildingProxies:state.game?.worldCollision?.buildingProxies,importedBuildingProxies:state.game?.worldCollision?.importedBuildingProxies,
+    expectedImported:state.game?.stage08P?.expectedBuildings},
+   mobileJoystick:state.game?.mobileJoystick,cameraOrbit:state.game?.cameraOrbit,
+   dataOptimization:state.game?.dataOptimization
+  }));
  }
  await page.waitForFunction(()=>{const g=window.__NAIJA_GAME__;return g?.getHeroNpcState?.()?.moved===true&&(g.dataOptimization?.hero01NpcSkipped||g.getHeroNpcState?.()?.rigged===true);},null,{timeout:10000});
  const heroNpc=await page.evaluate(()=>window.__NAIJA_GAME__?.getHeroNpcState?.());
