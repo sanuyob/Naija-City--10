@@ -323,9 +323,9 @@ assert.equal(glb.readUInt32LE(0),0x46546c67,'Diagnostic model must be a valid GL
 assert.deepEqual([...texture.subarray(0,8)],[137,80,78,71,13,10,26,10],'Diagnostic texture must be a PNG');
 assert.match(css,/height:\s*min\(100dvh,\s*1600px\)\s*!important/,'Canvas must fit the viewport and cap pathological tall browser dimensions');
 assert.match(css,/max-height:\s*1600px\s*!important/,'Canvas drawing surface must not allocate an enormous framebuffer');
-assert.match(smoke,/page\\.screenshot\\(\\{animations:'disabled',clip:applicationBounds,timeout:10000\\}\\)/,'Ara browser smoke must use a clipped, time-bounded live-canvas screenshot');
-assert.match(smoke,/Screenshot capture is diagnostic evidence, not a gameplay pass\\/fail gate/,'A screenshot timeout must not hide functional player/gameplay checks');
-assert.match(smoke,/screenshotWarning=String\\(error\\?\\.message\\|\\|error\\)/,'Ara browser smoke must preserve screenshot warnings in its report');
+assert.ok(smoke.includes("page.screenshot({animations:'disabled',clip:applicationBounds,timeout:10000}"),'Ara browser smoke must use a clipped, time-bounded live-canvas screenshot');
+assert.ok(smoke.includes('Screenshot capture is diagnostic evidence, not a gameplay pass/fail gate'),'A screenshot timeout must not hide functional player/gameplay checks');
+assert.ok(smoke.includes('screenshotWarning=String(error?.message||error)'),'Ara browser smoke must preserve screenshot warnings in its report');
 assert.match(smoke,/browserErrors/,'Ara browser smoke must collect and reject runtime errors');
 assert.match(smoke,/walkState/,'Ara browser smoke must exercise real mobile joystick locomotion');
 assert.match(smoke,/reverseState/,'Ara browser smoke must verify clean reverse movement');
