@@ -149,7 +149,7 @@ try {
       sampleCount: stable.length,
       horizontalSpeedMps: Number((speeds.reduce((a, b) => a + b, 0) / Math.max(1, speeds.length)).toFixed(3)),
       playbackRate: Number((playback || 0).toFixed(3)),
-      locomotionBlendSpeed: Number((stable.at(-1)?.locomotionPlaybackRates?.blendSpeed ?? NaN).toFixed?.(3) ?? NaN),
+      locomotionBlendSpeed: Number((stable.at(-1)?.locomotionPlaybackRates?.blendSpeed ?? NaN).toFixed(3)),
       leftSole: left,
       rightSole: right,
       evaluator: evaluator.filter(clip => clip.playing)
@@ -159,7 +159,7 @@ try {
   const walk = await sampleGait('walk');
   const run = await sampleGait('run');
   for (const report of [walk, run]) {
-    const blendSpeed=report.mode==='walk'?report.locomotionBlendSpeed:report.locomotionBlendSpeed;
+    const blendSpeed=report.locomotionBlendSpeed;
     if (report.activeState !== 'Locomotion' || !Number.isFinite(blendSpeed) ||
         (report.mode==='walk'&&(blendSpeed<1.0||blendSpeed>2.2)) ||
         (report.mode==='run'&&blendSpeed<3.40) ||
