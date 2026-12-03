@@ -199,6 +199,8 @@ try {
  }
  const expectedImportedBuildingProxies=state.game?.stage08P?.expectedBuildings;
  const expectedTotalBuildingProxies=Number.isFinite(expectedImportedBuildingProxies)?expectedImportedBuildingProxies+1:null;
+ const expectedBuildingRoutes=expectedTotalBuildingProxies;
+ const expectedBuildingAccessPoints=expectedTotalBuildingProxies*4;
  const buildingCollision=state.game?.worldCollision||{};
  if(expectedTotalBuildingProxies===null||
     buildingCollision.importedBuildingProxies!==expectedImportedBuildingProxies||
@@ -218,7 +220,7 @@ try {
     state.game?.heroAnimationState?.playable!==true||state.game?.heroAnimations?.length<14||
     !['Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount','Ara_DoorOpen','Ara_EnterVehicle','Ara_ExitVehicle'].every(name=>state.game?.heroAnimations?.includes(name))||
     state.game?.mainCharacterId!=='ara-female'||state.game?.hero01Role!=='city-npc'||
-    state.game?.traversalEnabled!==true||state.game?.traversal?.obstacleCount<480||state.game?.traversal?.buildingRouteCount!==118||state.game?.traversal?.buildingAccessPointCount!==472||
+    state.game?.traversalEnabled!==true||state.game?.traversal?.obstacleCount<expectedBuildingAccessPoints||state.game?.traversal?.buildingRouteCount!==expectedBuildingRoutes||state.game?.traversal?.buildingAccessPointCount!==expectedBuildingAccessPoints||
     state.game?.companionRoster?.maxActive!==2||state.game?.companionRoster?.commands?.length!==7||
     state.game?.companionRoster?.activeCount!==0||state.game?.pedestrianState?.activeCount!==10||
     state.game?.pedestrianState?.heroNpc?.isPlayer!==false||(state.game?.pedestrianState?.heroNpc?.rigged!==true&&!state.game?.dataOptimization?.hero01NpcSkipped)||
@@ -234,7 +236,8 @@ try {
     mainCharacterId:state.game?.mainCharacterId,hero01Role:state.game?.hero01Role,heroAnimations:state.game?.heroAnimations?.length,
     heroAnimationState:state.game?.heroAnimationState,heroRigSnapshot:state.game?.heroRigSnapshot},
    traversal:{enabled:state.game?.traversalEnabled,obstacleCount:state.game?.traversal?.obstacleCount,
-    buildingRouteCount:state.game?.traversal?.buildingRouteCount,buildingAccessPointCount:state.game?.traversal?.buildingAccessPointCount},
+    expectedBuildingRoutes,expectedBuildingAccessPoints,buildingRouteCount:state.game?.traversal?.buildingRouteCount,
+    buildingAccessPointCount:state.game?.traversal?.buildingAccessPointCount},
    companions:state.game?.companionRoster,
    pedestrians:{activeCount:state.game?.pedestrianState?.activeCount,heroNpc:state.game?.pedestrianState?.heroNpc},
    physics:{player:state.game?.physicsState?.player,agents:state.game?.physicsState?.agents},
