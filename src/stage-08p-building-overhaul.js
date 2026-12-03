@@ -387,7 +387,10 @@ export function createStage08PBuildingOverhaul({
           name: district + ' · ' + modelLabel + ' · ' + record.id.slice(-3),
           category,
           district,
+          model: record.model,
           position: record.position.slice(),
+          size: Array.isArray(record.size) ? record.size.slice() : null,
+          rotationY: Number(record.rotationY) || 0,
           description: 'Imported exterior building placement. ' + modelLabel + ' model; interior access is not enabled.',
           enterable: false
         };
