@@ -1018,7 +1018,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
         trace.push({time:Number(((i+1)*step).toFixed(5)),dt:step,position:player.position,
           grounded:player.grounded,groundY:ground?.point?.[1]??null,horizontalSpeed:player.horizontalSpeed,
           running:player.running,moving:player.moving,facingYaw:player.facingYaw,clip:animation.activeClip||'',activeState:animation.activeState||'',
-          activeStateProgress:animation.activeStateProgress??null,activeStateCurrentTime:animation.activeStateCurrentTime??null,activeStateDuration:animation.activeStateDuration??null,locomotionPlaybackRates:animation.locomotionPlaybackRates||null,
+          activeStateProgress:animation.activeStateProgress??null,locomotionClipProgress:animation.locomotionClipProgress??null,activeStateCurrentTime:animation.activeStateCurrentTime??null,activeStateDuration:animation.activeStateDuration??null,locomotionPlaybackRates:animation.locomotionPlaybackRates||null,
           footLock,footLockState:playerController.getFootLockState?.()||null,limbs});
       }
       app.render?.();
