@@ -788,9 +788,9 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     if(!position||!cityDistrictSpecs[key])return false;
     remoteDistrictKey=null;
     if(!playerController.setPosition(position,90))return false;
-    stage08L.update(position,null);
+    stage08L.update(position,key);
     stage08R.update(position);
-    stage08N.update(position,null);
+    stage08N.update(position,key);
     stage08P.update(position,key);
     districtNpcSystem.setActiveDistrict(key);
     districtVehicleTraffic.update(1/60,position,key);
