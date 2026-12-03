@@ -51,7 +51,7 @@ export function createThirdPersonController(app, camera, canvas, {
   let smoothedTurnInput = 0;
   let controlEnabled = true;
   const cameraProbe = new pc.Vec3();
-  const cameraDistance = 3.85;
+  const cameraDistance = 2.75;
   const cameraTarget = new pc.Vec3();
   const desiredCamera = new pc.Vec3();
   const smoothedCamera = camera.getPosition().clone();
@@ -1082,7 +1082,7 @@ export function createThirdPersonController(app, camera, canvas, {
       cameraInitialized = true;
     } else {
       const horizontal = Math.cos(cameraPitch) * cameraDistance;
-      const cameraHeight = input.crouch ? 1.02 : 1.28;
+      const cameraHeight = input.crouch ? 1.02 : 1.34;
       cameraTarget.set(p.x, p.y + cameraHeight, p.z);
       desiredCamera.set(
         p.x + Math.sin(yaw) * horizontal,
@@ -1265,7 +1265,7 @@ export function createThirdPersonController(app, camera, canvas, {
       cameraInitialized = true;
       return true;
     }
-    const height=input.crouch?1.02:1.28;
+    const height=input.crouch?1.02:1.34;
     const horizontal=Math.cos(cameraPitch)*cameraDistance;
     cameraTarget.set(p.x,p.y+height,p.z);
     desiredCamera.set(
