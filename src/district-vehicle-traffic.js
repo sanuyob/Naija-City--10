@@ -3,6 +3,17 @@ import * as pc from 'playcanvas';
 const BASE = import.meta.env?.BASE_URL || '/';
 
 export const DISTRICT_VEHICLE_ROSTERS = {
+  // These are the two districts where the player currently starts and spends
+  // time. Imported vehicles must be present here too, not only in the five
+  // remote district slices.
+  yaba: [
+    ['saloon','silver'], ['hatchback','white'], ['taxi','yellow'], ['danfo','yellow'], ['keke','green'],
+    ['okada','red'], ['suv','black'], ['pickup','white'], ['delivery-van','white'], ['minibus','white']
+  ],
+  ikeja: [
+    ['saloon','black'], ['suv','silver'], ['hatchback','blue'], ['taxi','yellow'], ['minibus','white'],
+    ['keke','green'], ['okada','blue'], ['pickup','silver'], ['delivery-van','white'], ['city-bus','white']
+  ],
   alimosho: [
     ['saloon', 'silver'], ['hatchback', 'white'], ['suv', 'black'], ['taxi', 'yellow'], ['pickup', 'white'],
     ['danfo', 'yellow'], ['minibus', 'white'], ['keke', 'green'], ['okada', 'red'], ['light-truck', 'white']
@@ -26,6 +37,16 @@ export const DISTRICT_VEHICLE_ROSTERS = {
 };
 
 const DISTRICT_ROUTES = {
+  // Yaba follows the existing north/south two-lane street and the four-way
+  // junction. Ikeja uses its longer arterial and cross-plaza service road.
+  yaba: (x, z) => [
+    { start: [x, z - 76], end: [x, z + 58], lane: 2.25 },
+    { start: [x - 20, z - 25], end: [x + 20, z - 25], lane: 2.0 }
+  ],
+  ikeja: (x, z) => [
+    { start: [x, z - 112], end: [x, z + 112], lane: 2.55 },
+    { start: [x - 86, z + 6], end: [x + 86, z + 6], lane: 2.35 }
+  ],
   alimosho: (x, z) => [
     { start: [x - 76, z], end: [x + 76, z], lane: 2.45 },
     { start: [x, z - 61], end: [x, z + 61], lane: 2.25 }
