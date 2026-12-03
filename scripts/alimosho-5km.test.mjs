@@ -91,6 +91,15 @@ assert.equal(roadMeta.anchors.length, 23);
 assert.match(stage08p, /stage-08q-alimosho-buildings-manifest\.json/);
 assert.match(stage08p, /applyPaintVariant/);
 assert.match(stage08p, /paintPalettes/);
+assert.match(stage08p, /size: Array\.isArray\(record\.size\) \? record\.size\.slice\(\) : null/, 'Imported building map records must expose real footprint dimensions.');
+assert.match(stage08p, /rotationY: Number\(record\.rotationY\) \|\| 0/, 'Imported building map records must preserve footprint orientation.');
+assert.match(map, /for\(const record of records\)/, 'The atlas must draw imported placement footprints, not invented filler parcels.');
+assert.match(map, /record\.size/, 'Atlas building geometry must derive from authored placement sizes.');
+assert.match(map, /ctx\.rotate\(yaw\)/, 'Atlas building footprints must respect authored model orientation.');
+assert.match(map, /KATANGOWA|OKE-ODO|IYANA-IPAJA|IKOTUN|EGBEDA|SHASHA/, 'Alimosho sub-neighbourhoods must be labelled on the atlas.');
+assert.match(map, /scaleMetres=500/, 'The world atlas must show a 500-metre scale bar.');
+assert.match(player, /getLocomotionClipProgress/, 'Ara foot planting must follow the selected blend-tree child clip phase.');
+
 assert.match(stage08l, /five-kilometre-tile-gateway/);
 assert.match(stage08l, /legacyCenter/);
 assert.match(stage08r, /tileMetres: \[5000, 5000\]/);
