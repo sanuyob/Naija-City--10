@@ -22,6 +22,7 @@ const stage08h=await readFile(new URL('../src/stage-08h-ikeja-prop-realism.js',i
 const stage08i=await readFile(new URL('../src/stage-08i-ikeja-city-expansion.js',import.meta.url),'utf8');
 const stage08j=await readFile(new URL('../src/stage-08j-yaba-ikeja-network-and-yaba-streets.js',import.meta.url),'utf8');
 const stage08l=await readFile(new URL('../src/stage-08l-district-rollout.js',import.meta.url),'utf8');
+const stage08r=await readFile(new URL('../src/stage-08r-alimosho-expansion.js',import.meta.url),'utf8');
 const districtActivity=await readFile(new URL('../src/district-activity-system.js',import.meta.url),'utf8');
 const worldMap=await readFile(new URL('../src/world-map-ui.js',import.meta.url),'utf8');
 const stage08fSpec=await readFile(new URL('../docs/STAGE-08F-PRODUCTION-SPEC.md',import.meta.url),'utf8');
@@ -242,10 +243,10 @@ assert.match(playerPhysics,/setColliderEnabled/,'Parkour must be able to release
 assert.match(traversal,/physics\?\.setColliderEnabled/,'Traversal must temporarily disable its own obstacle collider');
 assert.match(game,/createPlayerPhysics/,'The live game must attempt to mount Bullet player physics');
 assert.doesNotMatch(rpg,/player-character-form|player-character-file|importPlayerCharacter/,'The bundled-character Player panel must not require an FBX upload form');
-assert.match(controller,/pc\.math\.clamp\(body\.position\[0\],-620,620\)/,'Player physics solver must stay within the expanded five-district city width');
-assert.match(controller,/pc\.math\.clamp\(body\.position\[2\],-200,790\)/,'Player physics solver must stay within the expanded five-district city length');
-assert.match(game,/knownBounds:\{min:\[-620,-9,-200\],max:\[620,54,790\]\}/,'Runtime diagnostics must report the expanded five-district bounds');
-assert.match(game,/farClip:lowMemoryDevice\?520:680/,'Camera far clip must use the expanded mobile city range');
+assert.match(controller,/pc\.math\.clamp\(body\.position\[0\],-6200,700\)/,'Player physics solver must stay within the expanded five-district city width');
+assert.match(controller,/pc\.math\.clamp\(body\.position\[2\],-2200,3000\)/,'Player physics solver must stay within the expanded five-district city length');
+assert.match(game,/knownBounds:\{min:\[-6200,-9,-2200\],max:\[700,54,3000\]\}/,'Runtime diagnostics must report the expanded five-district bounds');
+assert.match(game,/farClip:lowMemoryDevice\?850:1300/,'Camera far clip must use the expanded mobile city range');
 for(const feature of ['stage08-ground-west','stage08-ground-east','stage08-main-road-extension','stage08-parallel-road','stage08-cross-street','stage08-pocket-park']) assert.ok(expansion.includes(feature),`Missing Stage 08A city feature: ${feature}`);
 assert.match(expansion,/parallelRoads: 2/);
 assert.match(expansion,/crossStreets: 3/);
@@ -399,10 +400,13 @@ assert.match(game,/createStage08LDistrictRollout/,'Stage 08L five-district geome
 assert.match(game,/districtRolloutProxies/,'Stage 08L collision proxy count must be exposed');
 assert.match(game,/stage08L\.groundColliders/,'Stage 08L district ground and road surfaces must enter player and vehicle physics');
 assert.match(game,/stage08K,stage08L,stage08M,stage08N,stage08P:stage08P\.getState/,'Stage 08L metadata and imported building replacement state must be exposed through the live game API');
-for(const feature of ['Alimosho rooming-house blocks','Lekki gated estate','Victoria Island office/hospitality skyline','Eko Atlantic sheet-pile canal','Ekiti Agbo-Ile courtyard compounds']) assert.ok(stage08l.includes(feature),`Missing Stage 08L district feature contract: ${feature}`);
+for(const feature of ['Lekki gated estate','Victoria Island office/hospitality skyline','Eko Atlantic sheet-pile canal','Ekiti Agbo-Ile courtyard compounds']) assert.ok(stage08l.includes(feature),`Missing Stage 08L district feature contract: ${feature}`);
+assert.match(game,/createStage08RAlimoshoExpansion/,'The expanded 5km Alimosho district must be mounted as Stage 08R');
+assert.match(stage08r,/tileMetres: \[5000, 5000\]/,'Alimosho must use the requested 5km square tile');
+assert.match(stage08r,/alimosho-road-network\.glb/,'Alimosho must load the reviewed road network mesh');
 for(const feature of ['face-me-face-you-rooming-house','bus-terminal-apron','wetland-water-retention-pond','victoria-office-tower','canal-sheet-pile-wall-west','canal-bridge-deck','seawall-armor-block','tetrapod-cross-arm','agbo-ile-yard','granite-rock-outcrop']) assert.ok(stage08l.includes(feature),`Missing Stage 08L authored asset: ${feature}`);
-assert.match(stage08l,/interDistrictConnectors: 5/,'Five district connectors must be present');
-assert.match(stage08l,/root\.enabled = key === remoteDistrictKey \\|\\| distance <= activationRadius/,'District geometry must be proximity-streamed or activated by the remote CCTV feed');
+assert.match(stage08l,/interDistrictConnectors: 6/,'Six district connectors must be present, including the Alimosho connection');
+assert.match(stage08l,/root\.enabled = key === remoteDistrictKey \\|\\| distance <= districtRadius/,'District geometry must be proximity-streamed or activated by the remote CCTV feed');
 assert.match(game,/stage08L\.update\(playerController\.getState\(\)\.position,remoteDistrictKey\)/,'District proximity streaming must follow the player and remote CCTV camera');
 assert.match(game,/createDistrictActivitySystem/,'Remote CCTV must attach live district pedestrians and vehicles');
 assert.match(districtActivity,/district-ambient-npc/,'District activity must use real 3D pedestrian entities');
@@ -435,8 +439,8 @@ assert.match(stage08g,/parkedVehicles:0/,'Static parked vehicles must not obstru
 assert.match(stage08g,/laneObstructionsRemoved/,'Stage 08G must declare the removed lane-blocking parked vehicles.');
 assert.match(stage08h,/sourceAttribution:'Original procedural maps generated in project/,'Stage 08H material provenance must be explicit');
 
-assert.match(game,/farClip:lowMemoryDevice\?520:680/,'Camera range must adapt to the expanded mobile city');
-assert.match(game,/knownBounds:\{min:\[-620,-9,-200\],max:\[620,54,790\]\}/,'Runtime diagnostics must include the expanded five-district world bounds');
+assert.match(game,/farClip:lowMemoryDevice\?850:1300/,'Camera range must adapt to the expanded mobile city');
+assert.match(game,/knownBounds:\{min:\[-6200,-9,-2200\],max:\[700,54,3000\]\}/,'Runtime diagnostics must include the expanded five-district world bounds');
 for(const feature of ['vendorStalls:stalls.length','parkedVehicles:0','staticPedestrianSilhouettes:people.length','laneObstructionsRemoved','litterHotspots:4','openDrainageRuns:2','liveNpcAI:false','liveTrafficSimulation:false','stage:\'08G\'','district:\'Ikeja\'']) assert.ok(stage08g.includes(feature),`Missing Stage 08G feature contract: ${feature}`);
 assert.match(game,/createStage08FDeviceProfiler/,'Stage 08F device profiler must be mounted in the live scene');
 assert.match(game,/getStage08FProfile/,'Stage 08F profile snapshot must be exposed at runtime');
@@ -495,18 +499,13 @@ for(const filename of buildingFiles){
  const jsonLength=asset.readUInt32LE(12),json=JSON.parse(asset.subarray(20,20+jsonLength).toString('utf8').trim());
  assert.ok(json.nodes.some(node=>node.name==='LOD0')&&json.nodes.some(node=>node.name==='LOD1')&&json.nodes.some(node=>node.name==='LOD2'),filename+' must contain three LOD levels');
  assert.ok(json.nodes.some(node=>node.name==='COLLISION_PROXY'),filename+' must contain a separate collision proxy');
- if(filename==='yaba-core-01.glb') {
-  assert.ok(json.images.filter(image=>image.mimeType==='image/ktx2').length===10,filename+' must embed ten KTX2 Basis textures');
-  assert.ok(json.extensionsUsed?.includes('KHR_texture_basisu'),filename+' must declare the KTX2 Basis extension');
-  assert.ok(json.images.length>=7&&json.images.length<=14,filename+' must keep the expected embedded KTX2 image set and optional PNG fallbacks');
- } else {
-  assert.equal(json.images.length,7,filename+' must embed its PBR texture images');
- }
+ assert.equal(json.images.length,7,filename+' must embed the seven Stage 08E PBR texture images');
+ assert.ok(json.images.every(image=>image.mimeType==='image/png'),filename+' Stage 08E material maps must remain embedded PNG images');
  assert.ok(json.accessors.some(accessor=>accessor.type==='VEC2'),filename+' must include UV coordinates');
  assert.ok(json.accessors.some(accessor=>accessor.type==='VEC4'),filename+' must include tangent vectors for normal mapping');
  assert.ok(json.bufferViews.every(view=>view.buffer===0),filename+' buffer views must reference the embedded GLB buffer');
  assert.ok(json.meshes.every(mesh=>mesh.primitives.every(primitive=>primitive.attributes.TANGENT!==undefined)),filename+' mesh primitives must include tangent attributes');
- assert.equal(json.materials.length,filename==='yaba-core-01.glb'?7:6,filename+' must use the expected material-family count (seven for the Stage 08F hero, six for Stage 08E buildings)');
+ assert.equal(json.materials.length,6,filename+' must use the six Stage 08E PBR material families');
 }
 
 const publicAssetDirectories=await readdir(new URL('../public/assets/',import.meta.url));
