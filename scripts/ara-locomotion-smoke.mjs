@@ -42,7 +42,7 @@ function measureSoleSlide(trace, side, mode, startAt = 5) {
     if (!contact) { previous=null; continue; }
     const point=contact.point;
     contacts++;
-    if (previous && (sample.time - previous.time > 0.034 || Math.floor(progress)!==Math.floor(previous.progress))) previous = null;
+    if (previous && (sample.time - previous.time > 0.034 || progress + 0.25 < previous.progress)) previous = null;
     if (previous && previous.kind === contact.kind) {
       const verticalDrift = Math.abs(point[1] - previous.point[1]);
       const dt = Math.max(1e-5, sample.time - previous.time);
