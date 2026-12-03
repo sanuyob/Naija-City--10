@@ -38,7 +38,10 @@ export function createTraversalSystem({playerController,physics=null,obstacles=[
   if(!best){blocked="No traversal surface in front — move closer and face the obstacle";return false;}
   const profile=PROFILES[best.o.type],s=best.o.entity.getLocalScale(),obstaclePosition=best.o.entity.getPosition();
   const climbToTop=new Set(["step","mantle","ledge","ladder"]).has(best.o.type);
-  const targetY=climbToTop?Math.max(y,Number(best.o.height)||0):Math.max(0,y);
+  const isDrop=best.o.type==="drop";
+  const targetY=climbToTop
+   ? Math.max(y,Number(best.o.height)||0)
+   : isDrop ? Math.max(0,y-Math.max(.36,Number(best.o.height)||.72)) : Math.max(0,y);
   const normal=Array.isArray(best.o.approach)?best.o.approach.slice(0,2):[x-obstaclePosition.x,z-obstaclePosition.z];
   const normalLength=Math.hypot(normal[0],normal[1])||1;
   normal[0]/=normalLength;normal[1]/=normalLength;
