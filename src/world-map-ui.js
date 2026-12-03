@@ -121,6 +121,10 @@ export function mountWorldMapUI(root) {
     for(let col=0;col<7;col++){const x=-5310+col*690;road([[x,-1950],[x-55,-1280],[x+36,-660],[x-28,0],[x+48,680],[x-42,1330],[x+10,2020],[x+75,2750]],col%2===0?15:10);}
     for(let i=0;i<18;i++){const x=-5450+(i%6)*760+(Math.floor(i/6)%2)*120,z=-1560+Math.floor(i/6)*1240;road([[x,z],[x+115,z+42],[x+245,z+28],[x+325,z+130]],6);}
 
+    const alimoshoLabel=xy(-3300,390);
+    ctx.fillStyle='rgba(232,239,218,.90)';ctx.font='700 15px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('ALIMOSHO · 5KM DISTRICT',alimoshoLabel.x,alimoshoLabel.y-10);
+
     // Ekiti ridge contours and granite outcrops.
     const ek=xy(-250,650);
     for(let i=0;i<9;i++){ctx.beginPath();ctx.ellipse(ek.x,ek.y,(18+i*11)*t.scale,(22+i*9)*t.scale,-.35,0,Math.PI*2);ctx.strokeStyle='rgba(172,207,139,'+(.20-i*.012)+')';ctx.lineWidth=1.2;ctx.stroke();}
