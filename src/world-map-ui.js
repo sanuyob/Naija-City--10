@@ -33,7 +33,7 @@ export function mountWorldMapUI(root) {
 
   const canvas=overlay.querySelector('#city-world-map'),ctx=canvas.getContext('2d');
   const search=overlay.querySelector('#world-map-search');
-  let records=[],player=[-6.1,.12,-40],heading=0,filter='all',query='',zoom=1,pan={x:0,y:0},selected=null,waypoint=null,drag=null;
+  let records=[],roads=[],player=[-6.1,.12,-40],heading=0,filter='all',query='',zoom=1,pan={x:0,y:0},selected=null,waypoint=null,drag=null;
   const bounds={minX:-6200,maxX:700,minZ:-2200,maxZ:3000},districts=[
     {name:'YABA',x:0,z:-5,rx:68,rz:155},
     {name:'IKEJA',x:0,z:320,rx:110,rz:150},
@@ -167,6 +167,16 @@ export function mountWorldMapUI(root) {
     road([[-820,390],[-650,370],[-475,345],[-290,325],[-105,320],[0,320]],15,true);
     road([[-105,320],[-72,253],[-40,175],[-9,90],[0,-5],[86,-15],[164,26],[250,45],[382,45],[500,45]],12,true);
 
+    // Draw reviewed Alimosho road-centrelines from the same collider metadata
+    // used by the playable road mesh, rather than a decorative placeholder.
+    for(const segment of roads){
+      const center=segment.position||[0,0,0],half=segment.halfExtents||[10,0,100];
+      const yaw=(Number(segment.rotationY)||0)*Math.PI/180;
+      const dx=Math.sin(yaw)*Number(half[2]||0),dz=Math.cos(yaw)*Number(half[2]||0);
+      const roadWidth=Math.max(3,Number(half[0]||10)*2);
+      road([[center[0]-dx,center[2]-dz],[center[0]+dx,center[2]+dz]],roadWidth,false);
+    }
+
     // Core inset makes the compact Lagos districts readable without lying
     // about the actual 5km Alimosho footprint in the main atlas.
     const inset={x:w-326,y:18,width:306,height:230};
@@ -210,6 +220,7 @@ export function mountWorldMapUI(root) {
   function open(){overlay.hidden=false;window.__NAIJA_RPG_PAUSED__=true;draw();}
   function close(){overlay.hidden=true;window.__NAIJA_RPG_PAUSED__=false;}
   function setData(next){records=Array.isArray(next)?next:[];draw();return records.length;}
+  function setRoads(next){roads=Array.isArray(next)?next:[];draw();return roads.length;}
   function setPlayerPosition(next,nextHeading=heading){if(Array.isArray(next)&&next.length>=3)player=next.slice(0,3);if(Number.isFinite(nextHeading))heading=nextHeading;draw();}
   function setWaypoint(){if(!selected)return;waypoint=selected;window.__NAIJA_SET_WAYPOINT__?.(selected);updateInfo();draw();window.__NAIJA_RPG_UI__?.showToast?.('GPS DESTINATION · '+selected.name.toUpperCase());}
   overlay.addEventListener('click',e=>{
@@ -224,5 +235,5 @@ export function mountWorldMapUI(root) {
   canvas.addEventListener('pointerup',e=>{if(!drag)return;if(!drag.moved){const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*canvas.width,py=(e.clientY-r.top)/r.height*canvas.height,t=transform(),groups=new Map();for(const item of visible()){const p=point(item.position[0],item.position[2],t);if(p.x<8||p.x>canvas.width-8||p.y<8||p.y>canvas.height-8)continue;const key=Math.floor(p.x/30)+':'+Math.floor(p.y/30);if(!groups.has(key))groups.set(key,[]);groups.get(key).push({item,p});}const hits=[...groups.values()].map(group=>({group,x:group.reduce((n,v)=>n+v.p.x,0)/group.length,y:group.reduce((n,v)=>n+v.p.y,0)/group.length})).sort((a,b)=>Math.hypot(a.x-px,a.y-py)-Math.hypot(b.x-px,b.y-py));const hit=hits[0];if(hit&&Math.hypot(hit.x-px,hit.y-py)<26){if(hit.group.length>1){const factor=1.8;zoom=Math.min(10,zoom*factor);pan.x=canvas.width/2-(hit.x-canvas.width/2)*factor;pan.y=canvas.height/2-(hit.y-canvas.height/2)*factor;selected=null;}else selected=hit.group[0].item;}else selected=null;draw();}drag=null;});
   canvas.addEventListener('pointercancel',()=>{drag=null;});
   canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(4,zoom*(e.deltaY<0?1.12:.89)));draw();},{passive:false});
-  return {open,close,setData,setPlayerPosition,setWaypoint,getState:()=>({count:records.length,visible:visible().length,filter,zoom,heading,selected:selected?.id||null,waypoint:waypoint?.id||null})};
+  return {open,close,setData,setRoads,setPlayerPosition,setWaypoint,getState:()=>({count:records.length,visible:visible().length,roadSegments:roads.length,filter,zoom,heading,selected:selected?.id||null,waypoint:waypoint?.id||null})};
 }
