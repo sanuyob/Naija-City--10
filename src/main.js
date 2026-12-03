@@ -1,8 +1,14 @@
 import './style.css';
-import { mountAssetInventory } from './asset-inventory.js';
-import { mountRPGInterface } from './rpg-ui.js';
-window.__NAIJA_RPG_UI__ = mountRPGInterface();
-window.__NAIJA_ASSET_INVENTORY__ = mountAssetInventory();
+
+// Keep the HTML entry lean: the HUD and scene inventory are separate cached
+// chunks. Both are mounted before the 3D simulation starts.
+const uiReady = Promise.all([
+  import('./rpg-ui.js'),
+  import('./asset-inventory.js')
+]).then(([rpg, inventory]) => {
+  window.__NAIJA_RPG_UI__ = rpg.mountRPGInterface();
+  window.__NAIJA_ASSET_INVENTORY__ = inventory.mountAssetInventory();
+});
 const statusLabel=document.getElementById('status')||document.createElement('div');
 const perfToggle=document.getElementById('perf-toggle');
 const perfPanel=document.getElementById('perf-panel');
@@ -15,5 +21,5 @@ window.__NAIJA_ARA_PRELOAD__={url:araPlayerBundle,promise:fetch(araPlayerUrl,{ca
   if(!response.ok)throw new Error('Ara player bundle HTTP '+response.status);
   return {buffer:await response.arrayBuffer(),transferBytes:Number(response.headers.get('content-length'))||0,contentEncoding:String(response.headers.get('content-encoding')||'').toLowerCase()};
 }).catch(error=>{console.warn('Early Ara player download failed; the character loader will retry.',error);return null;})};
-async function start(){statusLabel.textContent='Loading the city simulation…';const {startGame}=await import('./game.js');await startGame({statusLabel,perfToggle,perfPanel,assetStatusLabel});}
+async function start(){await uiReady;statusLabel.textContent='Loading the city simulation…';const {startGame}=await import('./game.js');await startGame({statusLabel,perfToggle,perfPanel,assetStatusLabel});}
 start().catch(error=>{console.error('Naija City failed to start:',error);statusLabel.textContent='Could not start the 3D scene: '+error.message;assetStatusLabel.textContent='Environment startup failed — see browser diagnostics.';assetStatusLabel.dataset.state='error';});
