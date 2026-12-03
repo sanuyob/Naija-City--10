@@ -97,10 +97,13 @@ export function createThirdPersonController(app, camera, canvas, {
   };
   function applyGroundedFootLock(){
     const layer=heroVisual?.anim?.baseLayer;
-    const clip=layer?.activeState;
+    const state=layer?.activeState;
+    // In the 1D Locomotion tree, use the dominant gait's calibrated contact
+    // window for foot locking while the visual blend moves continuously.
+    const gaitClip=state==='Locomotion'?(Math.hypot(velocity.x,velocity.z)>=2.55?'Run':'Walk'):state;
     if(activeHeroCharacter?.characterId!=='ara-female'||!grounded||!moving||traversalMotion||input.crouch||
-       !['Walk','Run'].includes(clip)||layer?.transitioning){resetFootLock();return {active:false,correction:[0,0,0]};}
-    const stance=getAraGaitStance(clip,layer.activeStateProgress);
+       !['Walk','Run'].includes(gaitClip)||layer?.transitioning){resetFootLock();return {active:false,correction:[0,0,0]};}
+    const stance=getAraGaitStance(gaitClip,layer.activeStateProgress);
     const limbs=activeHeroCharacter.getLimbPositions?.();
     if(!limbs){resetFootLock();return {active:false,correction:[0,0,0]};}
     const baseY=player.getPosition().y;
@@ -234,9 +237,16 @@ export function createThirdPersonController(app, camera, canvas, {
     const resolvedName = resolveHeroClip(name);
     const layer = heroVisual?.anim?.baseLayer;
     if (!layer || !resolvedName) return false;
-    const targetState = resolvedName;
+    const locomotionClip = [heroDefaults.idle,heroDefaults.walk,heroDefaults.run].includes(resolvedName);
+    const targetState = locomotionClip ? 'Locomotion' : resolvedName;
+    if (locomotionClip) {
+      const speed = input.crouch ? 0 : pc.math.clamp(Math.hypot(velocity.x,velocity.z),0,3.55);
+      try { heroVisual.anim.setFloat('locomotionSpeed',speed); } catch {}
+    }
     if (activeHeroClip === resolvedName && layer.activeState === targetState) return false;
     try {
+      // Idle, walk and run are child clips of one continuous blend-tree state.
+      // Do not restart that state as the dominant child changes.
       if (layer.activeState !== targetState) layer.transition(targetState, blendTime);
       activeHeroClip = resolvedName;
       return true;
@@ -249,16 +259,17 @@ export function createThirdPersonController(app, camera, canvas, {
   function syncLocomotionPlaybackRates(horizontalSpeed) {
     const layer = heroVisual?.anim?.baseLayer;
     const clips = layer?._controller?.animEvaluator?.clips;
-    if (!Array.isArray(clips)) return null;
     const speed = Math.max(0, Number(horizontalSpeed) || 0);
-    // Calibrated from the Blender 5.2.2 foot-locked gait exports and
-    // PlayCanvas sole-marker traces. The clip cadence scales with actual
-    // horizontal physics speed so planted steps stay synchronized.
     const WALK_CONTACT_SPEED = 1.515;
     const RUN_CONTACT_SPEED = 3.55;
+    const blendSpeed = pc.math.clamp(speed,0,RUN_CONTACT_SPEED);
+    try { heroVisual?.anim?.setFloat?.('locomotionSpeed',blendSpeed); } catch {}
     const walkRate = pc.math.clamp(speed / WALK_CONTACT_SPEED, 0.08, 3.6);
     const runRate = pc.math.clamp(speed / RUN_CONTACT_SPEED, 0.08, 3.6);
-    const rates = { walk: walkRate, run: runRate };
+    const rates = { walk: walkRate, run: runRate, blendSpeed };
+    if (!Array.isArray(clips)) return rates;
+    // Keep Ara's authored contact cadence synchronized with measured physics
+    // speed while PlayCanvas handles the continuous weight between gait clips.
     for (const clip of clips) {
       const trackName = String(clip?.track?.name || clip?.name || '').toLowerCase();
       if (trackName.includes('walk')) clip.speed = walkRate;
@@ -1046,7 +1057,7 @@ export function createThirdPersonController(app, camera, canvas, {
 
     if(moving&&grounded&&!traversalMotion){
       const layer = heroVisual?.anim?.baseLayer;
-      const loopState = [heroDefaults.walk, heroDefaults.run, heroDefaults.crouchWalk].includes(layer?.activeState);
+      const loopState = ['Locomotion',heroDefaults.walk, heroDefaults.run, heroDefaults.crouchWalk].includes(layer?.activeState);
       const progress = loopState ? layer.activeStateProgress : null;
       if (Number.isFinite(progress)) {
         const cycle = Math.floor(progress * 2);
@@ -1365,6 +1376,8 @@ export function createThirdPersonController(app, camera, canvas, {
     getAnimationState: () => ({
       activeClip: activeHeroClip, activeState: heroVisual?.anim?.baseLayer?.activeState || null,
       transitioning: heroVisual?.anim?.baseLayer?.transitioning || false,
+      locomotionBlendState: heroVisual?.anim?.baseLayer?.activeState === 'Locomotion',
+      locomotionSpeed: heroVisual?.anim?.getFloat?.('locomotionSpeed') ?? null,
       transitionProgress: heroVisual?.anim?.baseLayer?.transitionProgress ?? null,
       activeStateCurrentTime: heroVisual?.anim?.baseLayer?.activeStateCurrentTime ?? null,
       activeStateDuration: heroVisual?.anim?.baseLayer?.activeStateDuration ?? null,
