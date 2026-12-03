@@ -35,7 +35,7 @@ try {
   if (yaba.hero.expectedBuildings !== 1 || yaba.hero.heroBuildingId !== 'yaba-core-01' || !yaba.hero.heroTextureEncoding.includes('KHR_texture_basisu')) {
     throw new Error('Protected Computer Village 2K PBR landmark changed or failed: ' + JSON.stringify(yaba.hero));
   }
-  if (yaba.buildings.expectedBuildings !== 117 || yaba.buildings.loadedBuildings < 1 || yaba.buildings.visibleBuildings < 1 || yaba.buildings.legacyBuildingEntitiesRemoved < 100 || yaba.buildings.failedLoads.length) {
+  if (yaba.buildings.expectedBuildings !== 386 || yaba.buildings.loadedBuildings < 1 || yaba.buildings.visibleBuildings < 1 || yaba.buildings.legacyBuildingEntitiesRemoved < 100 || yaba.buildings.failedLoads.length) {
     throw new Error('Imported building replacement did not initialise cleanly: ' + JSON.stringify(yaba.buildings));
   }
 
