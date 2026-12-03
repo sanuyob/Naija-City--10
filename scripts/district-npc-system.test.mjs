@@ -16,7 +16,7 @@ const app = { systems: {} };
 app.root = new pc.Entity('app-root', app);
 app.root.enabled = true;
 const districtRoots = {};
-for (const key of ['alimosho', 'lekki', 'victoriaIsland', 'ekoAtlantic', 'ekiti']) {
+for (const key of ['yaba', 'ikeja', 'alimosho', 'lekki', 'victoriaIsland', 'ekoAtlantic', 'ekiti']) {
   districtRoots[key] = new pc.Entity('district-' + key, app);
   districtRoots[key].enabled = true;
   app.root.addChild(districtRoots[key]);
@@ -36,11 +36,19 @@ const loadCharacter = async def => {
 };
 const system = createDistrictNpcSystem({ app, districtRoots, physics, loadCharacter, onDialogue: (dialogue, choose, position) => { openedDialogue = dialogue; chooseDialogue = choose; openedDialoguePosition = position; }, onVoice: line => spokenReactions.push(line) });
 let state = system.getState();
-assert.equal(state.definitions, 64);
-assert.deepEqual(NPC_DISTRICT_COUNTS, { alimosho: 11, lekki: 14, victoriaIsland: 13, ekoAtlantic: 13, ekiti: 13 });
+assert.equal(state.definitions, 76);
+assert.deepEqual(NPC_DISTRICT_COUNTS, { alimosho: 11, yaba: 6, ikeja: 6, lekki: 14, victoriaIsland: 13, ekoAtlantic: 13, ekiti: 13 });
 assert.equal(new Set(NPC_DEFINITIONS.map(actor => actor.url)).size, 64, 'all 64 roster entries use unique GLBs');
-assert.equal(new Set(NPC_DEFINITIONS.map(actor => actor.id)).size, 64, 'all 64 NPCs have unique stable ids');
+assert.equal(new Set(NPC_DEFINITIONS.map(actor => actor.id)).size, 76, 'all 76 district actor profiles have unique stable ids');
 assert.ok(NPC_DEFINITIONS.every(actor => actor.url.endsWith('.glb') && actor.route.length >= 3 && actor.schedule.length === 2));
+assert.equal(new Set(NPC_DEFINITIONS.map(actor => actor.pack + '/' + actor.model)).size, 64, 'the twelve extra Yaba/Ikeja entries reuse the 64 downloaded source models');
+for (const actor of NPC_DEFINITIONS.filter(actor => actor.district === 'alimosho')) {
+  assert.ok(actor.spawn[0] >= -5800 && actor.spawn[0] <= -800, actor.id + ' is inside the Alimosho expansion X bounds');
+  assert.ok(actor.spawn[2] >= -2110 && actor.spawn[2] <= 2890, actor.id + ' is inside the Alimosho expansion Z bounds');
+}
+assert.equal(NPC_DISTRICT_COUNTS.yaba, 6);
+assert.equal(NPC_DISTRICT_COUNTS.ikeja, 6);
+
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 for (const actor of NPC_DEFINITIONS) {
   const file = path.join(projectRoot, 'public', actor.url);
@@ -138,4 +146,4 @@ assert.equal(system.getState().residentCharacters, 13, 're-entering a district r
 assert.equal(system.getState().characters.find(actor => actor.id === 'ekiti-farm-hand').loaded, true);
 system.destroy();
 assert.equal(system.getState().residentCharacters, 0, 'destroy releases every resident character');
-console.log('District NPC tests passed: 64 imported CC0 PBR models with verified 512x2048 texture atlases, five district quotas, 13-joint rig roster, streamed unload/reload, shift schedules, capsule movement, work routes, branching dialogue, proximity/player-action reactions, friendly sparring and 29 job profiles.');
+console.log('District NPC tests passed: 64 unique imported CC0 PBR models assigned to 76 district actor profiles across seven districts, with texture checks, streamed unload/reload, shift schedules, capsule movement, work routes, branching dialogue, proximity/player-action reactions, friendly sparring and 29 job profiles.');
