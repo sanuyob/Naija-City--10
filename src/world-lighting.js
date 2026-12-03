@@ -90,31 +90,6 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
   app.scene.fog.color = new pc.Color(0.46, 0.65, 0.84);
   camera.camera.clearColor = new pc.Color(0.46, 0.65, 0.84);
 
-  // CameraFrame is loaded asynchronously so its effects do not inflate the
-  // initial entry chunk. The base HDRI/day-night/shadow path remains available
-  // immediately while the finishing pass is prepared.
-  let cameraPostProcessing = null;
-  let postProcessingDestroyed = false;
-  const postProcessingState = {
-    enabled: false, active: false, pipeline: 'PlayCanvas CameraFrame HDR',
-    ssao: false, smaa: false, bloom: false,
-    ssaoIntensity: 0, ssaoRadiusMetres: 0,
-    bloomIntensity: 0, bloomThreshold: 0,
-    samples: 1, fallback: null
-  };
-  void import('./camera-post-processing.js').then(({ createCameraPostProcessing }) => {
-    const controller = createCameraPostProcessing(app, camera.camera, lowMemoryDevice);
-    if (postProcessingDestroyed) {
-      controller.destroy();
-      return;
-    }
-    cameraPostProcessing = controller;
-    Object.assign(postProcessingState, controller.getState());
-  }).catch(error => {
-    postProcessingState.fallback = error?.message || String(error);
-    console.warn('Naija City HDR camera finishing pass unavailable; using the scene lighting pipeline:', postProcessingState.fallback);
-  });
-
   // A 1K Poly Haven CC0 outdoor HDRI supplies directional ambient and PBR
   // reflections. The existing sky gradient, visible sun/moon and cloud layer
   // remain the background, so the city is not replaced by a countryside plate.
@@ -579,15 +554,12 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
         nightLighting: { enabled: true, method: 'cool directional moonlight + warm district omni lights + emissive windows', extraLights: activeLocalLightCount, activeDistrict: activeLightingDistrict, availableDistricts: Object.keys(FIXTURES), night: isNight, windowMeshesPrepared: emissiveWindowCount, glowingWindows: isNight ? emissiveWindowCount : 0, windowMaterialVariants: [...emissiveRecords].filter(record => record.kind === 'window').length, glowingLampHeads: isNight ? emissiveLampHeadCount : 0, lampMeshesPrepared: emissiveLampHeadCount },
         skySimulation: 'single batched cloud layer + visible sun/moon discs',
         environmentBake: 'runtime 1K equirectangular HDRI converted to a prefiltered scene envAtlas',
-        environmentLighting: { ...environmentState, active: app.scene.envAtlas === environmentAtlas && environmentState.ready, intensity: app.scene.skyboxIntensity },
-        postProcessing: cameraPostProcessing?.getState?.() || { ...postProcessingState }
+        environmentLighting: { ...environmentState, active: app.scene.envAtlas === environmentAtlas && environmentState.ready, intensity: app.scene.skyboxIntensity }
+
       };
     },
     destroy() {
       environmentDestroyed = true;
-      postProcessingDestroyed = true;
-      try { cameraPostProcessing?.destroy?.(); } catch {}
-      cameraPostProcessing = null;
       cloudEntity.destroy();
       cloudData.mesh.destroy();
       cloudMaterial.destroy();
