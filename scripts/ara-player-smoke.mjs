@@ -31,9 +31,9 @@ try{
  if(!state.playerCharacterReady||state.characterSource!=='ara-3d-gen-female-preset'||state.characterGeometry!=='rigged-glb')throw Error('Ara GLB not active: '+JSON.stringify(state));
  if(!['Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount'].every(name=>state.animations.includes(name)))throw Error('Ara ladder traversal clips were not bound to her real skeleton: '+JSON.stringify(state.animations));
  
- const araParkourClips=['Ara_StepUp','Ara_VaultLow','Ara_VaultHigh','Ara_Mantle','Ara_LedgeHang','Ara_LedgeShimmyLeft','Ara_LedgePullUp','Ara_WallRun','Ara_WallHop','Ara_DropDown','Ara_Landing','Ara_Roll'];
+ const araParkourClips=['Ara_StepUp','Ara_VaultLow','Ara_VaultHigh','Ara_Mantle','Ara_LedgeHang','Ara_LedgeShimmyLeft','Ara_LedgePullUp','Ara_WallRun','Ara_WallHop','Ara_DropDown','Ara_Landing','Ara_Roll','Ara_DodgeLeft','Ara_DodgeRight'];
  if(!araParkourClips.every(name=>state.animations.includes(name)))throw Error('Ara-native parkour clip set is incomplete: '+JSON.stringify({missing:araParkourClips.filter(name=>!state.animations.includes(name)),animations:state.animations}));
- const expectedAraActions={step:'Ara_StepUp',vault:'Ara_VaultLow',climb:'Ara_Mantle',ledgeHang:'Ara_LedgeHang',ledgeShimmy:'Ara_LedgeShimmyLeft',ledgePullUp:'Ara_LedgePullUp',wallRun:'Ara_WallRun',drop:'Ara_DropDown',landing:'Ara_Landing',roll:'Ara_Roll'};
+ const expectedAraActions={step:'Ara_StepUp',vault:'Ara_VaultLow',climb:'Ara_Mantle',ledgeHang:'Ara_LedgeHang',ledgeShimmy:'Ara_LedgeShimmyLeft',ledgePullUp:'Ara_LedgePullUp',wallRun:'Ara_WallRun',drop:'Ara_DropDown',landing:'Ara_Landing',roll:'Ara_Roll',dodgeLeft:'Ara_DodgeLeft',dodgeRight:'Ara_DodgeRight'};
  for(const [action,clip] of Object.entries(expectedAraActions))if(state.defaults?.[action]!==clip)throw Error('Ara default action '+action+' is not bound to '+clip+': '+JSON.stringify(state.defaults));
  if(Math.abs(state.characterForwardCorrection-180)>.01)throw Error('Ara forward-facing correction failed: '+JSON.stringify(state.characterForwardCorrection));
  const smallStartup=Boolean(state.dataOptimization?.lowMemoryDevice||state.dataOptimization?.lowDataMode);
@@ -187,7 +187,7 @@ try{
   const cases=[
    ['Hero01_Walk','Walk'],['Hero01_Sprint','Run'],['Hero01_JumpStart','Jump start'],['Hero01_Jump','Jump (in air)'],
    ['Hero01_Landing','Ara_Landing'],['Hero01_VaultLow','Ara_VaultLow'],['Hero01_Mantle','Ara_Mantle'],
-   ['Hero01_Roll','Ara_Roll'],['Hero01_DodgeLeft','Ara_Roll'],['Hero01_DodgeRight','Ara_Roll']
+   ['Hero01_Roll','Ara_Roll'],['Hero01_DodgeLeft','Ara_DodgeLeft'],['Hero01_DodgeRight','Ara_DodgeRight']
   ];
   return cases.map(([alias,expected])=>{const played=play(alias,1);return {alias,expected,played,activeClip:g.getHeroAnimationState().activeClip};});
  });
