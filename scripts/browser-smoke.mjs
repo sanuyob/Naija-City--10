@@ -184,6 +184,10 @@ try {
  if(stage08EState?.stage!=='08E'||stage08EState.expectedBuildings!==1||stage08EState.loadedBuildings<1||stage08EState.heroBuildingId!=='yaba-core-01')throw new Error('Protected Computer Village 2K landmark failed to load: '+JSON.stringify(stage08EState));
  const stage08PState=await page.evaluate(()=>window.__NAIJA_GAME__?.getStage08PState?.());
  if(stage08PState?.stage!=='08P'||stage08PState.expectedBuildings!==386||stage08PState.legacyBuildingEntitiesRemoved<100||stage08PState.loadedBuildings<1||stage08PState.failedLoads.length)throw new Error('Imported 386-building district replacement failed: '+JSON.stringify(stage08PState));
+ const realMapState=await page.evaluate(()=>window.__NAIJA_GAME__?.getWorldMapState?.());
+ if(realMapState?.buildingFootprints!==386||realMapState?.roadSegments!==262||realMapState?.count<386) {
+  throw new Error('World atlas does not expose the complete imported building footprints and reviewed Alimosho road network: '+JSON.stringify(realMapState));
+ }
  if(stage08EState.heroBuildingId!=='yaba-core-01'||!stage08EState.heroTextureEncoding.includes('KHR_texture_basisu')||stage08EState.heroPbrMaterials.length!==7||stage08EState.heroLoadError)throw new Error('Computer Village hero GLB/KTX2 runtime load failed: '+JSON.stringify(stage08EState));
  const worldBounds=state.diag.scene.knownBounds;
  const expectedWorldMin=[-6200,-9,-2200],expectedWorldMax=[700,54,3000];
