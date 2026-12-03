@@ -1,13 +1,13 @@
 /** Contextual parkour and authored climbing routes. */
 const PROFILES={
- step:{clips:["Hero01_StepUp"],duration:.78,apex:.15,mode:"step"},
- "low-vault":{clips:["Hero01_VaultLow"],duration:.92,apex:.34,mode:"vault"},
- "high-vault":{clips:["Hero01_VaultHigh"],duration:1.12,apex:.48,mode:"vault"},
- mantle:{clips:["Hero01_Mantle"],duration:1.34,apex:.54,mode:"mantle"},
- ledge:{clips:["Hero01_LedgeHang","Hero01_LedgeShimmyLeft","Hero01_LedgePullUp"],duration:1.48,apex:.26,mode:"ledge"},
+ step:{clips:["Ara_StepUp"],duration:.62,apex:.15,mode:"step"},
+ "low-vault":{clips:["Ara_VaultLow"],duration:.92,apex:.34,mode:"vault"},
+ "high-vault":{clips:["Ara_VaultHigh"],duration:1.06,apex:.48,mode:"vault"},
+ mantle:{clips:["Ara_Mantle"],duration:1.24,apex:.54,mode:"mantle"},
+ ledge:{clips:["Ara_LedgeHang","Ara_LedgeShimmyLeft","Ara_LedgePullUp"],phaseDurations:[.62,.56,.82],duration:2,apex:.26,mode:"ledge"},
  ladder:{clips:["Ara_LadderMount","Ara_LadderClimb","Ara_LadderDismount"],duration:2.02,apex:.18,mode:"ladder"},
- "wall-run":{clips:["Hero01_Run","Hero01_WallHop"],duration:1.08,apex:.20,mode:"wall-run"},
- drop:{clips:["Hero01_DropDown","Hero01_Landing"],duration:.92,apex:.08,mode:"drop"}
+ "wall-run":{clips:["Ara_WallRun","Ara_WallHop"],phaseDurations:[.68,.52],duration:1.20,apex:.20,mode:"wall-run"},
+ drop:{clips:["Ara_DropDown","Ara_Landing"],phaseDurations:[.58,.42],duration:1,apex:.08,mode:"drop"}
 };
 
 export function createTraversalSystem({playerController,physics=null,obstacles=[],onEffect}={}) {
@@ -66,7 +66,10 @@ export function createTraversalSystem({playerController,physics=null,obstacles=[
   // active so the player capsule still has real Bullet wall/roof collision.
   const colliderIndices=isLadder?requestedColliderIndices.slice(0,1):requestedColliderIndices;
   let ladderOptions={};
-  let actionDuration=profile.duration;
+  let actionDuration=Array.isArray(profile.phaseDurations)
+   ? profile.phaseDurations.reduce((sum,value)=>sum+value,0)
+   : profile.duration;
+  if(profile.phaseDurations) ladderOptions={phaseDurations:profile.phaseDurations.slice()};
   if(isLadder){
    // Mount, alternate hands/feet on real rungs, then step onto the roof.
    // Ara's generated climb clip contains two rung pulls in 0.92 s, so the
@@ -90,6 +93,7 @@ export function createTraversalSystem({playerController,physics=null,obstacles=[
   }
   const ok=playerController.performTraversal(profile.clips[0],destination,{
    duration:actionDuration,apex:requiredApex,mode:profile.mode,clips:profile.clips,
+   phaseDurations:ladderOptions.phaseDurations,
    obstacleId:best.o.id,obstacleHeight:best.o.height,facingYaw,...ladderOptions
   });
   if(!ok){blocked="Traversal is blocked here — reposition in front of the obstacle";return false;}
@@ -99,8 +103,9 @@ export function createTraversalSystem({playerController,physics=null,obstacles=[
   last={obstacle:best.o.id,type:best.o.type,clip:profile.clips[0],clips:profile.clips.slice(),destination,
    facingYaw,normal,roofRoute:Boolean(best.o.roofRoute),buildingId:best.o.buildingId||null,
    duration:actionDuration,collidersReleased:colliderIndices.length,
+   ...(ladderOptions.phaseDurations?{phaseDurations:ladderOptions.phaseDurations.slice()}: {}),
    ...(isLadder?{rungSpacing:ladderOptions.rungSpacing,rungCount:ladderOptions.rungCount,
-     ladderStandOff:ladderOptions.ladderStandOff,phaseDurations:ladderOptions.phaseDurations}: {})};
+     ladderStandOff:ladderOptions.ladderStandOff}: {})};
   onEffect?.("parkour",state.position);return true;
  }
  function update(dt){
