@@ -25,7 +25,7 @@ function measureSoleSlide(trace, side, mode, startAt = 5) {
   // has up to 2.5 cm vertical marker offset. Horizontal planted-step limit stays 1 cm.
   const contactTolerance=mode==='walk'?.010:.025;
   for (const sample of trace.slice(startAt)) {
-    const progress = Number(sample.activeStateProgress);
+    const progress = Number(sample.locomotionClipProgress ?? sample.activeStateProgress);
     if (!Number.isFinite(progress)) { previous = null; continue; }
     const stance=getAraGaitStance(gaitClip,progress);
     // The controller applies one pelvis translation per frame and chooses
