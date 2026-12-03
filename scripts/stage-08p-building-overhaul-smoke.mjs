@@ -41,11 +41,13 @@ try {
 
   const districtResults = [];
   for (const district of [
+    { key: 'yaba', position: [0, 0, -30] },
+    { key: 'ikeja', position: [0, 0, 320] },
     { key: 'lekki', position: [250, 0, 270] },
     { key: 'victoriaIsland', position: [250, 0, 45] },
     { key: 'ekoAtlantic', position: [500, 0, 45] },
     { key: 'ekiti', position: [-250, 0, 650] },
-    { key: 'alimosho', position: [-250, 0, 390] }
+    { key: 'alimosho', position: [-5000, 0, -1400] }
   ]) {
     await page.evaluate(({ key, position }) => {
       window.__NAIJA_GAME__.debugSetPlayerForSmoke(position, 0);
@@ -70,7 +72,7 @@ try {
     result: 'PASS',
     computerVillage: { id: yaba.hero.heroBuildingId, encoding: yaba.hero.heroTextureEncoding, pbrMaterials: yaba.hero.heroPbrMaterials.length },
     importedBuildings: {
-      placements: yaba.buildings.expectedBuildings, sourceTypes: 22,
+      placements: yaba.buildings.expectedBuildings, sourceTypes: 36, baseSourceTypes: 22, alimoshoSourceTypes: 16,
       legacyShellsRemoved: yaba.buildings.legacyBuildingEntitiesRemoved,
       initialVisible: yaba.buildings.visibleBuildings,
       initialLoaded: yaba.buildings.loadedBuildings,
