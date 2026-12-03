@@ -66,6 +66,7 @@ export function createThirdPersonController(app, camera, canvas, {
 
   const movement = new pc.Vec3();
   let activeHeroClip = '';
+  let locomotionBlendSpeed = 0;
   let actionClip = '';
   let actionTimer = 0;
   let landingTimer = 0;
@@ -263,6 +264,7 @@ export function createThirdPersonController(app, camera, canvas, {
     const WALK_CONTACT_SPEED = 1.515;
     const RUN_CONTACT_SPEED = 3.55;
     const blendSpeed = pc.math.clamp(speed,0,RUN_CONTACT_SPEED);
+    locomotionBlendSpeed = blendSpeed;
     try { heroVisual?.anim?.setFloat?.('locomotionSpeed',blendSpeed); } catch {}
     const walkRate = pc.math.clamp(speed / WALK_CONTACT_SPEED, 0.08, 3.6);
     const runRate = pc.math.clamp(speed / RUN_CONTACT_SPEED, 0.08, 3.6);
@@ -1377,7 +1379,7 @@ export function createThirdPersonController(app, camera, canvas, {
       activeClip: activeHeroClip, activeState: heroVisual?.anim?.baseLayer?.activeState || null,
       transitioning: heroVisual?.anim?.baseLayer?.transitioning || false,
       locomotionBlendState: heroVisual?.anim?.baseLayer?.activeState === 'Locomotion',
-      locomotionSpeed: heroVisual?.anim?.getFloat?.('locomotionSpeed') ?? null,
+      locomotionSpeed: locomotionBlendSpeed,
       transitionProgress: heroVisual?.anim?.baseLayer?.transitionProgress ?? null,
       activeStateCurrentTime: heroVisual?.anim?.baseLayer?.activeStateCurrentTime ?? null,
       activeStateDuration: heroVisual?.anim?.baseLayer?.activeStateDuration ?? null,
