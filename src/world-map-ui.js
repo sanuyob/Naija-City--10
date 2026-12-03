@@ -121,6 +121,33 @@ export function mountWorldMapUI(root) {
     for(let col=0;col<7;col++){const x=-5310+col*690;road([[x,-1950],[x-55,-1280],[x+36,-660],[x-28,0],[x+48,680],[x-42,1330],[x+10,2020],[x+75,2750]],col%2===0?15:10);}
     for(let i=0;i<18;i++){const x=-5450+(i%6)*760+(Math.floor(i/6)%2)*120,z=-1560+Math.floor(i/6)*1240;road([[x,z],[x+115,z+42],[x+245,z+28],[x+325,z+130]],6);}
 
+    // Alimosho neighbourhood parcels: compact compound clusters, shop rows,
+    // market yards and larger low-density plots. These are map footprints,
+    // not substitutes for the streamed 3D building assets.
+    for(let row=0;row<8;row++){
+      for(let col=0;col<7;col++){
+        const blockX=-5620+col*675+(row%2)*72;
+        const blockZ=-1840+row*540;
+        const commercial=(row===2&&col>=2&&col<=4)||(row===5&&col===1);
+        const warehouse=row===6&&col>=5;
+        const footprintFill=warehouse?'rgba(170,176,151,.29)':commercial?'rgba(199,169,118,.34)':'rgba(181,185,143,.25)';
+        for(let r=0;r<4;r++){
+          for(let c=0;c<5;c++){
+            const seed=(row*97+col*53+r*23+c*17)%19;
+            const x=blockX+46+c*92+(r%2)*12+(seed%5)*3;
+            const z=blockZ+42+r*104+(seed%4)*4;
+            const w=warehouse?62:commercial?34+(seed%4)*5:22+(seed%5)*4;
+            const d=warehouse?46:commercial?27+(seed%3)*4:18+(seed%4)*3;
+            polygon([[x-w/2,z-d/2],[x+w/2,z-d/2+2],[x+w/2-2,z+d/2],[x-w/2+1,z+d/2-1]],footprintFill,'rgba(218,218,188,.30)');
+          }
+        }
+        if((row+col)%4===0){
+          const parkX=blockX+310,parkZ=blockZ+238;
+          polygon([[parkX-28,parkZ-18],[parkX+28,parkZ-14],[parkX+24,parkZ+22],[parkX-30,parkZ+18]],'rgba(62,118,77,.28)','rgba(133,180,121,.32)');
+        }
+      }
+    }
+
     const alimoshoLabel=xy(-3300,390);
     ctx.fillStyle='rgba(232,239,218,.90)';ctx.font='700 15px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText('ALIMOSHO · 5KM DISTRICT',alimoshoLabel.x,alimoshoLabel.y-10);
