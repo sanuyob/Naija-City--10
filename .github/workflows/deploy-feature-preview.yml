@@ -13,7 +13,8 @@ permissions:
 
 concurrency:
   group: github-pages-preview
-  cancel-in-progress: true
+  # Serialize deployments so another feature-branch push cannot cancel this tested preview.
+  cancel-in-progress: false
 
 jobs:
   build:
