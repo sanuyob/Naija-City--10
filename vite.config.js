@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 // The standalone PlayCanvas runtime is intentionally kept as a lazy game chunk.
-// Bundle analysis enforces a 1,750 KiB maximum game chunk and a 480 KiB gzip ceiling.
+// Bundle analysis enforces a 1,750 KiB maximum game chunk and a 482 KiB gzip ceiling.
 // Vite reports its warning size in decimal kB, so keep this display threshold at 1,800 kB.
 export default defineConfig({
   // GitHub Pages serves project sites beneath /<repository>/.
