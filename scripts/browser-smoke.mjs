@@ -331,7 +331,16 @@ try {
  await page.evaluate(()=>document.querySelector('#assets-toggle').click());
  await page.locator('#assets-panel[open]').waitFor({state:'visible'});
  const inventory=await page.locator('#assets-panel').textContent();
- if(!inventory?.includes('STAGE 08P IMPORTED DISTRICT BUILDINGS')||!inventory.includes('22')||!inventory.includes('PROTECTED COMPUTER VILLAGE LANDMARK')||!inventory.includes('2K')||!inventory.includes('custom Nigerian reference-based architectural models'))throw new Error('Updated imported-building inventory contents are incomplete');
+ if(!inventory?.includes('STAGE 08P / 08Q IMPORTED DISTRICT BUILDINGS')||
+    !inventory.includes('36 · 22 base + 16 Alimosho expansion')||
+    !inventory.includes('386')||
+    !inventory.includes('Alimosho new expansion tile')||
+    !inventory.includes('5km × 5km · 269 placements')||
+    !inventory.includes('PROTECTED COMPUTER VILLAGE LANDMARK')||
+    !inventory.includes('2K–4K PBR')||
+    !inventory.includes('Measured Nigerian architectural / photogrammetry library')) {
+  throw new Error('Updated 36-model / 386-placement Alimosho inventory contents are incomplete');
+ }
  await page.locator('#assets-close').click();
  await page.evaluate(()=>document.querySelector('#perf-toggle').click());await page.locator('#perf-panel').waitFor({state:'visible'});await page.waitForTimeout(1200);
  if(!/FPS/.test((await page.locator('#perf-panel').textContent())??''))throw new Error('Performance telemetry did not update');
