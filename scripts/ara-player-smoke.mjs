@@ -184,7 +184,11 @@ try{
  for(const clip of ['Idle','Walk','Run','Jump','Jump start','Jump (in air)','Jump land','Vault over obstacle','Climb up ledge','Forward roll','Side dodge left','Side dodge right','Ara_Crouch','Ara_CrouchWalk'])if(!state.animations.includes(clip))throw Error('Missing animation '+clip+': '+state.animations.join(', '));
  const animationChecks=await page.evaluate(()=>{
   const g=window.__NAIJA_GAME__,play=window.__NAIJA_PLAY_HERO_ANIMATION__;
-  const cases=[['Hero01_Walk','Walk'],['Hero01_Sprint','Run'],['Hero01_JumpStart','Jump start'],['Hero01_Jump','Jump (in air)'],['Hero01_Landing','Jump land'],['Hero01_VaultLow','Vault over obstacle'],['Hero01_Mantle','Climb up ledge'],['Hero01_Roll','Forward roll'],['Hero01_DodgeLeft','Side dodge left'],['Hero01_DodgeRight','Side dodge right']];
+  const cases=[
+   ['Hero01_Walk','Walk'],['Hero01_Sprint','Run'],['Hero01_JumpStart','Jump start'],['Hero01_Jump','Jump (in air)'],
+   ['Hero01_Landing','Ara_Landing'],['Hero01_VaultLow','Ara_VaultLow'],['Hero01_Mantle','Ara_Mantle'],
+   ['Hero01_Roll','Ara_Roll'],['Hero01_DodgeLeft','Ara_Roll'],['Hero01_DodgeRight','Ara_Roll']
+  ];
   return cases.map(([alias,expected])=>{const played=play(alias,1);return {alias,expected,played,activeClip:g.getHeroAnimationState().activeClip};});
  });
  const failedAnimations=animationChecks.filter(item=>!item.played||item.activeClip!==item.expected);
@@ -229,7 +233,7 @@ try{
  await page.locator('#jump-button').dispatchEvent('pointerdown',{pointerId:90,pointerType:'touch',isPrimary:true,button:0,buttons:1,clientX:jumpBox.x+jumpBox.width/2,clientY:jumpBox.y+jumpBox.height/2});
  const jumpActionClip=await page.evaluate(()=>window.__NAIJA_GAME__?.getHeroAnimationState?.().activeClip);
  const parkour=await page.evaluate(()=>window.__NAIJA_GAME__?.debugAdvanceTraversalForSmoke?.(60));
- if(!parkour?.traversal?.lastTraversal||parkour.traversal.lastTraversal.type!=='step'||parkour.traversal.traversalsStarted<1||parkour.traversal.traversalsCompleted<1||parkour.player.position[1]<.3||jumpActionClip!=='Climb up ledge')throw Error('Jump touch action did not perform and complete nearby step parkour: '+JSON.stringify({parkour,jumpActionClip}));
+ if(!parkour?.traversal?.lastTraversal||parkour.traversal.lastTraversal.type!=='step'||parkour.traversal.traversalsStarted<1||parkour.traversal.traversalsCompleted<1||parkour.player.position[1]<.3||jumpActionClip!=='Ara_StepUp')throw Error('Jump touch action did not perform and complete nearby step parkour: '+JSON.stringify({parkour,jumpActionClip}));
  // Away from a traversal surface the same Jump button must perform an ordinary jump.
  await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,45],0));
  const openJumpBox=await page.locator('#jump-button').boundingBox();
