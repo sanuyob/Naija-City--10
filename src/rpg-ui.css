@@ -262,6 +262,12 @@
 .world-map-filters{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
 .world-map-filters button,.world-map-info button{min-height:34px;padding:0 10px;border:1px solid #ffffff27;border-radius:7px;background:#ffffff0a;color:#dbe3da;font:700 8px Arial,sans-serif;letter-spacing:.08em}
 .world-map-filters button.active{border-color:#d7b878;background:#d7b87820;color:#f1d7a4}
+.world-map-visits{display:flex;align-items:center;gap:7px;flex:none;min-width:0;overflow-x:auto;padding:2px 0 4px;scrollbar-width:thin}
+.world-map-visits>span{flex:none;color:#d7b878;font:700 8px ui-monospace,monospace;letter-spacing:.1em;margin-right:4px}
+.world-map-visits button{flex:none;min-height:30px;padding:0 11px;border:1px solid #ffffff2b;border-radius:7px;background:linear-gradient(180deg,#ffffff15,#ffffff08);color:#e8eee5;font:700 8px Arial,sans-serif;letter-spacing:.1em;white-space:nowrap;cursor:pointer}
+.world-map-visits button[data-visit-district="alimosho"]{border-color:#d7b87899;background:linear-gradient(180deg,#b9985c,#82683c);color:#111710}
+.world-map-visits button:active{transform:translateY(1px);filter:brightness(1.15)}
+@media(max-width:720px){.world-map-visits{gap:5px}.world-map-visits button{min-height:28px;padding:0 9px;font-size:7px}}
 .world-map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,250px);gap:12px;flex:1;min-height:0}
 .world-map-frame{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;border:1px solid #d7b8784a;border-radius:12px;background:#101d1a;box-shadow:0 12px 40px #0005}
 #city-world-map{display:block;width:auto;height:100%;max-width:100%;aspect-ratio:1100/760;object-fit:fill;touch-action:none;cursor:grab}
