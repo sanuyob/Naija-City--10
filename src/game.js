@@ -731,8 +731,10 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     hudClock+=step;
     if(hudClock>=0.12){
       hudClock=0;
-      const [district,region]=(()=>{const [x,,z]=worldActorState.position;if(x>=-120&&x<=120&&z>=165&&z<=500)return ['Ikeja','Lagos'];return ['Yaba','Lagos'];})();
-      window.__NAIJA_RPG_UI__?.setDistrictLabel?.(district,region);
+      const districtSpec=cityDistrictSpecs?.[localDistrict];
+      const districtLabel=districtSpec?.label || 'Lagos';
+      const districtRegion=localDistrict==='ekiti'?'Ekiti State':'Lagos';
+      window.__NAIJA_RPG_UI__?.setDistrictLabel?.(districtLabel,districtRegion);
       window.__NAIJA_RPG_UI__?.setVitals(playerState);
       const droneState=fieldEquipment.getDroneState();
       window.__NAIJA_RPG_UI__?.setDroneState?.(droneState);
