@@ -556,7 +556,7 @@ export function createThirdPersonController(app, camera, canvas, {
     const apex=Math.max(.6,Math.min(4.2,Number(options.apex)||1.0));
     const launchVelocity=Math.sqrt(2*gravity*apex);
     const actionPose=options.mode||"vault";
-    const kinematicClimb=["step","mantle","ledge","ladder"].includes(actionPose);
+    const kinematicClimb=["step","mantle","ledge","ladder","drop"].includes(actionPose);
     const phaseDurations=Array.isArray(options.phaseDurations)
       ? options.phaseDurations.map(value=>Math.max(.05,Number(value)||.05)) : null;
     const duration=phaseDurations?.length
