@@ -213,7 +213,7 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
   // small set of non-shadow-casting omni lights is enabled, and only at night.
   const DISTRICT_CENTERS = {
     yaba: [0, 0], ikeja: [0, 320],
-    alimosho: [-3300, 390], lekki: [250, 270],
+    alimosho: [-5000, -1400], lekki: [250, 270],
     victoriaIsland: [250, 45], ekoAtlantic: [500, 45], ekiti: [-250, 650]
   };
   const FIXTURES = {
