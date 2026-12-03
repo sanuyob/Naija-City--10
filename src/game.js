@@ -614,6 +614,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   worldSignage.setRecords(worldIdentityRecords);
   worldSignage.update(playerController.getState().position);
   window.__NAIJA_RPG_UI__?.setWorldMapData?.(worldMapRecords);
+  window.__NAIJA_RPG_UI__?.setWorldMapRoads?.(stage08R.mapRoadSegments || []);
   citySurveillance=createCitySurveillanceSystem({
     playerController,
     mapRecords:worldIdentityRecords,
