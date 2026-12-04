@@ -13,8 +13,8 @@ permissions:
 
 concurrency:
   group: github-pages-preview-${{ github.ref }}
-  # Give each feature branch its own queue so unrelated branch previews cannot cancel this release.
-  cancel-in-progress: false
+  # Keep each branch isolated, but cancel superseded pushes on this branch so the newest release gets tested first.
+  cancel-in-progress: true
 
 jobs:
   build:
