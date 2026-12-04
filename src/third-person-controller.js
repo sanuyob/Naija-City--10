@@ -161,6 +161,14 @@ export function createThirdPersonController(app, camera, canvas, {
       footLockState.maxCorrection=Math.max(footLockState.maxCorrection,Math.hypot(dx,dz));
     }
     const correctedLimbs=activeHeroCharacter.getLimbPositions?.()||limbs;
+    const support=corrections[0];
+    const supportMarkerName=support.side+(support.kind==='heel'?'SoleHeel':'SoleToe');
+    const supportMarkerAfter=correctedLimbs[supportMarkerName]||null;
+    const supportMarkerDelta=supportMarkerAfter?[
+      supportMarkerAfter[0]-support.contact[0],
+      supportMarkerAfter[1]-support.contact[1],
+      supportMarkerAfter[2]-support.contact[2]
+    ]:null;
     let ikApplied=0,lastIKError=0;
     for(const item of corrections){
       const markerName=item.side+(item.kind==='heel'?'SoleHeel':'SoleToe');
@@ -186,7 +194,7 @@ export function createThirdPersonController(app, camera, canvas, {
     }
     footLockState.lastCorrection=correction;
     footLockState.lastSupportSide=corrections[0].side;
-    return {active:true,correction,contacts:corrections.length,supportSide:corrections[0].side,supportKind:corrections[0].kind,phaseFrame:stance.frame,ikApplied,lastIKError};
+    return {active:true,correction,contacts:corrections.length,supportSide:corrections[0].side,supportKind:corrections[0].kind,phaseFrame:stance.frame,ikApplied,lastIKError,supportMarkerBefore:support.contact,supportMarkerAfter,supportMarkerDelta,hipsApplied:pelvisApplied};
   }
   let availableHeroClips = new Set(activeHeroCharacter?.clipNames || []);
   let heroClipDurations = activeHeroCharacter?.clipDurations || {};
