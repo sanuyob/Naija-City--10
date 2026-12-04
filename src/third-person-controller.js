@@ -175,7 +175,7 @@ export function createThirdPersonController(app, camera, canvas, {
     }
     footLockState.lastCorrection=correction;
     footLockState.lastSupportSide=corrections[0].side;
-    return {active:true,correction,contacts:corrections.length,supportSide:corrections[0].side,phaseFrame:stance.frame,ikApplied,lastIKError};
+    return {active:true,correction,contacts:corrections.length,supportSide:corrections[0].side,supportKind:corrections[0].kind,phaseFrame:stance.frame,ikApplied,lastIKError};
   }
   let availableHeroClips = new Set(activeHeroCharacter?.clipNames || []);
   let heroClipDurations = activeHeroCharacter?.clipDurations || {};
