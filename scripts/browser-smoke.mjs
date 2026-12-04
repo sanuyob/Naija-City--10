@@ -300,6 +300,10 @@ try {
   throw new Error('Ara fixed-step physics-driven walk/run blend did not respond smoothly: '+JSON.stringify({walkBlendState,runBlendState}));
  }
  console.log('Ara locomotion blend QA:',JSON.stringify({idle:idleBlendState.activeState,walk:walkBlendSpeed,run:runBlendSpeed}));
+ // Walk/run calibration advances the player several metres from spawn. Reset
+ // to the documented tutorial approach point before asserting contextual
+ // traversal, so this test does not attempt to vault an obstacle behind Ara.
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
 
  const traversalCountBefore=await page.evaluate(()=>window.__NAIJA_GAME__?.getTraversalState?.().traversalsStarted||0);
  const traversalStarted=await page.evaluate(()=>window.__NAIJA_TRAVERSE__?.()===true);
