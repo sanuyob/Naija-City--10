@@ -4,7 +4,7 @@ on:
     branches:
       - feature/alimosho-5km-game-integration
     paths:
-      - .automation/ara-wd2.part4
+      - .automation/ara-wd2.trigger
 permissions:
   contents: write
   actions: write
@@ -18,21 +18,17 @@ jobs:
           ref: feature/alimosho-5km-game-integration
           fetch-depth: 0
       - name: Validate and apply the uploaded patch
-        env:
-          PATCH_BASE: ${{ github.event.before }}
         shell: bash
         run: |
           set -euo pipefail
           for part in {1..4}; do test -s ".automation/ara-wd2.part$part"; done
-          test -n "$PATCH_BASE"
-          test "$PATCH_BASE" != "0000000000000000000000000000000000000000"
           cat $(printf '.automation/ara-wd2.part%s ' {1..4}) | base64 --decode | gzip --decompress > "$RUNNER_TEMP/ara-wd2.patch"
           test -s "$RUNNER_TEMP/ara-wd2.patch"
           git apply --check "$RUNNER_TEMP/ara-wd2.patch"
           git apply "$RUNNER_TEMP/ara-wd2.patch"
           git rm -f $(printf '.automation/ara-wd2.part%s ' {1..4})
+          git rm -f .automation/ara-wd2.trigger
           git rm -f .github/workflows/apply-ara-wd2-patch.yml
-          git reset --soft "$PATCH_BASE"
           git add -A
           git -c user.name="Naija City patch integration" -c user.email="actions@users.noreply.github.com" commit -m "feat: add WD2 parkour, shoulder camera and mobile HUD"
           git push origin HEAD:refs/heads/feature/alimosho-5km-game-integration
