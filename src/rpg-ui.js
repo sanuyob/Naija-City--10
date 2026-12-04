@@ -121,7 +121,6 @@ export function mountRPGInterface() {
     </section>
     <div class="loadout-tools" aria-label="Loadout controls">
       <button type="button" data-loadout="gadgets" aria-expanded="false">◈ <span>GADGETS</span></button>
-      <button type="button" data-loadout="weapons" aria-expanded="false">◇ <span>WEAPONS</span></button>
     </div>
     <div class="loadout-tray" id="loadout-tray" hidden>
       <div class="loadout-tray-heading"><b id="loadout-tray-title">GADGETS</b><button type="button" data-loadout-close aria-label="Close loadout">×</button></div>
@@ -137,7 +136,7 @@ export function mountRPGInterface() {
       <div class="equipment-radial-card">
         <div class="equipment-radial-heading"><small>ARA · FIELD LOADOUT</small><b>SELECT EQUIPMENT</b><button type="button" data-radial-close aria-label="Close radial menu">×</button></div>
         <div class="equipment-radial-items" id="equipment-radial-items"></div>
-        <div class="equipment-radial-foot">Tap a gadget to activate it · Weapons are managed separately</div>
+        <div class="equipment-radial-foot">Tap a gadget to activate it</div>
       </div>
     </section>
     <nav class="nav" aria-label="Game menus">
@@ -655,25 +654,17 @@ export function mountRPGInterface() {
     root.querySelectorAll('[data-loadout]').forEach(button => button.setAttribute('aria-expanded', 'false'));
   }
 
-  function openLoadoutTray(mode) {
-    openLoadoutMode = mode === 'weapons' ? 'weapons' : 'gadgets';
+  function openLoadoutTray() {
+    openLoadoutMode = 'gadgets';
     const tray = root.querySelector('#loadout-tray');
     const title = root.querySelector('#loadout-tray-title');
     const content = root.querySelector('#loadout-tray-content');
     if (!tray || !content) return false;
-    if (title) title.textContent = openLoadoutMode === 'weapons' ? 'WEAPONS LOADOUT' : 'GADGETS LOADOUT';
-    if (openLoadoutMode === 'gadgets') {
-      const items = window.__NAIJA_FIELD_EQUIPMENT__?.getState?.()?.items || [];
-      content.innerHTML = items.length
-        ? items.map(item => '<article class="loadout-row"><span class="loadout-icon">' + escapeMarkup(item.shortName.slice(0, 1)) + '</span><span><b>' + escapeMarkup(item.name) + '</b><small>QTY ' + item.count + ' · ' + escapeMarkup(item.kind) + (item.equipped ? ' · EQUIPPED' : '') + '</small></span><button type="button" data-loadout-activate="' + escapeMarkup(item.id) + '"' + (item.count <= 0 ? ' disabled' : '') + '>USE</button></article>').join('')
-        : '<p class="loadout-note">Field gadgets are loading.</p>';
-    } else {
-      const weaponState = window.__NAIJA_WEAPON_SYSTEM__?.getState?.();
-      const weaponItems = Array.isArray(weaponState?.items) ? weaponState.items : [];
-      content.innerHTML = weaponItems.length
-        ? weaponItems.map(item => '<article class="loadout-row"><span class="loadout-icon">◇</span><span><b>' + escapeMarkup(item.name || item.id || 'Weapon') + '</b><small>' + escapeMarkup(item.description || 'Fictional in-game equipment') + '</small></span></article>').join('')
-        : '<div class="loadout-empty"><b>NO WEAPON ASSETS CONNECTED</b><p>This branch does not currently include a weapon model library or weapon runtime. The tray is ready for the real loadout when those assets are added.</p></div>';
-    }
+    if (title) title.textContent = 'GADGETS LOADOUT';
+    const items = window.__NAIJA_FIELD_EQUIPMENT__?.getState?.()?.items || [];
+    content.innerHTML = items.length
+      ? items.map(item => '<article class="loadout-row"><span class="loadout-icon">' + escapeMarkup(item.shortName.slice(0, 1)) + '</span><span><b>' + escapeMarkup(item.name) + '</b><small>QTY ' + item.count + ' · ' + escapeMarkup(item.kind) + (item.equipped ? ' · EQUIPPED' : '') + '</small></span><button type="button" data-loadout-activate="' + escapeMarkup(item.id) + '"' + (item.count <= 0 ? ' disabled' : '') + '>USE</button></article>').join('')
+      : '<p class="loadout-note">Field gadgets are loading.</p>';
     tray.hidden = false;
     root.querySelectorAll('[data-loadout]').forEach(button => button.setAttribute('aria-expanded', String(button.dataset.loadout === openLoadoutMode)));
     return true;
@@ -694,7 +685,7 @@ export function mountRPGInterface() {
     const items = equipment?.items || [];
     itemsRoot.innerHTML = items.map(item =>
       '<button type="button" class="radial-equipment-item" data-radial-item="' + escapeMarkup(item.id) + '"' + (item.count <= 0 ? ' disabled' : '') + '><span class="radial-item-glyph">' + escapeMarkup(item.shortName.slice(0, 1)) + '</span><b>' + escapeMarkup(item.name) + '</b><small>QTY ' + item.count + (item.equipped ? ' · EQUIPPED' : '') + '</small></button>'
-    ).join('') + '<button type="button" class="radial-equipment-item radial-weapons-item" data-loadout="weapons"><span class="radial-item-glyph">◇</span><b>Weapons</b><small>OPEN LOADOUT TRAY</small></button>';
+    ).join('');
     radial.hidden = false;
     radialMenuOpen = true;
     closeLoadoutTray();
