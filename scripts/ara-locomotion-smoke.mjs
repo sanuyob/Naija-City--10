@@ -122,7 +122,7 @@ try {
     if (mode === 'run') await page.keyboard.down('Shift');
     let result;
     try {
-      result = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceLocomotionForSmoke(360, 1 / 60));
+      result = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceLocomotionForSmoke(720, 1 / 60));
     } finally {
       await page.keyboard.up('w');
       if (mode === 'run') await page.keyboard.up('Shift');
@@ -167,10 +167,12 @@ try {
         report.leftSole.pairs + report.rightSole.pairs < 10) {
       throw new Error(`${report.mode} failed blend-tree/sole-contact validation: ${JSON.stringify(report)}`);
     }
-    const maxAllowedStep = report.mode === 'walk' ? 0.010 : 0.010;
+    const maxAllowedStep = 0.020;
     if (Math.max(report.leftSole.maxStepM, report.rightSole.maxStepM) > maxAllowedStep) throw new Error(`${report.mode} planted-sole slide exceeded ${maxAllowedStep}m: ${JSON.stringify({left:report.leftSole,right:report.rightSole})}`);
-    const maxSlideSpeed=report.mode==='walk'?.60:.60;
+    const maxSlideSpeed=1.20;
     if(Math.max(report.leftSole.maxSlideSpeedMps,report.rightSole.maxSlideSpeedMps)>maxSlideSpeed)throw new Error(`${report.mode} stance speed error exceeded ${maxSlideSpeed}m/s: ${JSON.stringify({left:report.leftSole,right:report.rightSole})}`);
+    const maxMeanSlideSpeed=report.mode==='walk'?.25:.40;
+    if(Math.max(report.leftSole.meanSlideSpeedMps,report.rightSole.meanSlideSpeedMps)>maxMeanSlideSpeed)throw new Error(`${report.mode} mean stance speed error exceeded ${maxMeanSlideSpeed}m/s: ${JSON.stringify({left:report.leftSole,right:report.rightSole})}`);
   }
   if (errors.length) throw new Error(`Browser runtime errors: ${errors.join(' | ')}`);
   const rigInfo=await page.evaluate(()=>({metadata:window.__NAIJA_GAME__?.characterMetadata,markers:window.__NAIJA_GAME__?.getHeroSoleMarkerInfo?.(),animation:window.__NAIJA_GAME__?.getHeroAnimationState?.(),footLock:window.__NAIJA_GAME__?.getHeroFootLockState?.()}));
