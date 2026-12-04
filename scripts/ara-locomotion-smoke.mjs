@@ -1,7 +1,6 @@
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
-import { getAraGaitStance } from '../src/ara-gait-contact.js';
 
 const port = 4191;
 const origin = `http://127.0.0.1:${port}`;
@@ -27,19 +26,17 @@ function measureSoleSlide(trace, side, mode, startAt = 5) {
   for (const sample of trace.slice(startAt)) {
     const progress = Number(sample.locomotionClipProgress ?? sample.activeStateProgress);
     if (!Number.isFinite(progress)) { previous = null; continue; }
-    const stance=getAraGaitStance(gaitClip,progress);
-    // The controller applies one pelvis translation per frame and chooses
-    // the load-bearing support shoe. Measure only that actively corrected
-    // shoe; the other stance foot is released for its swing transition.
-    if (!stance[side]||sample.footLock?.supportSide!==side) { previous = null; continue; }
+    // Measure the exact sole marker selected and held by the controller.
+    // Recomputing gait contact windows independently can desynchronise the test
+    // from the live blend tree and discard valid consecutive support samples.
+    if (sample.footLock?.supportSide !== side || !sample.footLock?.supportKind) { previous = null; continue; }
     const y = sample.groundY;
-    const candidates=[
-      {kind:'toe',point:sample.limbs?.[`${side}SoleToe`]},
-      {kind:'heel',point:sample.limbs?.[`${side}SoleHeel`]}
-    ].filter(item=>item.point?.every(Number.isFinite)&&Number.isFinite(y)&&Math.abs(item.point[1]-y)<=contactTolerance);
-    candidates.sort((a,b)=>Math.abs(a.point[1]-y)-Math.abs(b.point[1]-y));
-    const contact=candidates[0];
-    if (!contact) { previous=null; continue; }
+    const kind = sample.footLock.supportKind;
+    const selectedPoint = kind === 'toe' ? sample.limbs?.[`${side}SoleToe`] :
+      kind === 'heel' ? sample.limbs?.[`${side}SoleHeel`] : null;
+    const contact = selectedPoint?.every(Number.isFinite) && Number.isFinite(y) &&
+      Math.abs(selectedPoint[1] - y) <= contactTolerance ? {kind, point:selectedPoint} : null;
+    if (!contact) { previous = null; continue; }
     const point=contact.point;
     contacts++;
     if (previous && (sample.time - previous.time > 0.034 || progress + 0.25 < previous.progress)) previous = null;
@@ -82,7 +79,7 @@ function measureSoleSlide(trace, side, mode, startAt = 5) {
       }
     }
     if (contact) previous = {kind:contact.kind,point,time:sample.time,root:sample.position,facingYaw:sample.facingYaw,footLock:sample.footLock,footLockState:sample.footLockState,
-      rate:sample.locomotionPlaybackRates?.[mode]||1,progress:sample.activeStateProgress,clipTime:sample.activeStateCurrentTime};
+      rate:sample.locomotionPlaybackRates?.[mode]||1,progress,clipTime:sample.activeStateCurrentTime};
   }
   const sortedSpeeds=contactSpeeds.slice().sort((a,b)=>a-b);
   return {
