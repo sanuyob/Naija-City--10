@@ -34,7 +34,7 @@ try{
    visibleText:root?.innerText||''
   };
  });
- if(weaponUi.controls>0||/\\bweapons?\\b/i.test(weaponUi.visibleText))throw Error('Weapons UI must be absent from the public game build: '+JSON.stringify(weaponUi));
+ if(weaponUi.controls>0||/\bweapons?\b/i.test(weaponUi.visibleText))throw Error('Weapons UI must be absent from the public game build: '+JSON.stringify(weaponUi));
  if(String(state.assetStatus||'').includes('Environment startup failed')||String(state.status||'').includes('Could not start'))throw Error('Game startup failed: '+JSON.stringify({status:state.status,assetStatus:state.assetStatus}));
  if(!state.playerCharacterReady||state.characterSource!=='ara-3d-gen-female-preset'||state.characterGeometry!=='rigged-glb')throw Error('Ara GLB not active: '+JSON.stringify(state));
  if(!['Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount'].every(name=>state.animations.includes(name)))throw Error('Ara ladder traversal clips were not bound to her real skeleton: '+JSON.stringify(state.animations));
