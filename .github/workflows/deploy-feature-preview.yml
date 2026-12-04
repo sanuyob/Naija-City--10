@@ -13,8 +13,8 @@ permissions:
 
 concurrency:
   group: github-pages-preview-${{ github.ref }}
-  # Let the active preview finish; newer pushes replace only the pending preview for this branch.
-  cancel-in-progress: false
+  # Cancel obsolete builds for this branch so only the newest tested release reaches Pages.
+  cancel-in-progress: true
 
 jobs:
   build:
