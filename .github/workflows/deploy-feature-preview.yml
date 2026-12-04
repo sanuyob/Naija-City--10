@@ -13,8 +13,8 @@ permissions:
 
 concurrency:
   group: github-pages-preview
-  # Let an active validation finish; GitHub keeps only the newest pending run for this branch.
-  cancel-in-progress: false
+  # A newer feature commit replaces stale preview builds so the newest tested release is the one deployed.
+  cancel-in-progress: true
 
 jobs:
   build:
