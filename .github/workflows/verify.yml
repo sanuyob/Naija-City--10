@@ -17,6 +17,7 @@ on:
       - feature/naija-city-stage-08g-ikeja-street-life
       - feature/naija-city-stage-08h-ikeja-prop-realism
       - feature/stage-08j-yaba-ikeja-gidi-arterials
+      - feature/alimosho-5km-game-integration
   pull_request:
     branches:
       - main
