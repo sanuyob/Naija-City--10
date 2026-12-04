@@ -63,7 +63,6 @@ export function mountRPGInterface() {
         <button id="sprint-button" aria-label="Toggle sprint" aria-pressed="false">»<small>SPRINT</small></button>
         <button id="crouch-button" aria-label="Crouch, or slide while sprinting" aria-pressed="false">↓<small>CROUCH · SLIDE</small></button>
         <button id="interact-button" aria-label="Interact">◎<small>INTERACT</small></button>
-        <button id="spar-button" aria-label="Friendly sparring">✦<small>SPAR</small></button>
       </div>
     </div>
     <section class="drone-controls" id="drone-controls" aria-label="Scout drone controls" hidden>
@@ -369,11 +368,6 @@ export function mountRPGInterface() {
     if (event.target.closest('#interact-button')) {
       showToast('Checking nearby…');
       window.__NAIJA_INTERACT__?.();
-      return;
-    }
-    if (event.target.closest('#spar-button')) {
-      const result = window.__NAIJA_NPC_SPAR__?.();
-      if (!result?.ok) showToast(result?.reason === 'cooldown' ? 'Sparring cooldown · wait a moment' : 'Move closer to a district NPC to spar');
       return;
     }
     const setting = event.target.closest('[data-setting]');
