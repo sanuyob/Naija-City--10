@@ -706,7 +706,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     fieldEquipment?.update(step);
     citySurveillance?.update(step);
     districtActivity.update(step);
-    playerController.applyGroundedFootLock?.();
+    playerController.applyGroundedFootLock?.(step);
     traversalSystem.update(step);
     vehicleSystem?.update(step);
     companionSystem.update(step);
@@ -874,7 +874,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       for(let i=0;i<limit;i++){
         animationSystem?.onAnimationUpdate?.(step);
         playerController.update(step);
-        playerController.applyGroundedFootLock?.();
+        playerController.applyGroundedFootLock?.(step);
         vfxSystem.update(step);
         const ragdoll=playerController.getRagdollState?.();
         if(ragdoll?.active)ragdollTrace.push({frame:i,stepCount:ragdoll.stepCount,phase:ragdoll.phase,handoffWeight:ragdoll.handoffWeight});
@@ -985,7 +985,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
         // Step PlayCanvas's actual AnimComponentSystem alongside Bullet, then
         // pin the active shoe marker before collecting this 60 Hz sample.
         animationSystem?.onAnimationUpdate?.(step);
-        const footLock=playerController.applyGroundedFootLock?.()||null;
+        const footLock=playerController.applyGroundedFootLock?.(step)||null;
         vfxSystem.update(step);
         {
           const player=playerController.getState();
@@ -1010,7 +1010,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       for(let i=0;i<count;i++){
         playerController.update(step);
         animationSystem.onAnimationUpdate(step);
-        const footLock=playerController.applyGroundedFootLock?.()||null;
+        const footLock=playerController.applyGroundedFootLock?.(step)||null;
         const player=playerController.getState();
         const limbs=heroCharacter?.getLimbPositions?.()||null;
         const ground=playerPhysics.raycast?.([player.position[0],player.position[1]+.7,player.position[2]],
