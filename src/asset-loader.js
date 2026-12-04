@@ -908,6 +908,9 @@ export async function loadHeroCharacter(app, {
       const local=inverse.transformVector(new pc.Vec3(offset[0],offset[1],offset[2]),new pc.Vec3());
       const p=hipsBone.getLocalPosition();
       hipsBone.setLocalPosition(p.x+local.x,p.y+local.y,p.z+local.z);
+      // Refresh world-space bone transforms immediately so the foot-lock
+      // correction is reflected in same-frame contact sampling and rendering.
+      root.syncHierarchy?.();
       return true;
     };
     const getLimbPositions = () => ({
