@@ -1282,6 +1282,9 @@ export function createThirdPersonController(app, camera, canvas, {
     if (!Array.isArray(position) || position.length !== 3 || !position.every(Number.isFinite)) return false;
     player.setPosition(position[0], position[1], position[2]);
     physics?.teleport?.(position, [0, 0, 0]);
+    // World-space sole anchors are invalid after a teleport (including the
+    // deterministic smoke-test reposition between walk and run trials).
+    resetFootLock();
     facingYaw = ((Number(yaw) || 0) + 540) % 360 - 180;
     player.setEulerAngles(0, facingYaw, 0);
     velocity.set(0, 0, 0);
