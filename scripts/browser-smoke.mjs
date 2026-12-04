@@ -382,8 +382,11 @@ try {
  const smallStartup=Boolean(state.game?.dataOptimization?.lowMemoryDevice||state.game?.dataOptimization?.lowDataMode);
  const expectedStartupBuildings=smallStartup?8:15,expectedStartupBytes=smallStartup?6.5:12;
  if(startup.preload?.total!==expectedStartupBuildings||startup.preload?.loaded!==expectedStartupBuildings||startup.preload?.bytes>expectedStartupBytes*1024*1024||startup.preload?.failed!==0||!startup.preload?.ready||!startup.loadingHidden)throw new Error('Nearby Yaba startup preload exceeded its adaptive '+expectedStartupBuildings+'-building/'+expectedStartupBytes+' MiB budget or did not finish: '+JSON.stringify(startup));
- const hudBoxes=await page.evaluate(()=>Object.fromEntries(['#move-joystick','.actions','.quick-slots','.nav'].map(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return [sel,{x:r.x,y:r.y,w:r.width,h:r.height,display:getComputedStyle(el).display}]})));
- if(hudBoxes['#move-joystick'].x>140||hudBoxes['.actions'].x<694||hudBoxes['.nav'].display!=='none')throw new Error('HUD controls are not grouped into clean left/right thumb zones: '+JSON.stringify(hudBoxes));
+ const hudBoxes=await page.evaluate(()=>Object.fromEntries(['#move-joystick','#jump-button','#sprint-button','#crouch-button','#interact-button','.quick-slots','.nav'].map(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return [sel,{x:r.x,y:r.y,w:r.width,h:r.height,display:getComputedStyle(el).display}]})));
+ if(hudBoxes['#move-joystick'].x>140||hudBoxes['#jump-button'].x<694||hudBoxes['#sprint-button'].x<694||
+    hudBoxes['#crouch-button'].x<620||hudBoxes['#interact-button'].x<620||
+    ['#jump-button','#sprint-button','#crouch-button','#interact-button'].some(sel=>hudBoxes[sel].w<36||hudBoxes[sel].h<36)||
+    hudBoxes['.nav'].display!=='none')throw new Error('HUD controls are not grouped into clean left/right thumb zones: '+JSON.stringify(hudBoxes));
  if(await page.locator('.nav').isVisible())throw new Error('Legacy bottom navigation should be removed from active gameplay HUD');
  if(await page.locator('#rpg-panel').isVisible())throw new Error('Character profile panel should not cover gameplay on startup.');
  await page.evaluate(()=>document.querySelector('#assets-toggle').click());
