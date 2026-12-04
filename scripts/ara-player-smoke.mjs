@@ -166,7 +166,8 @@ try{
  }
  const sprintButton=page.locator('#sprint-button');
  if(!(await sprintButton.isVisible()))throw Error('Mobile sprint control is not visible');
- await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
+ // Run the sprint-button check on flat test ground, clear of the Yaba curb-step triggers.
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([50,0,380],0));
  await page.mouse.move(joystickCenter.x,joystickCenter.y);
  await page.mouse.down();
  // Fill analog travel without crossing the 1.15x rim threshold; this keeps the following sprint-button tap isolated from stick-latched sprint.
