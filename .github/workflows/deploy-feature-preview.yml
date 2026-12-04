@@ -12,8 +12,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages-preview
-  # Serialize deployments so another feature-branch push cannot cancel this tested preview.
+  group: github-pages-preview-${{ github.ref }}
+  # Give each feature branch its own queue so unrelated branch previews cannot cancel this release.
   cancel-in-progress: false
 
 jobs:
