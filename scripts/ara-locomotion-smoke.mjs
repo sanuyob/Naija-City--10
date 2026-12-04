@@ -29,9 +29,10 @@ function measureSoleSlide(trace, side, mode, startAt = 5) {
     // Measure the exact sole marker selected and held by the controller.
     // Recomputing gait contact windows independently can desynchronise the test
     // from the live blend tree and discard valid consecutive support samples.
-    if (sample.footLock?.supportSide !== side || !sample.footLock?.supportKind) { previous = null; continue; }
+    const supportContact = sample.footLock?.supportContacts?.find(contact => contact.side === side);
+    if (!supportContact?.kind) { previous = null; continue; }
     const y = sample.groundY;
-    const kind = sample.footLock.supportKind;
+    const kind = supportContact.kind;
     const selectedPoint = kind === 'toe' ? sample.limbs?.[`${side}SoleToe`] :
       kind === 'heel' ? sample.limbs?.[`${side}SoleHeel`] : null;
     const contact = selectedPoint?.every(Number.isFinite) && Number.isFinite(y) &&
