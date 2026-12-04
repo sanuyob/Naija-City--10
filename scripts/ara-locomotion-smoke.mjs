@@ -121,11 +121,11 @@ try {
     if (mode === 'run') await page.keyboard.down('Shift');
     let result;
     try {
-      // Four short, flat-apron runs avoid the nearby district collider while
+      // Five short, flat-apron runs avoid the nearby district collider while
       // preserving enough full gait cycles for both feet to be measured.
       const trace = [];
       let lastResult = null;
-      for (let segment = 0; segment < 4; segment++) {
+      for (let segment = 0; segment < 5; segment++) {
         await page.evaluate(() => window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([50, 0, 380], 0));
         lastResult = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceLocomotionForSmoke(90, 1 / 60));
         for (const sample of lastResult.trace || []) {
