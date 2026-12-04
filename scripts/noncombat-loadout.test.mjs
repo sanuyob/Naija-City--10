@@ -10,7 +10,7 @@ const [ui, css, game, main] = await Promise.all([
   read('../src/main.js')
 ]);
 
-assert.doesNotMatch(ui, /\\b(?:weapon|weapons|firearm|ammunition|ammo)\\b/i,
+assert.doesNotMatch(ui, /\b(?:weapon|weapons|firearm|ammunition|ammo)\b/i,
   'The player interface must not expose a weapons or ammunition loadout.');
 assert.doesNotMatch(ui, /data-loadout=["']weapons["']|radial-weapons-item|NAIJA_WEAPON_SYSTEM/i,
   'Weapon tray, radial-menu and runtime hooks must be absent.');
