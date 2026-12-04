@@ -303,7 +303,7 @@ try {
  console.log('Ara locomotion blend QA:',JSON.stringify({idle:idleBlendState.activeState,walk:walkBlendSpeed,run:runBlendSpeed}));
  // Return to the centreline in front of the step obstacle. Starting on the
  // approach side and facing -Z makes the contextual surface unambiguous.
- await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0.65,0,0],180));
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0.65,0,0],0));
 
  const traversalCountBefore=await page.evaluate(()=>window.__NAIJA_GAME__?.getTraversalState?.().traversalsStarted||0);
  const traversalStarted=await page.evaluate(()=>window.__NAIJA_TRAVERSE__?.()===true);
