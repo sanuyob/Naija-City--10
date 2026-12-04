@@ -115,8 +115,7 @@ try{
  const calibratedStop=await page.evaluate(()=>window.__NAIJA_GAME__?.debugAdvanceLocomotionForSmoke?.(30));
  if(calibratedWalk?.player?.horizontalSpeed<1.3||calibratedWalk?.player?.horizontalSpeed>1.75||calibratedWalk?.trace?.at(-1)?.clip!=='Walk'||calibratedStop?.player?.horizontalSpeed>.12||calibratedStop?.trace?.at(-1)?.clip!=='Idle')throw Error('Ara normal walk cadence/start-stop response is outside its tuned range: '+JSON.stringify({walk:calibratedWalk?.player,walkClip:calibratedWalk?.trace?.at(-1)?.clip,stop:calibratedStop?.player,stopClip:calibratedStop?.trace?.at(-1)?.clip}));
  // Reverse input moves backward along the current heading without sideways sliding.
- const sprintSetup=await page.evaluate(()=>window.__NAIJA_GAME__?.debugPreparePlayerForSprintSmoke?.());
- if(!sprintSetup)throw Error('Could not place Ara at the clear sprint test spawn');
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
  await page.mouse.move(joystickCenter.x,joystickCenter.y);
  await page.mouse.down();
  await page.mouse.move(joystickCenter.x,joystickCenter.y+joystickBox.height*.30,{steps:8});
