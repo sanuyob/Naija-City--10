@@ -23,13 +23,14 @@ Done (source-level; not yet exercised in a browser, see "Not verified"):
   traversal module and asserts controller/CSS wiring. Camera assertions in `alimosho-5km.test.mjs` and
   `verify-project.mjs` were updated to the new intended framing (not loosened).
 
-## Not verified (blockers in the authoring session)
+## Authoring-session limitations (historical)
 
-- No `node_modules` and package installs were disabled, so `npm run verify`, the production build and every
-  browser smoke test could not run. Only `node --check` on edited files and `parkour-wd2.test.mjs` ran.
-- No device or browser check of the camera framing, vault timing, slide feel or button positions.
-- The Box workspace `/workspace/Naija-City--10` was not available; work was done on a fresh clone, so any
-  uncommitted work left there was not seen.
+- The original authoring session had no `node_modules` and package installs were disabled, so it could not run
+  `npm run verify`, the production build or browser smoke tests. Only `node --check` on edited files and
+  `parkour-wd2.test.mjs` ran at that time.
+- Camera framing, vault timing, slide feel and button placement still require device-level tuning; automated
+  browser checks are not a substitute for testing on a physical phone.
+- The Box workspace `/workspace/Naija-City--10` was not available during that authoring session.
 
 ## Next
 
