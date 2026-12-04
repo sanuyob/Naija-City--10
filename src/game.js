@@ -1088,7 +1088,8 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     gameApi.debugTraverseTypeForSmoke=type=>{
       const obstacle=traversalObstacles.find(item=>item.type===type);if(!obstacle)return {started:false,type};
       const center=obstacle.entity.getPosition(),offset=type==="wall-run"?-.7:0;
-      playerController.setPositionForSmoke([center.x+offset,0,center.z+1.55],180);
+      // At yaw 0 the controller faces -Z, toward this obstacle from the +Z approach point.
+      playerController.setPositionForSmoke([center.x+offset,0,center.z+1.55],0);
       const startPosition=playerController.getState().position.slice();
       const before=traversalSystem.getState().traversalsCompleted;
       const started=traversalSystem.tryContextualTraversal(playerController.getState(),obstacle.id);
