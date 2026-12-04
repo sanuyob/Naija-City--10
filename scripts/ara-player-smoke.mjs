@@ -153,7 +153,8 @@ try{
  await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
  await page.mouse.move(joystickCenter.x,joystickCenter.y);
  await page.mouse.down();
- await page.mouse.move(joystickCenter.x,joystickCenter.y-joystickBox.height*.44,{steps:8});
+ // Fill analog travel without crossing the 1.15x rim threshold; this keeps the following sprint-button tap isolated from stick-latched sprint.
+ await page.mouse.move(joystickCenter.x,joystickCenter.y-joystickBox.height*.38,{steps:8});
  const sprintBox=await sprintButton.boundingBox();
  const sprintStartSteps=await page.evaluate(()=>window.__NAIJA_GAME__?.getPhysicsState?.().player?.steps||0);
  await sprintButton.dispatchEvent('pointerdown',{pointerId:93,pointerType:'touch',isPrimary:true,button:0,buttons:1,clientX:sprintBox.x+sprintBox.width/2,clientY:sprintBox.y+sprintBox.height/2});
