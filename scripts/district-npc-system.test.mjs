@@ -117,13 +117,8 @@ assert.equal(reaction.reaction, 'turn-and-speak');
 assert.match(reaction.message, /slow down/i);
 assert.equal(spokenReactions.at(-1).speaker, reaction.role);
 assert.match(spokenReactions.at(-1).voiceKey, /farmer\.reaction\.sprint-past/);
-const spar = system.sparNearest(movedFarmer.position);
-assert.equal(spar.ok, true);
-assert.equal(spar.lethal, false);
-assert.equal(spar.effect, 'brief-stun-and-knockback');
-assert.ok(system.getState().reactions >= 2, 'approach, player-action and sparring reactions are tracked');
-assert.equal(system.getState().characters.find(actor => actor.job === 'farmer').state, 'hit');
-assert.equal(system.sparNearest(movedFarmer.position).reason, 'cooldown');
+assert.equal(system.sparNearest, undefined, 'NPC sparring/combat action is not exposed');
+assert.ok(system.getState().reactions >= 2, 'approach and player-action reactions are tracked');
 
 system.setActiveDistrict('lekki');
 await system.whenReady();
@@ -146,4 +141,4 @@ assert.equal(system.getState().residentCharacters, 13, 're-entering a district r
 assert.equal(system.getState().characters.find(actor => actor.id === 'ekiti-farm-hand').loaded, true);
 system.destroy();
 assert.equal(system.getState().residentCharacters, 0, 'destroy releases every resident character');
-console.log('District NPC tests passed: 64 unique imported CC0 PBR models assigned to 76 district actor profiles across seven districts, with texture checks, streamed unload/reload, shift schedules, capsule movement, work routes, branching dialogue, proximity/player-action reactions, friendly sparring and 29 job profiles.');
+console.log('District NPC tests passed: 64 unique imported CC0 PBR models assigned to 76 district actor profiles across seven districts, with texture checks, streamed unload/reload, shift schedules, capsule movement, work routes, branching dialogue, proximity/player-action reactions and 29 job profiles.');
