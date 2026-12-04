@@ -151,7 +151,7 @@ export function createDistrictNpcSystem({
     ...def,
     root: null, asset: null, clips: {}, active: false, loaded: false, loading: null,
     motion: { position: def.spawn.slice(), velocity: [0, 0, 0], radius: 0.32, height: 1.78, grounded: true, shape: 'capsule' },
-    waypoint: 1, wait: 0, interactTimer: 0, stunTimer: 0, cooldown: 0,
+    waypoint: 1, wait: 0, interactTimer: 0, cooldown: 0,
     state: 'idle', facingYaw: 0, workCycles: 0, deliveries: 0, lastTask: 'idle', lodAccumulator: 0, detail: 'distant',
     conversationCount: 0, greetCooldown: 0, reactionCooldown: 0, wasNearPlayer: false
   }));
@@ -165,7 +165,7 @@ export function createDistrictNpcSystem({
     districtCount: 5, definitions: NPC_DEFINITIONS.length, activeDistrict: null,
     loadedCharacters: 0, unloadedCharacters: 0, residentCharacters: 0, assetLoads: 0, failedLoads: 0, updates: 0, moved: 0,
     workActions: 0, interactions: 0, deliveries: 0, patrols: 0,
-    capsuleActors: 0, nearActors: 0, distantActors: 0, nearPhysicsSteps: 0, distantSteps: 0, sparringHits: 0, sparringCooldown: 0, reactions: 0
+    capsuleActors: 0, nearActors: 0, distantActors: 0, nearPhysicsSteps: 0, distantSteps: 0, reactions: 0
   };
   let worldSeconds = 0;
   let currentDistrictLoad = Promise.resolve();
@@ -207,13 +207,12 @@ export function createDistrictNpcSystem({
     const walk = resolveClip(names, /^walk$/i, resolveClip(names, /^run$/i, idle));
     const work = resolveClip(names, /special|work|calculate|greet|explain|command|bow|cheer|run/i, idle);
     const interact = resolveClip(names, /talk|speech|wave|salute|greet|bow|explain/i, work);
-    const hit = resolveClip(names, /^hit$/i, resolveClip(names, /^attack$/i, work));
     for (const [name, track] of tracks) {
       const loop = [idle, walk, work, interact].includes(name);
       root.anim.assignAnimation(name, track, undefined, 1, loop);
     }
     root.anim.baseLayer.transition(idle, 0.12);
-    return { root, asset, clips: { idle, walk, work, interact, hit }, clipNames: names };
+    return { root, asset, clips: { idle, walk, work, interact }, clipNames: names };
     } catch (error) {
       root?.destroy?.();
       releaseAsset(asset);
@@ -335,7 +334,7 @@ export function createDistrictNpcSystem({
     const clip = actor.clips[state] || actor.clips.idle;
     if (!clip || actor.activeClip === clip) return;
     try {
-      actor.root.anim.baseLayer.transition(clip, state === 'hit' ? 0.06 : 0.16);
+      actor.root.anim.baseLayer.transition(clip, 0.16);
       actor.activeClip = clip;
     } catch (error) {
       console.warn('NPC animation transition failed:', actor.id, state, error);
@@ -360,7 +359,6 @@ export function createDistrictNpcSystem({
     actor.cooldown = Math.max(0, actor.cooldown - dt);
     actor.wait = Math.max(0, actor.wait - dt);
     actor.interactTimer = Math.max(0, actor.interactTimer - dt);
-    actor.stunTimer = Math.max(0, actor.stunTimer - dt);
     actor.greetCooldown = Math.max(0, actor.greetCooldown - dt);
     actor.reactionCooldown = Math.max(0, actor.reactionCooldown - dt);
     if (Array.isArray(playerPosition)) {
@@ -395,11 +393,7 @@ export function createDistrictNpcSystem({
     const task = chooseTask(actor, hour);
     let desired = [0, 0, 0];
 
-    if (actor.stunTimer > 0) {
-      actor.state = 'hit';
-      motion.velocity[0] *= Math.exp(-5 * dt);
-      motion.velocity[2] *= Math.exp(-5 * dt);
-    } else if (actor.interactTimer > 0) {
+    if (actor.interactTimer > 0) {
       actor.state = 'interacting';
     } else if (actor.wait > 0) {
       actor.state = actor.job === 'security' ? 'idle' : 'working';
@@ -447,7 +441,7 @@ export function createDistrictNpcSystem({
     const animationState = actor.state === 'walking' ? 'walk'
       : actor.state === 'working' ? 'work'
       : actor.state === 'interacting' ? 'interact'
-      : actor.state === 'hit' ? 'hit' : 'idle';
+      : 'idle';
     setAnimation(actor, animationState);
     if (Math.hypot(motion.position[0] - x, motion.position[2] - z) > 0.002) stats.moved++;
   }
@@ -456,7 +450,6 @@ export function createDistrictNpcSystem({
     const step = clamp(Number(dt) || 0, 0, 0.05);
     if (destroyed || !stats.activeDistrict || step <= 0) return getState();
     worldSeconds += step;
-    stats.sparringCooldown = Math.max(0, stats.sparringCooldown - step);
     stats.updates++;
     const active = groups.get(stats.activeDistrict) || [];
     const peers = active.filter(actor => actor.loaded && actor.root?.enabled).map(actor => actor.motion);
@@ -540,31 +533,6 @@ export function createDistrictNpcSystem({
     }));
   }
 
-  function sparNearest(playerPosition) {
-    if (!Array.isArray(playerPosition)) return { ok: false, reason: 'player-unavailable' };
-    if (stats.sparringCooldown > 0) return { ok: false, reason: 'cooldown' };
-    const nearby = actors.filter(actor => actor.active && actor.loaded)
-      .map(actor => ({ actor, distance: distance2D(playerPosition, actor.motion.position) }))
-      .sort((a, b) => a.distance - b.distance)[0];
-    if (!nearby || nearby.distance > 2.25) return { ok: false, reason: 'no-nearby-npc' };
-    const actor = nearby.actor;
-    const dx = actor.motion.position[0] - playerPosition[0];
-    const dz = actor.motion.position[2] - playerPosition[2];
-    const length = Math.hypot(dx, dz) || 1;
-    actor.motion.velocity[0] += dx / length * 2.2;
-    actor.motion.velocity[2] += dz / length * 2.2;
-    actor.stunTimer = 0.58;
-    actor.state = 'hit';
-    actor.cooldown = 1.4;
-    stats.sparringCooldown = 0.75;
-    stats.sparringHits++;
-    stats.reactions++;
-    setAnimation(actor, 'hit');
-    onStatus('Friendly sparring · ' + actor.role + ' recovers');
-    return { ok: true, id: actor.id, distance: Number(nearby.distance.toFixed(2)), effect: 'brief-stun-and-knockback', lethal: false };
-  }
-
-  function updateSparringCooldown(dt) { stats.sparringCooldown = Math.max(0, stats.sparringCooldown - Math.max(0, dt)); }
   function getNearbyActivity(position, radiusMetres = 48) {
     if (!Array.isArray(position) || position.length < 3 || !position.slice(0, 3).every(Number.isFinite)) return [];
     const radius = clamp(Number(radiusMetres) || 48, 1, 120);
@@ -622,5 +590,5 @@ export function createDistrictNpcSystem({
   }
   async function whenReady() { await currentDistrictLoad; return getState(); }
 
-  return { setActiveDistrict, update, interact, chooseDialogue, reactToPlayerAction, registerInteractions, sparNearest, getNearbyActivity, getState, whenReady, destroy, definitions: NPC_DEFINITIONS, jobProfiles: JOB_PROFILES };
+  return { setActiveDistrict, update, interact, chooseDialogue, reactToPlayerAction, registerInteractions, getNearbyActivity, getState, whenReady, destroy, definitions: NPC_DEFINITIONS, jobProfiles: JOB_PROFILES };
 }
