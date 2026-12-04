@@ -518,6 +518,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   const playerController=createThirdPersonController(app,camera,canvas,{
     onCameraModeChange:mode=>window.__NAIJA_RPG_UI__?.setCameraMode?.(mode),
     tryTraversal:state=>traversalSystem?.tryContextualTraversal(state)===true,
+    autoTraversal:state=>traversalSystem?.tryAutoTraversal(state)===true,
     onTraversal:()=>window.__NAIJA_RPG_UI__?.showToast('Parkour move started'),
     resolveMovement:(current,proposed)=>{
       // Bullet owns building and solid street-prop collision when available;

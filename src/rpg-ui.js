@@ -59,9 +59,9 @@ export function mountRPGInterface() {
     <div class="touch" aria-label="Mobile game controls">
       <div class="stick" id="move-joystick" role="application" aria-label="Movement joystick"><i id="move-knob"></i><small>MOVE</small></div>
       <div class="actions">
-        <button id="jump-button" aria-label="Jump or climb">↑<small>JUMP</small></button>
+        <button id="jump-button" aria-label="Jump, vault or climb">↑<small>JUMP · CLIMB</small></button>
         <button id="sprint-button" aria-label="Toggle sprint" aria-pressed="false">»<small>SPRINT</small></button>
-        <button id="crouch-button" aria-label="Toggle crouch" aria-pressed="false">↓<small>CROUCH</small></button>
+        <button id="crouch-button" aria-label="Crouch, or slide while sprinting" aria-pressed="false">↓<small>CROUCH · SLIDE</small></button>
         <button id="interact-button" aria-label="Interact">◎<small>INTERACT</small></button>
         <button id="spar-button" aria-label="Friendly sparring">✦<small>SPAR</small></button>
       </div>

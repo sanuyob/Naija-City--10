@@ -122,7 +122,8 @@ assert.match(map, /data-visit-district="alimosho"/, 'The map must expose a direc
 assert.match(game, /alimosho:\[-5000,0\.12,-1400\]/, 'Alimosho fast travel must land at the populated residential/traffic hub');
 assert.match(game, /districtNpcSystem\.setActiveDistrict\(key\)/, 'Fast travel must activate the matching district residents');
 assert.match(game, /districtVehicleTraffic\.update\(1\/60,position,key\)/, 'Fast travel must activate the matching imported vehicle fleet');
-assert.match(player, /const cameraDistance = 1\.85;/, 'Third-person follow camera must use the closer collision-aware framing.');
+assert.match(player, /const cameraDistance = 1\.6;/, 'Third-person follow camera must use the closer collision-aware framing.');
+assert.match(player, /const cameraShoulder = 0\.38;/, 'Third-person camera must be offset over the shoulder so the character frames left of centre.');
 
 console.log(JSON.stringify({
   result: 'PASS',

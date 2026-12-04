@@ -9,11 +9,14 @@ const PROFILES={
  "wall-run":{clips:["Ara_WallRun","Ara_WallHop"],phaseDurations:[.68,.52],duration:1.20,apex:.20,mode:"wall-run"},
  drop:{clips:["Ara_DropDown","Ara_Landing"],phaseDurations:[.58,.42],duration:1,apex:.08,mode:"drop"}
 };
+// Free-running (Watch Dogs 2 style): obstacles a sprinting player clears without pressing a button.
+export const AUTO_TRAVERSAL_TYPES=Object.freeze(["step","low-vault","high-vault"]);
+export const AUTO_TRAVERSAL_MIN_SPEED=4.2;
 
 export function createTraversalSystem({playerController,physics=null,obstacles=[],onEffect}={}) {
  if(!playerController)throw new Error("Traversal requires player controller");
  const list=obstacles.filter(o=>o?.entity&&PROFILES[o.type]);
- let activeId=null,timer=0,started=0,completed=0,last=null,blocked=null,activeColliderIndices=[];
+ let activeId=null,timer=0,started=0,completed=0,autoStarted=0,autoCooldown=0,last=null,blocked=null,activeColliderIndices=[];
  function resolveMovement(current,proposed){
   for(const o of list){
    if(o.id===activeId)continue;
@@ -111,7 +114,29 @@ export function createTraversalSystem({playerController,physics=null,obstacles=[
      ladderStandOff:ladderOptions.ladderStandOff}: {})};
   onEffect?.("parkour",state.position);return true;
  }
+ /** Start a vault/step automatically when the player is sprinting straight at a low obstacle. */
+ function tryAutoTraversal(state=playerController.getState()){
+  if(!state?.grounded||state.traversing||timer>0||autoCooldown>0)return false;
+  if((Number(state.horizontalSpeed)||0)<AUTO_TRAVERSAL_MIN_SPEED)return false;
+  const yaw=(Number(state.facingYaw)||0)*Math.PI/180,fx=-Math.sin(yaw),fz=-Math.cos(yaw),[x,,z]=state.position;
+  // Reach grows with speed so the vault starts early enough to read as one flowing move.
+  const reach=1.15+Math.min(.9,(Number(state.horizontalSpeed)||0)*.1);
+  let best=null;
+  for(const o of list){
+   if(!AUTO_TRAVERSAL_TYPES.includes(o.type))continue;
+   const p=o.entity.getPosition(),s=o.entity.getLocalScale(),dx=p.x-x,dz=p.z-z;
+   const along=dx*fx+dz*fz,lateral=Math.abs(dx*fz-dz*fx);
+   const frontDistance=along-Math.max(Math.abs(s.x),Math.abs(s.z))*.5;
+   if(frontDistance<-.1||frontDistance>reach||lateral>Math.abs(s.x)*.5+.35)continue;
+   if(!best||frontDistance<best.frontDistance)best={o,frontDistance};
+  }
+  if(!best)return false;
+  const ok=tryContextualTraversal(state,best.o.id);
+  if(ok){autoStarted++;autoCooldown=.7;}
+  return ok;
+ }
  function update(dt){
+  autoCooldown=Math.max(0,autoCooldown-Math.min(.05,Math.max(0,dt)));
   if(timer<=0)return;
   timer=Math.max(0,timer-Math.min(.05,Math.max(0,dt)));
   const finished=!playerController.getState().traversing;
@@ -120,9 +145,9 @@ export function createTraversalSystem({playerController,physics=null,obstacles=[
    activeColliderIndices=[];activeId=null;timer=0;completed++;
   }
  }
- return {tryContextualTraversal,resolveMovement,update,getState:()=>({stage:"09-traversal",obstacleCount:list.length,
+ return {tryContextualTraversal,tryAutoTraversal,resolveMovement,update,getState:()=>({stage:"09-traversal",obstacleCount:list.length,
   buildingRouteCount:new Set(list.filter(o=>o.roofRoute).map(o=>o.buildingId)).size,
   buildingAccessPointCount:list.filter(o=>o.roofRoute).length,availableTypes:[...new Set(list.map(o=>o.type))],
-  traversalsStarted:started,traversalsCompleted:completed,activeObstacleId:activeId,lastTraversal:last,lastBlockedReason:blocked,
+  traversalsStarted:started,autoTraversalsStarted:autoStarted,traversalsCompleted:completed,activeObstacleId:activeId,lastTraversal:last,lastBlockedReason:blocked,
   obstacles:list.map(o=>({id:o.id,type:o.type,height:o.height,roofRoute:Boolean(o.roofRoute),buildingId:o.buildingId||null}))})};
 }

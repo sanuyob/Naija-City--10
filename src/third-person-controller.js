@@ -11,7 +11,7 @@ import { classifyRecoverySide, deriveRecoveryYaw, estimateBoneVelocities, smooth
  * Hero 01 is created separately as a moving city NPC by pedestrian-system.js.
  */
 export function createThirdPersonController(app, camera, canvas, {
-  onInteract, onTraversal, tryTraversal, resolveMovement, heroCharacter, physics, onEffect, onCameraModeChange = () => {}, onCharacterEvent = () => {}
+  onInteract, onTraversal, tryTraversal, autoTraversal, resolveMovement, heroCharacter, physics, onEffect, onCameraModeChange = () => {}, onCharacterEvent = () => {}
 } = {}) {
   // The player root owns movement, camera follow and collision. The visible
   // body must be the imported Ara female rig; Hero 01 is now a separate NPC.
@@ -39,6 +39,7 @@ export function createThirdPersonController(app, camera, canvas, {
   const sprintButton = document.getElementById('sprint-button');
   const crouchButton = document.getElementById('crouch-button');
   let joystickPointer = null;
+  let stickSprintLatched = false;
   let orbitPointer = null;
   let orbitLastX = 0, orbitLastY = 0;
   let cameraYaw = 0, cameraPitch = 0.23;
@@ -51,7 +52,12 @@ export function createThirdPersonController(app, camera, canvas, {
   let smoothedTurnInput = 0;
   let controlEnabled = true;
   const cameraProbe = new pc.Vec3();
-  const cameraDistance = 1.85; // Tighter shoulder-follow framing without removing the character silhouette.
+  const cameraDistance = 1.6; // Close over-the-shoulder framing; sprint adds a small pull-back (see thirdPersonFraming).
+  const cameraShoulder = 0.38; // Metres the camera and look target sit to the right so Ara frames left of centre, not behind the crosshair.
+  let cameraPullBack = 0;
+  let slideTimer = 0, slideSpeed = 0, autoTraversalCooldown = 0;
+  const SLIDE_DURATION = .85;
+  const AUTO_TRAVERSAL_MIN_SPEED = 4.2;
   const cameraTarget = new pc.Vec3();
   const desiredCamera = new pc.Vec3();
   const smoothedCamera = camera.getPosition().clone();
@@ -297,6 +303,21 @@ export function createThirdPersonController(app, camera, canvas, {
     return ((phase % 1) + 1) % 1;
   }
 
+  /** Balanced third-person framing: close, shoulder-offset, widens slightly while sprinting. */
+  function thirdPersonFraming(yaw, dt) {
+    const target = running || slideTimer > 0 ? .16 : 0;
+    cameraPullBack += (target - cameraPullBack) * (1 - Math.exp(-4 * Math.max(0, dt)));
+    return { distance: cameraDistance + cameraPullBack, rightX: Math.cos(yaw) * cameraShoulder, rightZ: -Math.sin(yaw) * cameraShoulder };
+  }
+  /** Slide (Watch Dogs 2 style): crouch while sprinting converts momentum into a low, decaying glide. */
+  function trySlide() {
+    if (!grounded || traversalMotion || slideTimer > 0 || !running || smoothedMoveSpeed < 4.4) return false;
+    slideSpeed = pc.math.clamp(smoothedMoveSpeed * 1.12, 6.2, 8.4);
+    if (!setCrouched(true)) return false;
+    slideTimer = SLIDE_DURATION;
+    onEffect?.('dust', [player.getPosition().x, player.getPosition().y, player.getPosition().z]);
+    return true;
+  }
   function setCrouched(value) {
     const next = Boolean(value);
     if (next === input.crouch) return true;
@@ -578,6 +599,7 @@ export function createThirdPersonController(app, camera, canvas, {
 
   function performTraversal(name,destination,options={}) {
     if(!grounded||traversalMotion)return false;
+    slideTimer=0;
     if(!Array.isArray(destination)||destination.length!==3||!destination.every(Number.isFinite))return false;
     const p=player.getPosition();
     const requestedClips=Array.isArray(options.clips)?options.clips:[name];
@@ -643,6 +665,11 @@ export function createThirdPersonController(app, camera, canvas, {
     let x = (event.clientX - (rect.left + rect.width / 2)) / (rect.width * 0.34);
     let y = (event.clientY - (rect.top + rect.height / 2)) / (rect.height * 0.34);
     const length = Math.hypot(x, y);
+    // COD-style: pushing the thumb past the pad's travel edge latches sprint until release.
+    if (length > 1.15 && !sprintToggled) {
+      sprintToggled = true; stickSprintLatched = true; input.sprint = true;
+      sprintButton?.setAttribute('aria-pressed', 'true'); sprintButton?.classList.add('is-pressed');
+    }
     if (length > 1) { x /= length; y /= length; }
     const deadZone = 0.045;
     const remap = value => {
@@ -657,6 +684,10 @@ export function createThirdPersonController(app, camera, canvas, {
   function resetJoystick() {
     const wasActive = joystickPointer !== null;
     joystickPointer = null; input.x = 0; input.y = 0;
+    if (stickSprintLatched) {
+      stickSprintLatched = false; sprintToggled = false; input.sprint = false;
+      sprintButton?.setAttribute('aria-pressed', 'false'); sprintButton?.classList.remove('is-pressed');
+    }
     if (knob) knob.style.transform = 'translate(0, 0)';
     // Stop the physics body at release, not merely the next desired input.
     // This prevents residual Bullet momentum from making the character look
@@ -690,11 +721,8 @@ export function createThirdPersonController(app, camera, canvas, {
     event.preventDefault();
     const started = typeof tryTraversal === 'function' && tryTraversal(getState()) === true;
     if (started) {
+      // Free-running keeps the sprint latch so vault -> run flows without a re-tap.
       input.jumpQueued = false;
-      sprintToggled = false;
-      input.sprint = false;
-      sprintButton?.setAttribute('aria-pressed', 'false');
-      sprintButton?.classList.remove('is-pressed');
       onTraversal?.(getState());
       return;
     }
@@ -723,6 +751,7 @@ export function createThirdPersonController(app, camera, canvas, {
   sprintButton?.addEventListener('click', onSprintClick);
   const toggleCrouch = event => {
     event?.preventDefault?.();
+    if (trySlide()) return;
     if (!setCrouched(!input.crouch)) onInteract?.({ ...getState(), crouchBlocked: true });
   };
   crouchButton?.addEventListener('click', toggleCrouch);
@@ -730,7 +759,7 @@ export function createThirdPersonController(app, camera, canvas, {
   const onKeyDown = event => {
     const key = event.key.toLowerCase();
     keys[key] = true;
-    if (key === ' ' || key === 'space') { event.preventDefault(); input.jumpQueued = true; }
+    if (key === ' ' || key === 'space') { if (event.repeat) { event.preventDefault(); input.jumpQueued = true; } else queueJump(event); }
     if (key === 'c' && !event.repeat) toggleCrouch(event);
     if (key === 'v' && !event.repeat) setCameraMode(cameraMode === 'first-person' ? 'third-person' : 'first-person');
     if (key === 'e' && !event.repeat) onInteract?.(getState());
@@ -838,10 +867,11 @@ export function createThirdPersonController(app, camera, canvas, {
     // The authored Ara walk gait is calibrated around 1.515 m/s. Keeping the
     // normal walk close to that speed avoids the brisk, almost jogging cadence
     // produced by the old 1.8 m/s target.
-    const maxSpeed = input.crouch ? 1.05 : running ? 7.2 : 1.55;
-    const targetMoveSpeed = hasMoveInput ? maxSpeed * Math.pow(stickStrength, 0.78) : 0;
+    const sliding = slideTimer > 0;
+    const maxSpeed = sliding ? slideSpeed * Math.pow(slideTimer / SLIDE_DURATION, .8) : input.crouch ? 1.05 : running ? 7.2 : 1.55;
+    const targetMoveSpeed = sliding ? maxSpeed : hasMoveInput ? maxSpeed * Math.pow(stickStrength, 0.78) : 0;
     // Give starts a little more weight and releases a crisp, predictable stop.
-    const response = hasMoveInput ? 10.5 : 28;
+    const response = sliding ? 7 : hasMoveInput ? 10.5 : 28;
     smoothedMoveSpeed += (targetMoveSpeed - smoothedMoveSpeed) * (1 - Math.exp(-response * step));
     const speed = smoothedMoveSpeed;
 
@@ -853,7 +883,19 @@ export function createThirdPersonController(app, camera, canvas, {
       const delta = ((targetCameraYaw - cameraYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       cameraYaw += delta * (1 - Math.exp(-3.8 * step));
     }
-    movement.set(moveX, 0, moveZ);
+    if (slideTimer > 0) {
+      // The slide is committed along the heading Ara had when it began.
+      slideTimer = Math.max(0, slideTimer - step);
+      const slideYaw = facingYaw * Math.PI / 180;
+      movement.set(-Math.sin(slideYaw), 0, -Math.cos(slideYaw));
+      if (slideTimer === 0) setCrouched(false);
+    } else movement.set(moveX, 0, moveZ);
+    autoTraversalCooldown = Math.max(0, autoTraversalCooldown - step);
+    // Free-running: sprinting into a low obstacle vaults it without a button press.
+    if (!traversalMotion && grounded && running && hasMoveInput && slideTimer <= 0 && autoTraversalCooldown <= 0
+        && typeof autoTraversal === 'function' && smoothedMoveSpeed >= AUTO_TRAVERSAL_MIN_SPEED) {
+      if (autoTraversal(getState()) === true) { autoTraversalCooldown = .7; onTraversal?.(getState()); }
+    }
 
     const p=player.getPosition(),currentPosition=[p.x,p.y,p.z];
     if(grounded)coyote=.14;else coyote=Math.max(0,coyote-step);
@@ -1125,25 +1167,26 @@ export function createThirdPersonController(app, camera, canvas, {
       smoothedCamera.copy(cameraTarget);
       cameraInitialized = true;
     } else {
-      const horizontal = Math.cos(cameraPitch) * cameraDistance;
-      const cameraHeight = input.crouch ? 1.02 : 1.34;
-      cameraTarget.set(p.x, p.y + cameraHeight, p.z);
+      const framing = thirdPersonFraming(yaw, step);
+      const horizontal = Math.cos(cameraPitch) * framing.distance;
+      const cameraHeight = slideTimer > 0 ? .82 : input.crouch ? 1.02 : 1.34;
+      // The collision ray starts at the head centre (never at the shoulder
+      // offset point, which can sit inside a wall when Ara hugs cover).
+      const rayOrigin = [p.x, p.y + cameraHeight, p.z];
+      cameraTarget.set(p.x + framing.rightX, p.y + cameraHeight, p.z + framing.rightZ);
       desiredCamera.set(
-        p.x + Math.sin(yaw) * horizontal,
-        p.y + cameraHeight + Math.sin(cameraPitch) * cameraDistance + 0.35,
-        p.z + Math.cos(yaw) * horizontal
+        cameraTarget.x + Math.sin(yaw) * horizontal,
+        p.y + cameraHeight + Math.sin(cameraPitch) * framing.distance + 0.28,
+        cameraTarget.z + Math.cos(yaw) * horizontal
       );
-      const cameraHit = physics?.raycast?.(
-        [cameraTarget.x, cameraTarget.y, cameraTarget.z],
-        [desiredCamera.x, desiredCamera.y, desiredCamera.z]
-      );
+      const cameraHit = physics?.raycast?.(rayOrigin, [desiredCamera.x, desiredCamera.y, desiredCamera.z]);
       if (cameraHit) {
         const hitPoint = cameraHit.point;
-        const dx = desiredCamera.x - cameraTarget.x, dy = desiredCamera.y - cameraTarget.y, dz = desiredCamera.z - cameraTarget.z;
+        const dx = desiredCamera.x - rayOrigin[0], dy = desiredCamera.y - rayOrigin[1], dz = desiredCamera.z - rayOrigin[2];
         const length = Math.hypot(dx, dy, dz) || 1;
-        const safeDistance = Math.max(.72, Math.hypot(hitPoint[0]-cameraTarget.x,hitPoint[1]-cameraTarget.y,hitPoint[2]-cameraTarget.z)-.24);
+        const safeDistance = Math.max(.72, Math.hypot(hitPoint[0]-rayOrigin[0],hitPoint[1]-rayOrigin[1],hitPoint[2]-rayOrigin[2])-.24);
         const ratio = Math.min(1, safeDistance / length);
-        cameraProbe.set(cameraTarget.x + dx * ratio, cameraTarget.y + dy * ratio, cameraTarget.z + dz * ratio);
+        cameraProbe.set(rayOrigin[0] + dx * ratio, rayOrigin[1] + dy * ratio, rayOrigin[2] + dz * ratio);
         desiredCamera.copy(cameraProbe);
       }
       // Keep the existing collision-aware, smoothed third-person follow view.
@@ -1310,23 +1353,22 @@ export function createThirdPersonController(app, camera, canvas, {
       return true;
     }
     const height=input.crouch?1.02:1.34;
-    const horizontal=Math.cos(cameraPitch)*cameraDistance;
-    cameraTarget.set(p.x,p.y+height,p.z);
+    const framing=thirdPersonFraming(cameraYaw,0);
+    const horizontal=Math.cos(cameraPitch)*framing.distance;
+    const rayOrigin=[p.x,p.y+height,p.z];
+    cameraTarget.set(p.x+framing.rightX,p.y+height,p.z+framing.rightZ);
     desiredCamera.set(
-      p.x+Math.sin(cameraYaw)*horizontal,
-      p.y+height+Math.sin(cameraPitch)*cameraDistance+.35,
-      p.z+Math.cos(cameraYaw)*horizontal
+      cameraTarget.x+Math.sin(cameraYaw)*horizontal,
+      p.y+height+Math.sin(cameraPitch)*framing.distance+.28,
+      cameraTarget.z+Math.cos(cameraYaw)*horizontal
     );
-    const hit=physics?.raycast?.(
-      [cameraTarget.x,cameraTarget.y,cameraTarget.z],
-      [desiredCamera.x,desiredCamera.y,desiredCamera.z]
-    );
+    const hit=physics?.raycast?.(rayOrigin,[desiredCamera.x,desiredCamera.y,desiredCamera.z]);
     if(hit){
-      const dx=desiredCamera.x-cameraTarget.x,dy=desiredCamera.y-cameraTarget.y,dz=desiredCamera.z-cameraTarget.z;
+      const dx=desiredCamera.x-rayOrigin[0],dy=desiredCamera.y-rayOrigin[1],dz=desiredCamera.z-rayOrigin[2];
       const length=Math.hypot(dx,dy,dz)||1;
-      const safe=Math.max(.72,Math.hypot(hit.point[0]-cameraTarget.x,hit.point[1]-cameraTarget.y,hit.point[2]-cameraTarget.z)-.24);
+      const safe=Math.max(.72,Math.hypot(hit.point[0]-rayOrigin[0],hit.point[1]-rayOrigin[1],hit.point[2]-rayOrigin[2])-.24);
       const ratio=Math.min(1,safe/length);
-      desiredCamera.set(cameraTarget.x+dx*ratio,cameraTarget.y+dy*ratio,cameraTarget.z+dz*ratio);
+      desiredCamera.set(rayOrigin[0]+dx*ratio,rayOrigin[1]+dy*ratio,rayOrigin[2]+dz*ratio);
     }
     smoothedCamera.copy(desiredCamera);
     cameraInitialized=true;
@@ -1357,7 +1399,7 @@ export function createThirdPersonController(app, camera, canvas, {
     return true;
   }
 
-  const getState=()=>({recovery:recoverySequence?{active:true,variant:recoverySequence.variant,clip:recoverySequence.clip,phase:recoverySequence.phase,elapsed:recoverySequence.elapsed,duration:recoverySequence.clipDuration,groundY:recoverySequence.groundY,groundNormal:recoverySequence.groundNormal,supportSamples:recoverySequence.supportSamples,supportSurface:recoverySequence.supportSurface,supportHeightRange:recoverySequence.supportHeightRange,supportMinY:recoverySequence.supportMinY,supportMaxY:recoverySequence.supportMaxY,centerGroundY:recoverySequence.centerGroundY}: {active:false},position:[player.getPosition().x,player.getPosition().y,player.getPosition().z],grounded,moving,running,traversing:!!traversalMotion,traversalMode:traversalMotion?.mode||null,traversalProgress:traversalMotion?Math.min(1,traversalMotion.elapsed/traversalMotion.duration):1,visible:heroVisual?.enabled!==false,verticalVelocity:velocity.y,horizontalSpeed:Math.hypot(velocity.x,velocity.z),targetMoveSpeed:smoothedMoveSpeed,cameraDistance:cameraDistance,facingYaw,turnInput:smoothedTurnInput,turning:Math.abs(smoothedTurnInput)>.04,controlEnabled,crouched:input.crouch,sprintEnabled:sprintToggled,...vitals.getState(),cameraYaw,cameraPitch,cameraMode,cameraFollowActive:manualCameraHold<=0,cameraManualHold:manualCameraHold,footstepContacts,footPlacementHits,cameraActualDistance:Math.hypot(camera.getPosition().x-cameraTarget.x,camera.getPosition().y-cameraTarget.y,camera.getPosition().z-cameraTarget.z),inputX:input.x,inputY:input.y});
+  const getState=()=>({recovery:recoverySequence?{active:true,variant:recoverySequence.variant,clip:recoverySequence.clip,phase:recoverySequence.phase,elapsed:recoverySequence.elapsed,duration:recoverySequence.clipDuration,groundY:recoverySequence.groundY,groundNormal:recoverySequence.groundNormal,supportSamples:recoverySequence.supportSamples,supportSurface:recoverySequence.supportSurface,supportHeightRange:recoverySequence.supportHeightRange,supportMinY:recoverySequence.supportMinY,supportMaxY:recoverySequence.supportMaxY,centerGroundY:recoverySequence.centerGroundY}: {active:false},position:[player.getPosition().x,player.getPosition().y,player.getPosition().z],grounded,moving,running,traversing:!!traversalMotion,sliding:slideTimer>0,cameraShoulder:cameraShoulder,traversalMode:traversalMotion?.mode||null,traversalProgress:traversalMotion?Math.min(1,traversalMotion.elapsed/traversalMotion.duration):1,visible:heroVisual?.enabled!==false,verticalVelocity:velocity.y,horizontalSpeed:Math.hypot(velocity.x,velocity.z),targetMoveSpeed:smoothedMoveSpeed,cameraDistance:cameraDistance,facingYaw,turnInput:smoothedTurnInput,turning:Math.abs(smoothedTurnInput)>.04,controlEnabled,crouched:input.crouch,sprintEnabled:sprintToggled,...vitals.getState(),cameraYaw,cameraPitch,cameraMode,cameraFollowActive:manualCameraHold<=0,cameraManualHold:manualCameraHold,footstepContacts,footPlacementHits,cameraActualDistance:Math.hypot(camera.getPosition().x-cameraTarget.x,camera.getPosition().y-cameraTarget.y,camera.getPosition().z-cameraTarget.z),inputX:input.x,inputY:input.y});
   const queueJumpForSmoke=()=>{input.jumpQueued=true;return true;};
   return {
     player, update, destroy, applyGroundedFootLock, resetFootLock,
