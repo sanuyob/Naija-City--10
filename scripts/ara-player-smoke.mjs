@@ -38,7 +38,7 @@ try{
  
  const fieldKit=await page.evaluate(()=>window.__NAIJA_GAME__?.getFieldEquipmentState?.());
  const allowedFieldItems=['field-radio','repair-kit','survey-beacon','scout-drone'];
- const forbiddenFieldItems=(fieldKit?.items||[]).filter(item=>/\\b(weapon|ammo|firearm|gun|blade|combat)\\b/i.test([item.id,item.name,item.kind,item.description].join(' ')));
+ const forbiddenFieldItems=(fieldKit?.items||[]).filter(item=>/weapon|ammo|firearm|gun|blade|combat/i.test([item.id,item.name,item.kind,item.description].join(' ')));
  if(fieldKit?.mode!=='non-combat-field-equipment'||fieldKit.items?.length!==allowedFieldItems.length||fieldKit.items.some(item=>!allowedFieldItems.includes(item.id))||forbiddenFieldItems.length) {
   throw Error('Public field equipment must remain utility-only: '+JSON.stringify({mode:fieldKit?.mode,items:fieldKit?.items?.map(item=>({id:item.id,name:item.name,kind:item.kind})),forbiddenFieldItems}));
  }
