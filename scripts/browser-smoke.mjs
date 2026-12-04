@@ -278,25 +278,28 @@ try {
  if(await page.locator('#player-character-file').count()!==0)throw new Error('Bundled Ara setup must not require an FBX upload control.');
 
  // Verify contextual traversal at the known tutorial obstacle beside the spawn route.
+ // Use the existing fixed-step browser helper instead of wall-clock sleeps. This
+ // keeps the walk/run assertion deterministic under headless SwiftShader load.
  await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
- // Ara's idle/walk/run must share the authored 1D locomotion blend tree.
  const idleBlendState=await page.evaluate(()=>window.__NAIJA_GAME__?.getHeroAnimationState?.());
  if(idleBlendState?.activeState!=='Locomotion'||idleBlendState?.locomotionBlendState!==true) {
   throw new Error('Ara did not enter the PlayCanvas Locomotion blend-tree state: '+JSON.stringify(idleBlendState));
  }
  await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerInputForSmoke?.(0,-1,false));
- await page.waitForTimeout(900);
- const walkBlendState=await page.evaluate(()=>window.__NAIJA_GAME__?.getHeroAnimationState?.());
+ const walkAdvance=await page.evaluate(()=>window.__NAIJA_GAME__?.debugAdvanceLocomotionForSmoke?.(90,1/60));
+ const walkBlendState=walkAdvance?.trace?.at(-1);
  await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerInputForSmoke?.(0,-1,true));
- await page.waitForTimeout(900);
- const runBlendState=await page.evaluate(()=>window.__NAIJA_GAME__?.getHeroAnimationState?.());
+ const runAdvance=await page.evaluate(()=>window.__NAIJA_GAME__?.debugAdvanceLocomotionForSmoke?.(90,1/60));
+ const runBlendState=runAdvance?.trace?.at(-1);
  await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerInputForSmoke?.(0,0,false));
- if(walkBlendState?.activeState!=='Locomotion'||walkBlendState?.locomotionSpeed<0.15||
-    runBlendState?.activeState!=='Locomotion'||runBlendState?.locomotionSpeed<walkBlendState.locomotionSpeed+0.15||
-    runBlendState?.locomotionSpeed>3.56) {
-  throw new Error('Ara physics-driven walk/run blend did not respond smoothly to measured velocity: '+JSON.stringify({walkBlendState,runBlendState}));
+ const walkBlendSpeed=walkBlendState?.locomotionPlaybackRates?.blendSpeed;
+ const runBlendSpeed=runBlendState?.locomotionPlaybackRates?.blendSpeed;
+ if(walkBlendState?.activeState!=='Locomotion'||walkBlendSpeed<0.15||
+    runBlendState?.activeState!=='Locomotion'||runBlendSpeed<walkBlendSpeed+0.15||
+    runBlendSpeed>3.56||walkBlendState?.clip!=='Walk'||runBlendState?.clip!=='Run') {
+  throw new Error('Ara fixed-step physics-driven walk/run blend did not respond smoothly: '+JSON.stringify({walkBlendState,runBlendState}));
  }
- console.log('Ara locomotion blend QA:',JSON.stringify({idle:idleBlendState.activeState,walk:walkBlendState.locomotionSpeed,run:runBlendState.locomotionSpeed}));
+ console.log('Ara locomotion blend QA:',JSON.stringify({idle:idleBlendState.activeState,walk:walkBlendSpeed,run:runBlendSpeed}));
 
  const traversalCountBefore=await page.evaluate(()=>window.__NAIJA_GAME__?.getTraversalState?.().traversalsStarted||0);
  const traversalStarted=await page.evaluate(()=>window.__NAIJA_TRAVERSE__?.()===true);
