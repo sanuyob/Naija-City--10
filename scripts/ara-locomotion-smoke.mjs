@@ -117,12 +117,22 @@ try {
 
   async function sampleGait(mode) {
     // Sample both calibrated gait cycles on the flat outer apron, clear of district obstacles.
-    await page.evaluate(() => window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([50, 0, 380], 0));
     await page.keyboard.down('w');
     if (mode === 'run') await page.keyboard.down('Shift');
     let result;
     try {
-      result = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceLocomotionForSmoke(720, 1 / 60));
+      // Four short, flat-apron runs avoid the nearby district collider while
+      // preserving enough full gait cycles for both feet to be measured.
+      const trace = [];
+      let lastResult = null;
+      for (let segment = 0; segment < 4; segment++) {
+        await page.evaluate(() => window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([50, 0, 380], 0));
+        lastResult = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceLocomotionForSmoke(90, 1 / 60));
+        for (const sample of lastResult.trace || []) {
+          trace.push({ ...sample, time: segment * 1.6 + sample.time, segment });
+        }
+      }
+      result = { trace, player: lastResult?.player, animationSystemAvailable: lastResult?.animationSystemAvailable };
     } finally {
       await page.keyboard.up('w');
       if (mode === 'run') await page.keyboard.up('Shift');
