@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
+import { NPC_DEFINITIONS } from '../src/npc-roster.js';
 
 const port = 4192;
 const origin = `http://127.0.0.1:${port}`;
@@ -56,7 +57,12 @@ try {
   const farmerVisual = await page.evaluate(() => window.__NAIJA_NPC_SYSTEM__?.getState?.()?.characters?.find(actor => actor.id === 'ekiti-farm-hand'));
   if (!farmerVisual?.loaded || farmerVisual.outfitRenderParts < 3) throw new Error('Ekiti farmer did not load its rigged garment meshes: ' + JSON.stringify(farmerVisual));
   const farmerInteraction = await page.evaluate(() => window.__NAIJA_NPC_SYSTEM__?.interact?.('ekiti-farm-hand'));
-  const sparring = await page.evaluate(() => window.__NAIJA_NPC_SYSTEM__?.sparNearest?.([-250,0,650]));
+  const nonCombatPolicy = await page.evaluate(() => ({
+    npcSparApi: typeof window.__NAIJA_NPC_SYSTEM__?.sparNearest,
+    legacySparGlobal: typeof window.__NAIJA_NPC_SPAR__,
+    sparButtonCount: document.querySelectorAll('#spar-button').length,
+    sparStateExposed: Object.prototype.hasOwnProperty.call(window.__NAIJA_GAME__?.getNpcPopulationState?.() || {}, 'sparringHits')
+  }));
   await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.closeFeed?.());
   const cleanerCamera = await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.openCamera?.('cctv-alimosho-1'));
   if (!cleanerCamera?.ok) throw new Error('Production build could not activate Alimosho for cleaner outfit verification.');
@@ -77,9 +83,7 @@ try {
     throw new Error('Cleaner did not load the dedicated sanitation geometry: ' + JSON.stringify(cleanerVisual));
   }
   await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.closeFeed?.());
-  const sparButtonVisible = await page.locator('#spar-button').isVisible();
-  if (!sparButtonVisible) throw new Error('Production mobile SPAR control is missing');
-  const result = await page.evaluate(({ farmerInteraction, farmerVisual, cleanerVisual, alimoshoTraffic }) => {
+  const result = await page.evaluate(({ farmerInteraction, farmerVisual, cleanerVisual, alimoshoTraffic, nonCombatPolicy }) => {
     const npcs = window.__NAIJA_GAME__?.getNpcPopulationState?.();
     const deviceProfile = window.__NAIJA_GAME__?.getStage08FProfile?.();
     return {
@@ -92,6 +96,7 @@ try {
         cleaner: { id: cleanerVisual?.id, style: cleanerVisual?.outfitStyle, renderedGarmentParts: cleanerVisual?.outfitRenderParts }
       },
       interaction: farmerInteraction,
+      nonCombatPolicy,
       deviceProfile: deviceProfile ? {
         sampleCount: deviceProfile.sampleCount,
         renderer: deviceProfile.rendering?.renderer,
@@ -104,14 +109,16 @@ try {
       drawCalls: window.__NAIJA_RENDER_DIAGNOSTICS__?.drawCallCount,
       renderer: window.__NAIJA_RENDER_DIAGNOSTICS__ || null
     };
-  }, { farmerInteraction, farmerVisual, cleanerVisual, alimoshoTraffic });
-  if (!result.gameReady || result.npcs.failedLoads || result.npcs.definitions !== 64 || result.npcs.sparringHits < 1 ||
+  }, { farmerInteraction, farmerVisual, cleanerVisual, alimoshoTraffic, nonCombatPolicy });
+  if (!result.gameReady || result.npcs.failedLoads || result.npcs.definitions !== NPC_DEFINITIONS.length ||
       result.vehicleFleets.total !== 70 || result.vehicleFleets.activeAtFinalCheck !== 10 ||
-      !farmerInteraction?.ok || !sparring?.ok || !result.deviceProfile || result.deviceProfile.sampleCount < 1 ||
-      result.deviceProfile.npcDefinitions !== 64 || !result.deviceProfile.canvas[0] || !result.deviceProfile.canvas[1] || errors.length) {
+      !farmerInteraction?.ok || result.nonCombatPolicy.npcSparApi !== 'undefined' ||
+      result.nonCombatPolicy.legacySparGlobal !== 'undefined' || result.nonCombatPolicy.sparButtonCount !== 0 ||
+      result.nonCombatPolicy.sparStateExposed || !result.deviceProfile || result.deviceProfile.sampleCount < 1 ||
+      result.deviceProfile.npcDefinitions !== NPC_DEFINITIONS.length || !result.deviceProfile.canvas[0] || !result.deviceProfile.canvas[1] || errors.length) {
     throw new Error('Production browser verification failed: ' + JSON.stringify({ result, errors }));
   }
-  console.log(JSON.stringify({ result: 'PASS', target: remoteBaseUrl ? 'live hosted production URL' : 'Vite production dist preview', rosterAssetCount: assetChecks.length, viewport: '844x390 Chromium/SwiftShader touch', assetChecks, farmerInteraction, sparring, sparButtonVisible, browser: result, errors, limitation: 'Software-rendered browser verification; no physical Android device test.' }, null, 2));
+  console.log(JSON.stringify({ result: 'PASS', target: remoteBaseUrl ? 'live hosted production URL' : 'Vite production dist preview', rosterAssetCount: assetChecks.length, viewport: '844x390 Chromium/SwiftShader touch', assetChecks, farmerInteraction, nonCombatPolicy, browser: result, errors, limitation: 'Software-rendered browser verification; no physical Android device test.' }, null, 2));
 } finally {
   await browser?.close();
   server?.kill('SIGTERM');
