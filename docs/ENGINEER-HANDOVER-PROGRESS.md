@@ -47,3 +47,10 @@ Done (source-level; not yet exercised in a browser, see "Not verified"):
 ## Verification follow-up
 
 - The project source assertion for controller target speed now recognizes the committed full-speed slide override while still checking analog joystick pressure scaling.
+
+## Public playable build scope — 2026-12-04
+
+- The player-facing loadout is gadget-only. The field-equipment system is restricted to communication, maintenance, navigation and remote-scouting utilities.
+- The only carried item IDs are `field-radio`, `repair-kit`, `survey-beacon` and `scout-drone`.
+- `scripts/noncombat-loadout.test.mjs` is included in `npm run verify`; the Ara browser smoke test also checks the rendered UI and live field-equipment state.
+- The Alimosho 5 km expansion and Ara's WD2 traversal remain included in the same release branch and verification pipeline.
