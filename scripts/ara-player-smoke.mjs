@@ -35,6 +35,13 @@ try{
   };
  });
  if(weaponUi.controls>0||/\bweapons?\b/i.test(weaponUi.visibleText))throw Error('Weapons UI must be absent from the public game build: '+JSON.stringify(weaponUi));
+ 
+ const fieldKit=await page.evaluate(()=>window.__NAIJA_GAME__?.getFieldEquipmentState?.());
+ const allowedFieldItems=['field-radio','repair-kit','survey-beacon','scout-drone'];
+ const forbiddenFieldItems=(fieldKit?.items||[]).filter(item=>/\\b(weapon|ammo|firearm|gun|blade|combat)\\b/i.test([item.id,item.name,item.kind,item.description].join(' ')));
+ if(fieldKit?.mode!=='non-combat-field-equipment'||fieldKit.items?.length!==allowedFieldItems.length||fieldKit.items.some(item=>!allowedFieldItems.includes(item.id))||forbiddenFieldItems.length) {
+  throw Error('Public field equipment must remain utility-only: '+JSON.stringify({mode:fieldKit?.mode,items:fieldKit?.items?.map(item=>({id:item.id,name:item.name,kind:item.kind})),forbiddenFieldItems}));
+ }
  if(String(state.assetStatus||'').includes('Environment startup failed')||String(state.status||'').includes('Could not start'))throw Error('Game startup failed: '+JSON.stringify({status:state.status,assetStatus:state.assetStatus}));
  if(!state.playerCharacterReady||state.characterSource!=='ara-3d-gen-female-preset'||state.characterGeometry!=='rigged-glb')throw Error('Ara GLB not active: '+JSON.stringify(state));
  if(!['Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount'].every(name=>state.animations.includes(name)))throw Error('Ara ladder traversal clips were not bound to her real skeleton: '+JSON.stringify(state.animations));
@@ -108,7 +115,8 @@ try{
  const calibratedStop=await page.evaluate(()=>window.__NAIJA_GAME__?.debugAdvanceLocomotionForSmoke?.(30));
  if(calibratedWalk?.player?.horizontalSpeed<1.3||calibratedWalk?.player?.horizontalSpeed>1.75||calibratedWalk?.trace?.at(-1)?.clip!=='Walk'||calibratedStop?.player?.horizontalSpeed>.12||calibratedStop?.trace?.at(-1)?.clip!=='Idle')throw Error('Ara normal walk cadence/start-stop response is outside its tuned range: '+JSON.stringify({walk:calibratedWalk?.player,walkClip:calibratedWalk?.trace?.at(-1)?.clip,stop:calibratedStop?.player,stopClip:calibratedStop?.trace?.at(-1)?.clip}));
  // Reverse input moves backward along the current heading without sideways sliding.
- await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
+ const sprintSetup=await page.evaluate(()=>window.__NAIJA_GAME__?.debugPreparePlayerForSprintSmoke?.());
+ if(!sprintSetup)throw Error('Could not place Ara at the clear sprint test spawn');
  await page.mouse.move(joystickCenter.x,joystickCenter.y);
  await page.mouse.down();
  await page.mouse.move(joystickCenter.x,joystickCenter.y+joystickBox.height*.30,{steps:8});
