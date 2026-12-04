@@ -55,3 +55,11 @@ Done (source-level; not yet exercised in a browser, see "Not verified"):
 - The only carried item IDs are `field-radio`, `repair-kit`, `survey-beacon` and `scout-drone`.
 - `scripts/noncombat-loadout.test.mjs` is included in `npm run verify`; the Ara browser smoke test also checks the rendered UI and live field-equipment state.
 - The Alimosho 5 km expansion and Ara's WD2 traversal remain included in the same release branch and verification pipeline.
+
+
+## Release validation gate — 2026-12-04
+
+- Release scope: Alimosho 5 km district and Ara WD2 traversal, camera and mobile HUD remain integrated.
+- Player equipment remains limited to the field radio, repair kit, survey beacon and scout drone.
+- Required CI gates: `npm run verify`, production build, bundle-budget analysis, browser runtime/interaction smoke tests and the deployed Pages URL smoke test.
+- A release is considered published only after the Pages deploy job and the live-site verification job both succeed.
