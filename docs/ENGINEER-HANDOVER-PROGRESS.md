@@ -43,3 +43,7 @@ Done (source-level; not yet exercised in a browser, see "Not verified"):
 
 - Claude's WD2 parkour/camera/HUD patch was applied to `feature/alimosho-5km-game-integration` on 2026-12-04. Alimosho district assets and runtime integration remain in place.
 - Verification, production build and browser smoke tests are being run against the integrated branch; this note does not claim device-level tuning or publication.
+
+## Verification follow-up
+
+- The project source assertion for controller target speed now recognizes the committed full-speed slide override while still checking analog joystick pressure scaling.
