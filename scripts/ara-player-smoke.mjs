@@ -167,11 +167,17 @@ try{
    const animation=window.__NAIJA_GAME__?.getHeroAnimationState?.();
    return player?.running===true && animation?.activeClip==='Run';
  },null,{timeout:8000});
- await page.waitForFunction(startSteps=>{
-   const game=window.__NAIJA_GAME__,player=game?.getPlayerState?.();
-   const steps=game?.getPhysicsState?.().player?.steps||0;
-   return steps>=startSteps+16&&player?.horizontalSpeed>=6.2&&player?.targetMoveSpeed>=6.8;
- },sprintStartSteps,{timeout:30000});
+ await page.waitForTimeout(1500);
+ const sprintProgress=await page.evaluate(()=>({
+  player:window.__NAIJA_GAME__?.getPlayerState?.(),
+  animation:window.__NAIJA_GAME__?.getHeroAnimationState?.(),
+  physics:window.__NAIJA_GAME__?.getPhysicsState?.(),
+  button:{pressed:document.querySelector('#sprint-button')?.getAttribute('aria-pressed'),disabled:document.querySelector('#sprint-button')?.disabled}
+ }));
+ const sprintSteps=sprintProgress.physics?.player?.steps||0;
+ if(sprintSteps<sprintStartSteps+16||sprintProgress.player?.horizontalSpeed<6.2||sprintProgress.player?.targetMoveSpeed<6.8) {
+  throw Error('Mobile sprint did not reach the tuned 7.2 m/s run state: '+JSON.stringify({startSteps:sprintStartSteps,sprintSteps,sprintProgress}));
+ }
  const runState=await page.evaluate(()=>({player:window.__NAIJA_GAME__?.getPlayerState?.(),animation:window.__NAIJA_GAME__?.getHeroAnimationState?.(),pressed:document.querySelector('#sprint-button')?.getAttribute('aria-pressed')}));
  await page.mouse.up();
  if(!runState.player?.running||!runState.player?.sprintEnabled||runState.animation?.activeClip!=='Run'||runState.pressed!=='true'||runState.player.horizontalSpeed<6.2)throw Error('Mobile sprint tap did not reach the tuned 7.2 m/s run state: '+JSON.stringify(runState));
