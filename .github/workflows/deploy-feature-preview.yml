@@ -12,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages-preview-${{ github.ref }}
+  group: github-pages-preview
   # Cancel obsolete builds for this branch so only the newest tested release reaches Pages.
   cancel-in-progress: true
 
