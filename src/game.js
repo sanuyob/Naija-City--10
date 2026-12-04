@@ -817,12 +817,6 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     gameApi.debugInteractForSmoke=()=>interactionSystem.interact(playerController.getState());
     gameApi.debugSetCameraForSmoke=(position,target)=>{camera.setPosition(...position);camera.lookAt(...target);};
     gameApi.debugSetPlayerForSmoke=(position,yaw=0)=>playerController.setPositionForSmoke(position,yaw);
-    gameApi.debugPreparePlayerForSprintSmoke=()=>{
-      const positioned=playerController.setPositionForSmoke(firstSpawnPosition.slice(),0);
-      if(!positioned)return false;
-      playerController.resetCameraAfterVehicle?.();
-      return true;
-    };
     gameApi.debugSetPlayerMotionForSmoke=(position,velocity,yaw=0)=>playerController.setMotionForSmoke(position,velocity,yaw);
     gameApi.debugSetPlayerInputForSmoke=(x=0,y=0,sprint=false)=>playerController.setInputForSmoke(x,y,sprint);
     gameApi.debugSetControlEnabledForSmoke=value=>playerController.setControlEnabled(value);
