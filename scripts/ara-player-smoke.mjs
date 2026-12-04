@@ -108,14 +108,14 @@ try{
  await page.mouse.up();
  // Fixed-step locomotion check: normal walk should settle near the authored
  // 1.515 m/s cadence, then return to Idle after the input is released.
- await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([50,0,380],0));
  await page.keyboard.down('w');
  const calibratedWalk=await page.evaluate(()=>window.__NAIJA_GAME__?.debugAdvanceLocomotionForSmoke?.(90));
  await page.keyboard.up('w');
  const calibratedStop=await page.evaluate(()=>window.__NAIJA_GAME__?.debugAdvanceLocomotionForSmoke?.(30));
  if(calibratedWalk?.player?.horizontalSpeed<1.3||calibratedWalk?.player?.horizontalSpeed>1.75||calibratedWalk?.trace?.at(-1)?.clip!=='Walk'||calibratedStop?.player?.horizontalSpeed>.12||calibratedStop?.trace?.at(-1)?.clip!=='Idle')throw Error('Ara normal walk cadence/start-stop response is outside its tuned range: '+JSON.stringify({walk:calibratedWalk?.player,walkClip:calibratedWalk?.trace?.at(-1)?.clip,stop:calibratedStop?.player,stopClip:calibratedStop?.trace?.at(-1)?.clip}));
  // Reverse input moves backward along the current heading without sideways sliding.
- await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([50,0,380],0));
  await page.mouse.move(joystickCenter.x,joystickCenter.y);
  await page.mouse.down();
  await page.mouse.move(joystickCenter.x,joystickCenter.y+joystickBox.height*.30,{steps:8});
@@ -125,7 +125,7 @@ try{
  if(!reverseState.player?.moving||reverseState.player.position[2]<=.001||Math.abs(Math.abs(reverseState.player.facingYaw)-180)>28)throw Error('Backward joystick movement must turn Ara to face her travel direction: '+JSON.stringify(reverseState));
  // Horizontal drag must translate Ara sideways relative to the camera, not
  // rotate her in place like an autonomous NPC.
- await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([50,0,380],0));
  await page.mouse.move(joystickCenter.x,joystickCenter.y);
  await page.mouse.down();
  await page.mouse.move(joystickCenter.x+joystickBox.width*.30,joystickCenter.y,{steps:8});
@@ -137,7 +137,7 @@ try{
  }
  // Drag the world camera, then push forward: movement must follow the new
  // camera view rather than the old character heading.
- await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([50,0,380],0));
  const canvasBox=await page.locator('#application').boundingBox();
  await page.mouse.move(canvasBox.x+canvasBox.width*.72,canvasBox.y+canvasBox.height*.48);
  await page.mouse.down();
@@ -239,7 +239,7 @@ try{
  await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([-12.3,0,-82],90));
  const standBlocked=await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetCrouchedForSmoke?.(false));
  if(standBlocked!==false)throw Error('Crouch controller allowed standing inside an obstructed building footprint');
- await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([50,0,380],0));
  const standRestored=await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetCrouchedForSmoke?.(false));
  const standState=await page.evaluate(()=>({player:window.__NAIJA_GAME__?.getPlayerState?.(),physics:window.__NAIJA_GAME__?.getPhysicsState?.().player}));
  if(!standRestored||standState.player?.crouched||Math.abs(standState.physics?.capsuleHeight-1.8)>.01)throw Error('Standing capsule did not restore after crouch: '+JSON.stringify(standState));
