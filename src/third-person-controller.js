@@ -108,8 +108,12 @@ export function createThirdPersonController(app, camera, canvas, {
     // In the 1D Locomotion tree, use the dominant gait's calibrated contact
     // window for foot locking while the visual blend moves continuously.
     const gaitClip=state==='Locomotion'?(Math.hypot(velocity.x,velocity.z)>=2.55?'Run':'Walk'):state;
+    // Full-speed Run uses the authored stride without low-speed planted-foot IK.
+    // At sprint cadence the heel/toe contact windows overlap the swing phase;
+    // forcing the ankle solver there can snap the sole instead of stabilising it.
+    if(gaitClip==='Run'){resetFootLock();return {active:false,correction:[0,0,0],reason:'sprint-kinematic-no-foot-lock'};}
     if(activeHeroCharacter?.characterId!=='ara-female'||!grounded||!moving||traversalMotion||input.crouch||
-       !['Walk','Run'].includes(gaitClip)||layer?.transitioning){resetFootLock();return {active:false,correction:[0,0,0]};}
+       gaitClip!=='Walk'||layer?.transitioning){resetFootLock();return {active:false,correction:[0,0,0]};}
     const stance=getAraGaitStance(gaitClip,getLocomotionClipProgress(gaitClip));
     const limbs=activeHeroCharacter.getLimbPositions?.();
     if(!limbs){resetFootLock();return {active:false,correction:[0,0,0]};}
