@@ -132,7 +132,7 @@ export function createThirdPersonController(app, camera, canvas, {
       if(!state.active||state.kind!==contact.kind){state.anchor=contact.point.slice();state.kind=contact.kind;state.active=true;}
       const dx=state.anchor[0]-contact.point[0];
       const dz=state.anchor[2]-contact.point[2];
-      corrections.push({side,x:dx,z:dz,clearance:Math.abs(contact.point[1]-contact.hit.point[1]),kind:contact.kind,contact:contact.point,hit:contact.hit});
+      corrections.push({side,x:dx,z:dz,clearance:Math.abs(contact.point[1]-contact.hit.point[1]),kind:contact.kind,contact:contact.point,anchor:state.anchor.slice(),hit:contact.hit});
     }
     if(!corrections.length){footLockState.lastCorrection=[0,0,0];footLockState.lastSupportSide=null;return {active:false,correction:[0,0,0]};}
     corrections.sort((a,b)=>a.clearance-b.clearance);
@@ -152,15 +152,61 @@ export function createThirdPersonController(app, camera, canvas, {
     const limit=pc.math.clamp(Math.hypot(velocity.x,velocity.z)*frameSeconds*1.15,.065,.16);
     if(length>limit){dx*=limit/length;dz*=limit/length;}
     const correction=[dx,0,dz];
-    // Keep Ara's proven pelvis translation as the primary world-space foot
-    // lock. IK then handles the residual ankle height/leg pose rather than
-    // replacing a stable trajectory with a high-gain joint solve.
+    // First translate Ara's pelvis by the measured world-space contact error.
+    // The joint solver below then pins the actual planted shoe to its original
+    // world point; this matters most at sprint speed, where each fixed step can
+    // move the capsule more than 10 cm.
     const pelvisApplied=Math.hypot(dx,dz)>.0001&&activeHeroCharacter.applyHipsWorldOffset?.(correction)===true;
     if(pelvisApplied){
       footLockState.applications++;
       footLockState.maxCorrection=Math.max(footLockState.maxCorrection,Math.hypot(dx,dz));
     }
-    const correctedLimbs=activeHeroCharacter.getLimbPositions?.()||limbs;
+    let correctedLimbs=activeHeroCharacter.getLimbPositions?.()||limbs;
+    let ikApplied=0,lastIKError=0;
+    for(const item of corrections){
+      const markerName=item.side+(item.kind==='heel'?'SoleHeel':'SoleToe');
+      const marker=correctedLimbs[markerName];
+      const ankle=correctedLimbs[item.side+'Ankle']||correctedLimbs[item.side+'Foot'];
+      if(!Array.isArray(marker)||!Array.isArray(ankle)||!marker.every(Number.isFinite)||!ankle.every(Number.isFinite))continue;
+
+      // Raycast at the saved stance anchor, not the moving foot. Keeping the
+      // target at that fixed surface point prevents a planted sole from
+      // inheriting the player's forward velocity.
+      const anchorHit=physics?.raycast?.(
+        [item.anchor[0],Math.max(marker[1]+.42,item.anchor[1]+.42),item.anchor[2]],
+        [item.anchor[0],Math.min(marker[1]-.48,item.anchor[1]-.48),item.anchor[2]]
+      )||item.hit;
+      if(!anchorHit?.point||!Array.isArray(anchorHit.normal))continue;
+      const soleClearance=item.contact[1]-item.hit.point[1];
+      const targetMarker=[
+        item.anchor[0],
+        anchorHit.point[1]+soleClearance,
+        item.anchor[2]
+      ];
+      // Preserve the current ankle-to-sole vector so toe/heel markers remain
+      // attached correctly while the two-bone solver places the ankle.
+      const ankleToMarker=[
+        ankle[0]-marker[0],
+        ankle[1]-marker[1],
+        ankle[2]-marker[2]
+      ];
+      const targetAnkle=[
+        targetMarker[0]+ankleToMarker[0],
+        targetMarker[1]+ankleToMarker[1],
+        targetMarker[2]+ankleToMarker[2]
+      ];
+      const targetDistance=Math.hypot(targetAnkle[0]-ankle[0],targetAnkle[1]-ankle[1],targetAnkle[2]-ankle[2]);
+      if(targetDistance<.004||targetDistance>.42)continue;
+      const result=activeHeroCharacter.applyLimbIK?.(item.side,targetAnkle,1,anchorHit.normal);
+      if(result?.applied){
+        ikApplied++;
+        lastIKError=result.error;
+        footLockState.ikApplications++;
+        footLockState.lastIKError=result.error;
+        footLockState.lastIKSide=item.side;
+        correctedLimbs=activeHeroCharacter.getLimbPositions?.()||correctedLimbs;
+      }
+    }
     const support=corrections[0];
     const supportMarkerName=support.side+(support.kind==='heel'?'SoleHeel':'SoleToe');
     const supportMarkerAfter=correctedLimbs[supportMarkerName]||null;
@@ -169,29 +215,6 @@ export function createThirdPersonController(app, camera, canvas, {
       supportMarkerAfter[1]-support.contact[1],
       supportMarkerAfter[2]-support.contact[2]
     ]:null;
-    let ikApplied=0,lastIKError=0;
-    for(const item of corrections){
-      const markerName=item.side+(item.kind==='heel'?'SoleHeel':'SoleToe');
-      const marker=correctedLimbs[markerName];
-      const ankle=correctedLimbs[item.side+'Ankle']||correctedLimbs[item.side+'Foot'];
-      if(!Array.isArray(marker)||!Array.isArray(ankle)||!marker.every(Number.isFinite)||!ankle.every(Number.isFinite))continue;
-      const calibratedSoleOffset=ankle[1]-marker[1];
-      const targetInfo=makeFootPlantTarget(ankle,item.hit,{maxVerticalOffset:.48,soleOffset:calibratedSoleOffset});
-      if(!targetInfo)continue;
-      const verticalCorrection=targetInfo.position[1]-ankle[1];
-      const normalTilt=Math.hypot(targetInfo.normal[0],targetInfo.normal[2]);
-      // Flat level-ground gait stays on its calibrated sole lock. Real height
-      // offsets and non-flat support normals invoke the two-bone chain solve.
-      if((Math.abs(verticalCorrection)<.08&&normalTilt<.06)||Math.hypot(item.x,item.z)>.02)continue;
-      const result=activeHeroCharacter.applyLimbIK?.(item.side,targetInfo.position,.72,targetInfo.normal);
-      if(result?.applied){
-        ikApplied++;
-        lastIKError=result.error;
-        footLockState.ikApplications++;
-        footLockState.lastIKError=result.error;
-        footLockState.lastIKSide=item.side;
-      }
-    }
     footLockState.lastCorrection=correction;
     footLockState.lastSupportSide=corrections[0].side;
     return {active:true,correction,contacts:corrections.length,supportSide:corrections[0].side,supportKind:corrections[0].kind,phaseFrame:stance.frame,ikApplied,lastIKError,supportMarkerBefore:support.contact,supportMarkerAfter,supportMarkerDelta,hipsApplied:pelvisApplied};
