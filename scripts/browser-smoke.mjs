@@ -278,9 +278,10 @@ try {
  if(await page.locator('#player-character-file').count()!==0)throw new Error('Bundled Ara setup must not require an FBX upload control.');
 
  // Verify contextual traversal at the known tutorial obstacle beside the spawn route.
- // Use the existing fixed-step browser helper instead of wall-clock sleeps. This
- // keeps the walk/run assertion deterministic under headless SwiftShader load.
- await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
+ // Keep locomotion calibration on a clear flat test area: sprinting from the
+ // tutorial spawn can legitimately auto-step the nearby obstacle and leave its
+ // traversal cooldown active before the dedicated contextual-action assertion.
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([50,0,380],0));
  const idleBlendState=await page.evaluate(()=>window.__NAIJA_GAME__?.getHeroAnimationState?.());
  if(idleBlendState?.activeState!=='Locomotion'||idleBlendState?.locomotionBlendState!==true) {
   throw new Error('Ara did not enter the PlayCanvas Locomotion blend-tree state: '+JSON.stringify(idleBlendState));
@@ -300,10 +301,9 @@ try {
   throw new Error('Ara fixed-step physics-driven walk/run blend did not respond smoothly: '+JSON.stringify({walkBlendState,runBlendState}));
  }
  console.log('Ara locomotion blend QA:',JSON.stringify({idle:idleBlendState.activeState,walk:walkBlendSpeed,run:runBlendSpeed}));
- // Walk/run calibration advances the player several metres from spawn. Reset
- // to the documented tutorial approach point before asserting contextual
- // traversal, so this test does not attempt to vault an obstacle behind Ara.
- await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0,0,0],0));
+ // Return to the centreline in front of the step obstacle. Starting on the
+ // approach side and facing -Z makes the contextual surface unambiguous.
+ await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0.65,0,0],0));
 
  const traversalCountBefore=await page.evaluate(()=>window.__NAIJA_GAME__?.getTraversalState?.().traversalsStarted||0);
  const traversalStarted=await page.evaluate(()=>window.__NAIJA_TRAVERSE__?.()===true);
