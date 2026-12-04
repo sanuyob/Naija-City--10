@@ -178,12 +178,8 @@ try{
  // A real touch also emits click after pointerup; send it explicitly for this
  // synthetic pointer test so the de-duplication guard can reset normally.
  await sprintButton.dispatchEvent('click');
- await page.waitForFunction(() => {
-   const player=window.__NAIJA_GAME__?.getPlayerState?.();
-   const animation=window.__NAIJA_GAME__?.getHeroAnimationState?.();
-   return player?.running===true && animation?.activeClip==='Run';
- },null,{timeout:8000});
- await page.waitForTimeout(1500);
+ const sprintAdvance=await page.evaluate(()=>window.__NAIJA_GAME__?.debugAdvanceLocomotionForSmoke?.(45,1/60));
+ if(!sprintAdvance?.animationSystemAvailable||sprintAdvance.trace?.length!==45)throw Error('Deterministic sprint stepper is unavailable: '+JSON.stringify(sprintAdvance));
  const sprintProgress=await page.evaluate(()=>({
   player:window.__NAIJA_GAME__?.getPlayerState?.(),
   animation:window.__NAIJA_GAME__?.getHeroAnimationState?.(),
@@ -191,8 +187,8 @@ try{
   button:{pressed:document.querySelector('#sprint-button')?.getAttribute('aria-pressed'),disabled:document.querySelector('#sprint-button')?.disabled}
  }));
  const sprintSteps=sprintProgress.physics?.player?.steps||0;
- if(sprintSteps<sprintStartSteps+1||sprintProgress.player?.horizontalSpeed<1.8||sprintProgress.player?.targetMoveSpeed<1.8) {
-  throw Error('Mobile sprint input did not produce running acceleration: '+JSON.stringify({startSteps:sprintStartSteps,sprintSteps,sprintProgress}));
+ if(sprintSteps<sprintStartSteps+16||sprintProgress.player?.horizontalSpeed<6.2||sprintProgress.player?.targetMoveSpeed<6.8||sprintProgress.player?.running!==true||sprintProgress.animation?.activeClip!=='Run') {
+  throw Error('Mobile sprint input did not reach the tuned 7.2 m/s running state: '+JSON.stringify({startSteps:sprintStartSteps,sprintSteps,sprintProgress}));
  }
  const runState=await page.evaluate(()=>({player:window.__NAIJA_GAME__?.getPlayerState?.(),animation:window.__NAIJA_GAME__?.getHeroAnimationState?.(),pressed:document.querySelector('#sprint-button')?.getAttribute('aria-pressed')}));
  await page.mouse.up();
