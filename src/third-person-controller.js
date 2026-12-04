@@ -102,7 +102,7 @@ export function createThirdPersonController(app, camera, canvas, {
     for(const side of ['left','right']){footLockState[side].active=false;footLockState[side].kind=null;footLockState[side].anchor=null;}
     footLockState.lastCorrection=[0,0,0];footLockState.lastSupportSide=null;
   };
-  function applyGroundedFootLock(){
+  function applyGroundedFootLock(deltaSeconds = 1 / 60) {
     const layer=heroVisual?.anim?.baseLayer;
     const state=layer?.activeState;
     // In the 1D Locomotion tree, use the dominant gait's calibrated contact
@@ -144,7 +144,12 @@ export function createThirdPersonController(app, camera, canvas, {
       dx=(corrections[0].x+corrections[1].x)*.5;
       dz=(corrections[0].z+corrections[1].z)*.5;
     }
-    const length=Math.hypot(dx,dz),limit=.065;
+    const length=Math.hypot(dx,dz);
+    // Sprint translates the root farther each fixed step than a walking gait.
+    // Scale the pelvis correction with actual frame travel so the authored
+    // sole marker can remain planted, while retaining a conservative 16 cm cap.
+    const frameSeconds=Math.max(1/120,Math.min(.05,Number(deltaSeconds)||1/60));
+    const limit=pc.math.clamp(Math.hypot(velocity.x,velocity.z)*frameSeconds*1.15,.065,.16);
     if(length>limit){dx*=limit/length;dz*=limit/length;}
     const correction=[dx,0,dz];
     // Keep Ara's proven pelvis translation as the primary world-space foot
