@@ -217,7 +217,7 @@ export function createThirdPersonController(app, camera, canvas, {
     ]:null;
     footLockState.lastCorrection=correction;
     footLockState.lastSupportSide=corrections[0].side;
-    return {active:true,correction,contacts:corrections.length,supportSide:corrections[0].side,supportKind:corrections[0].kind,phaseFrame:stance.frame,ikApplied,lastIKError,supportMarkerBefore:support.contact,supportMarkerAfter,supportMarkerDelta,hipsApplied:pelvisApplied};
+    return {active:true,correction,contacts:corrections.length,supportSide:corrections[0].side,supportKind:corrections[0].kind,supportContacts:corrections.map(item=>({side:item.side,kind:item.kind,point:item.contact.slice(),anchor:item.anchor.slice()})),phaseFrame:stance.frame,ikApplied,lastIKError,supportMarkerBefore:support.contact,supportMarkerAfter,supportMarkerDelta,hipsApplied:pelvisApplied};
   }
   let availableHeroClips = new Set(activeHeroCharacter?.clipNames || []);
   let heroClipDurations = activeHeroCharacter?.clipDurations || {};
