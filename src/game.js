@@ -656,7 +656,6 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   stage08M.setNetworkStatusHandler((district,online)=>citySurveillance.setDistrictOnline(district,online));
   window.__NAIJA_SURVEILLANCE__=citySurveillance;
   window.__NAIJA_NPC_SYSTEM__=districtNpcSystem;
-  window.__NAIJA_NPC_SPAR__=()=>districtNpcSystem.sparNearest(playerController.getState().position);
   window.__NAIJA_NPC_REACT__=action=>districtNpcSystem.reactToPlayerAction(action,playerController.getState().position);
   window.__NAIJA_RPG_UI__?.setCctvState?.(citySurveillance.getState());
   let worldWaypoint=null;
@@ -1119,7 +1118,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   window.__NAIJA_GAME__=gameApi;
   window.__NAIJA_RPG_UI__?.setVitals(playerController.getState());
 
-  window.addEventListener('pagehide',()=>{fieldEquipment?.destroy?.();unregisterNpcInteractions.forEach(unregister=>unregister());districtNpcSystem.destroy();districtActivity?.destroy?.();districtVehicleTraffic?.destroy?.();stage08N.destroy();stage08P.destroy();stage08R.destroy();policePatrolSystem?.destroy?.();delete window.__NAIJA_FIELD_EQUIPMENT__;delete window.__NAIJA_SURVEILLANCE__;delete window.__NAIJA_NPC_SYSTEM__;delete window.__NAIJA_NPC_SPAR__;delete window.__NAIJA_NPC_REACT__;delete window.__NAIJA_INTERACT__;delete window.__NAIJA_PLAY_HERO_ANIMATION__;delete window.__NAIJA_SET_HERO_FACE__;delete window.__NAIJA_TRAVERSE__;delete window.__NAIJA_COMPANION_COMMAND__;delete window.__NAIJA_VEHICLE_ENTER__;delete window.__NAIJA_VEHICLE_EXIT__;worldLighting.destroy();vehicleSystem?.destroy?.();companionSystem.destroy();pedestrianSystem.destroy();playerPhysics.cleanup?.();vfxSystem.destroy();audioSystem.destroy();npcVoiceSystem.destroy();delete window.__NAIJA_STAGE08F_PROFILE__;stage08FProfiler.destroy();playerController.destroy();},{once:true});
+  window.addEventListener('pagehide',()=>{fieldEquipment?.destroy?.();unregisterNpcInteractions.forEach(unregister=>unregister());districtNpcSystem.destroy();districtActivity?.destroy?.();districtVehicleTraffic?.destroy?.();stage08N.destroy();stage08P.destroy();stage08R.destroy();policePatrolSystem?.destroy?.();delete window.__NAIJA_FIELD_EQUIPMENT__;delete window.__NAIJA_SURVEILLANCE__;delete window.__NAIJA_NPC_SYSTEM__;delete window.__NAIJA_NPC_REACT__;delete window.__NAIJA_INTERACT__;delete window.__NAIJA_PLAY_HERO_ANIMATION__;delete window.__NAIJA_SET_HERO_FACE__;delete window.__NAIJA_TRAVERSE__;delete window.__NAIJA_COMPANION_COMMAND__;delete window.__NAIJA_VEHICLE_ENTER__;delete window.__NAIJA_VEHICLE_EXIT__;worldLighting.destroy();vehicleSystem?.destroy?.();companionSystem.destroy();pedestrianSystem.destroy();playerPhysics.cleanup?.();vfxSystem.destroy();audioSystem.destroy();npcVoiceSystem.destroy();delete window.__NAIJA_STAGE08F_PROFILE__;stage08FProfiler.destroy();playerController.destroy();},{once:true});
   // Stage 08Q: batch only verified static opaque box meshes inside 48m spatial cells.
   // PlayCanvas further splits each cell by material/shader/layer/shadow and mesh-size compatibility.
   const stage08QBatching=(()=>{
