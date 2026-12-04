@@ -38,3 +38,8 @@ Done (source-level; not yet exercised in a browser, see "Not verified"):
 3. Add dynamic ledge detection (raycast mantle on arbitrary building edges) and a roll on hard landings
    (`Ara_Roll` clip already exists).
 4. Author a slide clip for Ara.
+
+## Integration status
+
+- Claude's WD2 parkour/camera/HUD patch was applied to `feature/alimosho-5km-game-integration` on 2026-12-04. Alimosho district assets and runtime integration remain in place.
+- Verification, production build and browser smoke tests are being run against the integrated branch; this note does not claim device-level tuning or publication.
