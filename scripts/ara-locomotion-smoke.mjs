@@ -115,7 +115,8 @@ try {
   }
 
   async function sampleGait(mode) {
-    await page.evaluate(() => window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0, 0, 0], 0));
+    // Sample both calibrated gait cycles on the flat outer apron, clear of district obstacles.
+    await page.evaluate(() => window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([50, 0, 380], 0));
     await page.keyboard.down('w');
     if (mode === 'run') await page.keyboard.down('Shift');
     let result;
