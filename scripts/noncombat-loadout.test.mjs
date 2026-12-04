@@ -18,7 +18,7 @@ assert.doesNotMatch(css, /radial-weapons-item|weapons-loadout|weapon-row/i,
   'The interface stylesheet must not retain weapons-only UI.');
 assert.doesNotMatch(game + main, /NAIJA_WEAPON_SYSTEM|createWeaponSystem|WeaponSystem/i,
   'The game entry points must not register a weapon runtime.');
-assert.doesNotMatch(game, /sparNearestNpc|sparNearest\\s*\\(/i,
+assert.doesNotMatch(game, /sparNearestNpc|sparNearest\s*\(/i,
   'The game API must not expose the retired NPC sparring interaction.');
 
 const allowedItems = ['field-radio', 'repair-kit', 'survey-beacon', 'scout-drone'];
