@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    if: contains(github.event.head_commit.message, 'publish Alimosho feature release') == false
     runs-on: ubuntu-latest
     steps:
       - name: Check out the verified main release branch
