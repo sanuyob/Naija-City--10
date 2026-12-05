@@ -116,7 +116,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   const sun = new pc.Entity('sun');
   sun.addComponent('light',{type:'directional',color:new pc.Color(1,0.82,0.66),intensity:1.65});
   sun.setEulerAngles(48,28,0); app.root.addChild(sun);
-  const worldLighting=createWorldLighting({app,camera,sun,lowMemoryDevice});
+  const worldLighting=createWorldLighting({app,camera,sun,lowMemoryDevice,daySeconds:new URLSearchParams(window.location.search).get('day')||600,nightSeconds:new URLSearchParams(window.location.search).get('night')||600});
 
   box('ground',[0,-0.35,-18],[46,0.5,154],m.ground);
   const stage08A = createStage08ACityExpansion({ app, box, material, m });
@@ -586,7 +586,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   });
   for (const device of stage08M.interactions) interactionSystem.register(device);
 
-  fieldEquipment=createFieldEquipmentSystem({
+  fieldEquipment=createFieldEquipmentSystem({camera,
     app,player:playerController.player,playerController,playerPhysics,vfxSystem,audioSystem,lowMemoryDevice,
     onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
     onDialogue:(dialogue,choose)=>window.__NAIJA_RPG_UI__?.showNpcDialogue?.(dialogue,choose)
@@ -625,7 +625,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
     onFeedChanged:state=>window.__NAIJA_RPG_UI__?.setCctvState?.(state),
     getDroneState:()=>fieldEquipment?.getDroneState?.()||null,
-    onDroneFeedChanged:suspended=>fieldEquipment?.setDroneCameraSuspended?.(suspended),
+    onDroneFeedChanged:suspended=>{fieldEquipment?.setDroneCameraSuspended?.(suspended);window.__NAIJA_RPG_UI__?.setDroneState?.(fieldEquipment?.getDroneState?.());},
     getObservationSnapshot:(camera)=>{
       const npcs=districtNpcSystem.getNearbyActivity(camera.viewPosition,48);
       const vehicles=districtVehicleTraffic.getNearbyActivity(camera.viewPosition,64);
@@ -686,6 +686,36 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   window.__NAIJA_RPG_UI__?.setCameraMode?.(playerController.getState().cameraMode);
   statusLabel.textContent='Open-world FPS/RPG ready — V switches view / touch joystick';
 
+  const {createActionLayer}=await import('./action-layer.js');
+  const actionLayer=createActionLayer({
+    app,camera,playerController,heroCharacter,buildings:buildingProxies,
+    targetSources:[pedestrianSystem,districtNpcSystem,policePatrolSystem],police:policePatrolSystem,
+    canMove:(from,to)=>hasClearLineOfSight([from[0],from[1]+.9,from[2]],[to[0],to[1]+.9,to[2]],buildingProxies,.2),
+    isOnFoot:()=>!vehicleSystem?.getState?.()?.occupied&&!fieldEquipment?.getDroneState?.()?.active,
+    getWaypoint:()=>worldWaypoint,
+    onMessage:message=>window.__NAIJA_RPG_UI__?.showToast(message),
+    onEffect:(type,position)=>{vfxSystem.emit(type==='hit-reaction'?'dust':type,position);if(type==='jump'||type==='parkour')audioSystem.play(type,'asphalt');else if(type==='hit-reaction')audioSystem.play('landing','asphalt');},
+    combatEnabled:new URLSearchParams(window.location.search).get('combat')!=='off'
+  });
+  window.__NAIJA_ACTION__=actionLayer;
+  const {createDroneScan}=await import('./drone-scan.js');
+  const droneScan=createDroneScan({
+    app,camera,cameras:stage08M.surveillanceCameras,
+    getDroneState:()=>fieldEquipment?.getDroneState?.(),
+    // Aim just short of the camera head so its own mount does not count as an obstruction.
+    hasLineOfSight:(from,to)=>hasClearLineOfSight(from,[to[0]+(from[0]-to[0])*.12,to[1]+(from[1]-to[1])*.12,to[2]+(from[2]-to[2])*.12],buildingProxies,.03),
+    onMessage:message=>window.__NAIJA_RPG_UI__?.showToast(message),
+    onComplete:(record,first)=>{
+      const cleared=first&&actionLayer.combat?.getState().wanted>0;
+      if(cleared)actionLayer.combat.clearWanted();
+      window.__NAIJA_RPG_UI__?.showToast(record.name+' · scanned'+(cleared?' · police trace wiped':' · feed unlocked'));
+      audioSystem.play?.('utilityPing');
+    },
+    faceDrone:(point,dt)=>fieldEquipment.faceDronePoint(point,dt),
+    openFeed:id=>citySurveillance.openCameraFromDrone(id,fieldEquipment.getDroneState())?.ok!==false
+  });
+  window.__NAIJA_DRONE_SCAN__=droneScan;
+
   // Stage 06: city traffic continues as lightweight kinematic scenery.
   // The human character is now the only player-controlled actor.
   let hudClock=0;
@@ -723,6 +753,8 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       : playerState;
     pedestrianSystem.update(step,worldActorState);
     policePatrolSystem?.update(step);
+    actionLayer.update(step);
+    droneScan.update(step);
     vfxSystem.update(step);
     stage08E.update(worldActorState.position);
     if(!vehicleState?.occupied)updateRoofAccessVisuals(playerState.position,step);
@@ -736,10 +768,6 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       window.__NAIJA_RPG_UI__?.setVitals(playerState);
       const droneState=fieldEquipment.getDroneState();
       window.__NAIJA_RPG_UI__?.setDroneState?.(droneState);
-      const nearbyCameras=!vehicleState?.occupied && !droneState?.active
-        ? citySurveillance?.getNearbyCameras?.(playerState.position,18)||[]
-        : [];
-      window.__NAIJA_RPG_UI__?.setCctvDiscoveryState?.(nearbyCameras,playerState,droneState);
       window.__NAIJA_RPG_UI__?.setWorldActivity?.({pedestrians:10,companions:companionSystem.getState().activeCount});
       window.__NAIJA_RPG_UI__?.setInteractionPrompt?.(interactionSystem?.findNearest(playerState)||null);
       window.__NAIJA_RPG_UI__?.setWorldMapPlayerPosition?.(worldActorState.position,Math.atan2(camera.forward.x,-camera.forward.z));

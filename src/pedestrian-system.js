@@ -1,6 +1,7 @@
 import * as pc from "playcanvas";
 import { createActorPhysics } from "./actor-physics.js";
 import { BT, action, condition, createBehaviourTree, selector, sequence } from "./behavior-tree.js";
+import { createTargetHandle } from "./combat-targets.js";
 import { createCharacterPerception } from "./character-perception.js";
 import { createNavigationGrid } from "./navigation-grid.js";
 
@@ -258,6 +259,7 @@ export function createPedestrianSystem({ app, physics, colliders = [], heroChara
     const playerBody = { position: player, radius: .34, height: 1.8 };
 
     for (const actor of actors) {
+      if (actor.combatHeld) continue;
       const p = actor.motion.position;
       actor.noticeCooldown = Math.max(0, actor.noticeCooldown - h);
       const distance = Math.hypot(player[0] - p[0], player[2] - p[2]);
@@ -323,6 +325,21 @@ export function createPedestrianSystem({ app, physics, colliders = [], heroChara
     return true;
   }
 
+  function getCombatTargets() {
+    return actors.filter(actor => actor.root.enabled).map(actor => {
+      if (actor.combatHandle?.root !== actor.root) {
+        const handle = createTargetHandle({
+          id: 'street-' + actors.indexOf(actor), kind: 'civilian', root: actor.root,
+          readPosition: () => actor.motion.position.slice(),
+          writePosition: p => { actor.motion.position.splice(0, 3, ...p); actor.root.setPosition(...p); },
+          setHeld: value => { actor.combatHeld = value; actor.motion.velocity.fill(0); if (value) actor.state = 'fighting'; else { actor.path = []; actor.pathTarget = null; actor.state = 'walking'; } }
+        });
+        actor.combatHandle = { root: actor.root, handle };
+      }
+      return actor.combatHandle.handle;
+    });
+  }
+
   function destroy() {
     for (const actor of actors) actor.root.destroy();
     actors.length = 0;
@@ -373,5 +390,5 @@ export function createPedestrianSystem({ app, physics, colliders = [], heroChara
     };
   }
 
-  return { update, destroy, getState, setHeroCharacter };
+  return { update, destroy, getState, setHeroCharacter, getCombatTargets };
 }

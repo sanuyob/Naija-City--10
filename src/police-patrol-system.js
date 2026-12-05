@@ -1,4 +1,5 @@
 import * as pc from 'playcanvas';
+import { createTargetHandle } from './combat-targets.js';
 
 function makeMaterial(name, rgb, roughness = 0.78) {
   const material = new pc.StandardMaterial();
@@ -71,7 +72,7 @@ function createProceduralPoliceCar(app, position, materials) {
 /**
  * Offline-safe ambient police patrol.
  * Both characters are generated locally; no third-party model requests are made.
- * This is neighbourhood ambience only, not an enforcement or combat system.
+ * Officers patrol until the combat system takes control of them for a wanted player.
  */
 export function createPolicePatrolSystem({ app, playerPhysics, lowMemoryDevice = false, onStatus = () => {} } = {}) {
   if (!app) throw new Error('Police patrol requires the PlayCanvas app.');
@@ -100,7 +101,7 @@ export function createPolicePatrolSystem({ app, playerPhysics, lowMemoryDevice =
   onStatus('Procedural police patrol added to the neighbourhood.');
 
   function update(deltaSeconds) {
-    if (destroyed) return;
+    if (destroyed || officerHeld) return;
     elapsed += Math.max(0, Math.min(.05, Number(deltaSeconds) || 0));
     if (elapsed < .05) return;
     const dt = elapsed;
@@ -125,6 +126,37 @@ export function createPolicePatrolSystem({ app, playerPhysics, lowMemoryDevice =
     officerParts.limbs.rightLeg.setLocalEulerAngles(0, 0, swing * .65);
   }
 
+  let officerHeld = false;
+  const backup = [];
+  const limbsFor = parts => (name, gait) => {
+    const swing = name === 'run' ? Math.sin(gait) * 26 : 0;
+    parts.limbs.leftArm.setLocalEulerAngles(name === 'windup' ? -105 : 0, 0, swing);
+    parts.limbs.rightArm.setLocalEulerAngles(0, 0, -swing);
+    parts.limbs.leftLeg.setLocalEulerAngles(0, 0, -swing * .65);
+    parts.limbs.rightLeg.setLocalEulerAngles(0, 0, swing * .65);
+  };
+  const handleFor = (id, parts, setHeld) => createTargetHandle({
+    id, kind: 'police', root: parts.root,
+    readPosition: () => parts.root.getPosition().toArray(),
+    writePosition: p => {
+      const hit = playerPhysics?.raycast?.([p[0], p[1] + .8, p[2]], [p[0], p[1] - 1.2, p[2]]);
+      parts.root.setPosition(p[0], hit?.point ? hit.point[1] : p[1], p[2]);
+    },
+    setHeld, animate: limbsFor(parts)
+  });
+  const officerHandle = handleFor('police-officer', officerParts, value => { officerHeld = value; });
+  let backupSerial = 0;
+  /** Reinforcements arrive for high wanted levels and leave when it drops. */
+  function setBackup(count, near) {
+    while (backup.length > count) backup.pop().parts.root.destroy();
+    while (backup.length < count) {
+      const angle = ++backupSerial * 2.4;
+      const parts = createProceduralOfficer(app, [near[0] + Math.cos(angle) * 16, near[1], near[2] + Math.sin(angle) * 16], materials);
+      backup.push({ parts, handle: handleFor('police-backup-' + backupSerial, parts, () => {}) });
+    }
+  }
+  const getCombatTargets = () => destroyed ? [] : [officerHandle, ...backup.map(item => item.handle)];
+
   function getState() {
     return {
       state, ai: 'four-waypoint pedestrian patrol',
@@ -138,10 +170,11 @@ export function createPolicePatrolSystem({ app, playerPhysics, lowMemoryDevice =
   function destroy() {
     if (destroyed) return;
     destroyed = true;
+    setBackup(0, [0, 0, 0]);
     officer.destroy();
     patrolCar.destroy();
     for (const material of Object.values(materials)) material.destroy();
   }
 
-  return { update, getState, destroy };
+  return { update, getState, destroy, getCombatTargets, setBackup };
 }

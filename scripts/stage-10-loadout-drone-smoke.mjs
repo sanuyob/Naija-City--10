@@ -33,34 +33,14 @@ try {
     throw new Error('Persistent gadgets tray did not display all four real gadget actions.');
   }
   await page.locator('[data-loadout-close]').click();
-  await page.locator('.loadout-tools [data-loadout="weapons"]').click();
-  const weaponNotice = await page.locator('#loadout-tray-content').innerText();
-  if (!/NO WEAPON ASSETS CONNECTED/.test(weaponNotice)) {
-    throw new Error('Weapon tray did not accurately report that this branch has no weapon assets.');
+  // This release intentionally exposes gadgets and unarmed combat only.
+  if (await page.locator('.loadout-tools [data-loadout="weapons"]').count() !== 0) {
+    throw new Error('This release must not expose a weapons loadout without weapon assets.');
   }
-  await page.locator('[data-loadout-close]').click();
 
   await page.evaluate(() => window.__NAIJA_GAME__.debugSetPlayerForSmoke([13, 0, -34], 0));
-  await page.waitForFunction(() => document.querySelector('#cctv-discovery')?.hidden === false, null, { timeout: 4000 });
-  const discovery = await page.evaluate(() => ({
-    name: document.querySelector('#cctv-discovery-name')?.textContent,
-    meta: document.querySelector('#cctv-discovery-meta')?.textContent,
-    direction: document.querySelector('#cctv-discovery-direction')?.textContent
-  }));
-  if (!/Yaba Junction East/i.test(discovery.name) || !/ONLINE/.test(discovery.meta) ||
-      !/AHEAD|BEHIND|LEFT|RIGHT/.test(discovery.direction)) {
-    throw new Error('Nearby CCTV discovery did not show camera identity, status, distance and a directional cue: ' + JSON.stringify(discovery));
-  }
-  await page.locator('[data-cctv-discovery-action="deploy"]').click();
-  await page.waitForFunction(() => window.__NAIJA_FIELD_EQUIPMENT__?.getDroneState?.().active === true, null, { timeout: 3000 });
-  await page.locator('[data-drone-action="recall"]').click();
-  await page.waitForFunction(() => window.__NAIJA_FIELD_EQUIPMENT__?.getDroneState?.().active === false, null, { timeout: 3000 });
-  await page.waitForFunction(() => document.querySelector('#cctv-discovery')?.hidden === false, null, { timeout: 4000 });
-  await page.locator('[data-cctv-discovery-action="ignore"]').click();
-  await page.waitForTimeout(250);
-  if (!(await page.locator('#cctv-discovery').isHidden())) {
-    throw new Error('Ignoring a nearby CCTV discovery did not dismiss its prompt.');
-  }
+  await page.waitForTimeout(400);
+  if (!(await page.locator('#cctv-discovery').isHidden())) throw new Error('The floating nearby-camera box should no longer appear.');
   await page.evaluate(() => window.__NAIJA_GAME__.debugSetPlayerForSmoke([13, 0, -34], 0));
   await page.waitForTimeout(200);
   await page.locator('[data-slot="4"]').click();
@@ -70,10 +50,11 @@ try {
     playerControl: window.__NAIJA_GAME__?.getPlayerState?.()?.controlEnabled
   }));
   if (!droneStarted.drone?.active || droneStarted.playerControl !== false) throw new Error('Quick slot 4 did not deploy the drone and take over the camera: ' + JSON.stringify(droneStarted));
-  await page.waitForFunction(() => document.querySelector('#drone-hack-button')?.hidden === false, null, { timeout: 5000 });
-
-  const hackButton = await page.locator('#drone-hack-button').getAttribute('aria-label');
-  await page.locator('#drone-hack-button').click();
+  await page.waitForFunction(() => document.querySelector('.drone-scan-button')?.hidden === false, null, { timeout: 8000 });
+  const hackButton = 'drone lens scan';
+  await page.evaluate(() => window.__NAIJA_DRONE_SCAN__.press());
+  await page.waitForFunction(() => window.__NAIJA_DRONE_SCAN__.getState().phase === 'success', null, { timeout: 120000 });
+  await page.evaluate(() => window.__NAIJA_DRONE_SCAN__.press());
   await page.waitForFunction(() => window.__NAIJA_SURVEILLANCE__?.getState?.().activeFeed?.source === 'drone', null, { timeout: 3000 });
   const feed = await page.evaluate(() => ({
     feed: window.__NAIJA_SURVEILLANCE__?.getState?.().activeFeed,
@@ -120,7 +101,7 @@ try {
     const afterFlight = equipment.getDroneState();
     return { before, afterStrafe, afterFlight };
   });
-  if (Math.abs(droneMovement.afterStrafe.position[0] - droneMovement.before.position[0]) < 0.5 ||
+  if (Math.hypot(droneMovement.afterStrafe.position[0] - droneMovement.before.position[0], droneMovement.afterStrafe.position[2] - droneMovement.before.position[2]) < 0.5 ||
       droneMovement.afterFlight.altitudeMetres < droneMovement.afterStrafe.altitudeMetres + 0.5 ||
       droneMovement.afterFlight.headingRadians < droneMovement.afterStrafe.headingRadians + 0.1) {
     throw new Error('Scout drone strafe, ascent or yaw controls did not change its state: ' + JSON.stringify(droneMovement));
@@ -129,7 +110,7 @@ try {
   await page.waitForFunction(() => window.__NAIJA_FIELD_EQUIPMENT__?.getDroneState?.().active === false, null, { timeout: 3000 });
   if (errors.length) throw new Error('Browser console errors: ' + JSON.stringify(errors));
   await page.screenshot({ path: 'artifacts/stage-10-mobile-loadout.png', fullPage: false });
-  console.log(JSON.stringify({ result: 'PASS', viewport: '844x390 mobile landscape', radialGadgets: radial, cctvDiscovery: discovery, quickSlotDroneDeployment: droneStarted, hackButton, droneCctvFeed: feed.feed, archiveCount, archivePlayback: playback.archiveMode, returnedToDrone: returned.drone.active && !returned.drone.cameraSuspended, droneMovement, browserErrors: errors }, null, 2));
+  console.log(JSON.stringify({ result: 'PASS', viewport: '844x390 mobile landscape', radialGadgets: radial, quickSlotDroneDeployment: droneStarted, hackButton, droneCctvFeed: feed.feed, archiveCount, archivePlayback: playback.archiveMode, returnedToDrone: returned.drone.active && !returned.drone.cameraSuspended, droneMovement, browserErrors: errors }, null, 2));
 } finally {
   await browser?.close();
   server.kill('SIGTERM');

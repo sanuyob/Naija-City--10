@@ -1,3 +1,4 @@
+import { createTargetHandle } from './combat-targets.js';
 import * as pc from 'playcanvas';
 import { NPC_DEFINITIONS, NPC_DISTRICT_COUNTS } from './npc-roster.js';
 
@@ -349,7 +350,7 @@ export function createDistrictNpcSystem({
   }
 
   function updateActor(actor, dt, playerState, peers) {
-    if (!actor.loaded || !actor.root || !actor.active) return;
+    if (!actor.loaded || !actor.root || !actor.active || actor.combatHeld) return;
     const motion = actor.motion;
     const [x, y, z] = motion.position;
     const playerPosition = playerState?.position;
@@ -455,6 +456,19 @@ export function createDistrictNpcSystem({
     const peers = active.filter(actor => actor.loaded && actor.root?.enabled).map(actor => actor.motion);
     for (const actor of active) updateActor(actor, step, playerState, peers.filter(peer => peer !== actor.motion));
     return getState();
+  }
+
+  function getCombatTargets() {
+    return actors.filter(actor => actor.active && actor.loaded && actor.root?.enabled).map(actor => {
+      if (actor.combatHandle?.root !== actor.root) actor.combatHandle = { root: actor.root, handle: createTargetHandle({
+        id: actor.id, kind: actor.job === 'security' ? 'police' : 'resident', root: actor.root,
+        readPosition: () => actor.motion.position.slice(),
+        writePosition: p => { actor.motion.position.splice(0, 3, ...p); actor.root.setPosition(...p); },
+        setHeld: value => { actor.combatHeld = value; actor.motion.velocity.fill(0); actor.state = value ? 'interacting' : 'idle'; },
+        animate: name => setAnimation(actor, name === 'run' ? 'walk' : 'idle')
+      }) };
+      return actor.combatHandle.handle;
+    });
   }
 
   function chooseDialogue(id, topic) {
@@ -590,5 +604,5 @@ export function createDistrictNpcSystem({
   }
   async function whenReady() { await currentDistrictLoad; return getState(); }
 
-  return { setActiveDistrict, update, interact, chooseDialogue, reactToPlayerAction, registerInteractions, getNearbyActivity, getState, whenReady, destroy, definitions: NPC_DEFINITIONS, jobProfiles: JOB_PROFILES };
+  return { getCombatTargets, setActiveDistrict, update, interact, chooseDialogue, reactToPlayerAction, registerInteractions, getNearbyActivity, getState, whenReady, destroy, definitions: NPC_DEFINITIONS, jobProfiles: JOB_PROFILES };
 }

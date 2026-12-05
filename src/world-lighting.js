@@ -1,4 +1,6 @@
 import * as pc from 'playcanvas';
+import { createDayCycle, moonElevation, nightFactor } from './day-cycle.js';
+import { createStarField } from './night-sky.js';
 
 function makeCloudMesh(device) {
   const positions = [], normals = [], indices = [], segments = 10;
@@ -66,7 +68,9 @@ function sunElevation(hours) {
  * Clouds use one merged mesh (one extra draw call), with no shadow pass.
  * Night fill is lifted slightly so unlit streets remain readable without adding light sources.
  */
-export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false }) {
+export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false, daySeconds, nightSeconds }) {
+  const cycle = createDayCycle({ daySeconds, nightSeconds });
+  const stars = createStarField({ app, count: lowMemoryDevice ? 180 : 420 });
   sun.setEulerAngles(48, 28, 0);
   sun.light.isStatic = false;
   sun.light.color = new pc.Color(1.0, 0.96, 0.90);
@@ -325,7 +329,7 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
       const clone = source.clone();
       clone.name = (source.name || 'Naija City Material') + (kind === 'window' ? ' · warm interior emission' : ' · LED emission');
       clone.emissive = kind === 'window' ? new pc.Color(0.92, 0.54, 0.23) : new pc.Color(1.0, 0.75, 0.42);
-      clone.emissiveIntensity = isNight ? (kind === 'window' ? 0.95 : 1.4) : 0;
+      clone.emissiveIntensity = glow * (kind === 'window' ? 0.95 : 1.4);
       clone.update();
       record = { clone, kind, enabled: isNight, instanceCount: 0 };
       byKind.set(kind, record);
@@ -352,11 +356,15 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
     }
   }
 
-  function setNightEmissives(night) {
-    if (isNight === night) return;
+  let glow = 0;
+  function setNightEmissives(factor) {
+    const level = Math.round(factor * 20) / 20;
+    const night = level >= 0.5;
+    if (glow === level && isNight === night) return;
+    glow = level;
     isNight = night;
     for (const record of emissiveRecords.values()) {
-      record.clone.emissiveIntensity = night ? (record.kind === 'window' ? 0.95 : 1.4) : 0;
+      record.clone.emissiveIntensity = level * (record.kind === 'window' ? 0.95 : 1.4);
       record.clone.update();
       record.enabled = night;
     }
@@ -370,6 +378,13 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
       .sort((a, b) => a.distance - b.distance)[0]?.key || 'yaba';
   }
 
+  function fadeLocalLights(district) {
+    for (const fixture of lightClusters.get(district)?.fixtures || []) {
+      const base = fixture.name.includes('streetlight') ? 0.72 : 0.46;
+      fixture.light.intensity = base * glow;
+    }
+  }
+
   function updateLocalLighting(position, remoteDistrictKey = null) {
     const district = chooseLightingDistrict(position, remoteDistrictKey);
     if (activeLightingDistrict !== district) {
@@ -381,6 +396,7 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
         if (cluster.root.enabled !== shouldEnable) cluster.root.enabled = shouldEnable;
       }
     }
+    if (isNight) fadeLocalLights(district);
     activeLocalLightCount = isNight ? (lightClusters.get(district)?.fixtures.length || 0) : 0;
   }
 
@@ -390,11 +406,11 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
     const elevation = sunElevation(hours) * Math.PI / 180;
     const horizontal = Math.cos(elevation);
     const sunDirection = new pc.Vec3(Math.sin(azimuth) * horizontal, Math.sin(elevation), Math.cos(azimuth) * horizontal).normalize();
-    const night = hours >= 18.55 || hours < 5.9;
-    const moonElevation = night ? 36 * Math.PI / 180 : -15 * Math.PI / 180;
+    const night = nightFactor(hours) >= 0.5;
+    const moonHeight = moonElevation(hours) * Math.PI / 180;
     const moonAzimuth = azimuth + Math.PI;
-    const moonHorizontal = Math.cos(moonElevation);
-    const moonDirection = new pc.Vec3(Math.sin(moonAzimuth) * moonHorizontal, Math.sin(moonElevation), Math.cos(moonAzimuth) * moonHorizontal).normalize();
+    const moonHorizontal = Math.cos(moonHeight);
+    const moonDirection = new pc.Vec3(Math.sin(moonAzimuth) * moonHorizontal, Math.sin(moonHeight), Math.cos(moonAzimuth) * moonHorizontal).normalize();
     sunDisc.entity.setPosition(cameraPosition.x + sunDirection.x * 320, cameraPosition.y + sunDirection.y * 320, cameraPosition.z + sunDirection.z * 320);
     moonDisc.entity.setPosition(cameraPosition.x + moonDirection.x * 300, cameraPosition.y + moonDirection.y * 300, cameraPosition.z + moonDirection.z * 300);
     sunDisc.entity.enabled = !night;
@@ -459,18 +475,17 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
     camera.camera.clearColor = new pc.Color(...profile.sky);
     // Match fog to the sky so distant buildings fade naturally into the horizon.
     app.scene.fog.color = new pc.Color(...profile.sky);
-    const night = gameHours >= 18.55 || gameHours < 5.9;
-    if (environmentState.ready) app.scene.skyboxIntensity = night
-      ? (lowMemoryDevice ? 0.12 : 0.18)
-      : (lowMemoryDevice ? 0.42 : 0.58);
-    setNightEmissives(night);
+    const factor = nightFactor(gameHours), night = factor >= 0.5;
+    const blend = (dayValue, nightValue) => dayValue + (nightValue - dayValue) * factor;
+    if (environmentState.ready) app.scene.skyboxIntensity = blend(lowMemoryDevice ? 0.42 : 0.58, lowMemoryDevice ? 0.12 : 0.18);
+    setNightEmissives(factor);
     updateLocalLighting(lastPlayerPosition, lastRemoteDistrictKey);
-    app.scene.fog.start = night ? (lowMemoryDevice ? 165 : 205) : (lowMemoryDevice ? 235 : 285);
-    app.scene.fog.end = night ? (lowMemoryDevice ? 500 : 650) : (lowMemoryDevice ? 610 : 790);
+    app.scene.fog.start = blend(lowMemoryDevice ? 235 : 285, lowMemoryDevice ? 165 : 205);
+    app.scene.fog.end = blend(lowMemoryDevice ? 610 : 790, lowMemoryDevice ? 500 : 650);
     // The existing directional light becomes a soft cool moonlight at night;
     // it remains the only directional light and never casts night shadows.
     sun.light.castShadows = !night && gameHours >= 6.15 && gameHours <= 18.6;
-    cloudMaterial.opacity = night ? 0.18 : 0.72;
+    cloudMaterial.opacity = blend(0.72, 0.18);
     cloudMaterial.update();
   }
 
@@ -489,6 +504,7 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
     applyProfile();
     applySunAndShadow();
     updateCelestialDisc(gameHours);
+    stars.update(nightFactor(gameHours), camera.getPosition());
     updateLocalLighting(lastPlayerPosition, lastRemoteDistrictKey);
     shadowAccumulator = 0;
     profileAccumulator = 0;
@@ -505,7 +521,7 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
       const delta = Math.max(0, Math.min(Number(dt) || 0, 0.1));
       if (Array.isArray(playerPosition)) lastPlayerPosition = playerPosition.slice(0, 3);
       lastRemoteDistrictKey = remoteDistrictKey || null;
-      gameHours = (gameHours + delta / 60) % 24;
+      gameHours = cycle.advance(gameHours, delta);
       profileAccumulator += delta;
       shadowAccumulator += delta;
 
@@ -521,6 +537,7 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
       }
 
       const cameraPosition = camera.getPosition();
+      stars.update(nightFactor(gameHours), cameraPosition);
       cloudEntity.setPosition(cameraPosition.x, 245, cameraPosition.z);
       updateCelestialDisc(gameHours);
       updateLocalLighting(lastPlayerPosition, lastRemoteDistrictKey);
@@ -534,6 +551,10 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
       return {
         enabled: true,
         mode: 'low-cost-day-night-cycle',
+        daySeconds: cycle.daySeconds,
+        nightSeconds: cycle.nightSeconds,
+        nightFactor: Number(nightFactor(gameHours).toFixed(3)),
+        stars: stars.getState(),
         timeHours: Number(gameHours.toFixed(3)),
         timeLabel: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
         sunIntensity: Number(sun.light.intensity.toFixed(3)),

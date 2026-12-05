@@ -56,6 +56,8 @@ export function createThirdPersonController(app, camera, canvas, {
   const cameraShoulder = 0.38; // Metres the camera and look target sit to the right so Ara frames left of centre, not behind the crosshair.
   let cameraPullBack = 0;
   let slideTimer = 0, slideSpeed = 0, autoTraversalCooldown = 0;
+  // Optional action layer (free-running and fighting), attached after the city has loaded.
+  let actionHooks = null, scriptedActive = false, scriptedJump = false, scriptedDrop = false, fallSpeed = 0, dashTimer = 0, dashSide = 0;
   const SLIDE_DURATION = .85;
   const AUTO_TRAVERSAL_MIN_SPEED = 4.2;
   const cameraTarget = new pc.Vec3();
@@ -481,6 +483,7 @@ export function createThirdPersonController(app, camera, canvas, {
   function applyDamage(amount, options = {}) {
     const result = vitals.applyDamage(amount, options);
     if (!result.applied) return result;
+    cancelScripted();
     const p = player.getPosition();
     const rawDirection = Array.isArray(options.direction) ? options.direction : [0, 0, 0];
     const direction = [0, 1, 2].map(index => Number.isFinite(Number(rawDirection[index])) ? Number(rawDirection[index]) : 0);
@@ -637,8 +640,16 @@ export function createThirdPersonController(app, camera, canvas, {
     return { ...result, recoveryVariant, recoveryInProgress: true };
   }
 
+  function setActionHooks(hooks) { actionHooks = hooks; }
+  function dash(side, seconds = .4) { dashSide = side < 0 ? -1 : 1; dashTimer = seconds; smoothedMoveSpeed = 5.6; }
+  function faceYaw(degrees) { facingYaw = ((degrees + 540) % 360) - 180; player.setEulerAngles(0, facingYaw, 0); }
+  function cancelScripted() {
+    if (!scriptedActive) return;
+    scriptedActive = false; actionHooks?.cancel?.(); physics?.setPlayerEnabled?.(true);
+  }
+
   function performTraversal(name,destination,options={}) {
-    if(!grounded||traversalMotion)return false;
+    if(!grounded||traversalMotion||scriptedActive)return false;
     slideTimer=0;
     if(!Array.isArray(destination)||destination.length!==3||!destination.every(Number.isFinite))return false;
     const p=player.getPosition();
@@ -759,6 +770,7 @@ export function createThirdPersonController(app, camera, canvas, {
   window.addEventListener('pointercancel', endJoystickPointer, true);
   const queueJump = event => {
     event.preventDefault();
+    if (scriptedActive) { scriptedJump = true; return; }
     const started = typeof tryTraversal === 'function' && tryTraversal(getState()) === true;
     if (started) {
       // Free-running keeps the sprint latch so vault -> run flows without a re-tap.
@@ -766,6 +778,7 @@ export function createThirdPersonController(app, camera, canvas, {
       onTraversal?.(getState());
       return;
     }
+    if (controlEnabled && actionHooks?.jump?.(getState())) return;
     input.jumpQueued = true;
   };
   jumpButton?.addEventListener('pointerdown', queueJump);
@@ -791,6 +804,7 @@ export function createThirdPersonController(app, camera, canvas, {
   sprintButton?.addEventListener('click', onSprintClick);
   const toggleCrouch = event => {
     event?.preventDefault?.();
+    if (scriptedActive) { scriptedDrop = true; return; }
     if (trySlide()) return;
     if (!setCrouched(!input.crouch)) onInteract?.({ ...getState(), crouchBlocked: true });
   };
@@ -913,6 +927,7 @@ export function createThirdPersonController(app, camera, canvas, {
     // Give starts a little more weight and releases a crisp, predictable stop.
     const response = sliding ? 7 : hasMoveInput ? (activeHeroCharacter?.characterId==='male-player'?14:10.5) : 30;
     smoothedMoveSpeed += (targetMoveSpeed - smoothedMoveSpeed) * (1 - Math.exp(-response * step));
+    if (dashTimer > 0) smoothedMoveSpeed = 5.6;
     const speed = smoothedMoveSpeed;
 
     // Camera orbit is respected while moving. No auto-turning or camera snap
@@ -937,11 +952,35 @@ export function createThirdPersonController(app, camera, canvas, {
       if (autoTraversal(getState()) === true) { autoTraversalCooldown = .7; onTraversal?.(getState()); }
     }
 
+    if (dashTimer > 0) {
+      dashTimer = Math.max(0, dashTimer - step);
+      movement.set(cameraRightX * dashSide, 0, cameraRightZ * dashSide);
+    }
     const p=player.getPosition(),currentPosition=[p.x,p.y,p.z];
+    if (actionHooks && !traversalMotion) {
+      if (!grounded) actionHooks.grab?.(getState(), hasMoveInput && axisY < -.3);
+      else if (running && smoothedMoveSpeed > 5) actionHooks.leap?.(getState());
+    }
+    const scripted = !traversalMotion && actionHooks?.active?.()
+      ? actionHooks.step(step, { x: axisX, y: axisY, jump: scriptedJump, drop: scriptedDrop }) : null;
+    scriptedJump = false; scriptedDrop = false;
+    if (scripted && !scriptedActive) { physics?.setPlayerEnabled?.(false); slideTimer = 0; }
+    if (scripted) scriptedActive = true;
     if(grounded)coyote=.14;else coyote=Math.max(0,coyote-step);
     if(input.jumpQueued)jumpBuffer=.14;else jumpBuffer=Math.max(0,jumpBuffer-step);
     let proposedPosition;
-    if(traversalMotion){
+    if(scripted){
+      proposedPosition=scripted.position;
+      velocity.set(0,0,0);grounded=Boolean(scripted.grounded);jumpBuffer=0;coyote=0;fallSpeed=0;
+      if(Number.isFinite(scripted.yaw)){facingYaw=scripted.yaw;player.setEulerAngles(0,facingYaw,0);}
+      actionClip=scripted.clip;actionTimer=.1;
+      if(scripted.done){
+        scriptedActive=false;actionClip='';actionTimer=0;
+        physics?.setPlayerEnabled?.(true);
+        physics?.teleport?.(scripted.position,[0,0,0]);
+        if(scripted.roll)playAnimation('Ara_Roll',.75);
+      }
+    }else if(traversalMotion){
       traversalMotion.elapsed+=step;
       const progress=Math.min(1,traversalMotion.elapsed/traversalMotion.duration);
       let phase=Math.min(traversalMotion.clips.length-1,Math.floor(Math.min(.999,progress)*traversalMotion.clips.length));
@@ -1057,7 +1096,7 @@ export function createThirdPersonController(app, camera, canvas, {
     // Authored traversal paths are resolved either by Bullet (ladders) or by
     // their temporary obstacle release (short mantles/ledges). Do not apply a
     // second AABB resolver to those already collision-checked trajectories.
-    const resolvedPosition=(traversalMotion?.kinematic || scriptedKinematicFrame)
+    const resolvedPosition=(scripted || traversalMotion?.kinematic || scriptedKinematicFrame)
       ? proposedPosition
       : typeof resolveMovement==='function'
         ? resolveMovement(currentPosition,proposedPosition)
@@ -1070,6 +1109,11 @@ export function createThirdPersonController(app, camera, canvas, {
       physics.teleport(resolvedPosition,[velocity.x,velocity.y,velocity.z]);
     }
     player.setPosition(p);
+    // Hard landings: roll out of them while moving, otherwise they hurt.
+    if (!scripted && !traversalMotion && !scriptedKinematicFrame) {
+      if (!grounded) fallSpeed = Math.max(fallSpeed, -velocity.y);
+      else if (fallSpeed > 0) { const impact = fallSpeed; fallSpeed = 0; if (!wasGrounded) actionHooks?.landed?.(impact, getState()); }
+    } else fallSpeed = 0;
     // Drive the animation state from measured motion, not only from the thumb
     // position. This prevents the Walk clip appearing at a near-zero speed and
     // lets the final planted step finish before Ara returns to Idle.
@@ -1306,6 +1350,7 @@ export function createThirdPersonController(app, camera, canvas, {
 
 
   function setPosition(position, yaw = 0) {
+    cancelScripted();
     if (!Array.isArray(position) || position.length !== 3 || !position.every(Number.isFinite)) return false;
     player.setPosition(position[0], position[1], position[2]);
     physics?.teleport?.(position, [0, 0, 0]);
@@ -1442,7 +1487,7 @@ export function createThirdPersonController(app, camera, canvas, {
     return true;
   }
 
-  const getState=()=>({recovery:recoverySequence?{active:true,variant:recoverySequence.variant,clip:recoverySequence.clip,phase:recoverySequence.phase,elapsed:recoverySequence.elapsed,duration:recoverySequence.clipDuration,groundY:recoverySequence.groundY,groundNormal:recoverySequence.groundNormal,supportSamples:recoverySequence.supportSamples,supportSurface:recoverySequence.supportSurface,supportHeightRange:recoverySequence.supportHeightRange,supportMinY:recoverySequence.supportMinY,supportMaxY:recoverySequence.supportMaxY,centerGroundY:recoverySequence.centerGroundY}: {active:false},position:[player.getPosition().x,player.getPosition().y,player.getPosition().z],grounded,moving,running,traversing:!!traversalMotion,sliding:slideTimer>0,cameraShoulder:cameraShoulder,traversalMode:traversalMotion?.mode||null,traversalProgress:traversalMotion?Math.min(1,traversalMotion.elapsed/traversalMotion.duration):1,visible:heroVisual?.enabled!==false,verticalVelocity:velocity.y,horizontalSpeed:Math.hypot(velocity.x,velocity.z),targetMoveSpeed:smoothedMoveSpeed,cameraDistance:cameraDistance,facingYaw,turnInput:smoothedTurnInput,turning:Math.abs(smoothedTurnInput)>.04,controlEnabled,crouched:input.crouch,sprintEnabled:sprintToggled,...vitals.getState(),cameraYaw,cameraPitch,cameraMode,cameraFollowActive:manualCameraHold<=0,cameraManualHold:manualCameraHold,footstepContacts,footPlacementHits,cameraActualDistance:Math.hypot(camera.getPosition().x-cameraTarget.x,camera.getPosition().y-cameraTarget.y,camera.getPosition().z-cameraTarget.z),inputX:input.x,inputY:input.y});
+  const getState=()=>({recovery:recoverySequence?{active:true,variant:recoverySequence.variant,clip:recoverySequence.clip,phase:recoverySequence.phase,elapsed:recoverySequence.elapsed,duration:recoverySequence.clipDuration,groundY:recoverySequence.groundY,groundNormal:recoverySequence.groundNormal,supportSamples:recoverySequence.supportSamples,supportSurface:recoverySequence.supportSurface,supportHeightRange:recoverySequence.supportHeightRange,supportMinY:recoverySequence.supportMinY,supportMaxY:recoverySequence.supportMaxY,centerGroundY:recoverySequence.centerGroundY}: {active:false},position:[player.getPosition().x,player.getPosition().y,player.getPosition().z],grounded,moving,running,traversing:!!traversalMotion||scriptedActive,sliding:slideTimer>0,cameraShoulder:cameraShoulder,traversalMode:traversalMotion?.mode||null,traversalProgress:traversalMotion?Math.min(1,traversalMotion.elapsed/traversalMotion.duration):1,visible:heroVisual?.enabled!==false,verticalVelocity:velocity.y,horizontalSpeed:Math.hypot(velocity.x,velocity.z),targetMoveSpeed:smoothedMoveSpeed,cameraDistance:cameraDistance,facingYaw,turnInput:smoothedTurnInput,turning:Math.abs(smoothedTurnInput)>.04,controlEnabled,crouched:input.crouch,sprintEnabled:sprintToggled,...vitals.getState(),cameraYaw,cameraPitch,cameraMode,cameraFollowActive:manualCameraHold<=0,cameraManualHold:manualCameraHold,footstepContacts,footPlacementHits,cameraActualDistance:Math.hypot(camera.getPosition().x-cameraTarget.x,camera.getPosition().y-cameraTarget.y,camera.getPosition().z-cameraTarget.z),inputX:input.x,inputY:input.y});
   const queueJumpForSmoke=()=>{input.jumpQueued=true;return true;};
   return {
     player, update, destroy, applyGroundedFootLock, resetFootLock,
@@ -1470,6 +1515,9 @@ export function createThirdPersonController(app, camera, canvas, {
     clearExternalCameraPose,
     setCameraMode,
     performTraversal,
+    setActionHooks,
+    dash,
+    faceYaw,
     setPositionForSmoke,
     setMotionForSmoke,
     setInputForSmoke,
