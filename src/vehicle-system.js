@@ -240,6 +240,10 @@ export async function createVehicleSystem({
     const position = candidate.position || record.entity.getPosition().toArray();
     const yaw = Number.isFinite(candidate.yaw) ? candidate.yaw : record.entity.getEulerAngles().y;
     if (!districtTraffic?.setPlayerControlled?.(record, true)) return false;
+    if (!vehiclePhysics.setTrafficVehicleCollisionEnabled(record, false)) {
+      districtTraffic.setPlayerControlled(record, false, position, yaw);
+      return false;
+    }
     try {
       trafficVisualClone = record.entity.clone();
       trafficVisualClone.name = `player-controlled-${record.id}`;
@@ -275,6 +279,7 @@ export async function createVehicleSystem({
       carVisual.enabled = true;
       record.entity.enabled = true;
       districtTraffic.setPlayerControlled(record, false, position, yaw);
+      vehiclePhysics.setTrafficVehicleCollisionEnabled(record, true);
       activeTrafficRecord = null;
       wheelRoots = sedanWheelRoots.slice();
       activeVehicleType = 'saloon';
@@ -299,6 +304,7 @@ export async function createVehicleSystem({
     activeVehicleName = 'Naija City Sedan';
     vehiclePhysics.setPositionForSmoke(sedanStartPosition, sedanStartYaw);
     districtTraffic?.setPlayerControlled?.(record, false, position, yaw);
+    vehiclePhysics.setTrafficVehicleCollisionEnabled(record, true);
     syncPlayerSedanCollider(true);
     return true;
   }
