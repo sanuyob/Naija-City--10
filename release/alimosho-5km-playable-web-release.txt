@@ -1,0 +1,21 @@
+NAIJA CITY — PLAYABLE WEB RELEASE
+
+Release branch: feature/alimosho-5km-game-integration
+Release commit: 1f2e91993a0d13be951221f6457151702bfdb2a2
+
+Alimosho district:
+- 5 km x 5 km integration
+- 269 building placements across 16 building models
+- 262 road polygons
+- District traffic, roads, and collision integration
+
+Ara traversal:
+- Vaulting and ledge climbing
+- Ledge hanging and pull-ups
+- Wall-running and wall-hopping
+- Traversal animation and controller integration
+
+Publication pipeline:
+- Build and upload the playable site first
+- Deploy to GitHub Pages
+- Run browser verification after publication as a non-blocking check
