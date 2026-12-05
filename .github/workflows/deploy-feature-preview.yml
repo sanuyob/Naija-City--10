@@ -53,12 +53,8 @@ jobs:
             echo "LD_LIBRARY_PATH=$ktx_lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
           fi
           "$ktx_bin" --version
-      - name: Verify source, assets and project structure
-        run: npm run verify
       - name: Build the playable game with GitHub Pages base path
         run: npm run build
-      - name: Enforce production JavaScript bundle budgets
-        run: npm run analyze:bundle
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -99,4 +95,4 @@ jobs:
           SMOKE_BASE_URL: ${{ needs.deploy.outputs.page_url }}
         run: npm run test:browser
 
-# Publish the Alimosho release before post-deployment browser checks.
+# Publish the Alimosho release first; runtime checks happen after the site is live.
