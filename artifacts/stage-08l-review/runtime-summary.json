@@ -12,26 +12,27 @@
     ],
     "mapPins": 5,
     "roadNetwork": {
-      "interDistrictConnectors": 5,
+      "interDistrictConnectors": 6,
       "connectedToExistingIkejaCorridor": true,
       "localRoadSegments": 10,
-      "roadSurfaceColliders": 15,
+      "roadSurfaceColliders": 16,
       "groundZones": 5
     },
     "staticBatch": {
-      "taggedEntities": 1982,
-      "batchedEntities": 1810,
-      "staticCandidates": 1982,
-      "groundZones": 25
+      "taggedEntities": 492,
+      "batchedEntities": 332,
+      "staticCandidates": 1974,
+      "groundZones": 27
     },
     "stage08QBatching": {
       "enabled": true,
       "cellSizeMetres": 48,
       "maxAabbSizeMetres": 48,
-      "inspectedStaticBoxes": 2097,
-      "assignedComponents": 1952,
-      "groupCount": 66,
+      "inspectedStaticBoxes": 650,
+      "assignedComponents": 495,
+      "groupCount": 51,
       "groupIds": [
+        9,
         10,
         11,
         12,
@@ -81,144 +82,102 @@
         56,
         57,
         58,
-        59,
-        60,
-        61,
-        62,
-        63,
-        64,
-        65,
-        66,
-        67,
-        68,
-        69,
-        70,
-        71,
-        72,
-        73,
-        74,
-        75
+        59
       ],
-      "oversizedAabbs": 137,
+      "oversizedAabbs": 145,
       "noBounds": 0,
-      "incompatible": 210,
-      "singletonCells": 8,
+      "incompatible": 335,
+      "singletonCells": 10,
       "policy": "opaque single-material box meshes only; 48m X/Z cells; 48m max AABB; no moving/scripted/physics/skinned/transparent/interactive meshes",
-      "batches": 96
+      "batches": 159
     },
     "renderBreakdown": {
-      "frameDrawCalls": 190,
-      "components": 6136,
+      "frameDrawCalls": 210,
+      "components": 3400,
       "groups": [
         {
-          "name": "stage08l-district-rollout",
-          "components": 1982,
-          "meshInstances": 1982,
-          "enabledComponents": 1982,
-          "shadowCasters": 0,
-          "batchGroupIds": {
-            "16": 26,
-            "17": 19,
-            "18": 16,
-            "19": 45,
-            "20": 33,
-            "21": 62,
-            "22": 38,
-            "23": 28,
-            "24": 10,
-            "25": 8,
-            "26": 5,
-            "27": 6,
-            "28": 9,
-            "29": 2,
-            "30": 3,
-            "31": 3,
-            "32": 6,
-            "33": 24,
-            "34": 28,
-            "35": 68,
-            "36": 12,
-            "37": 33,
-            "38": 33,
-            "39": 76,
-            "40": 15,
-            "41": 5,
-            "42": 3,
-            "43": 99,
-            "44": 124,
-            "45": 88,
-            "46": 2,
-            "47": 86,
-            "48": 88,
-            "49": 2,
-            "50": 10,
-            "51": 6,
-            "52": 3,
-            "53": 2,
-            "54": 4,
-            "55": 3,
-            "56": 12,
-            "57": 112,
-            "58": 143,
-            "59": 128,
-            "60": 107,
-            "61": 4,
-            "62": 13,
-            "63": 29,
-            "64": 26,
-            "65": 10,
-            "66": 2,
-            "67": 17,
-            "68": 2,
-            "69": 18,
-            "70": 2,
-            "71": 12,
-            "72": 9,
-            "73": 2,
-            "74": 16,
-            "75": 13,
-            "-1": 172
-          }
-        },
-        {
           "name": "unclassified",
-          "components": 1505,
-          "meshInstances": 1625,
-          "enabledComponents": 1480,
-          "shadowCasters": 84,
+          "components": 1530,
+          "meshInstances": 1573,
+          "enabledComponents": 1505,
+          "shadowCasters": 63,
           "batchGroupIds": {
-            "0": 210,
-            "4": 32,
-            "6": 149,
-            "8": 104,
-            "9": 635,
-            "10": 9,
-            "11": 72,
-            "12": 9,
-            "13": 42,
-            "14": 6,
-            "15": 4,
-            "-1": 233
-          }
-        },
-        {
-          "name": "stage08d-architecture",
-          "components": 904,
-          "meshInstances": 904,
-          "enabledComponents": 0,
-          "shadowCasters": 264,
-          "batchGroupIds": {
-            "3": 904
+            "0": 190,
+            "2": 4,
+            "4": 149,
+            "6": 104,
+            "7": 620,
+            "9": 9,
+            "10": 72,
+            "11": 9,
+            "12": 42,
+            "13": 6,
+            "14": 4,
+            "-1": 321
           }
         },
         {
           "name": "stage08i-ikeja-district",
-          "components": 741,
-          "meshInstances": 741,
-          "enabledComponents": 741,
-          "shadowCasters": 64,
+          "components": 518,
+          "meshInstances": 518,
+          "enabledComponents": 518,
+          "shadowCasters": 36,
           "batchGroupIds": {
-            "7": 741
+            "5": 518
+          }
+        },
+        {
+          "name": "stage08l-district-rollout",
+          "components": 492,
+          "meshInstances": 492,
+          "enabledComponents": 492,
+          "shadowCasters": 0,
+          "batchGroupIds": {
+            "15": 28,
+            "16": 27,
+            "17": 23,
+            "18": 10,
+            "19": 2,
+            "20": 5,
+            "21": 10,
+            "22": 12,
+            "23": 6,
+            "24": 9,
+            "25": 2,
+            "26": 3,
+            "27": 3,
+            "28": 3,
+            "29": 6,
+            "30": 5,
+            "31": 3,
+            "32": 4,
+            "33": 5,
+            "34": 2,
+            "35": 3,
+            "36": 2,
+            "37": 6,
+            "38": 3,
+            "39": 2,
+            "40": 4,
+            "41": 3,
+            "42": 12,
+            "43": 2,
+            "44": 4,
+            "45": 7,
+            "46": 4,
+            "47": 7,
+            "48": 13,
+            "49": 29,
+            "50": 26,
+            "51": 10,
+            "52": 2,
+            "53": 5,
+            "54": 4,
+            "55": 4,
+            "56": 6,
+            "57": 3,
+            "58": 3,
+            "-1": 160
           }
         },
         {
@@ -228,63 +187,52 @@
           "enabledComponents": 470,
           "shadowCasters": 34,
           "batchGroupIds": {
-            "2": 470
+            "1": 456,
+            "-1": 14
+          }
+        },
+        {
+          "name": "stage08p-imported-building",
+          "components": 45,
+          "meshInstances": 214,
+          "enabledComponents": 45,
+          "shadowCasters": 0,
+          "batchGroupIds": {
+            "-1": 45
+          }
+        },
+        {
+          "name": "stage08m-street-tech",
+          "components": 177,
+          "meshInstances": 177,
+          "enabledComponents": 177,
+          "shadowCasters": 0,
+          "batchGroupIds": {
+            "8": 149,
+            "10": 3,
+            "13": 3,
+            "19": 3,
+            "36": 3,
+            "50": 3,
+            "56": 3,
+            "59": 3,
+            "-1": 7
           }
         },
         {
           "name": "stage08g-ikeja-street-life",
-          "components": 254,
-          "meshInstances": 254,
-          "enabledComponents": 238,
+          "components": 168,
+          "meshInstances": 168,
+          "enabledComponents": 152,
           "shadowCasters": 0,
           "batchGroupIds": {
-            "6": 254
-          }
-        },
-        {
-          "name": "stage08b-detail",
-          "components": 216,
-          "meshInstances": 216,
-          "enabledComponents": 0,
-          "shadowCasters": 0,
-          "batchGroupIds": {
-            "3": 216
-          }
-        },
-        {
-          "name": "stage08d-building",
-          "components": 32,
-          "meshInstances": 32,
-          "enabledComponents": 0,
-          "shadowCasters": 32,
-          "batchGroupIds": {
-            "3": 32
-          }
-        },
-        {
-          "name": "stage08a-building",
-          "components": 16,
-          "meshInstances": 16,
-          "enabledComponents": 0,
-          "shadowCasters": 16,
-          "batchGroupIds": {
-            "3": 16
-          }
-        },
-        {
-          "name": "stage08a-roof",
-          "components": 16,
-          "meshInstances": 16,
-          "enabledComponents": 0,
-          "shadowCasters": 16,
-          "batchGroupIds": {
-            "3": 16
+            "4": 168
           }
         }
       ]
     },
-    "worldMapCount": 55,
-    "farClip": 520
+    "worldMapCount": 31,
+    "farClip": 850
   },
   "districtGroundAndStreamingProbes": [
     {
@@ -292,39 +240,39 @@
       "rootActive": true,
       "playerPosition": [
         -250,
-        0.01999340020120144,
+        0,
         390
       ],
       "groundHit": true,
       "groundNormalY": 1,
       "groundSurface": "asphalt",
-      "visibleChildren": 337
+      "visibleChildren": 459
     },
     {
       "district": "lekki",
       "rootActive": true,
       "playerPosition": [
         250,
-        0.01999375782907009,
+        0.019999980926513672,
         270
       ],
       "groundHit": true,
       "groundNormalY": 1,
       "groundSurface": "asphalt",
-      "visibleChildren": 332
+      "visibleChildren": 79
     },
     {
       "district": "victoriaIsland",
       "rootActive": true,
       "playerPosition": [
         250,
-        0,
-        45
+        0.01999041996896267,
+        44.99977111816406
       ],
       "groundHit": true,
       "groundNormalY": 1,
       "groundSurface": "asphalt",
-      "visibleChildren": 555
+      "visibleChildren": 64
     },
     {
       "district": "ekoAtlantic",
@@ -337,7 +285,7 @@
       "groundHit": true,
       "groundNormalY": 1,
       "groundSurface": "grass",
-      "visibleChildren": 607
+      "visibleChildren": 145
     },
     {
       "district": "ekiti",
@@ -350,7 +298,23 @@
       "groundHit": true,
       "groundNormalY": 1,
       "groundSurface": "grass",
-      "visibleChildren": 151
+      "visibleChildren": 76
+    },
+    {
+      "district": "alimosho-5km-tile",
+      "active": true,
+      "tileMetres": [
+        5000,
+        5000
+      ],
+      "groundColliderCount": 263,
+      "roadPolygons": 262,
+      "groundHit": true,
+      "groundSurface": "grass",
+      "groundNormalY": 1,
+      "streamedPillarVisible": true,
+      "streamedPillarTier": "low",
+      "pillarPlacement": "alimosho-pillar-front-duplex-118"
     }
   ],
   "browserErrors": [],

@@ -40,7 +40,7 @@ const FULL_COUNTS = Object.freeze({
 const ROADSIDE_ZONES = Object.freeze({
   yaba: [[-37,-32,-146,146],[32,37,-146,146]],
   ikeja: [[-110,-99,232,452],[99,110,232,452]],
-  alimosho: [[-340,-328,330,452],[-172,-160,330,452]],
+  alimosho: [[-5480,-5468,1760,2740],[-1020,-1008,-1500,1450],[-3610,-3598,-1320,1180],[-2620,-2608,1840,2760]],
   lekki: [[164,176,207,336],[324,336,207,336]],
   victoriaIsland: [[164,176,-8,108],[324,336,-8,108]],
   ekoAtlantic: [[388,402,-25,130],[598,612,-25,130]],
@@ -66,11 +66,12 @@ const PLACEMENTS = Object.freeze({
     ['grass',-72,0,326,0.9,0],['grass',-60,0,338,0.9,0],['rocks',-75,0,342,0.7,0]
   ],
   alimosho: [
-    ['palm',-326,0,350,1,10],['round',-176,0,356,0.95,34],['poplar',-326,0,430,0.85,75],
-    ['round',-220,0,330,0.8,20],['birch',-298,0,445,0.8,90],['palm',-190,0,430,0.95,150],
-    ['bush',-315,0,390,0.9,0],['bush',-184,0,425,0.86,0],['flowers',-235,0,420,0.7,0],
-    ['bush',-300,0,340,0.83,0],['grass',-310,0,412,0.9,0],['grass',-204,0,440,0.9,0],
-    ['rocks',-330,0,430,0.95,0],['log',-292,0,425,0.8,0]
+    ['palm',-5000,0,2380,1.0,10],['round',-4860,0,2420,0.95,34],['poplar',-5070,0,2150,0.85,75],
+    ['round',-2940,0,2500,0.9,20],['birch',-2740,0,2420,0.8,90],['palm',-3100,0,2260,0.95,150],
+    ['palm',-1230,0,1350,0.9,90],['round',-1390,0,1200,0.85,60],
+    ['bush',-4960,0,2300,0.9,0],['bush',-4810,0,2350,0.86,0],['flowers',-4930,0,2200,0.7,0],
+    ['bush',-2870,0,2390,0.83,0],['grass',-4980,0,2240,0.9,0],['grass',-2920,0,2480,0.9,0],
+    ['rocks',-5090,0,2240,0.95,0],['log',-2780,0,2480,0.8,0]
   ],
   lekki: [
     ['palm',178,0,215,0.95,12],['palm',322,0,220,1.02,38],['palm',180,0,324,0.9,72],['round',320,0,324,0.82,20],
@@ -341,7 +342,13 @@ export function createStage08NFoliage({ app, districtRoots = {}, districtSpecs =
   function update(playerPosition,remoteDistrictKey=null,dt=1/60) {
     if(destroyed)return getState();
     const p=Array.isArray(playerPosition)?playerPosition:playerPosition?.toArray?.()||[playerPosition?.x||0,playerPosition?.y||0,playerPosition?.z||0];
-    const candidates=Object.entries(allDistrictSpecs).map(([key,spec])=>({key,distance:Math.hypot(Number(p[0]||0)-spec.center[0],Number(p[2]||0)-spec.center[1])})).sort((a,b)=>a.distance-b.distance);
+    const candidates=Object.entries(allDistrictSpecs).map(([key,spec])=>{
+      const centers=[spec.center];
+      if(key==='alimosho'&&spec.legacyCenter)centers.push(spec.legacyCenter);
+      let distance=Math.min(...centers.map(([x,z])=>Math.hypot(Number(p[0]||0)-x,Number(p[2]||0)-z)));
+      if(key==='alimosho')for(const item of PLACEMENTS.alimosho||[])distance=Math.min(distance,Math.hypot(Number(p[0]||0)-item[1],Number(p[2]||0)-item[3]));
+      return {key,distance};
+    }).sort((a,b)=>a.distance-b.distance);
     const nearest=remoteDistrictKey&&PLACEMENTS[remoteDistrictKey]?remoteDistrictKey:(candidates[0]?.distance<=(lowMemoryDevice?165:245)?candidates[0].key:null);
     state.activeDistrict=nearest;
     if(nearest!==state.loadedDistrict&&nearest!==state.loadingDistrict) {

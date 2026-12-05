@@ -220,23 +220,26 @@ try {
     throw new Error('One or more district civilian GLBs failed to load: ' + JSON.stringify(npcAssetsLoaded));
   }
 
-  // Move into Ekiti to test local activation, real character interaction and
-  // the short non-lethal sparring response on the mobile HUD.
+  // Move into Ekiti to test local activation and a real resident interaction.
+  // This release is deliberately non-combat: verify that retired sparring hooks
+  // and state are absent rather than expecting the old SPAR feature.
   await page.evaluate(() => { window.__NAIJA_RPG_PAUSED__ = false; window.__NAIJA_GAME__.debugSetPlayerForSmoke([-250, 0, 650], 0); });
   await page.waitForFunction(() => {
     const state = window.__NAIJA_GAME__?.getNpcPopulationState?.();
     return state?.activeDistrict === 'ekiti' && state.characters?.some(actor => actor.id === 'ekiti-farm-hand' && actor.loaded && actor.visible);
   }, null, { timeout: 30000 });
   const farmerInteraction = await page.evaluate(() => window.__NAIJA_NPC_SYSTEM__?.interact?.('ekiti-farm-hand'));
-  const sparring = await page.evaluate(() => {
-    const farmer = window.__NAIJA_GAME__?.getNpcPopulationState?.()?.characters?.find(actor => actor.id === 'ekiti-farm-hand');
-    if (farmer?.position) window.__NAIJA_GAME__.debugSetPlayerForSmoke(farmer.position, 0);
-    return window.__NAIJA_NPC_SPAR__?.();
+  const nonCombatPolicy = await page.evaluate(() => {
+    const state = window.__NAIJA_GAME__?.getNpcPopulationState?.();
+    return {
+      npcSparApi: typeof window.__NAIJA_NPC_SYSTEM__?.sparNearest,
+      legacySparGlobal: typeof window.__NAIJA_NPC_SPAR__,
+      sparStateExposed: Object.prototype.hasOwnProperty.call(state || {}, 'sparringHits')
+    };
   });
-  const npcCombatState = await page.evaluate(() => window.__NAIJA_GAME__?.getNpcPopulationState?.());
-  if (!farmerInteraction?.ok || !/maize|soil/i.test(farmerInteraction.message || '') || !sparring?.ok || sparring.lethal !== false ||
-      sparring.effect !== 'brief-stun-and-knockback' || npcCombatState.sparringHits < 1) {
-    throw new Error('NPC interaction or friendly sparring failed: ' + JSON.stringify({farmerInteraction,sparring,npcCombatState}));
+  if (!farmerInteraction?.ok || !/maize|soil/i.test(farmerInteraction.message || '') ||
+      nonCombatPolicy.npcSparApi !== 'undefined' || nonCombatPolicy.legacySparGlobal !== 'undefined' || nonCombatPolicy.sparStateExposed) {
+    throw new Error('NPC interaction or non-combat policy failed: ' + JSON.stringify({farmerInteraction,nonCombatPolicy}));
   }
   await page.evaluate(() => window.__NAIJA_GAME__.debugSetPlayerForSmoke([0, 0, -15], 180));
 
@@ -291,7 +294,7 @@ try {
   if (recalled.drone?.active || !recalled.controlsHidden) throw new Error('Scout drone recall did not restore the normal HUD: ' + JSON.stringify(recalled));
   if (errors.length) throw new Error('Stage 08M browser errors: ' + JSON.stringify(errors));
 
-  console.log(JSON.stringify({ result: 'PASS', viewport: '844x390 Chromium / SwiftShader touch profile', scene, networkInteraction, cctv: { opened: cctvOpened, scan: cctvScan, discovered: cctvAfterScan, ptz, closed: cctvClosed, remoteDistrict: { start: remoteStart, live: remoteLive, closed: remoteClosed, allDistrictChecks: remoteDistrictChecks } }, drone: { deployed, flight, scan: droneScan, recalled }, npcDistrictChecks, npcAssetsLoaded, farmerInteraction, sparring, npcCombatState, browserErrors: errors, limitation: 'Software WebGL smoke only; no physical Android performance claims.' }, null, 2));
+  console.log(JSON.stringify({ result: 'PASS', viewport: '844x390 Chromium / SwiftShader touch profile', scene, networkInteraction, cctv: { opened: cctvOpened, scan: cctvScan, discovered: cctvAfterScan, ptz, closed: cctvClosed, remoteDistrict: { start: remoteStart, live: remoteLive, closed: remoteClosed, allDistrictChecks: remoteDistrictChecks } }, drone: { deployed, flight, scan: droneScan, recalled }, npcDistrictChecks, npcAssetsLoaded, farmerInteraction, nonCombatPolicy, browserErrors: errors, limitation: 'Software WebGL smoke only; no physical Android performance claims.' }, null, 2));
 } finally {
   await browser?.close();
   server.kill('SIGTERM');

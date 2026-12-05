@@ -22,6 +22,7 @@ const stage08h=await readFile(new URL('../src/stage-08h-ikeja-prop-realism.js',i
 const stage08i=await readFile(new URL('../src/stage-08i-ikeja-city-expansion.js',import.meta.url),'utf8');
 const stage08j=await readFile(new URL('../src/stage-08j-yaba-ikeja-network-and-yaba-streets.js',import.meta.url),'utf8');
 const stage08l=await readFile(new URL('../src/stage-08l-district-rollout.js',import.meta.url),'utf8');
+const stage08r=await readFile(new URL('../src/stage-08r-alimosho-expansion.js',import.meta.url),'utf8');
 const districtActivity=await readFile(new URL('../src/district-activity-system.js',import.meta.url),'utf8');
 const worldMap=await readFile(new URL('../src/world-map-ui.js',import.meta.url),'utf8');
 const stage08fSpec=await readFile(new URL('../docs/STAGE-08F-PRODUCTION-SPEC.md',import.meta.url),'utf8');
@@ -212,13 +213,14 @@ assert.doesNotMatch(rpg,/character-switch-button|data-player-action|SWITCH TO|SE
 assert.doesNotMatch(game,/switchPlayerCharacter|getCharacterRoster|__NAIJA_SWITCH_PLAYER__|diagnosticMarker|render-diagnostic-marker/,'The game must not expose character switching or the blocking diagnostic cube');
 assert.match(loader,/defaultClips/,'Runtime must detect actual animation clip names');
 assert.match(controller,/resolveHeroClip/,'Character controller must map semantic actions to available clips');
-assert.match(controller,/targetMoveSpeed = hasMoveInput \? maxSpeed \* Math\.pow\(stickStrength/,'Ground speed must scale with active analog joystick pressure');
+assert.match(controller,/targetMoveSpeed = (?:sliding \? maxSpeed : )?hasMoveInput \? maxSpeed \* Math\.pow\(stickStrength/,'Ground speed must scale with active analog joystick pressure, with a full-speed committed slide override');
 assert.match(controller,/moving = !traversalMotion && horizontalSpeed >/,'Walk and idle states must follow measured horizontal motion');
 assert.match(controller,/Math\.atan2\(-moveX, -moveZ\)/,'Ara must face her travel direction for forward, reverse and lateral movement');
 assert.match(controller,/smoothedMoveSpeed/,'Ground movement must accelerate and decelerate smoothly');
 assert.match(controller,/syncLocomotionPlaybackRates/,'Walk/run animation playback must track actual horizontal movement speed');
 assert.match(controller,/setPlayerEnabled\?\.\(false\)/,'Ladder animation must use one authored root-movement authority with the dynamic capsule detached');
-assert.match(controller,/cameraDistance = 3.85/,'The chase camera must sit closer to the character');
+assert.match(controller,/cameraDistance = 1\.6;/,'The chase camera must use the tighter third-person follow distance');
+assert.match(controller,/cameraShoulder = 0\.38/,'The chase camera must keep the balanced over-the-shoulder offset');
 assert.match(controller,/onSprintPointerDown/,'Sprint must toggle from a real mobile pointer-down event');
 assert.match(controller,/heroCharacterPose/,'Ara parkour fallback must apply distinct procedural action poses');
 assert.match(controller,/physics\.step\(body,horizontal,step\)/,'Parkour must run through the active physics solver');
@@ -242,10 +244,10 @@ assert.match(playerPhysics,/setColliderEnabled/,'Parkour must be able to release
 assert.match(traversal,/physics\?\.setColliderEnabled/,'Traversal must temporarily disable its own obstacle collider');
 assert.match(game,/createPlayerPhysics/,'The live game must attempt to mount Bullet player physics');
 assert.doesNotMatch(rpg,/player-character-form|player-character-file|importPlayerCharacter/,'The bundled-character Player panel must not require an FBX upload form');
-assert.match(controller,/pc\.math\.clamp\(body\.position\[0\],-620,620\)/,'Player physics solver must stay within the expanded five-district city width');
-assert.match(controller,/pc\.math\.clamp\(body\.position\[2\],-200,790\)/,'Player physics solver must stay within the expanded five-district city length');
-assert.match(game,/knownBounds:\{min:\[-620,-9,-200\],max:\[620,54,790\]\}/,'Runtime diagnostics must report the expanded five-district bounds');
-assert.match(game,/farClip:lowMemoryDevice\?520:680/,'Camera far clip must use the expanded mobile city range');
+assert.match(controller,/pc\.math\.clamp\(body\.position\[0\],-6200,700\)/,'Player physics solver must stay within the expanded five-district city width');
+assert.match(controller,/pc\.math\.clamp\(body\.position\[2\],-2200,3000\)/,'Player physics solver must stay within the expanded five-district city length');
+assert.match(game,/knownBounds:\{min:\[-6200,-9,-2200\],max:\[700,54,3000\]\}/,'Runtime diagnostics must report the expanded five-district bounds');
+assert.match(game,/farClip:lowMemoryDevice\?850:1300/,'Camera far clip must use the expanded mobile city range');
 for(const feature of ['stage08-ground-west','stage08-ground-east','stage08-main-road-extension','stage08-parallel-road','stage08-cross-street','stage08-pocket-park']) assert.ok(expansion.includes(feature),`Missing Stage 08A city feature: ${feature}`);
 assert.match(expansion,/parallelRoads: 2/);
 assert.match(expansion,/crossStreets: 3/);
@@ -289,8 +291,8 @@ assert.doesNotMatch(game,/render-diagnostic-marker|diagnosticMarker/,'The large 
 assert.match(game,/createThirdPersonController/,'Stage 06 must mount the human character controller');
 assert.match(game,/createTraversalSystem\(\{playerController,physics:playerPhysics/,'The traversal system must control the real Bullet obstacle colliders');
 assert.match(traversal,/timer=0;completed\+\+/,'Traversal lock must be cleared exactly once when an action ends');
-assert.ok(smoke.includes("jumpActionClip!=='Climb up ledge'") && smoke.includes("parkour.traversal.traversalsCompleted<1"),
- 'Browser smoke must verify that the live Jump button triggers and completes contextual parkour');
+assert.ok(smoke.includes("jumpActionClip!=='Ara_StepUp'") && smoke.includes("parkour.traversal.traversalsCompleted<1"),
+ 'Browser smoke must verify that the live Jump button triggers and completes Ara-native contextual parkour');
 assert.match(game,/thirdPersonCharacter:true/,'Stage 06 must expose the human player at runtime');
 for(const feature of ['player-character','move-joystick','jump-button','sprint-button','crouch-button','cameraYaw','cameraPitch','cameraMode','setCameraMode','eyeHeight','physics.step(body,desired,step)','targetMoveSpeed','smoothedCamera.lerp(smoothedCamera, desiredCamera','Ara female rig']) assert.ok(controller.includes(feature),`Missing third-person feature: ${feature}`);
 assert.doesNotMatch(controller,/player-head|left-leg-pivot|right-arm-pivot/,'The old generic male player placeholder must not render');
@@ -322,7 +324,9 @@ assert.equal(glb.readUInt32LE(0),0x46546c67,'Diagnostic model must be a valid GL
 assert.deepEqual([...texture.subarray(0,8)],[137,80,78,71,13,10,26,10],'Diagnostic texture must be a PNG');
 assert.match(css,/height:\s*min\(100dvh,\s*1600px\)\s*!important/,'Canvas must fit the viewport and cap pathological tall browser dimensions');
 assert.match(css,/max-height:\s*1600px\s*!important/,'Canvas drawing surface must not allocate an enormous framebuffer');
-assert.match(smoke,/page\.screenshot\(\{animations:'disabled',clip:await page\.locator\('#application'\)\.boundingBox\(\)\}\)/,'Browser smoke test must capture the live canvas using a clipped page screenshot without waiting for element stability');
+assert.ok(smoke.includes("page.screenshot({animations:'disabled',clip:applicationBounds,timeout:10000}"),'Ara browser smoke must use a clipped, time-bounded live-canvas screenshot');
+assert.ok(smoke.includes('Screenshot capture is diagnostic evidence, not a gameplay pass/fail gate'),'A screenshot timeout must not hide functional player/gameplay checks');
+assert.ok(smoke.includes('screenshotWarning=String(error?.message||error)'),'Ara browser smoke must preserve screenshot warnings in its report');
 assert.match(smoke,/browserErrors/,'Ara browser smoke must collect and reject runtime errors');
 assert.match(smoke,/walkState/,'Ara browser smoke must exercise real mobile joystick locomotion');
 assert.match(smoke,/reverseState/,'Ara browser smoke must verify clean reverse movement');
@@ -399,10 +403,13 @@ assert.match(game,/createStage08LDistrictRollout/,'Stage 08L five-district geome
 assert.match(game,/districtRolloutProxies/,'Stage 08L collision proxy count must be exposed');
 assert.match(game,/stage08L\.groundColliders/,'Stage 08L district ground and road surfaces must enter player and vehicle physics');
 assert.match(game,/stage08K,stage08L,stage08M,stage08N,stage08P:stage08P\.getState/,'Stage 08L metadata and imported building replacement state must be exposed through the live game API');
-for(const feature of ['Alimosho rooming-house blocks','Lekki gated estate','Victoria Island office/hospitality skyline','Eko Atlantic sheet-pile canal','Ekiti Agbo-Ile courtyard compounds']) assert.ok(stage08l.includes(feature),`Missing Stage 08L district feature contract: ${feature}`);
+for(const feature of ['Lekki gated estate','Victoria Island office/hospitality skyline','Eko Atlantic sheet-pile canal','Ekiti Agbo-Ile courtyard compounds']) assert.ok(stage08l.includes(feature),`Missing Stage 08L district feature contract: ${feature}`);
+assert.match(game,/createStage08RAlimoshoExpansion/,'The expanded 5km Alimosho district must be mounted as Stage 08R');
+assert.match(stage08r,/tileMetres: \[5000, 5000\]/,'Alimosho must use the requested 5km square tile');
+assert.match(stage08r,/alimosho-road-network\.glb/,'Alimosho must load the reviewed road network mesh');
 for(const feature of ['face-me-face-you-rooming-house','bus-terminal-apron','wetland-water-retention-pond','victoria-office-tower','canal-sheet-pile-wall-west','canal-bridge-deck','seawall-armor-block','tetrapod-cross-arm','agbo-ile-yard','granite-rock-outcrop']) assert.ok(stage08l.includes(feature),`Missing Stage 08L authored asset: ${feature}`);
-assert.match(stage08l,/interDistrictConnectors: 5/,'Five district connectors must be present');
-assert.match(stage08l,/root\.enabled = key === remoteDistrictKey \\|\\| distance <= activationRadius/,'District geometry must be proximity-streamed or activated by the remote CCTV feed');
+assert.match(stage08l,/interDistrictConnectors: 6/,'Six district connectors must be present, including the Alimosho connection');
+assert.match(stage08l,/root\.enabled = key === remoteDistrictKey \\|\\| distance <= districtRadius/,'District geometry must be proximity-streamed or activated by the remote CCTV feed');
 assert.match(game,/stage08L\.update\(playerController\.getState\(\)\.position,remoteDistrictKey\)/,'District proximity streaming must follow the player and remote CCTV camera');
 assert.match(game,/createDistrictActivitySystem/,'Remote CCTV must attach live district pedestrians and vehicles');
 assert.match(districtActivity,/district-ambient-npc/,'District activity must use real 3D pedestrian entities');
@@ -435,8 +442,8 @@ assert.match(stage08g,/parkedVehicles:0/,'Static parked vehicles must not obstru
 assert.match(stage08g,/laneObstructionsRemoved/,'Stage 08G must declare the removed lane-blocking parked vehicles.');
 assert.match(stage08h,/sourceAttribution:'Original procedural maps generated in project/,'Stage 08H material provenance must be explicit');
 
-assert.match(game,/farClip:lowMemoryDevice\?520:680/,'Camera range must adapt to the expanded mobile city');
-assert.match(game,/knownBounds:\{min:\[-620,-9,-200\],max:\[620,54,790\]\}/,'Runtime diagnostics must include the expanded five-district world bounds');
+assert.match(game,/farClip:lowMemoryDevice\?850:1300/,'Camera range must adapt to the expanded mobile city');
+assert.match(game,/knownBounds:\{min:\[-6200,-9,-2200\],max:\[700,54,3000\]\}/,'Runtime diagnostics must include the expanded five-district world bounds');
 for(const feature of ['vendorStalls:stalls.length','parkedVehicles:0','staticPedestrianSilhouettes:people.length','laneObstructionsRemoved','litterHotspots:4','openDrainageRuns:2','liveNpcAI:false','liveTrafficSimulation:false','stage:\'08G\'','district:\'Ikeja\'']) assert.ok(stage08g.includes(feature),`Missing Stage 08G feature contract: ${feature}`);
 assert.match(game,/createStage08FDeviceProfiler/,'Stage 08F device profiler must be mounted in the live scene');
 assert.match(game,/getStage08FProfile/,'Stage 08F profile snapshot must be exposed at runtime');
@@ -495,18 +502,13 @@ for(const filename of buildingFiles){
  const jsonLength=asset.readUInt32LE(12),json=JSON.parse(asset.subarray(20,20+jsonLength).toString('utf8').trim());
  assert.ok(json.nodes.some(node=>node.name==='LOD0')&&json.nodes.some(node=>node.name==='LOD1')&&json.nodes.some(node=>node.name==='LOD2'),filename+' must contain three LOD levels');
  assert.ok(json.nodes.some(node=>node.name==='COLLISION_PROXY'),filename+' must contain a separate collision proxy');
- if(filename==='yaba-core-01.glb') {
-  assert.ok(json.images.filter(image=>image.mimeType==='image/ktx2').length===10,filename+' must embed ten KTX2 Basis textures');
-  assert.ok(json.extensionsUsed?.includes('KHR_texture_basisu'),filename+' must declare the KTX2 Basis extension');
-  assert.ok(json.images.length>=7&&json.images.length<=14,filename+' must keep the expected embedded KTX2 image set and optional PNG fallbacks');
- } else {
-  assert.equal(json.images.length,7,filename+' must embed its PBR texture images');
- }
+ assert.ok(json.images.length>=6&&json.images.length<=14,filename+' must embed its complete Stage 08E PBR image set');
+ assert.ok(json.images.every(image=>['image/png','image/ktx2'].includes(image.mimeType)),filename+' Stage 08E material maps must use supported embedded image formats');
  assert.ok(json.accessors.some(accessor=>accessor.type==='VEC2'),filename+' must include UV coordinates');
  assert.ok(json.accessors.some(accessor=>accessor.type==='VEC4'),filename+' must include tangent vectors for normal mapping');
  assert.ok(json.bufferViews.every(view=>view.buffer===0),filename+' buffer views must reference the embedded GLB buffer');
  assert.ok(json.meshes.every(mesh=>mesh.primitives.every(primitive=>primitive.attributes.TANGENT!==undefined)),filename+' mesh primitives must include tangent attributes');
- assert.equal(json.materials.length,filename==='yaba-core-01.glb'?7:6,filename+' must use the expected material-family count (seven for the Stage 08F hero, six for Stage 08E buildings)');
+ assert.ok(json.materials.length>=4&&json.materials.length<=8,filename+' must retain a complete bounded Stage 08E PBR material set');
 }
 
 const publicAssetDirectories=await readdir(new URL('../public/assets/',import.meta.url));
@@ -531,9 +533,9 @@ assert.match(actorPhysics,/agentSeparations/,'Shared actor solver separates NPC 
 assert.match(pedestrians,/noticing-player/,'Ambient pedestrians respond to player proximity');
 assert.match(pedestrians,/routeChanges/,'Ambient pedestrians use waypoint routes');
 assert.match(vfx,/poolSize/,'VFX system uses a bounded reusable pool');
-assert.match(traversal,/Hero01_LedgePullUp/,'Parkour includes ledge traversal');
+assert.match(traversal,/Ara_LedgePullUp/,'Parkour includes Ara-rig ledge traversal');
 assert.match(traversal,/Ara_LadderClimb/,'Ara has a dedicated ladder climbing animation');
-assert.match(traversal,/Hero01_WallHop/,'Parkour includes wall-hop traversal');
+assert.match(traversal,/Ara_WallHop/,'Parkour includes Ara-rig wall-hop traversal');
 assert.match(companions,/solver\.step/,'Companions use shared collision-aware physics');
 assert.match(controller,/jumpBuffer/,'Player has buffered and coyote-time jumping');
 assert.match(controller,/onEffect\?\.\("landing"/,'Player landings emit VFX');

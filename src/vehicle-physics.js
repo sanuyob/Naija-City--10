@@ -1,5 +1,6 @@
 import * as pc from 'playcanvas';
 import { BREAKABLE_PROP_IMPACT_THRESHOLD, isBreakablePropImpact } from './breakable-prop-impact.js';
+import { DISTRICT_VEHICLE_PROFILES } from './district-vehicle-traffic.js';
 
 // Ammo is fetched only when the driving scene starts. The initial HTML shell and
 // PlayCanvas renderer stay separate from this several-hundred-kilobyte module.
@@ -159,7 +160,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       halfExtents = [Math.abs(s.x)/2,Math.abs(s.y)/2,Math.abs(s.z)/2];
       rotationY = item?.entity?.getEulerAngles?.().y || rotationY;
     }
-    if (!position || !halfExtents || halfExtents[1] < 0.18) continue;
+    if (!position || !halfExtents || halfExtents[1] < 0.04) continue;
     addEnvironmentBox(position, halfExtents, rotationY, 'initial', item);
   }
 
@@ -172,7 +173,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       const halfExtents = item?.halfExtents;
       if (!Array.isArray(position) || !Array.isArray(halfExtents) || position.length < 3 || halfExtents.length < 3) continue;
       if (![...position, ...halfExtents].every(Number.isFinite)) continue;
-      if (Math.abs(halfExtents[1]) < 0.18) continue;
+      if (Math.abs(halfExtents[1]) < 0.04) continue;
       const record = addEnvironmentBox(position, halfExtents, Number(item.rotationY) || 0, ownerId, item);
       records.push(record);
     }
@@ -304,7 +305,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   const trafficBodies = traffic.map(item => {
     const shape = own(new Ammo.btBoxShape(vector(0.86, 0.55, 1.62)));
     const p = item.entity.getPosition();
-    return { item, ...addBody({
+    return { item, collisionEnabled: true, ...addBody({
       shape, mass: 0, kinematic: true,
       position: { x: p.x, y: 0.88, z: p.z },
       yaw: item.entity.getEulerAngles().y,
@@ -312,7 +313,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     }) };
   });
 
-  const updateKinematic = record => {
+  const writeKinematicTransform = record => {
     const p = record.item.entity.getPosition();
     const yaw = record.item.entity.getEulerAngles().y;
     const half = yaw * Math.PI / 360;
@@ -323,8 +324,57 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     record.transform.setRotation(record.rotation);
     record.body.setWorldTransform(record.transform);
     record.motionState.setWorldTransform(record.transform);
+  };
+  const updateKinematic = record => {
+    if (!record.collisionEnabled) return;
+    writeKinematicTransform(record);
     world.updateSingleAabb(record.body);
   };
+
+  // A player-controlled traffic car uses the player's dynamic chassis as its
+  // sole collider. Remove the parked AI kinematic proxy during that handoff so
+  // the two bodies cannot overlap and pin the player's vehicle in place.
+  function setTrafficVehicleCollisionEnabled(recordOrId, enabled = true) {
+    let record = trafficBodies.find(item => item.item === recordOrId ||
+      item.item?.id === recordOrId || item.item?.id === recordOrId?.id);
+    // District vehicles are streamed after the vehicle physics world is created,
+    // so they need a collision proxy the first time one is handed to the player.
+    if (!record && recordOrId && typeof recordOrId === 'object' &&
+        recordOrId.entity?.getPosition && recordOrId.entity?.getEulerAngles) {
+      const profile = DISTRICT_VEHICLE_PROFILES[recordOrId.type] || {};
+      const halfExtents = [
+        Math.max(.86, (Number(profile.width) || 1.72) * .5),
+        Math.max(.55, Math.max(Number(profile.body) || 0, Number(profile.cabin) || 0) * .5),
+        Math.max(1.62, (Number(profile.length) || 3.24) * .5)
+      ];
+      const shape = own(new Ammo.btBoxShape(vector(...halfExtents)));
+      const p = recordOrId.entity.getPosition();
+      record = {
+        item: recordOrId,
+        collisionEnabled: true,
+        ...addBody({
+          shape, mass: 0, kinematic: true,
+          position: { x: p.x, y: .88, z: p.z },
+          yaw: recordOrId.entity.getEulerAngles().y,
+          friction: .7
+        })
+      };
+      trafficBodies.push(record);
+    }
+    if (!record) return false;
+    const next = enabled === true;
+    if (record.collisionEnabled === next) return true;
+    if (!next) {
+      world.removeRigidBody(record.body);
+      record.collisionEnabled = false;
+      return true;
+    }
+    writeKinematicTransform(record);
+    record.collisionEnabled = true;
+    world.addRigidBody(record.body);
+    world.updateSingleAabb(record.body);
+    return true;
+  }
 
   function syncPlayer() {
     const t = chassis.body.getWorldTransform();
@@ -458,6 +508,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   return {
     step,
     syncTraffic,
+    setTrafficVehicleCollisionEnabled,
     syncPlayer,
     getSpeedKmh: () => controlledSpeedMps*3.6,
     getStepCount: () => simulationSteps,

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/stage-08m-nigerian-street-tech
+      - feature/alimosho-5km-game-integration
 
 permissions:
   contents: read
@@ -12,6 +13,7 @@ permissions:
 
 concurrency:
   group: github-pages-preview
+  # A newer feature commit replaces stale preview builds so the newest tested release is the one deployed.
   cancel-in-progress: true
 
 jobs:
@@ -46,12 +48,16 @@ jobs:
             echo "LD_LIBRARY_PATH=$ktx_lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
           fi
           "$ktx_bin" --version
+      - name: Run full source, asset and project verification
+        run: npm run verify
       - name: Build the playable game with GitHub Pages base path
         run: npm run build
+      - name: Enforce production JavaScript bundle budgets
+        run: npm run analyze:bundle
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
-      - name: Verify production build, all NPC assets, vehicle fleets and browser runtime
-        run: npm run test:production
+      - name: Run browser runtime, interaction and production preview suites
+        run: npm run test:browser
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:

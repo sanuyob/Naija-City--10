@@ -165,6 +165,160 @@ function createAraTraversalTracks(root) {
       rightThigh:[[42,0,0],[30,0,0],[14,0,0],[5,0,0],[0,0,0]],
       leftKnee:[[32,0,0],[24,0,0],[10,0,0],[2,0,0],[0,0,0]],
       rightKnee:[[46,0,0],[32,0,0],[14,0,0],[3,0,0],[0,0,0]]
+    }),
+    // These clips are authored on Ara's own Mixamo-compatible rig so the
+    // traversal state machine never substitutes Hero 01's mismatched skeleton.
+    makeTrack('Ara_StepUp',.62,{
+      hips:[[0,0,0],[0,.08,0],[0,.20,.02],[0,.14,.03],[0,0,0]],
+      spine:[[0,0,0],[5,0,0],[8,0,0],[3,0,0],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-8,0,-10],[-12,0,-15],[-5,0,-8],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-3,0,12],[-6,0,18],[-2,0,8],[0,0,0]],
+      leftThigh:[[0,0,0],[-18,0,0],[-34,0,0],[-16,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[8,0,0],[18,0,0],[8,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[10,0,0],[22,0,0],[8,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[4,0,0],[10,0,0],[3,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_VaultLow',.92,{
+      hips:[[0,0,0],[0,.14,.02],[0,.30,.06],[0,.20,.12],[0,0,.24]],
+      spine:[[0,0,0],[9,0,0],[15,0,0],[8,0,0],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-35,0,-18],[-48,0,-28],[-28,0,-18],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-35,0,18],[-48,0,28],[-28,0,18],[0,0,0]],
+      leftForeArm:[[0,0,0],[-8,0,-8],[-16,0,-12],[-8,0,-5],[0,0,0]],
+      rightForeArm:[[0,0,0],[-8,0,8],[-16,0,12],[-8,0,5],[0,0,0]],
+      leftThigh:[[0,0,0],[-18,0,0],[-42,0,0],[-24,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[-24,0,0],[-46,0,0],[-18,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[18,0,0],[36,0,0],[18,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[20,0,0],[34,0,0],[16,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_VaultHigh',1.06,{
+      hips:[[0,0,0],[0,.20,0],[0,.45,.04],[0,.34,.12],[0,0,.30]],
+      spine:[[0,0,0],[12,0,0],[19,0,0],[10,0,0],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-48,0,-22],[-62,0,-30],[-38,0,-20],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-48,0,22],[-62,0,30],[-38,0,20],[0,0,0]],
+      leftForeArm:[[0,0,0],[-12,0,-10],[-22,0,-14],[-10,0,-7],[0,0,0]],
+      rightForeArm:[[0,0,0],[-12,0,10],[-22,0,14],[-10,0,7],[0,0,0]],
+      leftThigh:[[0,0,0],[-25,0,0],[-52,0,0],[-28,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[-30,0,0],[-55,0,0],[-24,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[24,0,0],[42,0,0],[18,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[26,0,0],[40,0,0],[16,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_Mantle',1.24,{
+      hips:[[0,0,0],[0,.12,0],[0,.40,.04],[0,.48,.10],[0,0,.20]],
+      spine:[[0,0,0],[14,0,0],[22,0,0],[14,0,0],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-62,0,-24],[-76,0,-34],[-54,0,-24],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-62,0,24],[-76,0,34],[-54,0,24],[0,0,0]],
+      leftForeArm:[[0,0,0],[-22,0,-12],[-34,0,-18],[-18,0,-10],[0,0,0]],
+      rightForeArm:[[0,0,0],[-22,0,12],[-34,0,18],[-18,0,10],[0,0,0]],
+      leftThigh:[[0,0,0],[-28,0,0],[-48,0,0],[-28,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[-16,0,0],[-35,0,0],[-22,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[20,0,0],[36,0,0],[18,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[12,0,0],[28,0,0],[15,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_LedgeHang',.62,{
+      hips:[[0,0,0],[0,-.08,0],[0,-.12,0],[0,-.08,0],[0,0,0]],
+      spine:[[0,0,0],[-8,0,0],[-12,0,0],[-8,0,0],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-100,0,-18],[-112,0,-22],[-100,0,-18],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-100,0,18],[-112,0,22],[-100,0,18],[0,0,0]],
+      leftForeArm:[[0,0,0],[-12,0,-6],[-18,0,-8],[-12,0,-6],[0,0,0]],
+      rightForeArm:[[0,0,0],[-12,0,6],[-18,0,8],[-12,0,6],[0,0,0]],
+      leftThigh:[[0,0,0],[-15,0,0],[-24,0,0],[-15,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[-15,0,0],[-24,0,0],[-15,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[24,0,0],[36,0,0],[24,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[24,0,0],[36,0,0],[24,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_LedgeShimmyLeft',.56,{
+      hips:[[0,0,0],[0,0,-.08],[0,-.02,-.14],[0,0,-.08],[0,0,0]],
+      spine:[[0,0,0],[0,0,-5],[0,0,-8],[0,0,-4],[0,0,0]],
+      leftUpperArm:[[-100,0,-18],[-104,0,-22],[-112,0,-24],[-104,0,-20],[-100,0,-18]],
+      rightUpperArm:[[-100,0,18],[-96,0,16],[-92,0,14],[-96,0,16],[-100,0,18]],
+      leftForeArm:[[-12,0,-6],[-14,0,-8],[-18,0,-8],[-14,0,-7],[-12,0,-6]],
+      rightForeArm:[[-12,0,6],[-10,0,8],[-8,0,7],[-10,0,6],[-12,0,6]],
+      leftThigh:[[-15,0,0],[-18,0,0],[-22,0,0],[-18,0,0],[-15,0,0]],
+      rightThigh:[[-15,0,0],[-12,0,0],[-10,0,0],[-12,0,0],[-15,0,0]],
+      leftKnee:[[24,0,0],[28,0,0],[32,0,0],[28,0,0],[24,0,0]],
+      rightKnee:[[24,0,0],[20,0,0],[18,0,0],[20,0,0],[24,0,0]]
+    }),
+    makeTrack('Ara_LedgePullUp',.82,{
+      hips:[[0,-.12,0],[0,.02,0],[0,.28,.02],[0,.46,.10],[0,0,.20]],
+      spine:[[0,0,0],[10,0,0],[18,0,0],[10,0,0],[0,0,0]],
+      leftUpperArm:[[-100,0,-18],[-72,0,-22],[-38,0,-20],[-24,0,-12],[0,0,0]],
+      rightUpperArm:[[-100,0,18],[-72,0,22],[-38,0,20],[-24,0,12],[0,0,0]],
+      leftForeArm:[[-12,0,-6],[-30,0,-12],[-24,0,-12],[-12,0,-5],[0,0,0]],
+      rightForeArm:[[-12,0,6],[-30,0,12],[-24,0,12],[-12,0,5],[0,0,0]],
+      leftThigh:[[0,0,0],[-24,0,0],[-42,0,0],[-24,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[-16,0,0],[-34,0,0],[-20,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[26,0,0],[40,0,0],[20,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[16,0,0],[30,0,0],[15,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_WallRun',.68,{
+      hips:[[0,0,0],[0,.06,.02],[0,.10,.04],[0,.06,.08],[0,0,.12]],
+      spine:[[0,0,0],[8,0,-8],[10,0,-12],[6,0,-7],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-24,0,-20],[-36,0,-26],[-20,0,-15],[0,0,0]],
+      rightUpperArm:[[0,0,0],[28,0,22],[35,0,28],[18,0,16],[0,0,0]],
+      leftThigh:[[0,0,0],[-34,0,0],[-16,0,0],[12,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[22,0,0],[38,0,0],[-18,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[26,0,0],[12,0,0],[8,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[8,0,0],[24,0,0],[28,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_WallHop',.52,{
+      hips:[[0,0,0],[0,.12,0],[0,.34,.02],[0,.20,.08],[0,0,.14]],
+      spine:[[0,0,0],[8,0,0],[12,0,0],[6,0,0],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-34,0,-20],[-52,0,-24],[-22,0,-12],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-26,0,20],[-48,0,26],[-18,0,12],[0,0,0]],
+      leftThigh:[[0,0,0],[-16,0,0],[-42,0,0],[-20,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[-20,0,0],[-38,0,0],[-16,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[18,0,0],[34,0,0],[12,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[20,0,0],[32,0,0],[10,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_DropDown',.58,{
+      hips:[[0,0,0],[0,-.08,.02],[0,-.20,.04],[0,-.12,.08],[0,0,.12]],
+      spine:[[0,0,0],[10,0,0],[16,0,0],[8,0,0],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-24,0,-18],[-38,0,-24],[-22,0,-14],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-24,0,18],[-38,0,24],[-22,0,14],[0,0,0]],
+      leftThigh:[[0,0,0],[-22,0,0],[-38,0,0],[-18,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[-22,0,0],[-38,0,0],[-18,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[22,0,0],[40,0,0],[16,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[22,0,0],[40,0,0],[16,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_Landing',.42,{
+      hips:[[0,0,0],[0,-.12,.02],[0,-.18,.03],[0,-.08,.02],[0,0,0]],
+      spine:[[0,0,0],[14,0,0],[18,0,0],[8,0,0],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-16,0,-18],[-24,0,-26],[-12,0,-14],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-16,0,18],[-24,0,26],[-12,0,14],[0,0,0]],
+      leftThigh:[[0,0,0],[-12,0,0],[-24,0,0],[-8,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[-12,0,0],[-24,0,0],[-8,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[20,0,0],[36,0,0],[12,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[20,0,0],[36,0,0],[12,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_Roll',.80,{
+      hips:[[0,0,0],[0,-.08,.02],[0,-.14,.06],[0,-.10,.10],[0,0,.16]],
+      spine:[[0,0,0],[22,0,18],[58,0,36],[82,0,18],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-16,0,-28],[-28,0,-45],[-16,0,-28],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-16,0,28],[-28,0,45],[-16,0,28],[0,0,0]],
+      leftThigh:[[0,0,0],[-30,0,0],[-48,0,0],[-24,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[-30,0,0],[-48,0,0],[-24,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[32,0,0],[54,0,0],[24,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[32,0,0],[54,0,0],[24,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_DodgeLeft',.48,{
+      hips:[[0,0,0],[-.12,.05,0],[-.28,.02,.02],[-.14,0,.02],[0,0,0]],
+      spine:[[0,0,0],[0,0,9],[0,0,16],[0,0,8],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-10,0,-28],[-14,0,-34],[-8,0,-20],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-18,0,18],[-22,0,22],[-12,0,12],[0,0,0]],
+      leftThigh:[[0,0,0],[-8,0,12],[-18,0,24],[-8,0,12],[0,0,0]],
+      rightThigh:[[0,0,0],[8,0,-8],[18,0,-16],[8,0,-8],[0,0,0]],
+      leftKnee:[[0,0,0],[8,0,0],[22,0,0],[10,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[4,0,0],[12,0,0],[5,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_DodgeRight',.48,{
+      hips:[[0,0,0],[.12,.05,0],[.28,.02,.02],[.14,0,.02],[0,0,0]],
+      spine:[[0,0,0],[0,0,-9],[0,0,-16],[0,0,-8],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-18,0,-18],[-22,0,-22],[-12,0,-12],[0,0,0]],
+      rightUpperArm:[[0,0,0],[-10,0,28],[-14,0,34],[-8,0,20],[0,0,0]],
+      leftThigh:[[0,0,0],[8,0,8],[18,0,16],[8,0,8],[0,0,0]],
+      rightThigh:[[0,0,0],[-8,0,-12],[-18,0,-24],[-8,0,-12],[0,0,0]],
+      leftKnee:[[0,0,0],[4,0,0],[12,0,0],[5,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[8,0,0],[22,0,0],[10,0,0],[0,0,0]]
     })
   ];
 }
@@ -492,14 +646,20 @@ export async function loadHeroCharacter(app, {
     }
     if (!clipNames.length) throw new Error('The character GLB has no playable animation clips.');
     if (characterId === 'ara-female') {
-      clipNames.push('Ara_Crouch', 'Ara_CrouchWalk', 'Ara_DoorOpen', 'Ara_EnterVehicle', 'Ara_ExitVehicle', 'Ara_GetUp_FaceUp', 'Ara_GetUp_FaceDown');
-      clipDurations.Ara_Crouch = .96;
-      clipDurations.Ara_CrouchWalk = .96;
-      clipDurations.Ara_DoorOpen = .56;
-      clipDurations.Ara_EnterVehicle = .78;
-      clipDurations.Ara_ExitVehicle = .72;
-      clipDurations.Ara_GetUp_FaceUp = 1.16;
-      clipDurations.Ara_GetUp_FaceDown = 1.16;
+      clipNames.push(
+        'Ara_Crouch','Ara_CrouchWalk','Ara_DoorOpen','Ara_EnterVehicle','Ara_ExitVehicle',
+        'Ara_GetUp_FaceUp','Ara_GetUp_FaceDown','Ara_StepUp','Ara_VaultLow','Ara_VaultHigh',
+        'Ara_Mantle','Ara_LedgeHang','Ara_LedgeShimmyLeft','Ara_LedgePullUp','Ara_WallRun',
+        'Ara_WallHop','Ara_DropDown','Ara_Landing','Ara_Roll','Ara_DodgeLeft','Ara_DodgeRight'
+      );
+      Object.assign(clipDurations,{
+        Ara_Crouch:.96,Ara_CrouchWalk:.96,Ara_DoorOpen:.56,Ara_EnterVehicle:.78,
+        Ara_ExitVehicle:.72,Ara_GetUp_FaceUp:1.16,Ara_GetUp_FaceDown:1.16,
+        Ara_StepUp:.62,Ara_VaultLow:.92,Ara_VaultHigh:1.06,Ara_Mantle:1.24,
+        Ara_LedgeHang:.62,Ara_LedgeShimmyLeft:.56,Ara_LedgePullUp:.82,
+        Ara_WallRun:.68,Ara_WallHop:.52,Ara_DropDown:.58,Ara_Landing:.42,Ara_Roll:.80,
+        Ara_DodgeLeft:.48,Ara_DodgeRight:.48
+      });
     }
 
     const findClip = patterns => clipNames.find(name => patterns.some(pattern => pattern.test(name)));
@@ -509,12 +669,18 @@ export async function loadHeroCharacter(app, {
       run: findClip([/^run$/i, /run|sprint/i]) || findClip([/jog/i]) || findClip([/walk/i]) || clipNames[0],
       jumpStart: findClip([/jump.*start|take.?off/i]) || findClip([/^jump$/i]) || null,
       jump: findClip([/jump.*in.?air|in.?air/i]) || findClip([/^jump$/i]) || findClip([/jump|leap/i]) || null,
-      landing: findClip([/jump.*land|land(ing)?/i]) || findClip([/idle/i]) || null,
-      vault: findClip([/vault/i]) || null,
-      climb: findClip([/climb up ledge|ledge|mantle/i]) || findClip([/^climb$/i, /climb(?!.*ladder)/i]) || null,
-      roll: findClip([/roll/i]) || null,
-      dodgeLeft: findClip([/dodge.*left|left.*dodge/i]) || null,
-      dodgeRight: findClip([/dodge.*right|right.*dodge/i]) || null,
+      landing: findClip([/^jump land$/i,/jump.*land|land(ing)?/i]) || (characterId === 'ara-female' ? 'Ara_Landing' : (findClip([/idle/i]) || null)),
+      vault: findClip([/^vault over obstacle$/i,/vault/i]) || (characterId === 'ara-female' ? 'Ara_VaultLow' : null),
+      climb: findClip([/^climb up ledge$/i,/climb up ledge|ledge|mantle/i]) || (characterId === 'ara-female' ? 'Ara_Mantle' : (findClip([/^climb$/i, /climb(?!.*ladder)/i]) || null)),
+      step: characterId === 'ara-female' ? 'Ara_StepUp' : (findClip([/step.?up/i]) || null),
+      ledgeHang: findClip([/^ledge hang$/i,/ledge.?hang/i]) || (characterId === 'ara-female' ? 'Ara_LedgeHang' : null),
+      ledgeShimmy: characterId === 'ara-female' ? 'Ara_LedgeShimmyLeft' : (findClip([/ledge.?shimmy/i]) || null),
+      ledgePullUp: findClip([/^climb up ledge$/i,/ledge.?pull.?up|pull.?up/i]) || (characterId === 'ara-female' ? 'Ara_LedgePullUp' : null),
+      wallRun: characterId === 'ara-female' ? 'Ara_WallRun' : (findClip([/wall.?run/i]) || null),
+      drop: findClip([/^fall$/i,/fall|drop.?down/i]) || (characterId === 'ara-female' ? 'Ara_DropDown' : null),
+      roll: findClip([/^forward roll$/i,/roll/i]) || (characterId === 'ara-female' ? 'Ara_Roll' : null),
+      dodgeLeft: findClip([/^side dodge left$/i,/dodge.*left|left.*dodge/i]) || (characterId === 'ara-female' ? 'Ara_DodgeLeft' : null),
+      dodgeRight: findClip([/^side dodge right$/i,/dodge.*right|right.*dodge/i]) || (characterId === 'ara-female' ? 'Ara_DodgeRight' : null),
       crouch: characterId === 'ara-female' ? 'Ara_Crouch' : (findClip([/crouch|duck/i]) || null),
       crouchWalk: characterId === 'ara-female' ? 'Ara_CrouchWalk' : (findClip([/crouch.*walk|duck.*walk/i]) || null)
     };
@@ -547,34 +713,45 @@ export async function loadHeroCharacter(app, {
         const actionNames = [...tracks.keys()].filter(name =>
           ![defaultClips.idle, defaultClips.walk, defaultClips.run, defaultClips.crouch, defaultClips.crouchWalk].includes(name)
         );
-        // Use separate locomotion states rather than blending Walk and Run.
-        // Their source clips have different foot-contact phases and cycle
-        // durations; mixing them made the stance feet drift even when each
-        // clip's playback rate matched the physics velocity. State transitions
-        // give us one gait authority at a time, with the fade kept short.
+        // Keep idle/walk/run in one PlayCanvas 1D blend state. The controller
+        // drives this parameter from measured Bullet velocity, while the clip
+        // playback rates remain calibrated to Ara's exported foot-contact data.
+        // syncAnimations is deliberately false: her walk/run cycles have
+        // different authored stance phases and must not be forcibly time-warped
+        // to a shared average cycle.
+        const locomotionTree = {
+          type: pc.ANIM_BLEND_1D,
+          parameter: 'locomotionSpeed',
+          syncAnimations: false,
+          children: [
+            { name: 'Idle', point: 0 },
+            { name: 'Walk', point: 1.515 },
+            { name: 'Run', point: 3.55 }
+          ]
+        };
         const stateNames = [...new Set([
-          defaultClips.idle, defaultClips.walk, defaultClips.run,
           defaultClips.crouch, defaultClips.crouchWalk, ...actionNames
         ].filter(Boolean))];
         const states = [
           { name: 'START' },
+          { name: 'Locomotion', loop: true, defaultState: true, blendTree: locomotionTree },
           ...stateNames.map(name => ({ name, loop: loopable.has(name) ||
-            [defaultClips.idle, defaultClips.walk, defaultClips.run,
-             defaultClips.crouch, defaultClips.crouchWalk].includes(name),
-            ...(name === defaultClips.idle ? { defaultState: true } : {}) }))
+            [defaultClips.crouch, defaultClips.crouchWalk].includes(name) }))
         ];
         instanceRoot.anim.loadStateGraph({
-          layers: [{ name: 'Base', states, transitions: [{ from: 'START', to: defaultClips.idle }] }],
-          parameters: {}
+          layers: [{ name: 'Base', states, transitions: [{ from: 'START', to: 'Locomotion' }] }],
+          parameters: {
+            locomotionSpeed: { name: 'locomotionSpeed', type: pc.ANIM_PARAMETER_FLOAT, value: 0 }
+          }
         });
         const layer = instanceRoot.anim.baseLayer;
-        layer.assignAnimation(defaultClips.idle, tracks.get(defaultClips.idle), 1, true);
-        layer.assignAnimation(defaultClips.walk, tracks.get(defaultClips.walk), 1, true);
-        layer.assignAnimation(defaultClips.run, tracks.get(defaultClips.run), 1, true);
+        layer.assignAnimation('Locomotion.Idle', tracks.get(defaultClips.idle), 1, true);
+        layer.assignAnimation('Locomotion.Walk', tracks.get(defaultClips.walk), 1, true);
+        layer.assignAnimation('Locomotion.Run', tracks.get(defaultClips.run), 1, true);
         layer.assignAnimation(defaultClips.crouch, tracks.get(defaultClips.crouch), 1, true);
         layer.assignAnimation(defaultClips.crouchWalk, tracks.get(defaultClips.crouchWalk), 1, true);
         for (const name of actionNames) layer.assignAnimation(name, tracks.get(name), 1, loopable.has(name));
-        layer.transition(defaultClips.idle, .12);
+        layer.transition('Locomotion', .12);
       } else {
         for (const animation of animationAssets) {
           const track = animation?.resource || animation;
@@ -731,6 +908,9 @@ export async function loadHeroCharacter(app, {
       const local=inverse.transformVector(new pc.Vec3(offset[0],offset[1],offset[2]),new pc.Vec3());
       const p=hipsBone.getLocalPosition();
       hipsBone.setLocalPosition(p.x+local.x,p.y+local.y,p.z+local.z);
+      // Refresh world-space bone transforms immediately so the foot-lock
+      // correction is reflected in same-frame contact sampling and rendering.
+      root.syncHierarchy?.();
       return true;
     };
     const getLimbPositions = () => ({

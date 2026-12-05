@@ -72,12 +72,15 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
   sun.light.color = new pc.Color(1.0, 0.96, 0.90);
   sun.light.intensity = 1.35;
   sun.light.castShadows = true;
-  sun.light.shadowResolution = lowMemoryDevice ? 512 : 1024;
-  sun.light.shadowDistance = lowMemoryDevice ? 42 : 68;
-  sun.light.numCascades = 1;
-  sun.light.shadowIntensity = 0.62;
+  // Higher-resolution cascaded shadows keep the player, street furniture and
+  // nearby building façades grounded instead of using one smeared shadow map.
+  sun.light.shadowResolution = lowMemoryDevice ? 512 : 2048;
+  sun.light.shadowDistance = lowMemoryDevice ? 42 : 112;
+  sun.light.numCascades = lowMemoryDevice ? 1 : 3;
+  sun.light.cascadeDistribution = lowMemoryDevice ? 0.45 : 0.72;
+  sun.light.shadowIntensity = 0.78;
 
-  const ambient = new pc.Color(0.50, 0.52, 0.56);
+  const ambient = new pc.Color(0.38, 0.42, 0.48);
   app.scene.ambientLight = ambient;
   app.scene.exposure = 1.0;
   // One scene-wide linear fog pass: no extra geometry, lights or post-processing.
@@ -138,7 +141,7 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
       environmentLightingSource.destroy();
       environmentLightingSource = null;
       app.scene.envAtlas = environmentAtlas;
-      app.scene.skyboxIntensity = lowMemoryDevice ? 0.42 : 0.58;
+      app.scene.skyboxIntensity = lowMemoryDevice ? 0.48 : 0.78;
       environmentState.ready = true;
       environmentState.loading = false;
       environmentState.lastError = null;
@@ -210,7 +213,7 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
   // small set of non-shadow-casting omni lights is enabled, and only at night.
   const DISTRICT_CENTERS = {
     yaba: [0, 0], ikeja: [0, 320],
-    alimosho: [-250, 390], lekki: [250, 270],
+    alimosho: [-5000, -1400], lekki: [250, 270],
     victoriaIsland: [250, 45], ekoAtlantic: [500, 45], ekiti: [-250, 650]
   };
   const FIXTURES = {
@@ -224,8 +227,8 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
       ['interior', -66, 3.2, 330]
     ],
     alimosho: [
-      ['streetlight', -260, 5.92, 345], ['streetlight', -260, 5.92, 435],
-      ['streetlight', -168, 5.9, 345], ['interior', -310, 2.7, 405]
+      ['streetlight', -5380, 5.92, -1570], ['streetlight', -5040, 5.92, -1240],
+      ['streetlight', -2130, 5.9, -580], ['interior', -3028, 2.7, 2070]
     ],
     lekki: [
       ['streetlight', 316, 5.83, 238], ['streetlight', 181, 5.83, 270],
@@ -552,6 +555,7 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false 
         skySimulation: 'single batched cloud layer + visible sun/moon discs',
         environmentBake: 'runtime 1K equirectangular HDRI converted to a prefiltered scene envAtlas',
         environmentLighting: { ...environmentState, active: app.scene.envAtlas === environmentAtlas && environmentState.ready, intensity: app.scene.skyboxIntensity }
+
       };
     },
     destroy() {
