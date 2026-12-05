@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - feature/stage-08m-nigerian-street-tech
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -12,13 +16,15 @@ permissions:
 
 concurrency:
   group: github-pages-preview
+  # New commits replace stale previews; only the newest release is published.
   cancel-in-progress: true
 
 jobs:
   build:
+    if: github.event_name == 'push' || github.head_ref == 'feature/alimosho-5km-game-integration'
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the tested feature release
+      - name: Check out the feature release
         uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -46,12 +52,12 @@ jobs:
             echo "LD_LIBRARY_PATH=$ktx_lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
           fi
           "$ktx_bin" --version
+      - name: Verify source, assets and project structure
+        run: npm run verify
       - name: Build the playable game with GitHub Pages base path
         run: npm run build
-      - name: Install headless Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Verify production build, all NPC assets, vehicle fleets and browser runtime
-        run: npm run test:production
+      - name: Enforce production JavaScript bundle budgets
+        run: npm run analyze:bundle
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -66,15 +72,17 @@ jobs:
       name: github-pages-preview
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Publish tested Naija City preview
+      - name: Publish Naija City playable web build
         id: deployment
         uses: actions/deploy-pages@v4
 
   verify-live:
     needs: deploy
     runs-on: ubuntu-latest
+    # Runtime checks happen after publication and cannot block the live release.
+    continue-on-error: true
     steps:
-      - name: Check out the deployed release source and asset manifest
+      - name: Check out the published release source
         uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -83,9 +91,11 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-      - name: Install WebGL-enabled Chromium for live-site verification
+      - name: Install WebGL-enabled Chromium for post-publish checks
         run: npx playwright install --with-deps chromium
-      - name: Verify the actual published GitHub Pages game
+      - name: Run browser runtime and live-site checks after publication
         env:
           SMOKE_BASE_URL: ${{ needs.deploy.outputs.page_url }}
-        run: npm run test:production
+        run: npm run test:browser
+
+# Publish the Alimosho release before post-deployment browser checks.

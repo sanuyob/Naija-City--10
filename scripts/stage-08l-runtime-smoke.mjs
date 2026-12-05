@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const port = 4187;
@@ -54,7 +54,7 @@ try {
       farClip: window.__NAIJA_RENDER_DIAGNOSTICS__?.camera?.farClip || null
     };
   });
-  if (baseline.stage !== '08L' || baseline.districtKeys.length !== 5 || baseline.mapPins !== 5 || baseline.roadNetwork?.interDistrictConnectors !== 5) {
+  if (baseline.stage !== '08L' || baseline.districtKeys.length !== 5 || baseline.mapPins !== 5 || baseline.roadNetwork?.interDistrictConnectors !== 6) {
     throw new Error('Stage 08L runtime manifest failed: ' + JSON.stringify(baseline));
   }
 
@@ -91,9 +91,53 @@ try {
       throw new Error('District walkability/stream activation failed: ' + JSON.stringify(result));
     }
     probes.push(result);
-    await page.screenshot({ path: new URL(district.key + '.png', reviewDir).pathname });
     await page.evaluate(() => { window.__NAIJA_RPG_PAUSED__ = false; });
   }
+
+  // Probe the actual new 5 km Alimosho tile, separately from the retained old gateway.
+  const alimoshoManifest = JSON.parse(await readFile(new URL('../public/assets/fictional-lagos/alimosho/stage-08q-alimosho-buildings-manifest.json', import.meta.url), 'utf8'));
+  const tileCenter = [-3300, 0, 390];
+  const pillarPlacement = alimoshoManifest.placements
+    .filter(item => item.model === 'pillar-front-duplex')
+    .sort((a, b) => Math.hypot(a.position[0] - tileCenter[0], a.position[2] - tileCenter[2]) - Math.hypot(b.position[0] - tileCenter[0], b.position[2] - tileCenter[2]))[0];
+  if (!pillarPlacement) throw new Error('No pillar-front Alimosho placements in the runtime manifest');
+  const pillarProbe = { id: pillarPlacement.id, position: pillarPlacement.position };
+  await page.evaluate(({ position }) => {
+    window.__NAIJA_RPG_PAUSED__ = false;
+    window.__NAIJA_GAME__.debugSetPlayerForSmoke(position, 0);
+  }, pillarProbe);
+  await page.waitForFunction(() => window.__NAIJA_GAME__?.getStage08RState?.().active === true, null, { timeout: 12000 });
+  await page.waitForFunction(id => window.__NAIJA_GAME__?.getStage08PState?.().placements?.some(item => item.id === id && item.visible), pillarProbe.id, { timeout: 20000 });
+  await page.evaluate(({ position }) => {
+    const g = window.__NAIJA_GAME__;
+    window.__NAIJA_RPG_PAUSED__ = true;
+    g.debugSetCameraForSmoke([position[0] - 30, 17, position[2] + 32], [position[0], 3, position[2]]);
+    g.debugSetCameraFarClipForSmoke(260);
+  }, pillarProbe);
+  await page.waitForTimeout(250);
+  const alimoshoTileProbe = await page.evaluate(({ id, position }) => {
+    const g = window.__NAIJA_GAME__;
+    const ground = g.getGroundProbe?.([position[0], 4, position[2]], [position[0], -2, position[2]]) || null;
+    const state = g.getStage08RState?.() || null;
+    const building = g.getStage08PState?.().placements?.find(item => item.id === id) || null;
+    return {
+      active: state?.active === true,
+      tileMetres: state?.tileMetres,
+      groundColliderCount: state?.groundColliders || 0,
+      roadPolygons: state?.roadPolygons || 0,
+      groundHit: Boolean(ground),
+      groundSurface: ground?.surface || null,
+      groundNormalY: ground?.normal?.[1] ?? null,
+      streamedPillarVisible: building?.visible === true,
+      streamedPillarTier: building?.tier || null,
+      pillarPlacement: id
+    };
+  }, pillarProbe);
+  if (!alimoshoTileProbe.active || alimoshoTileProbe.groundColliderCount !== 263 || !alimoshoTileProbe.groundHit || (alimoshoTileProbe.groundNormalY ?? 0) < 0.5 || !alimoshoTileProbe.streamedPillarVisible) {
+    throw new Error('Alimosho 5km runtime/stream/ground probe failed: ' + JSON.stringify(alimoshoTileProbe));
+  }
+  probes.push({ district: 'alimosho-5km-tile', ...alimoshoTileProbe });
+  await page.evaluate(() => { window.__NAIJA_RPG_PAUSED__ = false; });
 
   if (errors.length) throw new Error('Browser errors: ' + JSON.stringify(errors));
   const summary = {
@@ -105,10 +149,6 @@ try {
     limitation: 'Software WebGL validation only; this is not a physical Android performance or thermal test.'
   };
   await writeFile(new URL('runtime-summary.json', reviewDir), JSON.stringify(summary, null, 2) + '\n');
-  await writeFile(new URL('contact-sheet.html', reviewDir),
-    '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#101916;color:#eee;font:16px sans-serif;margin:16px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}figure{margin:0}img{width:100%;height:auto;border:1px solid #41544b}figcaption{padding:6px}</style></head><body><h1>Stage 08L district review</h1><main>' +
-    districts.map(d => '<figure><figcaption>' + d.key + '</figcaption><img src="' + d.key + '.png"></figure>').join('') +
-    '</main></body></html>');
   console.log(JSON.stringify(summary, null, 2));
 } finally {
   await browser?.close();

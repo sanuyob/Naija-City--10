@@ -35,17 +35,19 @@ try {
   if (yaba.hero.expectedBuildings !== 1 || yaba.hero.heroBuildingId !== 'yaba-core-01' || !yaba.hero.heroTextureEncoding.includes('KHR_texture_basisu')) {
     throw new Error('Protected Computer Village 2K PBR landmark changed or failed: ' + JSON.stringify(yaba.hero));
   }
-  if (yaba.buildings.expectedBuildings !== 117 || yaba.buildings.loadedBuildings < 1 || yaba.buildings.visibleBuildings < 1 || yaba.buildings.legacyBuildingEntitiesRemoved < 100 || yaba.buildings.failedLoads.length) {
+  if (yaba.buildings.expectedBuildings !== 386 || yaba.buildings.loadedBuildings < 1 || yaba.buildings.visibleBuildings < 1 || yaba.buildings.legacyBuildingEntitiesRemoved < 100 || yaba.buildings.failedLoads.length) {
     throw new Error('Imported building replacement did not initialise cleanly: ' + JSON.stringify(yaba.buildings));
   }
 
   const districtResults = [];
   for (const district of [
+    { key: 'yaba', position: [0, 0, -30] },
+    { key: 'ikeja', position: [0, 0, 320] },
     { key: 'lekki', position: [250, 0, 270] },
     { key: 'victoriaIsland', position: [250, 0, 45] },
     { key: 'ekoAtlantic', position: [500, 0, 45] },
     { key: 'ekiti', position: [-250, 0, 650] },
-    { key: 'alimosho', position: [-250, 0, 390] }
+    { key: 'alimosho', position: [-5000, 0, -1400] }
   ]) {
     await page.evaluate(({ key, position }) => {
       window.__NAIJA_GAME__.debugSetPlayerForSmoke(position, 0);
@@ -70,7 +72,7 @@ try {
     result: 'PASS',
     computerVillage: { id: yaba.hero.heroBuildingId, encoding: yaba.hero.heroTextureEncoding, pbrMaterials: yaba.hero.heroPbrMaterials.length },
     importedBuildings: {
-      placements: yaba.buildings.expectedBuildings, sourceTypes: 22,
+      placements: yaba.buildings.expectedBuildings, sourceTypes: 36, baseSourceTypes: 22, alimoshoSourceTypes: 16,
       legacyShellsRemoved: yaba.buildings.legacyBuildingEntitiesRemoved,
       initialVisible: yaba.buildings.visibleBuildings,
       initialLoaded: yaba.buildings.loadedBuildings,

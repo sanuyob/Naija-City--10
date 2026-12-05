@@ -14,7 +14,8 @@ try{
   await page.goto(origin+'?smoke=world-lighting',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__NAIJA_GAME__?.ready&&typeof window.__NAIJA_GAME__?.debugGetWorldLightingStateForSmoke==='function',null,{timeout:120000});
   await page.waitForFunction(()=>window.__NAIJA_GAME__?.debugGetWorldLightingStateForSmoke?.().environmentLighting?.ready===true,null,{timeout:60000});
-  const environment=await page.evaluate(()=>window.__NAIJA_GAME__.debugGetWorldLightingStateForSmoke().environmentLighting);
+  const lightingState=await page.evaluate(()=>window.__NAIJA_GAME__.debugGetWorldLightingStateForSmoke());
+  const environment=lightingState.environmentLighting;
   if(environment.source!=='Poly Haven · Noon Grass · 1K HDR'||environment.license!=='CC0 1.0 Universal'||environment.atlasSize<256||!environment.active)throw new Error('Poly Haven image-based environment lighting did not initialize: '+JSON.stringify(environment));
   await page.evaluate(()=>{window.__NAIJA_GAME__.debugSetPlayerForSmoke([0,0,0],0);window.__NAIJA_GAME__.debugSetLightingDistrictForSmoke('yaba');window.__NAIJA_GAME__.debugSetWorldTimeForSmoke(12);});
   const day=await page.evaluate(()=>window.__NAIJA_GAME__.debugGetWorldLightingStateForSmoke());
