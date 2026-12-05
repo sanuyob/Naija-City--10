@@ -11,14 +11,14 @@ const uiReady = Promise.all([
 });
 const statusLabel=document.getElementById('status')||document.createElement('div');
 const assetStatusLabel=document.getElementById('asset-status');
-// Start the required player download before the game engine module is imported.
-// The loader reuses this cached response instead of issuing a second request.
-const araPlayerBundle='assets/hero/Ara_Female_Executive_Animated_Ladder_Mobile.glb.gz';
-const araPlayerUrl=new URL(araPlayerBundle,new URL(import.meta.env.BASE_URL||'/',window.location.origin));
-window.__NAIJA_ARA_PRELOAD__={url:araPlayerBundle,promise:fetch(araPlayerUrl,{cache:'force-cache'}).then(async response=>{
-  if(!response.ok)throw new Error('Ara player bundle HTTP '+response.status);
+// Start the required male player download before importing the game engine.
+// The character loader reuses this cached response instead of issuing a second request.
+const malePlayerBundle='assets/hero/NaijaCity_Male_Player_CasualWalker_v1.glb';
+const malePlayerUrl=new URL(malePlayerBundle,new URL(import.meta.env.BASE_URL||'/',window.location.origin));
+window.__NAIJA_MALE_PRELOAD__={url:malePlayerBundle,promise:fetch(malePlayerUrl,{cache:'force-cache'}).then(async response=>{
+  if(!response.ok)throw new Error('Male player bundle HTTP '+response.status);
   return {buffer:await response.arrayBuffer(),transferBytes:Number(response.headers.get('content-length'))||0,contentEncoding:String(response.headers.get('content-encoding')||'').toLowerCase()};
-}).catch(error=>{console.warn('Early Ara player download failed; the character loader will retry.',error);return null;})};
+}).catch(error=>{console.warn('Early male player download failed; the character loader will retry.',error);return null;})};
 async function start(){
   await uiReady;
   // These controls are created by mountRPGInterface(), so query them only

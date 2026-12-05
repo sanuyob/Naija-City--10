@@ -7,8 +7,8 @@ import { classifyRecoverySide, deriveRecoveryYaw, estimateBoneVelocities, smooth
 
 /**
  * Lightweight third-person controller for the Stage 06 mobile prototype.
- * Ara 3D Female supplies the visible player rig and skeletal animations.
- * Hero 01 is created separately as a moving city NPC by pedestrian-system.js.
+ * The active male player mesh sits on the existing physics and traversal controller.
+ * Hero 01 remains a separate moving city NPC.
  */
 export function createThirdPersonController(app, camera, canvas, {
   onInteract, onTraversal, tryTraversal, autoTraversal, resolveMovement, heroCharacter, physics, onEffect, onCameraModeChange = () => {}, onCharacterEvent = () => {}
@@ -394,7 +394,7 @@ export function createThirdPersonController(app, camera, canvas, {
   }
 
   function sampleAnimationMotion(step) {
-    if (!activeHeroCharacter?.getRagdollPose || activeHeroCharacter.characterId !== 'ara-female' || ragdollActive || recoverySequence) return;
+    if (!activeHeroCharacter?.getRagdollPose || !['ara-female','male-player'].includes(activeHeroCharacter.characterId) || ragdollActive || recoverySequence) return;
     animationPoseSampleClock += Math.max(0, Number(step) || 0);
     if (animationPoseSampleClock - lastAnimationPoseSampleClock < 0.05) return;
     const pose = activeHeroCharacter.getRagdollPose();
@@ -908,10 +908,10 @@ export function createThirdPersonController(app, camera, canvas, {
     // normal walk close to that speed avoids the brisk, almost jogging cadence
     // produced by the old 1.8 m/s target.
     const sliding = slideTimer > 0;
-    const maxSpeed = sliding ? slideSpeed * Math.pow(slideTimer / SLIDE_DURATION, .8) : input.crouch ? 1.05 : running ? 7.2 : 1.55;
+    const maxSpeed = sliding ? slideSpeed * Math.pow(slideTimer / SLIDE_DURATION, .8) : input.crouch ? 1.05 : running ? (activeHeroCharacter?.characterId==='male-player'?8.0:7.2) : (activeHeroCharacter?.characterId==='male-player'?1.95:1.55);
     const targetMoveSpeed = sliding ? maxSpeed : hasMoveInput ? maxSpeed * Math.pow(stickStrength, 0.78) : 0;
     // Give starts a little more weight and releases a crisp, predictable stop.
-    const response = sliding ? 7 : hasMoveInput ? 10.5 : 28;
+    const response = sliding ? 7 : hasMoveInput ? (activeHeroCharacter?.characterId==='male-player'?14:10.5) : 30;
     smoothedMoveSpeed += (targetMoveSpeed - smoothedMoveSpeed) * (1 - Math.exp(-response * step));
     const speed = smoothedMoveSpeed;
 
@@ -1081,7 +1081,7 @@ export function createThirdPersonController(app, camera, canvas, {
     // lateral stick input; manual camera orbit remains independent.
 
     if (heroVisual?.anim) {
-      const animationSpeed = input.crouch ? 0 : Math.min(7.2, Math.hypot(velocity.x, velocity.z));
+      const animationSpeed = input.crouch ? 0 : Math.min(activeHeroCharacter?.characterId==='male-player'?8.0:7.2, Math.hypot(velocity.x, velocity.z));
       // The active Idle/Walk/Run state is discrete. Playback cadence follows
       // measured physics speed; we do not blend two incompatible gait cycles.
       const locomotionPlaybackRates = syncLocomotionPlaybackRates(animationSpeed);
@@ -1498,10 +1498,10 @@ export function createThirdPersonController(app, camera, canvas, {
       locomotionClipProgress: getLocomotionClipProgress(Math.hypot(velocity.x,velocity.z)>=2.55?'Run':'Walk'),
       requestedClip: actionClip,
       availableClipCount: availableHeroClips.size,
-      source: activeHeroCharacter?.source || 'ara-female-not-installed',
+      source: activeHeroCharacter?.source || 'male-player-not-installed',
       visualForward: activeHeroCharacter?.getFacingDirection?.() || null,
-      characterId: activeHeroCharacter?.characterId || 'ara-female',
-      displayName: activeHeroCharacter?.displayName || 'Ara 3D Female',
+      characterId: activeHeroCharacter?.characterId || 'male-player',
+      displayName: activeHeroCharacter?.displayName || 'Naija City Male Player',
       defaultClips: { ...animationFallbacks },
       parkourUsesLocomotionFallback: !availableHeroClips.has('Hero01_VaultLow') &&
         !availableHeroClips.has('Hero01_Mantle') && !availableHeroClips.has('Hero01_LedgePullUp'),

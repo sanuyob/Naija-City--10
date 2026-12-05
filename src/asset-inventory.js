@@ -55,7 +55,7 @@ const INVENTORY = [
     ['Dialogue / reaction behaviours', 'Active'],
     ['District work / patrol routes', 'Active'],
     ['Ambient pedestrian actors', '10'],
-    ['Ara 3D Gen female player rig', '1 · main player'],
+    ['Tevy Casual Walker male player rig · CC0', '1 · main player'],
     ['Ara-native traversal / evasive clip set', 'Step, vault, mantle, ledge, shimmy, pull-up, wall-run, wall-hop, drop, landing, roll, left/right dodge']
   ]},
   { title: 'STAGE 10 TRAFFIC & VEHICLES', items: [

@@ -41,7 +41,7 @@ try {
     { timeout: 120000 }
   );
 
-  // Exercise the real animated Ara leg chain and check the end-effector error
+  // Exercise the real animated male leg chain and check the end-effector error
   // before the next animation tick can replace this procedural correction.
   await page.evaluate(() => {
     const game = window.__NAIJA_GAME__;
@@ -53,13 +53,13 @@ try {
   const ik = await page.evaluate(() => {
     const game = window.__NAIJA_GAME__;
     const before = game.getHeroRigSnapshot().bones;
-    const beforeUpper = before.find(bone => bone.name === 'LeftUpLeg')?.rotation;
-    const beforeLower = before.find(bone => bone.name === 'LeftLeg')?.rotation;
+    const beforeUpper = before.find(bone => bone.name === 'thigh_L')?.rotation;
+    const beforeLower = before.find(bone => bone.name === 'calf_L')?.rotation;
     const ankle = game.getHeroLimbPositions().leftAnkle;
     const pose = game.debugGetHeroRagdollPoseForSmoke();
     const hip = pose?.leftThigh?.position;
     const knee = pose?.leftShin?.position;
-    if (!hip || !knee || !ankle) throw new Error('Ara IK test could not read the live left-leg chain');
+    if (!hip || !knee || !ankle) throw new Error('Male IK test could not read the live left-leg chain');
     const distance = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
     const upperLength = distance(hip, knee);
     const lowerLength = distance(knee, ankle);
@@ -74,17 +74,17 @@ try {
     return {
       result,
       upperBefore: beforeUpper,
-      upperAfter: after.find(bone => bone.name === 'LeftUpLeg')?.rotation,
+      upperAfter: after.find(bone => bone.name === 'thigh_L')?.rotation,
       lowerBefore: beforeLower,
-      lowerAfter: after.find(bone => bone.name === 'LeftLeg')?.rotation
+      lowerAfter: after.find(bone => bone.name === 'calf_L')?.rotation
     };
   });
-  assert(ik.result?.applied, 'Ara left-leg IK did not bind to the live skeleton');
-  assert(ik.result?.reachable, `Ara IK test target was unexpectedly unreachable: ${JSON.stringify(ik.result)}`);
+  assert(ik.result?.applied, 'Male left-leg IK did not bind to the live skeleton');
+  assert(ik.result?.reachable, `Male IK test target was unexpectedly unreachable: ${JSON.stringify(ik.result)}`);
   assert(Number.isFinite(ik.result?.error) && ik.result.error <= 0.01,
-    `Ara IK end-effector error exceeded 1 cm: ${ik.result?.error}`);
-  assert(JSON.stringify(ik.upperBefore) !== JSON.stringify(ik.upperAfter), 'IK did not rotate Ara upper-leg bone');
-  assert(JSON.stringify(ik.lowerBefore) !== JSON.stringify(ik.lowerAfter), 'IK did not rotate Ara lower-leg bone');
+    `Male IK end-effector error exceeded 1 cm: ${ik.result?.error}`);
+  assert(JSON.stringify(ik.upperBefore) !== JSON.stringify(ik.upperAfter), 'IK did not rotate male upper-leg bone');
+  assert(JSON.stringify(ik.lowerBefore) !== JSON.stringify(ik.lowerAfter), 'IK did not rotate male lower-leg bone');
 
   // Lethal damage must create a physics ragdoll, not just a crouch animation.
   const damage = await page.evaluate(() =>
@@ -102,7 +102,7 @@ try {
   assert(started.physics.playerBodyEnabled === false, 'Player capsule was not disabled during ragdoll');
   assert(started.player.controlEnabled === false, 'Player controls were not disabled during ragdoll');
   assert(started.animations.includes('Ara_GetUp_FaceUp') && started.animations.includes('Ara_GetUp_FaceDown'),
-    'Both generated front/back get-up clips must be bound to Ara skeleton');
+    'Both generated front/back get-up clips must be bound to male humanoid skeleton');
 
   const handoffRun = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceCharacterSimulationForSmoke(3, 1 / 60));
   const partialHandoff = handoffRun.ragdollTrace.find(item => item.handoffWeight > 0 && item.handoffWeight < 1);

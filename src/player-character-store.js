@@ -4,7 +4,7 @@ const STORE_NAME = 'characters';
 const ARA_KEY = 'ara-female';
 const LEGACY_KEY = 'default-player';
 const ACTIVE_KEY = 'active-player';
-const DEFAULT_CHARACTER_ID = 'ara-female';
+const DEFAULT_CHARACTER_ID = 'male-player';
 
 function openDatabase() {
   if (!globalThis.indexedDB) {
@@ -61,8 +61,8 @@ export async function getActivePlayerCharacter() {
 }
 
 export async function setActivePlayerCharacter(characterId) {
-  if (characterId !== 'ara-female') {
-    throw new Error('Ara 3D Female is the only playable character.');
+  if (characterId !== 'male-player') {
+    throw new Error('Naija City Male Player is the selected main character.');
   }
   const db = await openDatabase();
   try {
@@ -92,7 +92,7 @@ export async function savePlayerCharacter(buffer, metadata = {}, characterId = '
         metadata: { ...metadata, characterId: ARA_KEY, displayName: 'Ara 3D Female' },
         savedAt: new Date().toISOString()
       }, ARA_KEY);
-      tx.objectStore(STORE_NAME).put(ARA_KEY, ACTIVE_KEY);
+      tx.objectStore(STORE_NAME).put(DEFAULT_CHARACTER_ID, ACTIVE_KEY);
       // Remove the legacy single-player override after migrating the same asset.
       tx.objectStore(STORE_NAME).delete(LEGACY_KEY);
       tx.oncomplete = resolve;

@@ -1,0 +1,36 @@
+import {spawn} from 'node:child_process';
+import {chromium} from 'playwright';
+import {setTimeout as delay} from 'node:timers/promises';
+const port=4176,origin=process.env.SMOKE_BASE_URL||'http://127.0.0.1:'+port;
+let server=null,browser=null;
+try{
+ if(!process.env.SMOKE_BASE_URL){
+  server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port',String(port),'--strictPort'],{stdio:'ignore'});
+  let ready=false;for(let i=0;i<40;i++){try{if((await fetch(origin)).ok){ready=true;break}}catch{}if(server.exitCode!==null)throw Error('preview exited '+server.exitCode);await delay(500)}
+  if(!ready)throw Error('local preview did not start');
+ }
+ browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader']});
+ const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ await page.goto(origin+'/?smoke=male-player',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>window.__NAIJA_GAME__?.ready===true,null,{timeout:120000});
+ await page.waitForFunction(()=>window.__NAIJA_GAME__?.playerCharacterReady===true,null,{timeout:60000});
+ const state=await page.evaluate(()=>{const g=window.__NAIJA_GAME__;return {
+  ready:g.ready,playerCharacterReady:g.playerCharacterReady,source:g.characterSource,geometry:g.characterGeometry,
+  characterLoadError:g.characterLoadError,mainCharacterId:g.mainCharacterId,mainCharacterName:g.mainCharacterName,
+  hero01Role:g.hero01Role,animations:g.heroAnimations,defaults:g.heroDefaultClips,rig:g.getHeroRigSnapshot?.(),
+  limbs:g.getHeroLimbPositions?.(),physics:g.getPhysicsState?.(),traversal:g.getTraversalState?.(),
+  animation:g.getHeroAnimationState?.(),player:g.getPlayerState?.(),startup:g.startupPreload
+ };});
+ if(!state.playerCharacterReady||state.source!=='tevy-casual-walker-cc0'||state.geometry!=='rigged-glb'||state.mainCharacterId!=='male-player'||state.mainCharacterName!=='Naija City Male Player'||state.characterLoadError)throw Error('Male player did not become the active character: '+JSON.stringify({source:state.source,mainCharacterId:state.mainCharacterId,characterLoadError:state.characterLoadError,errors}));
+ if((state.rig?.boneCount??0)<50||state.rig?.skinnedMeshCount<1)throw Error('Male humanoid skin is incomplete: '+JSON.stringify({rig:state.rig}));
+ const required=['idle','walk','male_player_run','Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount','Ara_StepUp','Ara_VaultLow','Ara_VaultHigh','Ara_Mantle','Ara_LedgeHang','Ara_LedgeShimmyLeft','Ara_LedgePullUp','Ara_WallRun','Ara_WallHop','Ara_DropDown','Ara_Landing'];
+ const missing=required.filter(name=>!state.animations.includes(name));
+ if(missing.length)throw Error('Male rig is missing player/parkour clips: '+missing.join(', '));
+ for(const key of ['step','vault','climb','ledgeHang','ledgePullUp','wallRun','drop','landing'])if(!state.defaults?.[key])throw Error('No player action binding for '+key+': '+JSON.stringify(state.defaults));
+ if(state.hero01Role!=='city-npc'||state.physics?.player?.mode!=='ammo-bullet-capsule'||state.traversal?.enabled===false)throw Error('Existing NPC, player physics or traversal system did not survive the character swap: '+JSON.stringify({hero01Role:state.hero01Role,physics:state.physics?.player?.mode,traversal:state.traversal?.enabled}));
+ const limbNames=['leftHand','rightHand','leftFoot','rightFoot'];
+ if(limbNames.some(name=>!state.limbs?.[name]?.every(Number.isFinite)))throw Error('Male humanoid semantic limb bindings are incomplete: '+JSON.stringify(state.limbs));
+ if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
+ console.log(JSON.stringify({pass:true,source:state.source,mainCharacter:state.mainCharacterName,rig:{boneCount:state.rig.boneCount,skinnedMeshCount:state.rig.skinnedMeshCount},animations:state.animations.length,parkour:required.slice(3),defaultClips:state.defaults,playerPhysics:state.physics.player.mode,hero01Role:state.hero01Role,browserErrors:errors}));
+}finally{if(browser)await browser.close();if(server)server.kill('SIGTERM');}

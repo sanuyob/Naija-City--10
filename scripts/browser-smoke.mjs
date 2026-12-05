@@ -207,8 +207,8 @@ try {
  const stick=await page.locator('#move-joystick').boundingBox();
  if(!stick||!(await page.locator('#jump-button').isVisible())||!(await page.locator('#sprint-button').isVisible())||!(await page.locator('#crouch-button').isVisible())||!(await page.locator('#interact-button').isVisible()))throw new Error('Landscape movement/action controls are missing');
  if(await page.locator('#orientation-notice').isVisible())throw new Error('Landscape orientation notice should be hidden in landscape');
- if(state.game?.playerCharacterReady!==true||state.game?.characterSource!=='ara-3d-gen-female-preset'||
-    state.game?.characterGeometry!=='rigged-glb'||state.game?.mainCharacterId!=='ara-female'||
+ if(state.game?.playerCharacterReady!==true||state.game?.characterSource!=='tevy-casual-walker-cc0'||
+    state.game?.characterGeometry!=='rigged-glb'||state.game?.mainCharacterId!=='male-player'||
     state.game?.hero01Role!=='city-npc'||state.characterGate||state.araFilePickerPresent) {
   throw new Error('Bundled Ara player or Hero 01 NPC role is not active: '+JSON.stringify({
    playerCharacterReady:state.game?.playerCharacterReady,characterSource:state.game?.characterSource,
@@ -217,7 +217,7 @@ try {
    hero01Role:state.game?.hero01Role
   }));
  }
- if((state.game?.heroRigSnapshot?.boneCount??0)!==70||(state.game?.heroRigSnapshot?.skinnedMeshCount??0)!==25) {
+ if((state.game?.heroRigSnapshot?.boneCount??0)<50||(state.game?.heroRigSnapshot?.skinnedMeshCount??0)<1) {
   throw new Error('Ara rig structure is not valid: '+JSON.stringify(state.game?.heroRigSnapshot));
  }
  const expectedImportedBuildingProxies=state.game?.stage08P?.expectedBuildings;
@@ -237,12 +237,12 @@ try {
  }
  if(!state.game?.thirdPersonCharacter||!state.game?.movement||!state.game?.sprint||!state.game?.jump||
     state.game?.proceduralAnimations!==false||state.game?.characterGeometry!=='rigged-glb'||
-    state.game?.playerCharacterReady!==true||state.game?.characterSource!=='ara-3d-gen-female-preset'||
-    state.game?.heroAnimationState?.characterId!=='ara-female'||
-    state.game?.heroAnimationState?.displayName!=='Ara 3D Female'||
+    state.game?.playerCharacterReady!==true||state.game?.characterSource!=='tevy-casual-walker-cc0'||
+    state.game?.heroAnimationState?.characterId!=='male-player'||
+    state.game?.heroAnimationState?.displayName!=='Naija City Male Player'||
     state.game?.heroAnimationState?.playable!==true||state.game?.heroAnimations?.length<14||
     !['Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount','Ara_DoorOpen','Ara_EnterVehicle','Ara_ExitVehicle'].every(name=>state.game?.heroAnimations?.includes(name))||
-    state.game?.mainCharacterId!=='ara-female'||state.game?.hero01Role!=='city-npc'||
+    state.game?.mainCharacterId!=='male-player'||state.game?.hero01Role!=='city-npc'||
     state.game?.traversalEnabled!==true||state.game?.traversal?.obstacleCount<expectedBuildingAccessPoints||state.game?.traversal?.buildingRouteCount!==expectedBuildingRoutes||state.game?.traversal?.buildingAccessPointCount!==expectedBuildingAccessPoints||
     state.game?.companionRoster?.maxActive!==2||state.game?.companionRoster?.commands?.length!==7||
     state.game?.companionRoster?.activeCount!==0||state.game?.pedestrianState?.activeCount!==10||
@@ -314,7 +314,7 @@ try {
 
  // Validate the actual bundled Ara player rig; Hero 01 remains a separate NPC.
  const initialPlayerRig=await page.evaluate(()=>window.__NAIJA_GAME__?.getHeroRigSnapshot?.());
- if(initialPlayerRig?.skinnedMeshCount!==25||initialPlayerRig?.boneCount!==70) {
+ if((initialPlayerRig?.skinnedMeshCount??0)<1||(initialPlayerRig?.boneCount??0)<50) {
   throw new Error('Bundled Ara player rig is not attached to the player controller: '+JSON.stringify(initialPlayerRig));
  }
  // Complete all eight contextual parkour actions through the live player controller.

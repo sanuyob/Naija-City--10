@@ -90,9 +90,9 @@ function createAraTraversalTracks(root) {
   const roles = {
     hips: pick('Hips'), spine: pick('Spine2','Chest','Spine'),
     leftUpperArm: pick('LeftArm','UpperArm_L'), rightUpperArm: pick('RightArm','UpperArm_R'),
-    leftForeArm: pick('LeftForeArm','LowerArm_L'), rightForeArm: pick('RightForeArm','LowerArm_R'),
+    leftForeArm: pick('LeftForeArm','LowerArm_L','ForeArm_L','forearm_L'), rightForeArm: pick('RightForeArm','LowerArm_R','ForeArm_R','forearm_R'),
     leftThigh: pick('LeftUpLeg','Thigh_L'), rightThigh: pick('RightUpLeg','Thigh_R'),
-    leftKnee: pick('LeftLeg','Shin_L'), rightKnee: pick('RightLeg','Shin_R')
+    leftKnee: pick('LeftLeg','Shin_L','Calf_L','calf_L'), rightKnee: pick('RightLeg','Shin_R','Calf_R','calf_R')
   };
   const pathFor = node => {
     const path=[]; let current=node;
@@ -270,6 +270,42 @@ function createAraTraversalTracks(root) {
       leftKnee:[[0,0,0],[18,0,0],[34,0,0],[12,0,0],[0,0,0]],
       rightKnee:[[0,0,0],[20,0,0],[32,0,0],[10,0,0],[0,0,0]]
     }),
+    makeTrack('Ara_LadderMount',.75,{
+      hips:[[0,0,0],[0,.03,.05],[0,.05,.08],[0,.02,.04],[0,0,0]],
+      spine:[[0,0,0],[-8,0,0],[-12,0,0],[-6,0,0],[0,0,0]],
+      leftUpperArm:[[0,0,0],[-46,0,-14],[-62,0,-18],[-56,0,-16],[-48,0,-14]],
+      rightUpperArm:[[0,0,0],[-46,0,14],[-62,0,18],[-56,0,16],[-48,0,14]],
+      leftForeArm:[[0,0,0],[-26,0,-4],[-38,0,-8],[-32,0,-6],[-26,0,-4]],
+      rightForeArm:[[0,0,0],[-26,0,4],[-38,0,8],[-32,0,6],[-26,0,4]],
+      leftThigh:[[0,0,0],[8,0,0],[14,0,0],[8,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[8,0,0],[14,0,0],[8,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[10,0,0],[18,0,0],[10,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[10,0,0],[18,0,0],[10,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_LadderClimb',.958,{
+      hips:[[0,0,0],[0,.035,.015],[0,.065,.025],[0,.035,.015],[0,0,0]],
+      spine:[[0,0,0],[-7,0,0],[-11,0,0],[-7,0,0],[0,0,0]],
+      leftUpperArm:[[-48,0,-14],[-72,0,-18],[-54,0,-16],[-40,0,-14],[-48,0,-14]],
+      rightUpperArm:[[-40,0,14],[-48,0,16],[-72,0,18],[-54,0,16],[-40,0,14]],
+      leftForeArm:[[-26,0,-4],[-38,0,-8],[-28,0,-6],[-22,0,-4],[-26,0,-4]],
+      rightForeArm:[[-22,0,4],[-26,0,6],[-38,0,8],[-28,0,6],[-22,0,4]],
+      leftThigh:[[0,0,0],[28,0,0],[12,0,0],[-8,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[-8,0,0],[-12,0,0],[28,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[42,0,0],[20,0,0],[6,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[6,0,0],[20,0,0],[42,0,0],[0,0,0]]
+    }),
+    makeTrack('Ara_LadderDismount',.75,{
+      hips:[[0,0,0],[0,.06,.04],[0,.22,.06],[0,.13,.08],[0,0,0]],
+      spine:[[0,0,0],[12,0,0],[18,0,0],[10,0,0],[0,0,0]],
+      leftUpperArm:[[-48,0,-14],[-22,0,-18],[8,0,-18],[18,0,-16],[0,0,0]],
+      rightUpperArm:[[-48,0,14],[-22,0,18],[8,0,18],[18,0,16],[0,0,0]],
+      leftForeArm:[[-26,0,-4],[-18,0,-8],[-8,0,-8],[-4,0,-4],[0,0,0]],
+      rightForeArm:[[-26,0,4],[-18,0,8],[-8,0,8],[-4,0,4],[0,0,0]],
+      leftThigh:[[0,0,0],[-12,0,0],[-28,0,0],[-14,0,0],[0,0,0]],
+      rightThigh:[[0,0,0],[-12,0,0],[-28,0,0],[-14,0,0],[0,0,0]],
+      leftKnee:[[0,0,0],[12,0,0],[26,0,0],[12,0,0],[0,0,0]],
+      rightKnee:[[0,0,0],[12,0,0],[26,0,0],[12,0,0],[0,0,0]]
+    }),
     makeTrack('Ara_DropDown',.58,{
       hips:[[0,0,0],[0,-.08,.02],[0,-.20,.04],[0,-.12,.08],[0,0,.12]],
       spine:[[0,0,0],[10,0,0],[16,0,0],[8,0,0],[0,0,0]],
@@ -319,6 +355,18 @@ function createAraTraversalTracks(root) {
       rightThigh:[[0,0,0],[-8,0,-12],[-18,0,-24],[-8,0,-12],[0,0,0]],
       leftKnee:[[0,0,0],[4,0,0],[12,0,0],[5,0,0],[0,0,0]],
       rightKnee:[[0,0,0],[8,0,0],[22,0,0],[10,0,0],[0,0,0]]
+    }),
+    makeTrack('male_player_run',.9,{
+      hips:[[0,0,0],[0,.025,0],[0,.055,.015],[0,.025,0],[0,0,0]],
+      spine:[[-7,0,0],[-8,0,0],[-9,0,0],[-8,0,0],[-7,0,0]],
+      leftUpperArm:[[-24,0,-15],[22,0,-15],[-24,0,-15],[22,0,-15],[-24,0,-15]],
+      rightUpperArm:[[22,0,15],[-24,0,15],[22,0,15],[-24,0,15],[22,0,15]],
+      leftForeArm:[[-48,0,-5],[-50,0,-5],[-48,0,-5],[-50,0,-5],[-48,0,-5]],
+      rightForeArm:[[-50,0,5],[-48,0,5],[-50,0,5],[-48,0,5],[-50,0,5]],
+      leftThigh:[[-34,0,0],[38,0,0],[-34,0,0],[38,0,0],[-34,0,0]],
+      rightThigh:[[38,0,0],[-34,0,0],[38,0,0],[-34,0,0],[38,0,0]],
+      leftKnee:[[58,0,0],[12,0,0],[58,0,0],[12,0,0],[58,0,0]],
+      rightKnee:[[12,0,0],[58,0,0],[12,0,0],[58,0,0],[12,0,0]]
     })
   ];
 }
@@ -344,11 +392,11 @@ function createAraGetUpTracks(root) {
     return null;
   };
   const roles = {
-    hips: pick('Hips','Pelvis'), spine: pick('Spine2','Chest','Spine'), head: pick('Head'),
+    hips: pick('Hips','Pelvis'), spine: pick('Spine2','Chest','Spine'), head: pick('Head','head'),
     leftUpperArm: pick('LeftArm','UpperArm_L'), rightUpperArm: pick('RightArm','UpperArm_R'),
-    leftForeArm: pick('LeftForeArm','LowerArm_L'), rightForeArm: pick('RightForeArm','LowerArm_R'),
+    leftForeArm: pick('LeftForeArm','LowerArm_L','ForeArm_L','forearm_L'), rightForeArm: pick('RightForeArm','LowerArm_R','ForeArm_R','forearm_R'),
     leftThigh: pick('LeftUpLeg','Thigh_L'), rightThigh: pick('RightUpLeg','Thigh_R'),
-    leftKnee: pick('LeftLeg','Shin_L'), rightKnee: pick('RightLeg','Shin_R')
+    leftKnee: pick('LeftLeg','Shin_L','Calf_L','calf_L'), rightKnee: pick('RightLeg','Shin_R','Calf_R','calf_R')
   };
   const pathFor = node => {
     const path=[]; let current=node;
@@ -539,7 +587,7 @@ export async function loadHeroCharacter(app, {
   bundledUrl = null,
   bundledFallbackUrl = null
 } = {}) {
-  if (!['hero01', 'ara-female'].includes(characterId)) {
+  if (!['hero01', 'ara-female', 'male-player'].includes(characterId)) {
     throw new Error('Unknown character in player roster: ' + characterId);
   }
   const setStatus = message => {
@@ -598,6 +646,24 @@ export async function loadHeroCharacter(app, {
         source = 'ara-3d-gen-female'; metadata = saved.metadata || null;
         blobUrl = URL.createObjectURL(new Blob([saved.buffer], { type: 'model/gltf-binary' }));
       }
+    } else if (characterId === 'male-player') {
+      setStatus('Loading Casual Walker male player…');
+      const earlyDownload=window.__NAIJA_MALE_PRELOAD__;
+      const prefetched=earlyDownload?.url===bundledUrl&&earlyDownload.promise?await earlyDownload.promise:null;
+      let buffer=prefetched?.buffer||null;
+      let transferBytes=Number(prefetched?.transferBytes)||0;
+      if(!buffer){
+        if(!bundledUrl)throw new Error('Male player GLB URL is not configured.');
+        const response=await fetch(resolveAssetUrl(bundledUrl),{cache:'force-cache'});
+        if(!response.ok)throw new Error('Male player GLB HTTP '+response.status);
+        buffer=await response.arrayBuffer();
+        transferBytes=Number(response.headers.get('content-length'))||buffer.byteLength;
+      }
+      const bytes=new Uint8Array(buffer);
+      if(bytes.length<20||bytes[0]!==0x67||bytes[1]!==0x6c||bytes[2]!==0x54||bytes[3]!==0x46)throw new Error('Male player asset is not a valid GLB.');
+      metadata={source:'Tevy · Casual Walker · CC0 1.0',sourceFileName:'NaijaCity_Male_Player_CasualWalker_v1.glb',glbBytes:bytes.length,transferBytes,triangleCount:27997,skinJointCount:55,sourceUrl:'https://tevy.dev/models/casual-walker'};
+      source='tevy-casual-walker-cc0';
+      blobUrl=URL.createObjectURL(new Blob([buffer],{type:'model/gltf-binary'}));
     } else {
       source = 'bundled-hero-01';
       setStatus('Loading Hero 01 character…');
@@ -621,11 +687,8 @@ export async function loadHeroCharacter(app, {
       blobUrl = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
     }
 
-    asset = new pc.Asset(
-      characterId === 'ara-female' ? 'naija-city-ara-female' : 'naija-city-hero-01',
-      'container',
-      { url: blobUrl }
-    );
+    const assetName=characterId==='ara-female'?'naija-city-ara-female':characterId==='male-player'?'naija-city-male-player':'naija-city-hero-01';
+    asset = new pc.Asset(assetName,'container',{url:blobUrl});
 
     app.assets.add(asset);
     await new Promise((resolve, reject) => {
@@ -645,44 +708,49 @@ export async function loadHeroCharacter(app, {
       clipDurations[name] = Number.isFinite(track.duration) ? track.duration : 1.9;
     }
     if (!clipNames.length) throw new Error('The character GLB has no playable animation clips.');
-    if (characterId === 'ara-female') {
+    const usesProceduralPlayerActions=characterId==='ara-female'||characterId==='male-player';
+    if (usesProceduralPlayerActions) {
       clipNames.push(
         'Ara_Crouch','Ara_CrouchWalk','Ara_DoorOpen','Ara_EnterVehicle','Ara_ExitVehicle',
-        'Ara_GetUp_FaceUp','Ara_GetUp_FaceDown','Ara_StepUp','Ara_VaultLow','Ara_VaultHigh',
+        'Ara_GetUp_FaceUp','Ara_GetUp_FaceDown','Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount',
+        'Ara_StepUp','Ara_VaultLow','Ara_VaultHigh',
         'Ara_Mantle','Ara_LedgeHang','Ara_LedgeShimmyLeft','Ara_LedgePullUp','Ara_WallRun',
         'Ara_WallHop','Ara_DropDown','Ara_Landing','Ara_Roll','Ara_DodgeLeft','Ara_DodgeRight'
       );
+      if(characterId==='male-player')clipNames.push('male_player_run');
       Object.assign(clipDurations,{
         Ara_Crouch:.96,Ara_CrouchWalk:.96,Ara_DoorOpen:.56,Ara_EnterVehicle:.78,
         Ara_ExitVehicle:.72,Ara_GetUp_FaceUp:1.16,Ara_GetUp_FaceDown:1.16,
+        Ara_LadderMount:.75,Ara_LadderClimb:.958,Ara_LadderDismount:.75,
         Ara_StepUp:.62,Ara_VaultLow:.92,Ara_VaultHigh:1.06,Ara_Mantle:1.24,
         Ara_LedgeHang:.62,Ara_LedgeShimmyLeft:.56,Ara_LedgePullUp:.82,
         Ara_WallRun:.68,Ara_WallHop:.52,Ara_DropDown:.58,Ara_Landing:.42,Ara_Roll:.80,
         Ara_DodgeLeft:.48,Ara_DodgeRight:.48
       });
+      if(characterId==='male-player')clipDurations.male_player_run=clipDurations[clipNames.find(name=>/^walk$/i.test(name))]||1;
     }
 
     const findClip = patterns => clipNames.find(name => patterns.some(pattern => pattern.test(name)));
     const defaultClips = {
       idle: findClip([/^idle$/i, /idle/i, /stand/i]) || clipNames[0],
       walk: findClip([/^walk$/i, /walk/i]) || findClip([/jog/i]) || findClip([/run|sprint/i]) || clipNames[0],
-      run: findClip([/^run$/i, /run|sprint/i]) || findClip([/jog/i]) || findClip([/walk/i]) || clipNames[0],
-      jumpStart: findClip([/jump.*start|take.?off/i]) || findClip([/^jump$/i]) || null,
-      jump: findClip([/jump.*in.?air|in.?air/i]) || findClip([/^jump$/i]) || findClip([/jump|leap/i]) || null,
-      landing: findClip([/^jump land$/i,/jump.*land|land(ing)?/i]) || (characterId === 'ara-female' ? 'Ara_Landing' : (findClip([/idle/i]) || null)),
-      vault: findClip([/^vault over obstacle$/i,/vault/i]) || (characterId === 'ara-female' ? 'Ara_VaultLow' : null),
-      climb: findClip([/^climb up ledge$/i,/climb up ledge|ledge|mantle/i]) || (characterId === 'ara-female' ? 'Ara_Mantle' : (findClip([/^climb$/i, /climb(?!.*ladder)/i]) || null)),
-      step: characterId === 'ara-female' ? 'Ara_StepUp' : (findClip([/step.?up/i]) || null),
-      ledgeHang: findClip([/^ledge hang$/i,/ledge.?hang/i]) || (characterId === 'ara-female' ? 'Ara_LedgeHang' : null),
-      ledgeShimmy: characterId === 'ara-female' ? 'Ara_LedgeShimmyLeft' : (findClip([/ledge.?shimmy/i]) || null),
-      ledgePullUp: findClip([/^climb up ledge$/i,/ledge.?pull.?up|pull.?up/i]) || (characterId === 'ara-female' ? 'Ara_LedgePullUp' : null),
-      wallRun: characterId === 'ara-female' ? 'Ara_WallRun' : (findClip([/wall.?run/i]) || null),
-      drop: findClip([/^fall$/i,/fall|drop.?down/i]) || (characterId === 'ara-female' ? 'Ara_DropDown' : null),
-      roll: findClip([/^forward roll$/i,/roll/i]) || (characterId === 'ara-female' ? 'Ara_Roll' : null),
-      dodgeLeft: findClip([/^side dodge left$/i,/dodge.*left|left.*dodge/i]) || (characterId === 'ara-female' ? 'Ara_DodgeLeft' : null),
-      dodgeRight: findClip([/^side dodge right$/i,/dodge.*right|right.*dodge/i]) || (characterId === 'ara-female' ? 'Ara_DodgeRight' : null),
-      crouch: characterId === 'ara-female' ? 'Ara_Crouch' : (findClip([/crouch|duck/i]) || null),
-      crouchWalk: characterId === 'ara-female' ? 'Ara_CrouchWalk' : (findClip([/crouch.*walk|duck.*walk/i]) || null)
+      run: characterId==='male-player' ? 'male_player_run' : (findClip([/^run$/i, /run|sprint/i]) || findClip([/jog/i]) || findClip([/walk/i]) || clipNames[0]),
+      jumpStart: findClip([/jump.*start|take.?off/i]) || findClip([/^jump$/i]) || (usesProceduralPlayerActions?'Ara_WallHop':null),
+      jump: findClip([/jump.*in.?air|in.?air/i]) || findClip([/^jump$/i]) || findClip([/jump|leap/i]) || (usesProceduralPlayerActions?'Ara_WallHop':null),
+      landing: findClip([/^jump land$/i,/jump.*land|land(ing)?/i]) || (usesProceduralPlayerActions ? 'Ara_Landing' : (findClip([/idle/i]) || null)),
+      vault: findClip([/^vault over obstacle$/i,/vault/i]) || (usesProceduralPlayerActions ? 'Ara_VaultLow' : null),
+      climb: findClip([/^climb up ledge$/i,/climb up ledge|ledge|mantle/i]) || (usesProceduralPlayerActions ? 'Ara_Mantle' : (findClip([/^climb$/i, /climb(?!.*ladder)/i]) || null)),
+      step: usesProceduralPlayerActions ? 'Ara_StepUp' : (findClip([/step.?up/i]) || null),
+      ledgeHang: findClip([/^ledge hang$/i,/ledge.?hang/i]) || (usesProceduralPlayerActions ? 'Ara_LedgeHang' : null),
+      ledgeShimmy: usesProceduralPlayerActions ? 'Ara_LedgeShimmyLeft' : (findClip([/ledge.?shimmy/i]) || null),
+      ledgePullUp: findClip([/^climb up ledge$/i,/ledge.?pull.?up|pull.?up/i]) || (usesProceduralPlayerActions ? 'Ara_LedgePullUp' : null),
+      wallRun: usesProceduralPlayerActions ? 'Ara_WallRun' : (findClip([/wall.?run/i]) || null),
+      drop: findClip([/^fall$/i,/fall|drop.?down/i]) || (usesProceduralPlayerActions ? 'Ara_DropDown' : null),
+      roll: findClip([/^forward roll$/i,/roll/i]) || (usesProceduralPlayerActions ? 'Ara_Roll' : null),
+      dodgeLeft: findClip([/^side dodge left$/i,/dodge.*left|left.*dodge/i]) || (usesProceduralPlayerActions ? 'Ara_DodgeLeft' : null),
+      dodgeRight: findClip([/^side dodge right$/i,/dodge.*right|right.*dodge/i]) || (usesProceduralPlayerActions ? 'Ara_DodgeRight' : null),
+      crouch: usesProceduralPlayerActions ? 'Ara_Crouch' : (findClip([/crouch|duck/i]) || null),
+      crouchWalk: usesProceduralPlayerActions ? 'Ara_CrouchWalk' : (findClip([/crouch.*walk|duck.*walk/i]) || null)
     };
     // Locomotion and idle clips must loop when this rig is used for either
     // the player or a route-driven city NPC.
@@ -701,8 +769,8 @@ export async function loadHeroCharacter(app, {
       instanceRoot.name = instanceName;
       instanceRoot.addComponent('anim', { activate: true });
       if (!instanceRoot.anim) throw new Error('PlayCanvas did not create animation component for ' + instanceName);
-      if (characterId === 'ara-female') {
-        const customTracks = [...createAraCrouchTracks(instanceRoot), ...createAraTraversalTracks(instanceRoot), ...createAraGetUpTracks(instanceRoot)];
+      if (usesProceduralPlayerActions) {
+        const customTracks = [...createAraCrouchTracks(instanceRoot), ...createAraTraversalTracks(instanceRoot), ...createAraGetUpTracks(instanceRoot)].filter(track=>characterId==='male-player'||track.name!=='male_player_run');
         const tracks = new Map();
         for (const animation of animationAssets) {
           const track = animation?.resource || animation;
@@ -780,11 +848,11 @@ export async function loadHeroCharacter(app, {
       return instanceRoot;
     }
 
-    const root = createAnimatedInstance(characterId === 'ara-female' ? 'Ara3DFemale' : 'NaijaCityHero01');
+    const root = createAnimatedInstance(characterId==='ara-female'?'Ara3DFemale':characterId==='male-player'?'NaijaCityMalePlayer':'NaijaCityHero01');
     const renderMeshInstances = root.findComponents('render').flatMap(component => component.meshInstances || []);
     const skinnedMeshCount = renderMeshInstances.filter(mesh => !!mesh.skinInstance).length;
     if (!renderMeshInstances.length) throw new Error('The character GLB loaded but contains no visible render meshes.');
-    if (characterId === 'ara-female' && !skinnedMeshCount) throw new Error('Ara loaded without a skinned mesh.');
+    if ((characterId === 'ara-female'||characterId==='male-player') && !skinnedMeshCount) throw new Error('Player character loaded without a skinned mesh.');
     const morphInstances = [];
     const morphNames = new Set();
     for (const render of root.findComponents('render')) {
@@ -855,37 +923,44 @@ export async function loadHeroCharacter(app, {
     const skinBones = renderMeshInstances.flatMap(mesh => mesh.skinInstance?.bones || []);
     const normalizedBoneName = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const findBone = (...aliases) => {
+      // Prefer the actual instantiated scene-graph joints. Some glTF skins
+      // expose a separate zero-transform palette-node array on mesh instances;
+      // those are valid for skinning but not for world-space IK/ragdoll poses.
+      for (const alias of aliases) {
+        const graphBone = root.findByName?.(alias);
+        if (graphBone) return graphBone;
+      }
       const targets = aliases.map(normalizedBoneName);
       return skinBones.find(bone => targets.includes(normalizedBoneName(bone?.name))) || null;
     };
-    const hipsBone = findBone('Hips','Pelvis');
-    const leftFootBone = findBone('LeftToeBase','LeftFoot','Foot_L','LFoot') || root.findByName('LeftToeBase') || root.findByName('LeftFoot');
-    const rightFootBone = findBone('RightToeBase','RightFoot','Foot_R','RFoot') || root.findByName('RightToeBase') || root.findByName('RightFoot');
+    const hipsBone = findBone('Hips','hips','Pelvis');
+    const leftFootBone = findBone('LeftToeBase','LeftFoot','Foot_L','LFoot','foot_L') || root.findByName('LeftToeBase') || root.findByName('foot_L');
+    const rightFootBone = findBone('RightToeBase','RightFoot','Foot_R','RFoot','foot_R') || root.findByName('RightToeBase') || root.findByName('foot_R');
     // Keep the support point used by footstep/raycast effects, and expose the
     // actual toe-tip joints separately for stance/sliding diagnostics.
-    const leftToeTipBone = findBone('LeftToe_End','LeftToeEnd') || leftFootBone;
-    const rightToeTipBone = findBone('RightToe_End','RightToeEnd') || rightFootBone;
+    const leftToeTipBone = findBone('LeftToe_End','LeftToeEnd','Toe_L','toe_L') || leftFootBone;
+    const rightToeTipBone = findBone('RightToe_End','RightToeEnd','Toe_R','toe_R') || rightFootBone;
     // Blender-authored sole landmarks are ordinary non-rendered glTF nodes,
     // bone-parented to the actual foot joints. They measure the shoe contact
     // surface without adding runtime IK or influencing the skinned mesh.
-    const leftSoleToe = root.findByName('Ara_Left_SoleToe') || null;
-    const leftSoleHeel = root.findByName('Ara_Left_SoleHeel') || null;
-    const rightSoleToe = root.findByName('Ara_Right_SoleToe') || null;
-    const rightSoleHeel = root.findByName('Ara_Right_SoleHeel') || null;
-    const leftHandBone = findBone('LeftHand','Hand_L','LHand','LeftWrist');
-    const rightHandBone = findBone('RightHand','Hand_R','RHand','RightWrist');
-    const leftHandTipBone = findBone('LeftHandIndex1','LeftHandMiddle1','LeftHand');
-    const rightHandTipBone = findBone('RightHandIndex1','RightHandMiddle1','RightHand');
-    const leftAnkleBone = findBone('LeftFoot');
-    const rightAnkleBone = findBone('RightFoot');
-    const leftUpperArm = findBone('LeftArm','UpperArm_L');
-    const rightUpperArm = findBone('RightArm','UpperArm_R');
-    const leftForeArm = findBone('LeftForeArm','LowerArm_L');
-    const rightForeArm = findBone('RightForeArm','LowerArm_R');
-    const leftUpperLeg = findBone('LeftUpLeg','Thigh_L');
-    const rightUpperLeg = findBone('RightUpLeg','Thigh_R');
-    const leftLowerLeg = findBone('LeftLeg','Shin_L');
-    const rightLowerLeg = findBone('RightLeg','Shin_R');
+    const leftSoleToe = root.findByName('Ara_Left_SoleToe') || leftToeTipBone || null;
+    const leftSoleHeel = root.findByName('Ara_Left_SoleHeel') || leftFootBone || null;
+    const rightSoleToe = root.findByName('Ara_Right_SoleToe') || rightToeTipBone || null;
+    const rightSoleHeel = root.findByName('Ara_Right_SoleHeel') || rightFootBone || null;
+    const leftHandBone = findBone('LeftHand','Hand_L','LHand','LeftWrist','hand_L');
+    const rightHandBone = findBone('RightHand','Hand_R','RHand','RightWrist','hand_R');
+    const leftHandTipBone = findBone('LeftHandIndex1','LeftHandMiddle1','LeftHand','hand_L');
+    const rightHandTipBone = findBone('RightHandIndex1','RightHandMiddle1','RightHand','hand_R');
+    const leftAnkleBone = findBone('LeftFoot','Foot_L','foot_L');
+    const rightAnkleBone = findBone('RightFoot','Foot_R','foot_R');
+    const leftUpperArm = findBone('LeftArm','UpperArm_L','upperarm_L');
+    const rightUpperArm = findBone('RightArm','UpperArm_R','upperarm_R');
+    const leftForeArm = findBone('LeftForeArm','LowerArm_L','ForeArm_L','forearm_L');
+    const rightForeArm = findBone('RightForeArm','LowerArm_R','ForeArm_R','forearm_R');
+    const leftUpperLeg = findBone('LeftUpLeg','Thigh_L','thigh_L');
+    const rightUpperLeg = findBone('RightUpLeg','Thigh_R','thigh_R');
+    const leftLowerLeg = findBone('LeftLeg','Shin_L','Calf_L','calf_L');
+    const rightLowerLeg = findBone('RightLeg','Shin_R','Calf_R','calf_R');
     const readRigPoint = bone => {
       if (!bone) return null;
       const p = bone.getPosition();
@@ -1004,7 +1079,7 @@ export async function loadHeroCharacter(app, {
       return [normal.x, normal.y, normal.z];
     };
     const ragdollBoneNodes = () => ({
-      hips: hipsBone, spine2: findBone('Spine2'), neck: findBone('Neck'), head: findBone('Head'),
+      hips: hipsBone, spine2: findBone('Spine2','Chest','Spine','chest'), neck: findBone('Neck','neck'), head: findBone('Head','head'),
       leftUpperArm, leftForeArm, leftHand: leftHandBone,
       rightUpperArm: rightUpperArm, rightForeArm, rightHand: rightHandBone,
       leftThigh: leftUpperLeg, leftShin: leftLowerLeg, leftFoot: leftAnkleBone,
@@ -1039,9 +1114,9 @@ export async function loadHeroCharacter(app, {
       return true;
     };
     const getFacingDirection = () => {
-      const head = findBone('Head');
-      const leftEye = findBone('LeftEye');
-      const rightEye = findBone('RightEye');
+      const head = findBone('Head','head');
+      const leftEye = findBone('LeftEye','eye_L');
+      const rightEye = findBone('RightEye','eye_R');
       if (!head || !leftEye || !rightEye) return null;
       const h = head.getPosition(), l = leftEye.getPosition(), r = rightEye.getPosition();
       const x = (l.x + r.x) * .5 - h.x;
@@ -1071,10 +1146,10 @@ export async function loadHeroCharacter(app, {
       return applied;
     };
 
-    setStatus((characterId === 'ara-female' ? 'Ara 3D female ready' : 'Hero 01 ready') +
-      ' · ' + clipNames.length + ' animation clips');
+    const displayName=characterId==='ara-female'?'Ara 3D Female':characterId==='male-player'?'Naija City Male Player':'Hero 01';
+    setStatus(displayName+' ready · '+clipNames.length+' animation clips');
     return {
-      root, asset, characterId, displayName: characterId === 'ara-female' ? 'Ara 3D Female' : 'Hero 01', clipNames, clipDurations, defaultClips, source, metadata,
+      root, asset, characterId, displayName, clipNames, clipDurations, defaultClips, source, metadata,
       renderMeshCount: renderMeshInstances.length, skinnedMeshCount, visualGroundOffset,
       morphNames: Array.from(morphNames).sort(),
       setFaceExpression, getRigSnapshot, getRenderMeshSnapshot, getVisualBounds, getFootPositions, getLimbPositions, getSoleMarkerInfo, applyHipsWorldOffset, getFacingDirection, forwardAxisCorrectionDegrees, createInstance: createAnimatedInstance,
