@@ -37,7 +37,7 @@ export function mountRPGInterface() {
       <button class="menu" data-open="pause" aria-label="Pause game">Ⅱ<small>PAUSE</small></button>
     </header>
     <section class="status" aria-label="Player status">
-      <button type="button" id="equipment-radial-trigger" class="player-status radial-trigger" aria-label="Open Ara equipment radial menu" title="Equipment radial menu"><span class="avatar-mark">A</span><span class="player-status-copy"><b>LVL 01</b><span>ARA FEMALE · MAIN PLAYER</span><small>100 XP TO NEXT LEVEL</small></span><span class="radial-hint">GEAR ◉</span></button>
+      <button type="button" id="equipment-radial-trigger" class="player-status radial-trigger" aria-label="Open equipment radial menu" title="Equipment radial menu"><span class="avatar-mark">A</span><span class="player-status-copy"><b>LVL 01</b><span>NAIJA CITY MALE · MAIN PLAYER</span><small>100 XP TO NEXT LEVEL</small></span><span class="radial-hint">GEAR ◉</span></button>
       <div class="wallet-row"><span>WALLET</span><b id="hud-wallet-value">₦5,000</b><small id="hud-inventory-count">BAG · 0</small></div>
       <label>HEALTH <b id="hud-health-value">100</b><i class="meter"><i id="hud-health-fill" style="width:100%"></i></i></label>
       <label>STAMINA <b id="hud-stamina-value">100</b><i class="meter stamina"><i id="hud-stamina-fill" style="width:100%"></i></i></label>
@@ -131,9 +131,9 @@ export function mountRPGInterface() {
       <button data-slot="3" aria-label="Quick slot 3"><b>3</b><small>EMPTY</small></button>
       <button data-slot="4" aria-label="Quick slot 4"><b>4</b><small>EMPTY</small></button>
     </div>
-    <section class="equipment-radial" id="equipment-radial" aria-label="Ara equipment radial menu" hidden>
+    <section class="equipment-radial" id="equipment-radial" aria-label="Equipment radial menu" hidden>
       <div class="equipment-radial-card">
-        <div class="equipment-radial-heading"><small>ARA · FIELD LOADOUT</small><b>SELECT EQUIPMENT</b><button type="button" data-radial-close aria-label="Close radial menu">×</button></div>
+        <div class="equipment-radial-heading"><small>MALE PLAYER · FIELD LOADOUT</small><b>SELECT EQUIPMENT</b><button type="button" data-radial-close aria-label="Close radial menu">×</button></div>
         <div class="equipment-radial-items" id="equipment-radial-items"></div>
         <div class="equipment-radial-foot">Tap a gadget to activate it</div>
       </div>
