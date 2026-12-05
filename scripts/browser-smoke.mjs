@@ -210,7 +210,7 @@ try {
  if(state.game?.playerCharacterReady!==true||state.game?.characterSource!=='tevy-casual-walker-cc0'||
     state.game?.characterGeometry!=='rigged-glb'||state.game?.mainCharacterId!=='male-player'||
     state.game?.hero01Role!=='city-npc'||state.characterGate||state.araFilePickerPresent) {
-  throw new Error('Bundled Ara player or Hero 01 NPC role is not active: '+JSON.stringify({
+  throw new Error('Bundled male player or Hero 01 NPC role is not active: '+JSON.stringify({
    playerCharacterReady:state.game?.playerCharacterReady,characterSource:state.game?.characterSource,
    characterGeometry:state.game?.characterGeometry,characterGate:state.characterGate,
    araFilePickerPresent:state.araFilePickerPresent,mainCharacterId:state.game?.mainCharacterId,
@@ -218,7 +218,7 @@ try {
   }));
  }
  if((state.game?.heroRigSnapshot?.boneCount??0)<50||(state.game?.heroRigSnapshot?.skinnedMeshCount??0)<1) {
-  throw new Error('Ara rig structure is not valid: '+JSON.stringify(state.game?.heroRigSnapshot));
+  throw new Error('Male player rig structure is not valid: '+JSON.stringify(state.game?.heroRigSnapshot));
  }
  const expectedImportedBuildingProxies=state.game?.stage08P?.expectedBuildings;
  const expectedTotalBuildingProxies=Number.isFinite(expectedImportedBuildingProxies)?expectedImportedBuildingProxies+1:null;
@@ -252,7 +252,7 @@ try {
 
     state.game?.physicsState?.agents?.mode!=='kinematic-capsule'||state.game?.vfxState?.poolSize<12||
     !state.game?.mobileJoystick||!state.game?.cameraOrbit) {
-  throw new Error('Ara player, Hero 01 NPC, traversal, physics or companion system was not mounted: '+JSON.stringify({
+  throw new Error('Male player, Hero 01 NPC, traversal, physics or companion system was not mounted: '+JSON.stringify({
    player:{thirdPersonCharacter:state.game?.thirdPersonCharacter,movement:state.game?.movement,sprint:state.game?.sprint,jump:state.game?.jump,
     proceduralAnimations:state.game?.proceduralAnimations,characterGeometry:state.game?.characterGeometry,
     playerCharacterReady:state.game?.playerCharacterReady,characterSource:state.game?.characterSource,
@@ -275,7 +275,7 @@ try {
  const heroNpc=await page.evaluate(()=>window.__NAIJA_GAME__?.getHeroNpcState?.());
  if(!heroNpc||heroNpc.name!=='Hero 01'||heroNpc.isPlayer!==false||heroNpc.active!==true||!heroNpc.moved||(heroNpc.rigged&& !heroNpc.activeClip?.includes('Walk'))||(!heroNpc.rigged&&!state.game?.dataOptimization?.hero01NpcSkipped))throw new Error('Hero 01 is not running as a visible city NPC or its low-memory fallback is not active: '+JSON.stringify({heroNpc,optimization:state.game?.dataOptimization}));
  if(await page.locator('#character-switch-button').count()!==0||await page.locator('[data-player-action]').count()!==0)throw new Error('Character-switch controls must be completely removed from the HUD and Player menu');
- if(await page.locator('#player-character-file').count()!==0)throw new Error('Bundled Ara setup must not require an FBX upload control.');
+ if(await page.locator('#player-character-file').count()!==0)throw new Error('Bundled male-player setup must not require an FBX upload control.');
 
  // Verify contextual traversal at the known tutorial obstacle beside the spawn route.
  // Keep locomotion calibration on a clear flat test area: sprinting from the
@@ -312,10 +312,10 @@ try {
  const traversalAdvance=await page.evaluate(()=>window.__NAIJA_GAME__?.debugAdvanceTraversalForSmoke?.(48));
  if(!traversalAdvance||traversalAdvance.player.traversing||traversalAdvance.traversal.traversalsStarted!==traversalCountBefore+1)throw new Error('Traversal did not complete its bounded movement sequence: '+JSON.stringify({before:traversalCountBefore,result:traversalAdvance}));
 
- // Validate the actual bundled Ara player rig; Hero 01 remains a separate NPC.
+ // Validate the actual bundled male player rig; Hero 01 remains a separate NPC.
  const initialPlayerRig=await page.evaluate(()=>window.__NAIJA_GAME__?.getHeroRigSnapshot?.());
  if((initialPlayerRig?.skinnedMeshCount??0)<1||(initialPlayerRig?.boneCount??0)<50) {
-  throw new Error('Bundled Ara player rig is not attached to the player controller: '+JSON.stringify(initialPlayerRig));
+  throw new Error('Bundled male player rig is not attached to the player controller: '+JSON.stringify(initialPlayerRig));
  }
  // Complete all eight contextual parkour actions through the live player controller.
  const parkourReports=[];
@@ -351,10 +351,10 @@ try {
  if(!dismissed)throw new Error('Companion Dismiss command failed');
  await page.evaluate(()=>window.__NAIJA_COMPANION_COMMAND__?.('driver','Dismiss'));
 
- console.log('Ara QA passed: bundled Female Executive rig is the playable character, and Hero 01 remains an independently moving NPC.');
+ console.log('Male-player QA passed: the Casual Walker rig is the playable character, and Hero 01 remains an independently moving NPC.');
 
  if(state.game?.assets?.modelsLoaded!==1||state.game?.assets?.texturesLoaded!==1||state.game?.assets?.failures?.length)throw new Error('GLB/texture pipeline did not complete: '+JSON.stringify(state.game?.assets));
- const screenshot=await captureCanvasScreenshot(page,'Ara gameplay canvas');
+ const screenshot=await captureCanvasScreenshot(page,'Male-player gameplay canvas');
  const visual=screenshot?await page.evaluate(async encoded=>{
    const image=new Image();image.src='data:image/png;base64,'+encoded;await image.decode();
    const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
@@ -447,7 +447,7 @@ try {
  console.log('Ikeja screenshot metrics: '+JSON.stringify(ikejaVisual));
  console.log('Stage 08C passed: static Nigerian street infrastructure, utilities, drainage, street furniture and bus shelters with mobile-oriented static batching.');
  console.log('Stage 08P passed: imported CC0 GLB architecture replaces every legacy building outside protected Computer Village.');
- console.log('Stage 06 physics/traversal and environment checks passed with the bundled Ara player rig active.');
+ console.log('Stage 06 physics/traversal and environment checks passed with the bundled male player rig active.');
  console.log('Render diagnostics: '+JSON.stringify(state.diag));
  console.log('Canvas screenshot metrics: '+JSON.stringify(visual));
  await context.close();
