@@ -49,8 +49,6 @@ jobs:
             echo "LD_LIBRARY_PATH=$ktx_lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
           fi
           "$ktx_bin" --version
-      - name: Verify source, assets and project structure
-        run: npm run verify
       - name: Build the playable game with GitHub Pages base path
         run: npm run build
       - name: Enforce production JavaScript bundle budgets
@@ -91,7 +89,9 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install Chromium for post-publication runtime checks
         run: npx playwright install --with-deps chromium
-      - name: Run browser checks against the published game
+      - name: Run source, asset and browser checks after publication
         env:
           SMOKE_BASE_URL: ${{ needs.deploy.outputs.page_url }}
-        run: npm run test:browser
+        run: |
+          npm run verify
+          npm run test:browser
