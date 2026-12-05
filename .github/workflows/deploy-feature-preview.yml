@@ -3,6 +3,7 @@ name: Naija City feature branch playable preview
 on:
   push:
     branches:
+      - feature/alimosho-5km-game-integration
       - feature/stage-08m-nigerian-street-tech
   pull_request:
     branches:
