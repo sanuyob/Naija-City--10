@@ -4,7 +4,10 @@ on:
   push:
     branches:
       - feature/stage-08m-nigerian-street-tech
-      - feature/alimosho-5km-game-integration
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -18,6 +21,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'push' || github.head_ref == 'feature/alimosho-5km-game-integration'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the feature release
