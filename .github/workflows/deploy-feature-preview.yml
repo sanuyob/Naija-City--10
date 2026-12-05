@@ -93,3 +93,5 @@ jobs:
         env:
           SMOKE_BASE_URL: ${{ needs.deploy.outputs.page_url }}
         run: npm run test:browser
+
+# Publish the Alimosho release before post-deployment browser checks.
