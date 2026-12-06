@@ -1,10 +1,11 @@
-import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'public', 'assets', 'stage-08p-buildings-manifest.json');
 const base = 'https://grab3d.com';
+const duplexMetadata = JSON.parse(await readFile(join(root, 'asset-sources', 'naija-city', 'old-duplex-alimosho-manifest.json'), 'utf8'));
 const specs = {
   'mixed-use-building': { nativeSize:[24,17.31,13.43], triangles:39916, lowTriangles:21119, textureFull:'4K', textureLow:'1K', fullBytes:3472*1024, lowBytes:1372*1024, page:`${base}/models/buildings/mixed-use-building/`, low:true },
   'corner-shop': { nativeSize:[13.35,15.80,13.35], triangles:39976, lowTriangles:20389, textureFull:'2K', textureLow:'1K', fullBytes:2908*1024, lowBytes:1432*1024, page:`${base}/models/buildings/corner-shop/`, low:true },
@@ -27,7 +28,8 @@ const specs = {
   'department-store': { nativeSize:[24.02,27.17,25.23], triangles:18144, lowTriangles:18144, textureFull:'2K', textureLow:'1K', fullBytes:1331*1024, lowBytes:780*1024, page:`${base}/models/buildings/department-store/`, low:true },
   'car-dealership': { nativeSize:[24,8.20,24], triangles:29116, lowTriangles:29116, textureFull:'2K', textureLow:'1K', fullBytes:1638*1024, lowBytes:950*1024, page:`${base}/models/buildings/car-dealership/`, low:true },
   'general-store': { nativeSize:[10,7.70,10.60], triangles:37266, lowTriangles:37266, textureFull:'2K', textureLow:'1K', fullBytes:3072*1024, lowBytes:1750*1024, page:`${base}/models/buildings/general-store/`, low:true },
-  'newsstand-kiosk': { nativeSize:[3.90,3.84,4.34], triangles:17788, lowTriangles:17788, textureFull:'2K', textureLow:'1K', fullBytes:1229*1024, lowBytes:740*1024, page:`${base}/models/buildings/newsstand-kiosk/`, low:true }
+  'newsstand-kiosk': { nativeSize:[3.90,3.84,4.34], triangles:17788, lowTriangles:17788, textureFull:'2K', textureLow:'1K', fullBytes:1229*1024, lowBytes:740*1024, page:`${base}/models/buildings/newsstand-kiosk/`, low:true },
+  'naija-old-duplex-alimosho': { nativeSize:duplexMetadata.dimensionsMetres, triangles:duplexMetadata.triangleCount, lowTriangles:duplexMetadata.triangleCount, textureFull:'11 PBR material groups', textureLow:'11 PBR material groups', fullBytes:0, lowBytes:0, source:'Naija City original asset', license:'Naija City project asset', licenseUrl:null, page:null, url:'/assets/buildings/naija-city/old-duplex-alimosho.glb', lowUrl:'/assets/buildings/naija-city/old-duplex-alimosho.glb' }
 };
 
 const placements=[];
@@ -79,6 +81,7 @@ add('ikeja-electronics-department-store','ikeja','department-store',[-66,0,470],
  for(let i=0;i<4;i++) add(`alimosho-shop-${i+1}`,'alimosho',i===2?'market-hall':'corner-shop',[cx-55+i*36,0,cz+17],i%2?90:-90,[13.0,8.0,13.0],'Alimosho neighbourhood shop');
  add('alimosho-bus-terminal','alimosho','bus-station',[cx-56,0,cz+50],0,[24,7,24],'Alimosho bus terminal building');
  add('alimosho-general-shop','alimosho','general-store',[cx+82,0,cz-22],180,[12,9,12],'Alimosho neighbourhood general shop');
+ add('alimosho-old-family-duplex','alimosho','naija-old-duplex-alimosho',[cx+58,0.22,cz-60],0,duplexMetadata.dimensionsMetres,'Older Nigerian family duplex with compound wall and gate');
 }
 
 // LEKKI — gated-estate villas, apartments and three convenience / retail fronts.
@@ -117,12 +120,12 @@ add('ikeja-electronics-department-store','ikeja','department-store',[-66,0,470],
 
 const modelManifest=Object.entries(specs).map(([slug,s])=>({
   slug,...s,
-  source:'Grab3D',
-  page:s.page,
-  license:'CC0-1.0',
-  licenseUrl:`${base}/license/`,
-  url:`/assets/buildings/grab3d/${slug}.glb`,
-  lowUrl:s.low?`/assets/buildings/grab3d/${slug}-light.glb`:`/assets/buildings/grab3d/${slug}.glb`
+  source:s.source||'Grab3D',
+  page:s.page!==undefined?s.page:base+'/models/buildings/'+slug+'/',
+  license:s.license||'CC0-1.0',
+  licenseUrl:s.licenseUrl!==undefined?s.licenseUrl:base+'/license/',
+  url:s.url||'/assets/buildings/grab3d/'+slug+'.glb',
+  lowUrl:s.lowUrl||(s.low?'/assets/buildings/grab3d/'+slug+'-light.glb':(s.url||'/assets/buildings/grab3d/'+slug+'.glb'))
 }));
 for (const model of modelManifest) {
   model.fullBytes = (await stat(join(root, 'public', model.url))).size;
@@ -134,8 +137,8 @@ const manifest={
   title:'Imported district building replacement library',
   format:'glTF 2.0 binary (GLB)',
   coordinateSystem:'Y-up, metres; Grab3D authored forward axis is treated as -Z; placement rotations face streets',
-  license:'CC0-1.0',
-  source:'Grab3D public-domain models; no paid packs or restricted downloads',
+  license:'PER_MODEL',
+  source:'Grab3D CC0 library plus original Naija City assets; source and license recorded per model',
   performance:{nearFullTextureDistance:82,visualRadius:190,evictionRadius:235,maxConcurrentLoads:2,lowMemoryUsesLight:true},
   models:modelManifest,
   placements
