@@ -1199,3 +1199,23 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     // and the character download is skipped entirely on a metered connection.
     if(lowDataMode||lowMemoryDevice){
       if(assetStatusLabel)assetStatusLabel.textContent='Data saver active · optional Hero 01 animation download skipped';
+      return;
+    }
+    try{
+      hero01NpcCharacter=await loadHeroCharacter(app,{
+        urls:['assets/hero/NaijaCityHero01_60clips.glb.b64'],
+        characterId:'hero01',
+        statusLabel:assetStatusLabel
+      });
+      pedestrianSystem.setHeroCharacter?.(hero01NpcCharacter);
+      companionSystem.setHeroCharacter?.(hero01NpcCharacter);
+      if(assetStatusLabel)assetStatusLabel.textContent='The Gangster · Hero 01 city NPC streamed in';
+    }catch(error){
+      console.warn('Optional Hero 01 city NPC model could not load:',error);
+    }
+  };
+  if(!lowDataMode){
+    if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(()=>{void loadOptionalNpc();},{timeout:5000});
+    else window.setTimeout(()=>{void loadOptionalNpc();},2500);
+  }
+}
