@@ -62,7 +62,7 @@ export async function getActivePlayerCharacter() {
 
 export async function setActivePlayerCharacter(characterId) {
   if (characterId !== 'male-player') {
-    throw new Error('Naija City Male Player is the selected main character.');
+    throw new Error('The Gangster is the selected main character.');
   }
   const db = await openDatabase();
   try {

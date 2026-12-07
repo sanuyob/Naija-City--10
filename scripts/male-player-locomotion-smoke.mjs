@@ -30,7 +30,7 @@ try{
   console.log(JSON.stringify({pass:true,mode:'live-browser-controls',walkDistanceM:Number(moved.toFixed(2)),walkSpeedMps:Number(walking.player.horizontalSpeed.toFixed(2)),sprintSpeedMps:Number(sprint.player.horizontalSpeed.toFixed(2)),sprintClip:sprint.animation.activeClip,browserErrors:errors}));
  }else{
   const ready=await page.evaluate(()=>({debug:typeof window.__NAIJA_GAME__?.debugAdvanceLocomotionForSmoke,source:window.__NAIJA_GAME__?.characterSource}));
-  if(ready.debug!=='function'||ready.source!=='tevy-casual-walker-cc0')throw Error('Male player smoke diagnostics did not attach: '+JSON.stringify(ready));
+  if(ready.debug!=='function'||ready.source!=='ara3dgen-the-gangster')throw Error('Male player smoke diagnostics did not attach: '+JSON.stringify(ready));
   await page.evaluate(()=>{const g=window.__NAIJA_GAME__;g.debugSetPlayerForSmoke([50,0,380],0);g.debugSetPlayerInputForSmoke(0,-1,false);});
   const walk=await page.evaluate(()=>window.__NAIJA_GAME__.debugAdvanceLocomotionForSmoke(90));
   await page.evaluate(()=>window.__NAIJA_GAME__.debugSetPlayerInputForSmoke(0,0,false));
@@ -43,7 +43,7 @@ try{
   await page.evaluate(()=>window.__NAIJA_GAME__.debugSetPlayerInputForSmoke(0,0,false));
   const sprintStop=await page.evaluate(()=>window.__NAIJA_GAME__.debugAdvanceLocomotionForSmoke(45));
   const sprintClip=sprint.trace.at(-1)?.clip?.toLowerCase();
-  if(!sprint.player.running||sprint.player.horizontalSpeed<7.75||sprint.player.horizontalSpeed>8.1||sprintClip!=='male_player_run')throw Error('Male player sprint response failed: '+JSON.stringify({running:sprint.player.running,speed:sprint.player.horizontalSpeed,clip:sprintClip,target:sprint.player.targetMoveSpeed}));
+  if(!sprint.player.running||sprint.player.horizontalSpeed<7.75||sprint.player.horizontalSpeed>8.1||sprintClip!=='run')throw Error('Male player sprint response failed: '+JSON.stringify({running:sprint.player.running,speed:sprint.player.horizontalSpeed,clip:sprintClip,target:sprint.player.targetMoveSpeed}));
   if(sprintStop.player.horizontalSpeed>.16||sprintStop.trace.at(-1)?.clip?.toLowerCase()!=='idle')throw Error('Male player sprint release did not settle: '+JSON.stringify({speed:sprintStop.player.horizontalSpeed,clip:sprintStop.trace.at(-1)?.clip}));
   if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
   console.log(JSON.stringify({pass:true,mode:'local-controller-diagnostics',walkSpeedMps:Number(walk.player.horizontalSpeed.toFixed(2)),walkClip,stopSpeedMps:Number(stop.player.horizontalSpeed.toFixed(3)),sprintSpeedMps:Number(sprint.player.horizontalSpeed.toFixed(2)),sprintClip,sprintStopSpeedMps:Number(sprintStop.player.horizontalSpeed.toFixed(3)),browserErrors:errors}));

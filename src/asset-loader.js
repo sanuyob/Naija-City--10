@@ -356,18 +356,6 @@ function createAraTraversalTracks(root) {
       leftKnee:[[0,0,0],[4,0,0],[12,0,0],[5,0,0],[0,0,0]],
       rightKnee:[[0,0,0],[8,0,0],[22,0,0],[10,0,0],[0,0,0]]
     }),
-    makeTrack('male_player_run',.9,{
-      hips:[[0,0,0],[0,.025,0],[0,.055,.015],[0,.025,0],[0,0,0]],
-      spine:[[-7,0,0],[-8,0,0],[-9,0,0],[-8,0,0],[-7,0,0]],
-      leftUpperArm:[[-24,0,-15],[22,0,-15],[-24,0,-15],[22,0,-15],[-24,0,-15]],
-      rightUpperArm:[[22,0,15],[-24,0,15],[22,0,15],[-24,0,15],[22,0,15]],
-      leftForeArm:[[-48,0,-5],[-50,0,-5],[-48,0,-5],[-50,0,-5],[-48,0,-5]],
-      rightForeArm:[[-50,0,5],[-48,0,5],[-50,0,5],[-48,0,5],[-50,0,5]],
-      leftThigh:[[-34,0,0],[38,0,0],[-34,0,0],[38,0,0],[-34,0,0]],
-      rightThigh:[[38,0,0],[-34,0,0],[38,0,0],[-34,0,0],[38,0,0]],
-      leftKnee:[[58,0,0],[12,0,0],[58,0,0],[12,0,0],[58,0,0]],
-      rightKnee:[[12,0,0],[58,0,0],[12,0,0],[58,0,0],[12,0,0]]
-    })
   ];
 }
 
@@ -647,8 +635,8 @@ export async function loadHeroCharacter(app, {
         blobUrl = URL.createObjectURL(new Blob([saved.buffer], { type: 'model/gltf-binary' }));
       }
     } else if (characterId === 'male-player') {
-      setStatus('Loading Casual Walker male player…');
-      const earlyDownload=window.__NAIJA_MALE_PRELOAD__;
+      setStatus('Loading Ara 3D Gen · The Gangster…');
+      const earlyDownload=window.__NAIJA_GANGSTER_PRELOAD__;
       const prefetched=earlyDownload?.url===bundledUrl&&earlyDownload.promise?await earlyDownload.promise:null;
       let buffer=prefetched?.buffer||null;
       let transferBytes=Number(prefetched?.transferBytes)||0;
@@ -661,8 +649,8 @@ export async function loadHeroCharacter(app, {
       }
       const bytes=new Uint8Array(buffer);
       if(bytes.length<20||bytes[0]!==0x67||bytes[1]!==0x6c||bytes[2]!==0x54||bytes[3]!==0x46)throw new Error('Male player asset is not a valid GLB.');
-      metadata={source:'Tevy · Casual Walker · CC0 1.0',sourceFileName:'NaijaCity_Male_Player_CasualWalker_v1.glb',glbBytes:bytes.length,transferBytes,triangleCount:27997,skinJointCount:55,sourceUrl:'https://tevy.dev/models/casual-walker'};
-      source='tevy-casual-walker-cc0';
+      metadata={source:'Ara 3D Gen · The Gangster · African male skin',sourceFileName:'The_Gangster.glb',glbBytes:bytes.length,transferBytes,triangleCount:85432,skinJointCount:70,heightMetres:2.01,skinTexture:'skin_middleage_african_male.jpg',sourceUrl:'https://ara3dgen.com/characters/',generator:'Ara 3D Gen character generator'};
+      source='ara3dgen-the-gangster';
       blobUrl=URL.createObjectURL(new Blob([buffer],{type:'model/gltf-binary'}));
     } else {
       source = 'bundled-hero-01';
@@ -687,7 +675,7 @@ export async function loadHeroCharacter(app, {
       blobUrl = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
     }
 
-    const assetName=characterId==='ara-female'?'naija-city-ara-female':characterId==='male-player'?'naija-city-male-player':'naija-city-hero-01';
+    const assetName=characterId==='ara-female'?'naija-city-ara-female':characterId==='male-player'?'naija-city-the-gangster':'naija-city-hero-01';
     asset = new pc.Asset(assetName,'container',{url:blobUrl});
 
     app.assets.add(asset);
@@ -717,7 +705,7 @@ export async function loadHeroCharacter(app, {
         'Ara_Mantle','Ara_LedgeHang','Ara_LedgeShimmyLeft','Ara_LedgePullUp','Ara_WallRun',
         'Ara_WallHop','Ara_DropDown','Ara_Landing','Ara_Roll','Ara_DodgeLeft','Ara_DodgeRight'
       );
-      if(characterId==='male-player')clipNames.push('male_player_run');
+
       Object.assign(clipDurations,{
         Ara_Crouch:.96,Ara_CrouchWalk:.96,Ara_DoorOpen:.56,Ara_EnterVehicle:.78,
         Ara_ExitVehicle:.72,Ara_GetUp_FaceUp:1.16,Ara_GetUp_FaceDown:1.16,
@@ -727,19 +715,19 @@ export async function loadHeroCharacter(app, {
         Ara_WallRun:.68,Ara_WallHop:.52,Ara_DropDown:.58,Ara_Landing:.42,Ara_Roll:.80,
         Ara_DodgeLeft:.48,Ara_DodgeRight:.48
       });
-      if(characterId==='male-player')clipDurations.male_player_run=clipDurations[clipNames.find(name=>/^walk$/i.test(name))]||1;
+
     }
 
     const findClip = patterns => clipNames.find(name => patterns.some(pattern => pattern.test(name)));
     const defaultClips = {
       idle: findClip([/^idle$/i, /idle/i, /stand/i]) || clipNames[0],
       walk: findClip([/^walk$/i, /walk/i]) || findClip([/jog/i]) || findClip([/run|sprint/i]) || clipNames[0],
-      run: characterId==='male-player' ? 'male_player_run' : (findClip([/^run$/i, /run|sprint/i]) || findClip([/jog/i]) || findClip([/walk/i]) || clipNames[0]),
+      run: findClip([/^run$/i, /run|sprint/i]) || findClip([/jog/i]) || findClip([/walk/i]) || clipNames[0],
       jumpStart: findClip([/jump.*start|take.?off/i]) || findClip([/^jump$/i]) || (usesProceduralPlayerActions?'Ara_WallHop':null),
       jump: findClip([/jump.*in.?air|in.?air/i]) || findClip([/^jump$/i]) || findClip([/jump|leap/i]) || (usesProceduralPlayerActions?'Ara_WallHop':null),
       landing: findClip([/^jump land$/i,/jump.*land|land(ing)?/i]) || (usesProceduralPlayerActions ? 'Ara_Landing' : (findClip([/idle/i]) || null)),
       vault: findClip([/^vault over obstacle$/i,/vault/i]) || (usesProceduralPlayerActions ? 'Ara_VaultLow' : null),
-      climb: findClip([/^climb up ledge$/i,/climb up ledge|ledge|mantle/i]) || (usesProceduralPlayerActions ? 'Ara_Mantle' : (findClip([/^climb$/i, /climb(?!.*ladder)/i]) || null)),
+      climb: findClip([/^climb up ledge$/i,/climb up ledge|mantle/i]) || (usesProceduralPlayerActions ? 'Ara_Mantle' : (findClip([/^climb$/i, /climb(?!.*ladder)/i]) || null)),
       step: usesProceduralPlayerActions ? 'Ara_StepUp' : (findClip([/step.?up/i]) || null),
       ledgeHang: findClip([/^ledge hang$/i,/ledge.?hang/i]) || (usesProceduralPlayerActions ? 'Ara_LedgeHang' : null),
       ledgeShimmy: usesProceduralPlayerActions ? 'Ara_LedgeShimmyLeft' : (findClip([/ledge.?shimmy/i]) || null),
@@ -749,13 +737,29 @@ export async function loadHeroCharacter(app, {
       roll: findClip([/^forward roll$/i,/roll/i]) || (usesProceduralPlayerActions ? 'Ara_Roll' : null),
       dodgeLeft: findClip([/^side dodge left$/i,/dodge.*left|left.*dodge/i]) || (usesProceduralPlayerActions ? 'Ara_DodgeLeft' : null),
       dodgeRight: findClip([/^side dodge right$/i,/dodge.*right|right.*dodge/i]) || (usesProceduralPlayerActions ? 'Ara_DodgeRight' : null),
-      crouch: usesProceduralPlayerActions ? 'Ara_Crouch' : (findClip([/crouch|duck/i]) || null),
-      crouchWalk: usesProceduralPlayerActions ? 'Ara_CrouchWalk' : (findClip([/crouch.*walk|duck.*walk/i]) || null)
+      crouch: findClip([/^crouch idle$/i,/crouch|duck/i]) || (usesProceduralPlayerActions ? 'Ara_Crouch' : null),
+      crouchWalk: findClip([/crouch.*walk|duck.*walk/i]) || (usesProceduralPlayerActions ? 'Ara_CrouchWalk' : null),
+      getUpFaceUp: findClip([/get up.*from back/i,/get.?up.*face.?up/i]) || (usesProceduralPlayerActions ? 'Ara_GetUp_FaceUp' : null),
+      getUpFaceDown: findClip([/get up.*from front/i,/get.?up.*face.?down/i]) || (usesProceduralPlayerActions ? 'Ara_GetUp_FaceDown' : null),
+      doorOpen: findClip([/^open door$/i,/door.*open/i]) || (usesProceduralPlayerActions ? 'Ara_DoorOpen' : null),
+      enterVehicle: findClip([/^board convertible \(driver\)$/i,/board.*convertible.*driver/i,/board.*driver/i]) || (usesProceduralPlayerActions ? 'Ara_EnterVehicle' : null),
+      exitVehicle: findClip([/^alight from convertible \(driver\)$/i,/alight.*convertible.*driver/i,/alight.*driver/i]) || (usesProceduralPlayerActions ? 'Ara_ExitVehicle' : null),
+      enterVehicleSUV: findClip([/^board SUV \(driver\)$/i,/board.*SUV.*driver/i]) || null,
+      exitVehicleSUV: findClip([/^alight from SUV \(driver\)$/i,/alight.*SUV.*driver/i]) || null,
+      driveVehicle: findClip([/^drive car$/i,/drive car/i]) || null,
+      driveSUV: findClip([/^drive SUV$/i,/drive SUV/i]) || null,
+      ladderMount: findClip([/^climb ladder up$/i,/ladder.*up/i]) || (usesProceduralPlayerActions ? 'Ara_LadderMount' : null),
+      ladderClimb: findClip([/^climb ladder up$/i,/ladder.*up/i]) || (usesProceduralPlayerActions ? 'Ara_LadderClimb' : null),
+      ladderDismount: findClip([/^climb ladder down$/i,/ladder.*down/i]) || (usesProceduralPlayerActions ? 'Ara_LadderDismount' : null),
+      talk: findClip([/^talk with gestures$/i,/talk.*gesture/i]) || null,
+      phone: findClip([/^phone call$/i,/phone/i]) || null,
+      punch: findClip([/^punch$/i,/punch/i]) || null,
+      block: findClip([/^block \(unarmed\)$/i,/block.*unarmed/i]) || null
     };
     // Locomotion and idle clips must loop when this rig is used for either
     // the player or a route-driven city NPC.
     const loopable = new Set(clipNames.filter(name =>
-      /(?:^|_)(?:idle|walk|jog|run|sprint|crouch)(?:_|$)/i.test(name)
+      /idle|walk|jog|run|sprint|crouch|strafe|backwards/i.test(name)
     ));
     // A long ladder route repeats a short rung cycle until the character reaches the roof.
     loopable.add('Hero01_LadderClimb');
@@ -770,7 +774,7 @@ export async function loadHeroCharacter(app, {
       instanceRoot.addComponent('anim', { activate: true });
       if (!instanceRoot.anim) throw new Error('PlayCanvas did not create animation component for ' + instanceName);
       if (usesProceduralPlayerActions) {
-        const customTracks = [...createAraCrouchTracks(instanceRoot), ...createAraTraversalTracks(instanceRoot), ...createAraGetUpTracks(instanceRoot)].filter(track=>characterId==='male-player'||track.name!=='male_player_run');
+        const customTracks = [...createAraCrouchTracks(instanceRoot), ...createAraTraversalTracks(instanceRoot), ...createAraGetUpTracks(instanceRoot)];
         const tracks = new Map();
         for (const animation of animationAssets) {
           const track = animation?.resource || animation;
@@ -778,6 +782,37 @@ export async function loadHeroCharacter(app, {
           if (name && track) tracks.set(name, track);
         }
         for (const track of customTracks) tracks.set(track.name, track);
+        if (characterId === 'male-player') {
+          const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const authoredAliases = {
+            Ara_Crouch: ['crouchidle'],
+            Ara_DoorOpen: ['opendoor'],
+            Ara_EnterVehicle: ['boardsuvdriver', 'boardconvertibledriver'],
+            Ara_ExitVehicle: ['alightfromsuvdriver', 'alightfromconvertibledriver'],
+            Ara_LadderMount: ['climbladderup'],
+            Ara_LadderClimb: ['climbladderup'],
+            Ara_LadderDismount: ['climbladderdown'],
+            Ara_GetUp_FaceUp: ['getupfromback'],
+            Ara_GetUp_FaceDown: ['getupfromfront'],
+            Ara_VaultLow: ['vaultoverobstacle'],
+            Ara_VaultHigh: ['vaultoverobstacle'],
+            Ara_Mantle: ['climbupledge'],
+            Ara_LedgeHang: ['ledgehang'],
+            Ara_LedgePullUp: ['climbupledge'],
+            Ara_Landing: ['jumpland'],
+            Ara_Roll: ['forwardroll'],
+            Ara_DodgeLeft: ['sidedodgeleft'],
+            Ara_DodgeRight: ['sidedodgeright'],
+            Ara_DropDown: ['fall']
+          };
+          for (const [alias, candidates] of Object.entries(authoredAliases)) {
+            const match = [...tracks.entries()].find(([name]) => candidates.includes(normalize(name)));
+            if (!match) continue;
+            tracks.set(alias, match[1]);
+            if (!clipNames.includes(alias)) clipNames.push(alias);
+            clipDurations[alias] = clipDurations[match[0]] || 1;
+          }
+        }
         const actionNames = [...tracks.keys()].filter(name =>
           ![defaultClips.idle, defaultClips.walk, defaultClips.run, defaultClips.crouch, defaultClips.crouchWalk].includes(name)
         );
@@ -848,7 +883,7 @@ export async function loadHeroCharacter(app, {
       return instanceRoot;
     }
 
-    const root = createAnimatedInstance(characterId==='ara-female'?'Ara3DFemale':characterId==='male-player'?'NaijaCityMalePlayer':'NaijaCityHero01');
+    const root = createAnimatedInstance(characterId==='ara-female'?'Ara3DFemale':characterId==='male-player'?'TheGangster':'NaijaCityHero01');
     const renderMeshInstances = root.findComponents('render').flatMap(component => component.meshInstances || []);
     const skinnedMeshCount = renderMeshInstances.filter(mesh => !!mesh.skinInstance).length;
     if (!renderMeshInstances.length) throw new Error('The character GLB loaded but contains no visible render meshes.');
@@ -885,7 +920,9 @@ export async function loadHeroCharacter(app, {
     // The updated Walk/Run clips are foot-locked against the shoe-sole markers.
     // Do not lift the whole character to hide the old toe dip; keep only a
     // bind-pose correction when the model itself extends below its floor plane.
-    const visualGroundOffset=bindPoseBounds?.min?.[1]<0?Math.max(0,-bindPoseBounds.min[1]+.015):0;
+    const rawVisualHeight=bindPoseBounds?Math.max(0,bindPoseBounds.max[1]-bindPoseBounds.min[1]):0;
+    const visualScale=characterId==='male-player'&&rawVisualHeight>0?Math.min(1,1.8/rawVisualHeight):1;
+    const visualGroundOffset=bindPoseBounds?.min?.[1]<0?Math.max(0,-bindPoseBounds.min[1]*visualScale+.015):0;
 
     const getRenderMeshSnapshot = () => renderMeshInstances.map((meshInstance, index) => ({
       index,
@@ -1146,11 +1183,11 @@ export async function loadHeroCharacter(app, {
       return applied;
     };
 
-    const displayName=characterId==='ara-female'?'Ara 3D Female':characterId==='male-player'?'Naija City Male Player':'Hero 01';
+    const displayName=characterId==='ara-female'?'Ara 3D Female':characterId==='male-player'?'The Gangster':'Hero 01';
     setStatus(displayName+' ready · '+clipNames.length+' animation clips');
     return {
       root, asset, characterId, displayName, clipNames, clipDurations, defaultClips, source, metadata,
-      renderMeshCount: renderMeshInstances.length, skinnedMeshCount, visualGroundOffset,
+      renderMeshCount: renderMeshInstances.length, skinnedMeshCount, visualGroundOffset, visualScale, rawVisualHeight,
       morphNames: Array.from(morphNames).sort(),
       setFaceExpression, getRigSnapshot, getRenderMeshSnapshot, getVisualBounds, getFootPositions, getLimbPositions, getSoleMarkerInfo, applyHipsWorldOffset, getFacingDirection, forwardAxisCorrectionDegrees, createInstance: createAnimatedInstance,
       setProceduralPose, applyLimbIK, getFootSoleNormal, getRagdollPose, getRagdollBones: ragdollBoneNodes, applyRagdollPose, applyBlendedRagdollPose, hasAnimation: name => clipNames.includes(name),

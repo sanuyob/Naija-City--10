@@ -1,0 +1,14 @@
+NAIJA CITY — PERMANENT MAIN CHARACTER
+
+Character: The Gangster (African male skin variant)
+Source: Ara 3D Gen ready-made character builder, preset “The Gangster”
+Source page: https://ara3dgen.com/characters/
+Generator: ara3d CLI 0.24.0
+Skin texture verified in the source export: skin_middleage_african_male.jpg
+
+Ara’s published Terms of Use (https://ara3dgen.com/terms/, last updated 14 November 2026) state that Ara is free for personal and commercial projects, that character data comes from MakeHuman under CC0, and that motion capture comes from the CMU Graphics Lab Motion Capture Database. The terms also state that characters, films and games made with Ara are the creator’s, including for commercial use.
+
+Ara documentation: https://ara3dgen.com/docs/cli/
+Open-source project: https://github.com/olatunde85/3d-gen
+The character data is CC0 1.0 (MakeHuman) and the motion-capture source is the CMU Graphics Lab Motion Capture Database.
+This Naija City build uses the Gangster preset with the African male skin variant, a selected locomotion / parkour / unarmed combat / interaction / vehicle animation set, and WebP texture optimisation for browser delivery.

@@ -17,6 +17,6 @@ This playable release combines the two Claude update bundles with the male main-
 - The HUD includes a radar/compass, objective marker, wanted indicator and touch buttons for punch, block, dodge and grab.
 - The day/night cycle runs on a configurable 10-minute day / 10-minute night default, with sun/moon, stars, clouds, fog and district night lighting.
 - The scout drone can scan the existing CCTV network, open a camera feed, browse recorded activity snapshots and return control to the drone.
-- The main player is the male Casual Walker GLB (CC0 1.0), loaded as the default player with the existing Bullet capsule, movement controller, parkour hooks, IK and ragdoll recovery.
+- The main player is the Ara 3D Gen The Gangster GLB, loaded as the default player with the existing Bullet capsule, movement controller, parkour hooks, IK and ragdoll recovery.
 
 The feature-branch GitHub Pages workflow builds and publishes the playable web build on push. Its live browser checks run after deployment as a non-blocking verification job.

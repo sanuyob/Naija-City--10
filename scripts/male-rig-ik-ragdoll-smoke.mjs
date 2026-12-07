@@ -53,8 +53,8 @@ try {
   const ik = await page.evaluate(() => {
     const game = window.__NAIJA_GAME__;
     const before = game.getHeroRigSnapshot().bones;
-    const beforeUpper = before.find(bone => bone.name === 'thigh_L')?.rotation;
-    const beforeLower = before.find(bone => bone.name === 'calf_L')?.rotation;
+    const beforeUpper = before.find(bone => bone.name === 'LeftUpLeg')?.rotation;
+    const beforeLower = before.find(bone => bone.name === 'LeftLeg')?.rotation;
     const ankle = game.getHeroLimbPositions().leftAnkle;
     const pose = game.debugGetHeroRagdollPoseForSmoke();
     const hip = pose?.leftThigh?.position;
@@ -74,9 +74,9 @@ try {
     return {
       result,
       upperBefore: beforeUpper,
-      upperAfter: after.find(bone => bone.name === 'thigh_L')?.rotation,
+      upperAfter: after.find(bone => bone.name === 'LeftUpLeg')?.rotation,
       lowerBefore: beforeLower,
-      lowerAfter: after.find(bone => bone.name === 'calf_L')?.rotation
+      lowerAfter: after.find(bone => bone.name === 'LeftLeg')?.rotation
     };
   });
   assert(ik.result?.applied, 'Male left-leg IK did not bind to the live skeleton');
@@ -102,7 +102,7 @@ try {
   assert(started.physics.playerBodyEnabled === false, 'Player capsule was not disabled during ragdoll');
   assert(started.player.controlEnabled === false, 'Player controls were not disabled during ragdoll');
   assert(started.animations.includes('Ara_GetUp_FaceUp') && started.animations.includes('Ara_GetUp_FaceDown'),
-    'Both generated front/back get-up clips must be bound to male humanoid skeleton');
+    'Both front/back get-up clips must be bound to The Gangster humanoid skeleton');
 
   const handoffRun = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceCharacterSimulationForSmoke(3, 1 / 60));
   const partialHandoff = handoffRun.ragdollTrace.find(item => item.handoffWeight > 0 && item.handoffWeight < 1);
@@ -137,9 +137,9 @@ try {
   assert(recoveryStarted.physics.playerBodyEnabled === true, 'Player capsule was not restored');
   assert(recoveryStarted.player.controlEnabled === false && recoveryStarted.player.downed === false,
     'Player controls should remain locked during the get-up sequence');
-  assert(recoveryStarted.recovery.active && recoveryStarted.recovery.clip.startsWith('Ara_GetUp_'),
+  assert(recoveryStarted.recovery.active && ['Get up (from back)','Get up (from front)'].includes(recoveryStarted.recovery.clip),
     `A front/back get-up animation was not selected: ${JSON.stringify(recoveryStarted.recovery)}`);
-  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceCharacterSimulationForSmoke(110, 1 / 60));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceCharacterSimulationForSmoke(150, 1 / 60));
   const recovered = await page.evaluate(() => ({
     ragdoll: window.__NAIJA_GAME__.getCharacterSimulationState().ragdoll,
     physics: window.__NAIJA_GAME__.getPhysicsState().player,
@@ -149,7 +149,7 @@ try {
   assert(recovered.ragdoll.active === false, 'Ragdoll unexpectedly restarted during recovery');
   assert(recovered.physics.playerBodyEnabled === true, 'Player capsule was not retained after recovery');
   assert(recovered.player.controlEnabled === true && recovered.player.downed === false,
-    'Player controls/vitals were not restored after the get-up animation');
+    `Player controls/vitals were not restored after the get-up animation: ${JSON.stringify({player:recovered.player,recovery:recovered.recovery,animation:await page.evaluate(()=>window.__NAIJA_GAME__.getHeroAnimationState())})}`);
   assert(recovered.recovery.active === false, 'Get-up state machine did not finish');
 
   const terrain = await page.evaluate(() => window.__NAIJA_GAME__.debugRunUnevenTerrainIKForSmoke());

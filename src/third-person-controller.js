@@ -24,7 +24,8 @@ export function createThirdPersonController(app, camera, canvas, {
   let heroVisual = activeHeroCharacter?.root ?? null;
   if (heroVisual) {
     heroVisual.setLocalPosition(0, activeHeroCharacter?.visualGroundOffset || 0, 0);
-    heroVisual.setLocalScale(1, 1, 1);
+    const visualScale=activeHeroCharacter?.visualScale||1;
+    heroVisual.setLocalScale(visualScale,visualScale,visualScale);
     player.addChild(heroVisual);
   }
 
@@ -114,7 +115,7 @@ export function createThirdPersonController(app, camera, canvas, {
     // At sprint cadence the heel/toe contact windows overlap the swing phase;
     // forcing the ankle solver there can snap the sole instead of stabilising it.
     if(gaitClip==='Run'){resetFootLock();return {active:false,correction:[0,0,0],reason:'sprint-kinematic-no-foot-lock'};}
-    if(activeHeroCharacter?.characterId!=='ara-female'||!grounded||!moving||traversalMotion||input.crouch||
+    if(!['ara-female','male-player'].includes(activeHeroCharacter?.characterId)||!grounded||!moving||traversalMotion||input.crouch||
        gaitClip!=='Walk'||layer?.transitioning){resetFootLock();return {active:false,correction:[0,0,0]};}
     const stance=getAraGaitStance(gaitClip,getLocomotionClipProgress(gaitClip));
     const limbs=activeHeroCharacter.getLimbPositions?.();
@@ -252,13 +253,50 @@ export function createThirdPersonController(app, camera, canvas, {
     dodgeRight: defaults.dodgeRight || defaults.roll || defaults.run || defaults.idle,
     landing: defaults.landing || defaults.idle,
     crouch: defaults.crouch || defaults.idle,
-    crouchWalk: defaults.crouchWalk || defaults.crouch || defaults.walk || defaults.idle
+    crouchWalk: defaults.crouchWalk || defaults.crouch || defaults.walk || defaults.idle,
+    getUpFaceUp: defaults.getUpFaceUp || defaults.idle,
+    getUpFaceDown: defaults.getUpFaceDown || defaults.idle,
+    doorOpen: defaults.doorOpen || defaults.idle,
+    enterVehicle: defaults.enterVehicle || defaults.idle,
+    exitVehicle: defaults.exitVehicle || defaults.idle,
+    ladderMount: defaults.ladderMount || defaults.climb || defaults.idle,
+    ladderClimb: defaults.ladderClimb || defaults.climb || defaults.idle,
+    ladderDismount: defaults.ladderDismount || defaults.climb || defaults.idle,
+    driveVehicle: defaults.driveVehicle || defaults.idle,
+    driveSUV: defaults.driveSUV || defaults.idle,
+    punch: defaults.punch || defaults.idle,
+    block: defaults.block || defaults.idle
   });
   let animationFallbacks = buildAnimationFallbacks(heroDefaults);
   let jumpStartTimer = 0;
   function resolveHeroClip(name) {
+    const normalized = String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if(activeHeroCharacter?.source==='ara3dgen-the-gangster'){
+      const authoredAliases={
+        aracrouch:heroDefaults.crouch,
+        aradooropen:heroDefaults.doorOpen,
+        araentervehicle:heroDefaults.enterVehicle,
+        araexitvehicle:heroDefaults.exitVehicle,
+        araladdermount:heroDefaults.ladderMount,
+        araladderclimb:heroDefaults.ladderClimb,
+        araladderdismount:heroDefaults.ladderDismount,
+        aravaultlow:heroDefaults.vault,
+        aravaulthigh:heroDefaults.vault,
+        aramantle:heroDefaults.climb,
+        araledgehang:heroDefaults.ledgeHang,
+        araledgepullup:heroDefaults.ledgePullUp,
+        aradropdown:heroDefaults.drop,
+        aralanding:heroDefaults.landing,
+        araroll:heroDefaults.roll,
+        aradodgeleft:heroDefaults.dodgeLeft,
+        aradodgeright:heroDefaults.dodgeRight,
+        aragetupfaceup:heroDefaults.getUpFaceUp,
+        aragetupfacedown:heroDefaults.getUpFaceDown
+      };
+      const authored=authoredAliases[normalized];
+      if(authored&&availableHeroClips.has(authored))return authored;
+    }
     if (availableHeroClips.has(name)) return name;
-    const normalized = String(name || '').toLowerCase();
     let key = 'idle';
     if (/dodge.*left|left.*dodge/.test(normalized)) key = 'dodgeLeft';
     else if (/dodge.*right|right.*dodge/.test(normalized)) key = 'dodgeRight';
@@ -599,7 +637,7 @@ export function createThirdPersonController(app, camera, canvas, {
         heroVisual.anim.enabled = true;
         heroVisual.anim.playing = true;
       }
-      const recoveryClip = recoveryVariant === 'face-down' ? 'Ara_GetUp_FaceDown' : 'Ara_GetUp_FaceUp';
+      const recoveryClip = recoveryVariant === 'face-down' ? (heroDefaults.getUpFaceDown||'Ara_GetUp_FaceDown') : (heroDefaults.getUpFaceUp||'Ara_GetUp_FaceUp');
       const selectedClip = availableHeroClips.has(recoveryClip)
         ? recoveryClip
         : (availableHeroClips.has('Ara_Crouch') ? 'Ara_Crouch' : heroDefaults.idle);
@@ -1549,7 +1587,7 @@ export function createThirdPersonController(app, camera, canvas, {
       source: activeHeroCharacter?.source || 'male-player-not-installed',
       visualForward: activeHeroCharacter?.getFacingDirection?.() || null,
       characterId: activeHeroCharacter?.characterId || 'male-player',
-      displayName: activeHeroCharacter?.displayName || 'Naija City Male Player',
+      displayName: activeHeroCharacter?.displayName || 'The Gangster',
       defaultClips: { ...animationFallbacks },
       parkourUsesLocomotionFallback: !availableHeroClips.has('Hero01_VaultLow') &&
         !availableHeroClips.has('Hero01_Mantle') && !availableHeroClips.has('Hero01_LedgePullUp'),

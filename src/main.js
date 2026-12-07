@@ -11,14 +11,14 @@ const uiReady = Promise.all([
 });
 const statusLabel=document.getElementById('status')||document.createElement('div');
 const assetStatusLabel=document.getElementById('asset-status');
-// Start the required male player download before importing the game engine.
+// Start the required Ara 3D Gen player download before importing the game engine.
 // The character loader reuses this cached response instead of issuing a second request.
-const malePlayerBundle='assets/hero/NaijaCity_Male_Player_CasualWalker_v1.glb';
-const malePlayerUrl=new URL(malePlayerBundle,new URL(import.meta.env.BASE_URL||'/',window.location.origin));
-window.__NAIJA_MALE_PRELOAD__={url:malePlayerBundle,promise:fetch(malePlayerUrl,{cache:'force-cache'}).then(async response=>{
-  if(!response.ok)throw new Error('Male player bundle HTTP '+response.status);
+const gangsterBundle='assets/hero/The_Gangster.glb';
+const gangsterUrl=new URL(gangsterBundle,new URL(import.meta.env.BASE_URL||'/',window.location.origin));
+window.__NAIJA_GANGSTER_PRELOAD__={url:gangsterBundle,promise:fetch(gangsterUrl,{cache:'force-cache'}).then(async response=>{
+  if(!response.ok)throw new Error('The Gangster bundle HTTP '+response.status);
   return {buffer:await response.arrayBuffer(),transferBytes:Number(response.headers.get('content-length'))||0,contentEncoding:String(response.headers.get('content-encoding')||'').toLowerCase()};
-}).catch(error=>{console.warn('Early male player download failed; the character loader will retry.',error);return null;})};
+}).catch(error=>{console.warn('Early The Gangster download failed; the character loader will retry.',error);return null;})};
 async function start(){
   await uiReady;
   // These controls are created by mountRPGInterface(), so query them only

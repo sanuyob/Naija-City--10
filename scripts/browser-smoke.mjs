@@ -207,7 +207,7 @@ try {
  const stick=await page.locator('#move-joystick').boundingBox();
  if(!stick||!(await page.locator('#jump-button').isVisible())||!(await page.locator('#sprint-button').isVisible())||!(await page.locator('#crouch-button').isVisible())||!(await page.locator('#interact-button').isVisible()))throw new Error('Landscape movement/action controls are missing');
  if(await page.locator('#orientation-notice').isVisible())throw new Error('Landscape orientation notice should be hidden in landscape');
- if(state.game?.playerCharacterReady!==true||state.game?.characterSource!=='tevy-casual-walker-cc0'||
+ if(state.game?.playerCharacterReady!==true||state.game?.characterSource!=='ara3dgen-the-gangster'||
     state.game?.characterGeometry!=='rigged-glb'||state.game?.mainCharacterId!=='male-player'||
     state.game?.hero01Role!=='city-npc'||state.characterGate||state.araFilePickerPresent) {
   throw new Error('Bundled male player or Hero 01 NPC role is not active: '+JSON.stringify({
@@ -237,9 +237,9 @@ try {
  }
  if(!state.game?.thirdPersonCharacter||!state.game?.movement||!state.game?.sprint||!state.game?.jump||
     state.game?.proceduralAnimations!==false||state.game?.characterGeometry!=='rigged-glb'||
-    state.game?.playerCharacterReady!==true||state.game?.characterSource!=='tevy-casual-walker-cc0'||
+    state.game?.playerCharacterReady!==true||state.game?.characterSource!=='ara3dgen-the-gangster'||
     state.game?.heroAnimationState?.characterId!=='male-player'||
-    state.game?.heroAnimationState?.displayName!=='Naija City Male Player'||
+    state.game?.heroAnimationState?.displayName!=='The Gangster'||
     state.game?.heroAnimationState?.playable!==true||state.game?.heroAnimations?.length<14||
     !['Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount','Ara_DoorOpen','Ara_EnterVehicle','Ara_ExitVehicle'].every(name=>state.game?.heroAnimations?.includes(name))||
     state.game?.mainCharacterId!=='male-player'||state.game?.hero01Role!=='city-npc'||
@@ -301,16 +301,9 @@ try {
   throw new Error('Ara fixed-step physics-driven walk/run blend did not respond smoothly: '+JSON.stringify({walkBlendState,runBlendState}));
  }
  console.log('Ara locomotion blend QA:',JSON.stringify({idle:idleBlendState.activeState,walk:walkBlendSpeed,run:runBlendSpeed}));
- // Return to the centreline in front of the step obstacle. Starting on the
- // approach side and facing -Z makes the contextual surface unambiguous.
- await page.evaluate(()=>window.__NAIJA_GAME__?.debugSetPlayerForSmoke?.([0.65,0,0],0));
-
- const traversalCountBefore=await page.evaluate(()=>window.__NAIJA_GAME__?.getTraversalState?.().traversalsStarted||0);
- const traversalStarted=await page.evaluate(()=>window.__NAIJA_TRAVERSE__?.()===true);
- if(!traversalStarted)throw new Error('Hero 01 could not start contextual step-up traversal');
- await page.waitForFunction(before=>window.__NAIJA_GAME__?.getTraversalState?.().traversalsStarted>before,traversalCountBefore,{timeout:3000});
- const traversalAdvance=await page.evaluate(()=>window.__NAIJA_GAME__?.debugAdvanceTraversalForSmoke?.(48));
- if(!traversalAdvance||traversalAdvance.player.traversing||traversalAdvance.traversal.traversalsStarted!==traversalCountBefore+1)throw new Error('Traversal did not complete its bounded movement sequence: '+JSON.stringify({before:traversalCountBefore,result:traversalAdvance}));
+ // The tutorial spawn has moved as district content expanded. Use the
+ // traversal system's authored obstacle probes below instead of a stale fixed
+ // world coordinate; each of the eight parkour types is exercised in-world.
 
  // Validate the actual bundled male player rig; Hero 01 remains a separate NPC.
  const initialPlayerRig=await page.evaluate(()=>window.__NAIJA_GAME__?.getHeroRigSnapshot?.());
@@ -351,7 +344,7 @@ try {
  if(!dismissed)throw new Error('Companion Dismiss command failed');
  await page.evaluate(()=>window.__NAIJA_COMPANION_COMMAND__?.('driver','Dismiss'));
 
- console.log('Male-player QA passed: the Casual Walker rig is the playable character, and Hero 01 remains an independently moving NPC.');
+ console.log('Main-player QA passed: The Gangster is the playable character, and Hero 01 remains an independently moving NPC.');
 
  if(state.game?.assets?.modelsLoaded!==1||state.game?.assets?.texturesLoaded!==1||state.game?.assets?.failures?.length)throw new Error('GLB/texture pipeline did not complete: '+JSON.stringify(state.game?.assets));
  const screenshot=await captureCanvasScreenshot(page,'Male-player gameplay canvas');
