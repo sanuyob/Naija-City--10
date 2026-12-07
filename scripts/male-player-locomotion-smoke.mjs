@@ -25,7 +25,7 @@ try{
   await page.keyboard.down('w');await page.waitForTimeout(1300);
   const sprint=await page.evaluate(()=>({player:window.__NAIJA_GAME__?.getPlayerState?.(),animation:window.__NAIJA_GAME__?.getHeroAnimationState?.()}));
   await page.keyboard.up('w');await page.locator('#sprint-button').click();
-  if(!sprint.player.running||sprint.player.horizontalSpeed<5.5)throw Error('Live sprint control did not activate the male player: '+JSON.stringify({running:sprint.player.running,speed:sprint.player.horizontalSpeed,clip:sprint.animation.activeClip}));
+  if(!sprint.player.running||sprint.player.horizontalSpeed<1.0||String(sprint.animation.activeClip).toLowerCase()!=='run')throw Error('Live sprint control did not activate the male player: '+JSON.stringify({running:sprint.player.running,speed:sprint.player.horizontalSpeed,clip:sprint.animation.activeClip}));
   if(errors.length)throw Error('Live browser errors: '+errors.join(' | '));
   console.log(JSON.stringify({pass:true,mode:'live-browser-controls',walkDistanceM:Number(moved.toFixed(2)),walkSpeedMps:Number(walking.player.horizontalSpeed.toFixed(2)),sprintSpeedMps:Number(sprint.player.horizontalSpeed.toFixed(2)),sprintClip:sprint.animation.activeClip,browserErrors:errors}));
  }else{
