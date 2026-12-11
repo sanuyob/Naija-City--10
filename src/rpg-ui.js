@@ -117,6 +117,7 @@ export function mountRPGInterface() {
         <button id="drive-accelerate" type="button" aria-label="Accelerate">↑<small>ACCELERATE</small></button>
         <button id="drive-brake" type="button" aria-label="Brake or reverse">↓<small>BRAKE / REVERSE</small></button>
       </div>
+      <button id="drive-boost" type="button" aria-label="Activate EkoMotion lift boost">✦<small id="drive-boost-label">BOOST READY</small></button>
     </section>
     <div class="loadout-tools" aria-label="Loadout controls">
       <button type="button" data-loadout="gadgets" aria-expanded="false">◈ <span>GADGETS</span></button>
@@ -826,6 +827,16 @@ export function mountRPGInterface() {
       temp.dataset.state = temperature > 108 ? 'hot' : temperature > 98 ? 'warm' : 'normal';
     }
     if (fuel) fuel.textContent = 'FUEL ' + Math.round(state.fuelPercent ?? 100) + '%';
+    const boost = root.querySelector('#drive-boost');
+    const boostLabel = root.querySelector('#drive-boost-label');
+    if (boostLabel) {
+      boostLabel.textContent = state.flightMode
+        ? 'LIFT ' + Number(state.flightTimeRemaining || 0).toFixed(1) + 's'
+        : Number(state.boostCooldownRemaining || 0) > 0
+          ? 'RECHARGE ' + Number(state.boostCooldownRemaining).toFixed(1) + 's'
+          : state.boostReady ? 'BOOST READY' : 'LIFT LOCKED';
+    }
+    if (boost) boost.classList.toggle('flight-active', Boolean(state.flightMode));
   }
   function setCameraMode(mode) {
     const firstPerson = mode === 'first-person';

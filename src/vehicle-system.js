@@ -127,11 +127,22 @@ export async function createVehicleSystem({
   const smoothedCamera = camera.getPosition().clone();
   let cameraInitialized = false;
   let uiClock = 0;
+  let boostVisualTimer = 0;
+  let boostVisualClock = 0;
+  let boostOpenAmount = 0;
+  let liftPodRoots = [];
+  let liftShutters = [];
+  let boostPlumes = [];
 
   try {
+    const preferredEkoMotionModel = 'ekomotion-v1-aerohalo-rev22.glb';
+    const ekoMotionUrl = assetUrl(preferredEkoMotionModel);
     const preferredAraModel = 'ara-3d-gen-car.glb';
     const preferredUrl = assetUrl(preferredAraModel);
-    if (await isGlbAvailable(preferredUrl)) {
+    if (await isGlbAvailable(ekoMotionUrl)) {
+      carAsset = await waitForAsset(app, 'ekomotion-v1-aerohalo-rev22', ekoMotionUrl);
+      modelSource = 'EkoMotion V1 AeroHalo · Rev22';
+    } else if (await isGlbAvailable(preferredUrl)) {
       carAsset = await waitForAsset(app, 'ara-3d-gen-car', preferredUrl);
       modelSource = 'Ara 3D Gen vehicle model';
     } else {
@@ -141,7 +152,50 @@ export async function createVehicleSystem({
     carVisual = carAsset.resource.instantiateRenderEntity();
     carVisual.name = 'naija-city-sedan-visual';
     car.addChild(carVisual);
-    if (modelSource === 'Ara 3D Gen vehicle model') {
+    if (modelSource.startsWith('EkoMotion V1')) {
+      carVisual.setLocalPosition(0, -.94, 0);
+      const aliases = [['Wheel_FL'], ['Wheel_FR'], ['Wheel_RL'], ['Wheel_RR']];
+      wheelRoots = aliases.map(names => names.map(name => carVisual.findByName(name)).find(Boolean) || null);
+      if (wheelRoots.some(root => !root)) throw new Error('EkoMotion V1 GLB is missing a named wheel pivot.');
+      // Nigerian right-hand-drive: Door_FR is the driver's door on this authored model.
+      driverDoor = carVisual.findByName('Door_FR');
+      driverWindow = carVisual.findByName('Window_FR');
+      passengerDoor = carVisual.findByName('Door_FL');
+      passengerWindow = carVisual.findByName('Window_FL');
+      steeringWheel = carVisual.findByName('SteeringWheel');
+      if (!driverDoor || !driverWindow || !passengerDoor || !passengerWindow || !steeringWheel) {
+        throw new Error('EkoMotion V1 GLB is missing a door, window or steering-wheel node.');
+      }
+      const plumeMaterial = new pc.StandardMaterial();
+      plumeMaterial.diffuse = new pc.Color(.04, .48, .68);
+      plumeMaterial.emissive = new pc.Color(.04, .72, 1.0);
+      plumeMaterial.opacity = .78;
+      plumeMaterial.blendType = pc.BLEND_ADDITIVE;
+      plumeMaterial.depthWrite = false;
+      plumeMaterial.useLighting = false;
+      plumeMaterial.update();
+      for (const podName of ['Front_Left','Front_Right','Rear_Left','Rear_Right']) {
+        const pod = carVisual.findByName('EKO_LiftPod_' + podName + '_Root');
+        if (!pod) continue;
+        liftPodRoots.push(pod);
+        for (const shutterIndex of [1,2]) {
+          const shutter = carVisual.findByName('EKO_LiftPod_' + podName + '_ShutterPivot_' + shutterIndex);
+          if (shutter) liftShutters.push({ node: shutter, base: shutter.getLocalEulerAngles().clone() });
+        }
+        const plume = new pc.Entity('ekomotion-lift-plume-' + podName.toLowerCase());
+        plume.addComponent('render', { type: 'cone', material: plumeMaterial });
+        plume.setLocalPosition(0, -.27, 0);
+        plume.setLocalScale(.12, .52, .12);
+        plume.render.enabled = false;
+        pod.addChild(plume);
+        boostPlumes.push(plume);
+      }
+      if (liftPodRoots.length !== 4 || liftShutters.length !== 8 || boostPlumes.length !== 4) {
+        throw new Error('EkoMotion V1 lift system must expose four pods, eight shutters and four thrust anchors.');
+      }
+      modelSource = 'EkoMotion V1 AeroHalo · game LOD';
+      activeVehicleName = 'EkoMotion V1 AeroHalo';
+    } else if (modelSource === 'Ara 3D Gen vehicle model') {
       // Ara's car faces local +Z and its mesh origin is 0.356 m left of centre.
       // The Bullet chassis faces local -Z, so flip the visual hierarchy and
       // recenter it without changing the physics body's world transform.
@@ -428,7 +482,7 @@ export async function createVehicleSystem({
     const passengerBlocked=playerPhysics?.raycast?.([p[0],p[1]+.45,p[2]],[passengerCandidate[0],p[1]+.45,passengerCandidate[1]]);
     const useDriver=!driverBlocked||(passengerBlocked&&Math.hypot(driverCandidate[0]-p[0],driverCandidate[1]-p[2])<=Math.hypot(passengerCandidate[0]-p[0],passengerCandidate[1]-p[2]));
     const exitPosition=[useDriver?driverCandidate[0]:passengerCandidate[0],0,useDriver?driverCandidate[1]:passengerCandidate[1]];
-    occupied=false;clearInput();audioSystem?.stopVehicleEngine?.();
+    occupied=false;clearInput();vehiclePhysics?.cancelFlight?.();boostVisualTimer=0;updateLiftVisuals(0);audioSystem?.stopVehicleEngine?.();
     playerPhysics?.setPlayerEnabled?.(true);
     playerController.setPosition?.(exitPosition,yaw);
     playerController.setVisible?.(true);
@@ -470,6 +524,7 @@ export async function createVehicleSystem({
   const steerLeftButton = document.getElementById('drive-left');
   const steerRightButton = document.getElementById('drive-right');
   const exitButton = document.getElementById('drive-exit');
+  const boostButton = document.getElementById('drive-boost');
   accelerator?.addEventListener('pointerdown', onAccelerateDown);
   accelerator?.addEventListener('pointerup', onAccelerateUp);
   accelerator?.addEventListener('pointercancel', onAccelerateUp);
@@ -488,7 +543,26 @@ export async function createVehicleSystem({
   steerRightButton?.addEventListener('lostpointercapture',onSteerRightUp);
   exitButton?.addEventListener('click', exit);
 
-  const onKeyDown = event => { keys[event.key.toLowerCase()] = true; };
+  function activateFlightBoost() {
+    if (!occupied || activeTrafficRecord || !modelSource.startsWith('EkoMotion V1')) return false;
+    if (!vehiclePhysics?.activateFlightBoost?.()) return false;
+    boostVisualTimer = 2.65;
+    boostVisualClock = 0;
+    onStatus('EkoMotion lift engaged · aerial control active');
+    for (const pod of liftPodRoots) {
+      const p = pod.getPosition();
+      vfxSystem?.emit?.('boost', [p.x, p.y - .16, p.z], 1.15, 'metal');
+    }
+    setVehicleUi(true);
+    return true;
+  }
+  function onBoostDown(event) { event?.preventDefault?.(); activateFlightBoost(); }
+  boostButton?.addEventListener('pointerdown', onBoostDown);
+
+  const onKeyDown = event => {
+    keys[event.key.toLowerCase()] = true;
+    if (event.code === 'Space' && occupied && !event.repeat) { event.preventDefault(); activateFlightBoost(); }
+  };
   const onKeyUp = event => { keys[event.key.toLowerCase()] = false; };
   const onBlur = () => { Object.keys(keys).forEach(key => keys[key] = false); clearInput(); };
   window.addEventListener('keydown', onKeyDown);
@@ -522,7 +596,33 @@ export async function createVehicleSystem({
     const difference = driverDoorTarget - driverDoorAngle;
     driverDoorAngle += Math.sign(difference) * Math.min(Math.abs(difference), 190 * step);
     driverDoor?.setLocalEulerAngles?.(0, -driverDoorAngle, 0);
-    driverWindow?.setLocalEulerAngles?.(0, -driverDoorAngle, 0);
+    if (driverWindow && driverWindow.parent !== driverDoor) driverWindow.setLocalEulerAngles?.(0, -driverDoorAngle, 0);
+  }
+
+  function updateLiftVisuals(step) {
+    const target = boostVisualTimer > 0 ? 1 : 0;
+    boostOpenAmount += (target - boostOpenAmount) * Math.min(1, Math.max(0, step) * 9);
+    const shutterAngle = 42 * boostOpenAmount;
+    for (const { node, base } of liftShutters) {
+      node.setLocalEulerAngles(base.x + shutterAngle, base.y, base.z);
+    }
+    const active = boostVisualTimer > 0;
+    const pulse = .72 + .28 * Math.sin((2.65 - boostVisualTimer) * 31);
+    for (const plume of boostPlumes) {
+      plume.render.enabled = active;
+      if (active) plume.setLocalScale(.12 * pulse, .52 * pulse, .12 * pulse);
+    }
+    if (active) {
+      boostVisualTimer = Math.max(0, boostVisualTimer - step);
+      boostVisualClock -= step;
+      if (boostVisualClock <= 0) {
+        for (const pod of liftPodRoots) {
+          const p = pod.getPosition();
+          vfxSystem?.emit?.('boost', [p.x, p.y - .18, p.z], .78, 'metal');
+        }
+        boostVisualClock = .18;
+      }
+    }
   }
 
   function consumeBreakableImpactEvents() {
@@ -546,6 +646,7 @@ export async function createVehicleSystem({
     breakableImpactThisFrame = false;
     vehiclePhysics.syncTraffic();
     updateDoor(step);
+    updateLiftVisuals(step);
     if(entering){
       updateEntry(step);
       vehiclePhysics.step(step,{enabled:false,accelerate:false,brake:true,steering:0});
@@ -564,7 +665,11 @@ export async function createVehicleSystem({
       throttle = accelerate && !braking ? 1 : 0;
       brake = Boolean(braking);
       const wasSpeed = previousSpeed;
-      vehiclePhysics.step(step, { enabled: true, accelerate: throttle > 0, brake, steering });
+      vehiclePhysics.step(step, {
+        enabled: true, accelerate: throttle > 0, brake, steering,
+        airPitch: accelerate && !braking ? 1 : braking ? -1 : 0,
+        airRoll: steering
+      });
       consumeBreakableImpactEvents();
       const speed = vehiclePhysics.getSpeedKmh();
       const absSpeed = Math.abs(speed);
@@ -682,6 +787,14 @@ export async function createVehicleSystem({
         driverDoorTarget: Number(driverDoorTarget.toFixed(1))
       },
       speedKmh: Number(speedKmh.toFixed(1)),
+      flightMode: Boolean(vehiclePhysics?.getFlightState?.().active),
+      flightTimeRemaining: Number((vehiclePhysics?.getFlightState?.().remaining || 0).toFixed(2)),
+      boostCooldownRemaining: Number((vehiclePhysics?.getFlightState?.().cooldown || 0).toFixed(2)),
+      boostReady: Boolean(modelSource.startsWith('EkoMotion V1') && !activeTrafficRecord && (vehiclePhysics?.getFlightState?.().cooldown || 0) <= 0),
+      liftSystemReady: liftPodRoots.length === 4 && liftShutters.length === 8,
+      liftShuttersOpen: Number(boostOpenAmount.toFixed(2)),
+      liftPlumeCount: boostPlumes.length,
+      liftPlumesActive: boostPlumes.length === 4 && boostPlumes.every(plume => plume.render?.enabled),
       physicsSteps: vehiclePhysics?.getStepCount?.() || 0,
       physicsTimeSeconds: Number((vehiclePhysics?.getSimulationTime?.() || 0).toFixed(4)),
       fuelPercent: Number(fuelPercent.toFixed(1)),
@@ -730,6 +843,7 @@ export async function createVehicleSystem({
     steerRightButton?.removeEventListener('pointercancel',onSteerRightUp);
     steerRightButton?.removeEventListener('lostpointercapture',onSteerRightUp);
     exitButton?.removeEventListener('click', exit);
+    boostButton?.removeEventListener('pointerdown', onBoostDown);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('blur', onBlur);
@@ -752,6 +866,7 @@ export async function createVehicleSystem({
     getState,
     debugEnter: () => enter(true),
     debugExit: exit,
+    debugActivateFlightBoost: activateFlightBoost,
     debugSetInput: (steering = 0, accelerate = false, brakeInput = false) => {
       accelerateHeld = Boolean(accelerate); brakeHeld = Boolean(brakeInput);
       const input = Math.max(-1,Math.min(1,Number(steering)||0));

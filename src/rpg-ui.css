@@ -604,3 +604,12 @@
 @media (orientation:portrait) and (pointer:coarse){
   #rpg-interface::before{content:"Rotate your phone to landscape for the full thumb controls";position:absolute;left:50%;top:calc(96px + var(--safe-top));transform:translateX(-50%);z-index:40;max-width:80vw;padding:6px 12px;border:1px solid #ffffff44;background:#000000b8;color:#fff;font:700 11px/1.3 system-ui,sans-serif;text-align:center;pointer-events:none}
 }
+
+/* EkoMotion V1: dedicated lift / short-flight control, centred between the driving sides. */
+#drive-boost{position:absolute;left:50%;bottom:calc(22px + var(--safe-bottom,0px));transform:translateX(-50%);min-width:82px;min-height:58px;border-color:#54d9f0;background:linear-gradient(155deg,#0b4050ed,#071b29f2);color:#a7f4ff;box-shadow:0 0 16px #20c7e855}
+#drive-boost small{color:#8cecff}
+#drive-boost.flight-active{background:linear-gradient(155deg,#0d7186f2,#12344af2);box-shadow:0 0 22px #22d8ffbb;border-color:#b4f8ff}
+#drive-boost:active{filter:brightness(1.35);transform:translateX(-50%) scale(.96)}
+@media (orientation:landscape) and (max-height:560px){
+ #drive-boost{bottom:calc(12px + var(--safe-bottom,0px));min-width:74px;min-height:50px;font-size:18px}
+}

@@ -47,7 +47,9 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   const broadphase = own(new Ammo.btDbvtBroadphase());
   const solver = own(new Ammo.btSequentialImpulseConstraintSolver());
   const world = own(new Ammo.btDiscreteDynamicsWorld(dispatcher, broadphase, solver, collisionConfig));
-  world.setGravity(vector(0, -9.81, 0));
+  const normalGravity = vector(0, -9.81, 0);
+  const flightGravity = vector(0, -3.25, 0);
+  world.setGravity(normalGravity);
 
   function addBody({ shape, mass, position, yaw = 0, kinematic = false, friction = 0.8 }) {
     const start = transform(position.x, position.y, position.z, yaw);
@@ -80,6 +82,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   // A player sedan should steer around world-up, not roll or pitch like a
   // loose box. Bullet's angular factor locks X/Z while preserving yaw.
   const uprightAngularFactor = vector(0, 1, 0);
+  const flightAngularFactor = vector(1, 1, 1);
   chassis.body.setAngularFactor(uprightAngularFactor);
   chassis.body.setActivationState(4);
   chassis.body.setCcdMotionThreshold?.(0.5);
@@ -94,6 +97,9 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   let controlledSpeedMps = 0;
   let simulationSteps = 0;
   let simulationTimeSeconds = 0;
+  let flightMode = false;
+  let flightTimeRemaining = 0;
+  let boostCooldownRemaining = 0;
   vehicle.setCoordinateSystem(0, 1, 2);
   world.addAction(vehicle);
 
@@ -390,6 +396,53 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     }
   }
 
+  function restoreUpright() {
+    const t = chassis.body.getWorldTransform();
+    const p = t.getOrigin();
+    const q = t.getRotation();
+    const yaw = Math.atan2(2 * (q.w() * q.y() + q.x() * q.z()), 1 - 2 * (q.y() * q.y() + q.x() * q.x()));
+    const half = yaw * .5;
+    chassis.rotation.setValue(0, Math.sin(half), 0, Math.cos(half));
+    chassis.transform.setIdentity();
+    chassis.transform.setOrigin(p);
+    chassis.transform.setRotation(chassis.rotation);
+    chassis.body.setWorldTransform(chassis.transform);
+    chassis.motionState.setWorldTransform(chassis.transform);
+    chassis.body.setAngularFactor(uprightAngularFactor);
+    steeringTorqueVector.setValue(0, 0, 0);
+    chassis.body.setAngularVelocity(steeringTorqueVector);
+    world.updateSingleAabb(chassis.body);
+  }
+
+  function activateFlightBoost() {
+    if (flightMode || boostCooldownRemaining > 0) return false;
+    const q = chassis.body.getWorldTransform().getRotation();
+    const fx0 = -2 * (q.x() * q.z() + q.w() * q.y());
+    const fz0 = -(1 - 2 * (q.x() * q.x() + q.y() * q.y()));
+    const length = Math.hypot(fx0, fz0) || 1;
+    const fx = fx0 / length, fz = fz0 / length;
+    const mass = 820;
+    const impulse = vector(fx * mass * 4.6, mass * 5.6, fz * mass * 4.6);
+    chassis.body.applyCentralImpulse(impulse);
+    chassis.body.setAngularFactor(flightAngularFactor);
+    steeringTorqueVector.setValue(2.1, 0, 0);
+    chassis.body.setAngularVelocity(steeringTorqueVector);
+    chassis.body.activate(true);
+    world.setGravity(flightGravity);
+    flightMode = true;
+    flightTimeRemaining = 2.65;
+    boostCooldownRemaining = 5.5;
+    return true;
+  }
+
+  function cancelFlight() {
+    if (!flightMode) return false;
+    flightMode = false; flightTimeRemaining = 0;
+    world.setGravity(normalGravity);
+    restoreUpright();
+    return true;
+  }
+
   function setPositionForSmoke(position, yaw = 0) {
     if (!Array.isArray(position) || position.length < 3 || !position.slice(0, 3).every(Number.isFinite)) return false;
     const angle = (Number(yaw) || 0) * Math.PI / 360;
@@ -408,6 +461,9 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     chassis.body.clearForces();
     chassis.body.activate(true);
     controlledSpeedMps = 0;
+    flightMode = false; flightTimeRemaining = 0; boostCooldownRemaining = 0;
+    world.setGravity(normalGravity);
+    chassis.body.setAngularFactor(uprightAngularFactor);
     world.updateSingleAabb(chassis.body);
     vehicle.resetSuspension?.();
     syncPlayer();
@@ -417,6 +473,15 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   function step(dt, controls) {
     const h=Math.max(0,Math.min(.05,Number(dt)||0));
     if(!h)return;
+    boostCooldownRemaining = Math.max(0, boostCooldownRemaining - h);
+    if (flightMode) {
+      flightTimeRemaining = Math.max(0, flightTimeRemaining - h);
+      if (flightTimeRemaining <= 0) {
+        flightMode = false;
+        world.setGravity(normalGravity);
+        restoreUpright();
+      }
+    }
     const transform=chassis.body.getWorldTransform();
     const rotation=transform.getRotation();
     const forwardX=-2*(rotation.x()*rotation.z()+rotation.w()*rotation.y());
@@ -451,7 +516,17 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     const yawRate=-steeringInput*Math.min(1.25,.84+Math.abs(controlledSpeedMps)*.055)*speedSign;
     // setAngularVelocity expects radians/second. Multiplying this by chassis
     // mass (820 kg) was the source of the violent spin/tumble on throttle.
-    steeringTorqueVector.setValue(0,yawRate,0);
+    if (flightMode) {
+      const angular = chassis.body.getAngularVelocity();
+      const pitchInput = Math.max(-1, Math.min(1, Number(controls.airPitch) || 0));
+      const rollInput = Math.max(-1, Math.min(1, Number(controls.airRoll) || 0));
+      const pitchRate = Math.max(-5.2, Math.min(5.2, angular.x() + pitchInput * 3.2 * h)) * Math.exp(-.10 * h);
+      const rollRate = Math.max(-5.2, Math.min(5.2, angular.z() + rollInput * 3.2 * h)) * Math.exp(-.10 * h);
+      steeringTorqueVector.setValue(pitchRate, yawRate, rollRate);
+    } else {
+      steeringTorqueVector.setValue(0,yawRate,0);
+      chassis.body.setAngularFactor(uprightAngularFactor);
+    }
     chassis.body.setAngularVelocity(steeringTorqueVector);
     driveForceVector.setValue(fx*controlledSpeedMps,linear.y(),fz*controlledSpeedMps);
     chassis.body.setLinearVelocity(driveForceVector);
@@ -524,6 +599,9 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     consumeBreakableEvents,
     getBreakableState,
     setPositionForSmoke,
+    activateFlightBoost,
+    cancelFlight,
+    getFlightState: () => ({ active: flightMode, remaining: flightTimeRemaining, cooldown: boostCooldownRemaining }),
     getWheelPositions: () => {
       const positions = [];
       for (let i = 0; i < 4; i++) {

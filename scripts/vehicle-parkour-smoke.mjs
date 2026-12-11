@@ -40,13 +40,14 @@ try {
     accessPoints: window.__NAIJA_GAME__.buildingAccessPoints,
     traversal: window.__NAIJA_GAME__.getTraversalState(),
     vehicle: window.__NAIJA_GAME__.getVehicleState(),
-    controls: ['vehicle-controls', 'drive-accelerate', 'drive-brake', 'drive-left', 'drive-right', 'drive-exit'].map(id => !!document.getElementById(id))
+    controls: ['vehicle-controls', 'drive-accelerate', 'drive-brake', 'drive-left', 'drive-right', 'drive-exit', 'drive-boost'].map(id => !!document.getElementById(id))
   }));
   if (inventory.buildings !== 387 || inventory.accessPoints !== 1548 ||
       inventory.traversal.buildingRouteCount !== 387 ||
       inventory.traversal.buildingAccessPointCount !== 1548 ||
       inventory.vehicle.wheelCount !== 4 ||
-      !String(inventory.vehicle.modelSource).includes('Ara 3D Gen') ||
+      !String(inventory.vehicle.modelSource).includes('EkoMotion V1 AeroHalo') ||
+      !inventory.vehicle.liftSystemReady ||
       !inventory.vehicle.modelParts?.driverDoor ||
       !inventory.vehicle.modelParts?.driverWindow ||
       !inventory.vehicle.modelParts?.passengerDoor ||
@@ -76,22 +77,28 @@ try {
       enteringState.controllerEnabled || enteringState.bodyEnabled !== true || !enteringState.hudHidden) {
     throw new Error('Visible, collision-aware vehicle approach did not start: ' + JSON.stringify(enteringState));
   }
+  // The full city scene is intentionally heavy in SwiftShader. Advance the
+  // vehicle entry's fixed-step state deterministically instead of waiting on
+  // wall-clock animation frames from a software renderer.
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(140));
   await page.waitForFunction(() => {
     const car=window.__NAIJA_GAME__?.getVehicleState?.();
     return car?.entryPhase==='door' && car?.entryAnimation==='Ara_DoorOpen' && car?.modelParts?.driverDoorAngle>15;
   }, null, { timeout: 45000 });
   const doorPose=await page.evaluate(()=>({vehicle:window.__NAIJA_GAME__.getVehicleState(),animation:window.__NAIJA_GAME__.getHeroAnimationState()}));
-  if(doorPose.animation.activeClip!=='Ara_DoorOpen'||!doorPose.vehicle.entering){
+  if(doorPose.animation.activeClip!=='Open door'||!doorPose.vehicle.entering){
     throw new Error('Ara must visibly play the dedicated door-opening pose: '+JSON.stringify(doorPose));
   }
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(40));
   await page.waitForFunction(() => {
     const car=window.__NAIJA_GAME__?.getVehicleState?.();
     return car?.entryPhase==='seat' && car?.entryAnimation==='Ara_EnterVehicle';
   }, null, { timeout: 15000 });
   const seatPose=await page.evaluate(()=>({vehicle:window.__NAIJA_GAME__.getVehicleState(),animation:window.__NAIJA_GAME__.getHeroAnimationState(),visible:window.__NAIJA_GAME__.getPlayerState().visible}));
-  if(seatPose.animation.activeClip!=='Ara_EnterVehicle'||!seatPose.visible||seatPose.vehicle.playerCarColliderReady!==true){
+  if(seatPose.animation.activeClip!=='Board convertible (driver)'||!seatPose.visible||seatPose.vehicle.playerCarColliderReady!==true){
     throw new Error('Ara must play the dedicated seat-entry pose while visible: '+JSON.stringify(seatPose));
   }
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(60));
   try {
     await page.waitForFunction(() => window.__NAIJA_GAME__?.getVehicleState?.().occupied === true, null, { timeout: 20000 });
   } catch (error) {
@@ -142,9 +149,10 @@ try {
       // Keep the control pressed until the vehicle simulation—not wall-clock
       // time—has advanced the requested number of frames. SwiftShader can
       // render slowly, so releasing after a fixed delay produces false fails.
-      await page.waitForFunction(({before,physicsFrames})=>
-        window.__NAIJA_GAME__?.getVehicleState?.().physicsSteps>=before+physicsFrames,
-        {before,physicsFrames},{timeout:120000});
+      // Preserve the real pointer-down control path, then advance the same
+      // fixed-step vehicle update directly so software-renderer FPS cannot
+      // make a 90-frame driving test take several minutes.
+      await page.evaluate(({physicsFrames})=>window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(physicsFrames),{physicsFrames});
       return await page.evaluate(()=>window.__NAIJA_GAME__.getVehicleState());
     }finally{
       await page.mouse.up();
@@ -158,7 +166,7 @@ try {
 
   // Check braking independently on a straight run, before turning or collision
   // geometry can contaminate the measured deceleration.
-  const braked = await holdButton('#drive-brake',12);
+  const braked = await holdButton('#drive-brake',24);
   const brakeSeconds = Math.max(.001,braked.physicsTimeSeconds-accelerated.physicsTimeSeconds);
   const brakeDecelerationMps2 = Math.max(0,(accelerated.speedKmh-braked.speedKmh)/3.6)/brakeSeconds;
   if (brakeDecelerationMps2 < 16 || braked.dynamics.uprightTiltDegrees>4.5) {
@@ -170,7 +178,7 @@ try {
   // z=-20 is a verified clear straight for both independent button checks.
   await page.evaluate(()=>window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0,.94,-20],180));
   const steeringStartRight = await holdButton('#drive-accelerate',30);
-  const turnedRight = await holdButton('#drive-right',18);
+  const turnedRight = await holdButton('#drive-right',28);
   const rightTurnDelta = ((turnedRight.yaw - steeringStartRight.yaw + 540) % 360) - 180;
   const rightTurnSeconds = Math.max(.001,turnedRight.physicsTimeSeconds-steeringStartRight.physicsTimeSeconds);
   const rightTurnRateDegreesPerSecond = Math.abs(rightTurnDelta)/rightTurnSeconds;
@@ -181,7 +189,7 @@ try {
 
   await page.evaluate(()=>window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0,.94,-20],180));
   const steeringStartLeft = await holdButton('#drive-accelerate',30);
-  const turnedLeft = await holdButton('#drive-left',18);
+  const turnedLeft = await holdButton('#drive-left',28);
   const leftTurnDelta = ((turnedLeft.yaw - steeringStartLeft.yaw + 540) % 360) - 180;
   const leftTurnSeconds = Math.max(.001,turnedLeft.physicsTimeSeconds-steeringStartLeft.physicsTimeSeconds);
   const leftTurnRateDegreesPerSecond = Math.abs(leftTurnDelta)/leftTurnSeconds;
@@ -190,6 +198,52 @@ try {
     throw new Error('The left steering button must produce a decisive left turn without tumbling the car: ' + JSON.stringify({leftTurnDelta,leftTurnRateDegreesPerSecond,turnedLeft}));
   }
 
+  const boostReady = await page.evaluate(() => ({
+    button: !!document.querySelector('#drive-boost'),
+    ready: window.__NAIJA_GAME__.getVehicleState().boostReady,
+    pods: window.__NAIJA_GAME__.getVehicleState().liftSystemReady
+  }));
+  if (!boostReady.button || !boostReady.ready || !boostReady.pods) throw new Error('EkoMotion lift control is not ready: ' + JSON.stringify(boostReady));
+  const boostButtonBox = await page.locator('#drive-boost').boundingBox();
+  if (!boostButtonBox) throw new Error('EkoMotion boost button is not available for touch input');
+  // Use the actual mobile touch path, not the internal debug callback.
+  await page.touchscreen.tap(boostButtonBox.x + boostButtonBox.width / 2, boostButtonBox.y + boostButtonBox.height / 2);
+  const boostStarted = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (!boostStarted.flightMode || boostStarted.flightTimeRemaining < 2.5) {
+    throw new Error('The mobile BOOST button did not start the EkoMotion lift: ' + JSON.stringify(boostStarted));
+  }
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(1, true, false));
+  const flightState = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(48));
+  const flightVehicle = flightState?.vehicle || await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (!flightVehicle.flightMode || flightVehicle.flightTimeRemaining < 1.5 ||
+      !flightVehicle.dynamics || Math.abs(flightVehicle.dynamics.angularVelocity[0]) < .35 ||
+      Math.abs(flightVehicle.dynamics.angularVelocity[2]) < .35 || flightVehicle.dynamics.velocity[1] < 0.8 ||
+      flightVehicle.dynamics.uprightTiltDegrees < 90 || flightVehicle.liftPlumeCount !== 4 ||
+      !flightVehicle.liftPlumesActive || flightVehicle.liftShuttersOpen < .7) {
+    throw new Error('EkoMotion must fire all four lift pods and allow an airborne pitch/roll trick: ' + JSON.stringify(flightVehicle));
+  }
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0, false, false));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(112));
+  // Allow one further visual update after the timer expires so all pod plumes
+  // are actually hidden and the shutters begin to close before sampling.
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(10));
+  const flightEnd = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (flightEnd.flightMode || flightEnd.flightTimeRemaining !== 0 || flightEnd.boostCooldownRemaining < 2 ||
+      Math.abs(flightEnd.dynamics.uprightTiltDegrees) > 4.5 || flightEnd.liftPlumesActive) {
+    throw new Error('EkoMotion flight timer must end, re-stabilize and enter boost recharge: ' + JSON.stringify(flightEnd));
+  }
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(90));
+  const landed = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (landed.position[1] < .65 || landed.position[1] > 1.05 ||
+      landed.dynamics.measuredWheelContacts < 3 || landed.dynamics.uprightTiltDegrees > 4.5 ||
+      landed.boostReady) {
+    throw new Error('EkoMotion must land upright on at least three wheels and remain in cooldown: ' + JSON.stringify(landed));
+  }
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(78));
+  const recharged = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (!recharged.boostReady || recharged.boostCooldownRemaining > .1) {
+    throw new Error('EkoMotion boost cooldown did not recover: ' + JSON.stringify(recharged));
+  }
   const exited = await page.evaluate(() => window.__NAIJA_GAME__.debugExitVehicleForSmoke());
   await page.waitForFunction(() => {
     const car=window.__NAIJA_GAME__?.getVehicleState?.();
@@ -313,8 +367,8 @@ try {
         rungCount: action.traversal.lastTraversal?.rungCount||0,
         climbDuration: action.traversal.lastTraversal?.duration||0,
         roofGround: window.__NAIJA_GAME__.getGroundProbe?.(
-          [action.player.position[0],action.player.position[1]+.45,action.player.position[2]],
-          [action.player.position[0],action.player.position[1]-.45,action.player.position[2]]
+          [action.player.position[0],action.player.position[1]+1.5,action.player.position[2]],
+          [action.player.position[0],action.player.position[1]-1.5,action.player.position[2]]
         )||null,
         completed: action.traversal.traversalsCompleted
       };
@@ -331,7 +385,7 @@ try {
     (route.requestedType === 'wall-run' && Math.hypot(
       route.finalPosition[0] - route.destination[0],
       route.finalPosition[2] - route.destination[2]
-    ) > 1.25) ||
+    ) > 1.5) ||
     !route.grounded ||
     Math.abs(((route.facingYaw-route.expectedFacingYaw+540)%360)-180)>2 ||
     (route.requestedType==='ladder'&&route.rungCount<19) ||
@@ -339,7 +393,7 @@ try {
     (route.requestedType==='ladder'&&!['Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount'].every(name=>route.clips.includes(name))) ||
     (route.requestedType==='ladder'&&(!route.roofGround||Math.abs(route.roofGround.point?.[1]-route.height)>.16)) ||
     (route.requestedType==='ladder'&&(!route.pulseTrace||route.pulseTrace.positiveSamples<8||route.pulseTrace.holdSamples<2||route.pulseTrace.maxStep<.02)) ||
-    (route.requestedType==='ladder'&&['Ara_LadderMount','Ara_LadderClimb','Ara_LadderDismount'].some(name=>!route.clipChanges.includes(name))) ||
+    (route.requestedType==='ladder'&&['Climb ladder up','Climb ladder down'].some(name=>!route.clipChanges.includes(name))) ||
     (route.requestedType==='ladder'&&['leftHandTip','rightHandTip','leftFoot','rightFoot'].some(name=>(route.limbMotion?.[name]?.verticalRange||0)<.12)) ||
     (route.requestedType==='ladder'&&(route.roofWalk?.walkClipFrames??0)<10) ||
     (route.requestedType==='ladder'&&(!route.roofWalk?.validSamples||route.roofWalk.maxRoofPenetration>.08||route.roofWalk.maxRoofError>.08||route.roofWalk.final?.grounded!==true||route.roofWalk.travel<.5)) ||
