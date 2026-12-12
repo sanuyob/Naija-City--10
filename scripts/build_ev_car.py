@@ -137,7 +137,7 @@ for frame,angle in [(1,0),(195,math.tau*3),(870,math.tau*15),(1290,math.tau*15),
     shaft.rotation_euler[1]=angle; shaft.keyframe_insert(data_path="rotation_euler",frame=frame)
     for o in bpy.data.objects:
         if o.name.startswith("Wheel_"):
-            o.rotation_euler[1]=angle*0.45; o.keyframe_insert(data_path="rotation_euler",frame=frame)
+            o.rotation_euler[0]=angle*0.45; o.keyframe_insert(data_path="rotation_euler",frame=frame)
 # energy-flow arrows represented as emissive bars; visibility keyed per phase
 drive=move_to(cube("Drive_Energy_Flow",(0,-1.0,1.05),(0.06,1.7,0.06),cyan,0.02),"FX_GUIDES")
 regen=move_to(cube("Regenerative_Energy_Flow",(0,-0.6,1.13),(0.06,1.6,0.06),green,0.02),"FX_GUIDES")
