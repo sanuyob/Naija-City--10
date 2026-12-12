@@ -3,7 +3,7 @@ EV Explainer: EkoMotion-inspired electric sedan and working powertrain scene.
 All dimensions are metres. Vehicle longitudinal axis is Y (front = -Y), lateral = X, up = Z.
 Executed through MCP for Blender; then inspected through bl-mcp.
 """
-import bpy, math, os
+import bpy, bmesh, math, os
 from mathutils import Vector
 
 OUT = os.environ.get("EV_OUTPUT", os.path.abspath("output"))
@@ -22,7 +22,7 @@ scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
 scene.render.film_transparent = False
-scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
+scene.render.engine = "BLENDER_EEVEE_NEXT"
 scene.render.image_settings.color_depth = "8"
 scene.view_settings.view_transform = "AgX" if "AgX" in bpy.types.ColorManagedViewSettings.bl_rna.properties["view_transform"].enum_items.keys() else "Standard"
 scene.render.filepath = os.path.join(OUT, "frame_")
@@ -137,7 +137,9 @@ def mesh_object(name, verts, faces, mat, smooth=True):
     me = bpy.data.meshes.new(name + "_mesh")
     me.from_pydata(verts, [], faces)
     me.validate(verbose=False)
-    me.update()
+    bm=bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free(); me.update()
     ob = bpy.data.objects.new(name, me)
     bpy.context.collection.objects.link(ob)
     setmat(ob, mat)
@@ -286,7 +288,7 @@ for i, x in enumerate((-0.18,0,0.18)):
 motor_center=(0,-1.73,0.79)
 motor_case=cylinder("MOTOR_HOUSING",motor_center,0.29,0.62,DARK_METAL,"X",72,0.018)
 stator=torus("MOTOR_STATOR",motor_center,0.225,0.052,ALLOY,"X",72,20)
-stator_core=cylinder("STATOR_CORE",motor_center,0.225,0.58,DARK_METAL,"X",72,0.01)
+stator_core=torus("STATOR_CORE",motor_center,0.215,0.018,DARK_METAL,"X",72,16)
 rotor_root=bpy.data.objects.new("MOTOR_ROTOR_ASSEMBLY",None); bpy.context.collection.objects.link(rotor_root); rotor_root.location=motor_center
 rotor_core=cylinder("ROTOR_CORE",motor_center,0.145,0.55,ALLOY,"X",64,0.012); parent_keep_world(rotor_core,rotor_root)
 shaft=cylinder("MOTOR_SHAFT",(-0.40,-1.73,0.79),0.055,1.08,ALLOY,"X",48,0.006); parent_keep_world(shaft,rotor_root)
