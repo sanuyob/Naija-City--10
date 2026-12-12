@@ -4,4 +4,4 @@ New modules: `weather-model.js` (pure simulation), `weather-system.js` (rain sle
 
 URL switches: `?weather=clear|cloudy|lightRain|heavyRain|thunderstorm|harmattan` (locks weather), `?quality=low|medium|high`, `?fresh=1` (ignore save). Debug: `window.__NAIJA_WEATHER__`, `__NAIJA_QUALITY__`, `__NAIJA_SAVE__`.
 
-Not done yet: emergency vehicles and sirens, NPC rain shelter, shops and missions, vehicle door entry, new gadgets.
+Not included in this update: emergency vehicles and sirens, NPC rain shelter, shops and missions, vehicle-door feature work and new gadgets. The scout drone's actual flight tether remains 55 metres in `field-equipment-system.js`; this update does not remove it. The complete Naija City 2050 HUD/UI redesign, first-person body and hand rig, first-person vehicle cockpit/steering IK, and the EkoMotion V1 interior/thruster/flight-physics redesign are also outside this ZIP's scope.

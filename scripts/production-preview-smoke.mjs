@@ -1,34 +1,19 @@
-import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { NPC_DEFINITIONS } from '../src/npc-roster.js';
+import { startPagesPreview } from './pages-preview-server.mjs';
 
-const port = 4192;
-const origin = `http://127.0.0.1:${port}`;
-const basePath = process.env.GITHUB_ACTIONS === 'true' ? '/Naija-City--10/' : '/';
-const remoteBaseUrl = process.env.SMOKE_BASE_URL?.trim();
-const baseUrl = remoteBaseUrl ? remoteBaseUrl.replace(new RegExp('/+$'), '') + '/' : origin + basePath;
-const server = remoteBaseUrl ? null : spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
+const remoteBaseUrl = process.env.SMOKE_BASE_URL?.trim().replace(/\/+$/, '');
+const preview = remoteBaseUrl ? null : await startPagesPreview({ port: 4192 });
+const baseUrl = remoteBaseUrl ? remoteBaseUrl + '/' : preview.baseUrl;
 let browser;
 try {
-  let ready = false;
-  if (remoteBaseUrl) {
-    const response = await fetch(baseUrl, { cache: 'no-store' });
-    ready = response.ok;
-    if (!ready) throw new Error('Live production page returned HTTP ' + response.status + ' at ' + baseUrl);
-  } else {
-    for (let i = 0; i < 80; i++) {
-      try { const response = await fetch(baseUrl); if (response.ok) { ready = true; break; } } catch {}
-      if (server.exitCode !== null) throw new Error('Vite production preview exited: ' + server.exitCode);
-      await delay(350);
-    }
-    if (!ready) throw new Error('Production preview did not become ready');
-  }
+  const readyResponse = await fetch(baseUrl, { cache: 'no-store' });
+  if (!readyResponse.ok) throw new Error('Production page returned HTTP ' + readyResponse.status + ' at ' + baseUrl);
   const manifest = JSON.parse(await readFile(new URL('../public/assets/npcs/gobkit-cc0/roster/manifest.json', import.meta.url), 'utf8'));
   if (manifest.count !== 64 || manifest.characters.length !== 64) throw new Error('Production NPC manifest does not contain 64 characters.');
   const assetChecks = await Promise.all(manifest.characters.map(async character => {
-    const response = await fetch(`${baseUrl}${character.url}`, { method: 'HEAD' });
+    const response = await fetch(new URL(String(character.url).replace(/^\/+/, ''), baseUrl), { method: 'HEAD' });
     if (!response.ok) throw new Error(`Production roster asset missing: ${character.slug} HTTP ${response.status}`);
     return { file: character.slug + '.glb', bytes: Number(response.headers.get('content-length')) || 0, status: response.status };
   }));
@@ -121,5 +106,5 @@ try {
   console.log(JSON.stringify({ result: 'PASS', target: remoteBaseUrl ? 'live hosted production URL' : 'Vite production dist preview', rosterAssetCount: assetChecks.length, viewport: '844x390 Chromium/SwiftShader touch', assetChecks, farmerInteraction, nonCombatPolicy, browser: result, errors, limitation: 'Software-rendered browser verification; no physical Android device test.' }, null, 2));
 } finally {
   await browser?.close();
-  server?.kill('SIGTERM');
+  await preview?.close();
 }

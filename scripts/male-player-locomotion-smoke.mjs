@@ -1,7 +1,7 @@
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
 import {setTimeout as delay} from 'node:timers/promises';
-const port=4177,live=Boolean(process.env.SMOKE_BASE_URL),origin=process.env.SMOKE_BASE_URL||'http://127.0.0.1:'+port;
+const port=4177,remoteBaseUrl=process.env.SMOKE_BASE_URL?.trim().replace(/\/+$/,''),live=Boolean(remoteBaseUrl),origin=remoteBaseUrl||'http://127.0.0.1:'+port;
 let server=null,browser=null;
 try{
  if(!live){
@@ -21,10 +21,23 @@ try{
   await page.keyboard.up('w');
   const moved=Math.hypot(walking.player.position[0]-start.position[0],walking.player.position[2]-start.position[2]);
   if(moved<.35||walking.player.horizontalSpeed<.7||String(walking.animation.activeClip).toLowerCase()!=='walk')throw Error('Live male player did not move with the browser movement control: '+JSON.stringify({moved,speed:walking.player.horizontalSpeed,clip:walking.animation.activeClip}));
-  await page.locator('#sprint-button').click();
-  await page.keyboard.down('w');await page.waitForTimeout(1300);
+  const sprintButton=page.locator('#sprint-button');
+  await sprintButton.click();
+  const sprintPressed=await sprintButton.getAttribute('aria-pressed');
+  if(sprintPressed!=='true')throw Error('Live sprint toggle did not enter its pressed state: '+JSON.stringify({pressed:sprintPressed}));
+  await page.waitForTimeout(180);
+  await page.keyboard.down('w');
+  try {
+   await page.waitForFunction(()=>{
+    const p=window.__NAIJA_GAME__?.getPlayerState?.(),a=window.__NAIJA_GAME__?.getHeroAnimationState?.();
+    return Boolean(p?.running&&p.horizontalSpeed>=1.0&&String(a?.activeClip).toLowerCase()==='run');
+   },null,{timeout:6000,polling:100});
+  }catch(error){
+   const diagnostic=await page.evaluate(()=>({player:window.__NAIJA_GAME__?.getPlayerState?.(),animation:window.__NAIJA_GAME__?.getHeroAnimationState?.(),sprintPressed:document.querySelector('#sprint-button')?.getAttribute('aria-pressed')}));
+   throw new Error('Live sprint did not reach the running state after a confirmed toggle: '+JSON.stringify({diagnostic,error:error.message}));
+  }
   const sprint=await page.evaluate(()=>({player:window.__NAIJA_GAME__?.getPlayerState?.(),animation:window.__NAIJA_GAME__?.getHeroAnimationState?.()}));
-  await page.keyboard.up('w');await page.locator('#sprint-button').click();
+  await page.keyboard.up('w');await sprintButton.click();
   if(!sprint.player.running||sprint.player.horizontalSpeed<1.0||String(sprint.animation.activeClip).toLowerCase()!=='run')throw Error('Live sprint control did not activate the male player: '+JSON.stringify({running:sprint.player.running,speed:sprint.player.horizontalSpeed,clip:sprint.animation.activeClip}));
   if(errors.length)throw Error('Live browser errors: '+errors.join(' | '));
   console.log(JSON.stringify({pass:true,mode:'live-browser-controls',walkDistanceM:Number(moved.toFixed(2)),walkSpeedMps:Number(walking.player.horizontalSpeed.toFixed(2)),sprintSpeedMps:Number(sprint.player.horizontalSpeed.toFixed(2)),sprintClip:sprint.animation.activeClip,browserErrors:errors}));

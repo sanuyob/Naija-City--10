@@ -1,18 +1,13 @@
-import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
-import {setTimeout as delay} from 'node:timers/promises';
-const port=4176,origin=process.env.SMOKE_BASE_URL||'http://127.0.0.1:'+port;
-let server=null,browser=null;
+import {startPagesPreview} from './pages-preview-server.mjs';
+const remoteBaseUrl=process.env.SMOKE_BASE_URL?.trim().replace(/\/+$/,'');
+let preview=null,browser=null;
+const gameBaseUrl=remoteBaseUrl?remoteBaseUrl+'/':(preview=await startPagesPreview({port:4176})).baseUrl;
 try{
- if(!process.env.SMOKE_BASE_URL){
-  server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port',String(port),'--strictPort'],{stdio:'ignore'});
-  let ready=false;for(let i=0;i<40;i++){try{if((await fetch(origin)).ok){ready=true;break}}catch{}if(server.exitCode!==null)throw Error('preview exited '+server.exitCode);await delay(500)}
-  if(!ready)throw Error('local preview did not start');
- }
  browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader']});
  const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
- await page.goto(origin+'/?smoke=male-player',{waitUntil:'domcontentloaded'});
+ await page.goto(gameBaseUrl+'?smoke=male-player',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__NAIJA_GAME__?.ready===true,null,{timeout:120000});
  await page.waitForFunction(()=>window.__NAIJA_GAME__?.playerCharacterReady===true,null,{timeout:60000});
  const state=await page.evaluate(()=>{const g=window.__NAIJA_GAME__;return {
@@ -35,4 +30,4 @@ try{
  if(limbNames.some(name=>!state.limbs?.[name]?.every(Number.isFinite)))throw Error('Male humanoid semantic limb bindings are incomplete: '+JSON.stringify(state.limbs));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
  console.log(JSON.stringify({pass:true,source:state.source,mainCharacter:state.mainCharacterName,rig:{boneCount:state.rig.boneCount,skinnedMeshCount:state.rig.skinnedMeshCount},animations:state.animations.length,parkour:required.slice(3),defaultClips:state.defaults,playerPhysics:state.physics.player.mode,hero01Role:state.hero01Role,browserErrors:errors}));
-}finally{if(browser)await browser.close();if(server)server.kill('SIGTERM');}
+}finally{if(browser)await browser.close();await preview?.close();}
