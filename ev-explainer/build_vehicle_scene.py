@@ -116,6 +116,23 @@ def parent_keep_world(obj, parent):
     obj.parent = parent
     obj.matrix_world = mw
 
+def action_fcurves(obj):
+    """Read animation channels on Blender 4.4+ layered actions and older actions."""
+    ad = getattr(obj, "animation_data", None)
+    action = getattr(ad, "action", None) if ad else None
+    if action is None:
+        return ()
+    slot = getattr(ad, "action_slot", None)
+    if slot is not None:
+        try:
+            from bpy_extras import anim_utils
+            bag = anim_utils.action_get_channelbag_for_slot(action, slot)
+            if bag is not None:
+                return bag.fcurves
+        except Exception:
+            pass
+    return getattr(action, "fcurves", ())
+
 def mesh_object(name, verts, faces, mat, smooth=True):
     me = bpy.data.meshes.new(name + "_mesh")
     me.from_pydata(verts, [], faces)
@@ -272,7 +289,7 @@ stator=torus("MOTOR_STATOR",motor_center,0.225,0.052,ALLOY,"X",72,20)
 stator_core=cylinder("STATOR_CORE",motor_center,0.225,0.58,DARK_METAL,"X",72,0.01)
 rotor_root=bpy.data.objects.new("MOTOR_ROTOR_ASSEMBLY",None); bpy.context.collection.objects.link(rotor_root); rotor_root.location=motor_center
 rotor_core=cylinder("ROTOR_CORE",motor_center,0.145,0.55,ALLOY,"X",64,0.012); parent_keep_world(rotor_core,rotor_root)
-shaft=cylinder("MOTOR_SHAFT",(-0.40,-1.73,0.79),0.055,1.20,ALLOY,"X",48,0.006); parent_keep_world(shaft,rotor_root)
+shaft=cylinder("MOTOR_SHAFT",(-0.40,-1.73,0.79),0.055,1.08,ALLOY,"X",48,0.006); parent_keep_world(shaft,rotor_root)
 # Eight permanent-magnet poles, each physically fixed to the rotor.
 for i in range(8):
     a=2*math.pi*i/8
@@ -298,21 +315,21 @@ def gear(name, loc, radius, depth, teeth, root_mat):
         parent_keep_world(tooth,root)
     return root,disc
 
-pinion1, pinion1_mesh=gear("GEAR_STAGE1_PINION",(0,-1.73,0.79),0.105,0.10,16,ALLOY)
-compound, compound_mesh=gear("GEAR_STAGE1_DRIVEN",(0,-1.31,0.79),0.315,0.085,48,COPPER)
+pinion1, pinion1_mesh=gear("GEAR_STAGE1_PINION",(-0.42,-1.73,0.79),0.105,0.10,16,ALLOY)
+compound, compound_mesh=gear("GEAR_STAGE1_DRIVEN",(-0.42,-1.31,0.79),0.315,0.085,48,COPPER)
 pinion2, pinion2_mesh=gear("GEAR_STAGE2_PINION",(0,-1.31,0.79),0.105,0.12,16,ALLOY)
 ringgear, ringgear_mesh=gear("GEAR_DIFFERENTIAL_RING",(0,-0.89,0.79),0.315,0.13,48,COPPER)
-# Compound pinion lives on same intermediate shaft as stage-one driven gear.
-intermediate_shaft=cylinder("INTERMEDIATE_SHAFT",(0,-1.31,0.79),0.045,0.56,ALLOY,"X",40,0.008)
-diff_case=cylinder("DIFFERENTIAL_HOUSING",(0,-0.89,0.79),0.205,0.52,DARK_METAL,"X",64,0.02)
-# Differential output shafts run to both front hubs.
+# Compound pinion lives on the same intermediate shaft as stage-one driven gear; the two gears are axially staggered.
+intermediate_shaft=cylinder("INTERMEDIATE_SHAFT",(-0.21,-1.31,0.79),0.045,0.62,ALLOY,"X",40,0.008)
+diff_case=cylinder("DIFFERENTIAL_HOUSING",(0,-0.89,0.79),0.205,0.44,DARK_METAL,"X",64,0.02)
+# Differential output shafts extend from the centre to each front hub.
 for side in (-1,1):
-    halfshaft=cylinder(f"FRONT_HALF_SHAFT_{side}",(side*0.48,-1.48,0.79),0.042,0.72,ALLOY,"X",40,0.006)
-    cv=cylinder(f"CV_JOINT_{side}",(side*0.80,-1.48,0.79),0.075,0.12,DARK_METAL,"X",40,0.009)
+    halfshaft=cylinder(f"FRONT_HALF_SHAFT_{side}",(side*0.49,-1.48,0.79),0.042,1.02,ALLOY,"X",40,0.006)
+    cv=cylinder(f"CV_JOINT_{side}",(side*0.82,-1.48,0.79),0.075,0.12,DARK_METAL,"X",40,0.009)
 # Gearcase shell and mounting brackets.
-gearcase=cube("REDUCTION_GEARCASE",(0,-1.30,0.78),(0.76,0.95,0.56),DARK_METAL,0.08)
-# Keep one cutaway face visually open: lid is keyed off during the underbody reveal.
-gearcase_lid=cube("GEARCASE_COVER",(0,-1.30,1.075),(0.68,0.84,0.045),ALLOY,0.025)
+gearcase=cube("REDUCTION_GEARCASE",(-0.20,-1.30,0.78),(1.0,0.95,0.56),DARK_METAL,0.08)
+# Keep one cutaway face visually open: cover and housing are keyed off during the underbody reveal.
+gearcase_lid=cube("GEARCASE_COVER",(-0.20,-1.30,1.075),(0.92,0.84,0.045),ALLOY,0.025)
 for side in (-1,1):
     cube(f"MOTOR_MOUNT_{side}",(side*0.34,-1.72,0.64),(0.11,0.50,0.14),ALLOY,0.025)
     cube(f"INVERTER_MOUNT_{side}",(side*0.25,-1.18,0.68),(0.08,0.32,0.13),ALLOY,0.02)
@@ -347,12 +364,14 @@ text_label("LABEL_MOTOR","PMSM MOTOR",(0.45,-1.73,0.83),0.085,COPPER)
 text_label("LABEL_REDUCTION","9:1 REDUCTION",(0.55,-1.18,0.55),0.075,COPPER)
 
 # Make body shell and gear cover disappear for the underbody reveal (not deleted).
-for ob in [body,greenhouse,roof,hood,trunk,front_fascia,rear_fascia,gearcase_lid]:
+cutaway_prefixes = ("EV_BODY_SHELL","EV_GREENHOUSE","PANORAMIC_ROOF","FRONT_BONNET","REAR_DECK","FRONT_FASCIA","REAR_FASCIA","FRONT_DOOR","REAR_DOOR","AERO_SILL","MIRROR_","SIDE_GLASS","WINDSCREEN","HEADLAMP","TAIL_LAMP","FRONT_AERO_FIN","ARCH_LIP")
+cutaway_objects = [o for o in bpy.data.objects if o.name.startswith(cutaway_prefixes)]
+for ob in [*cutaway_objects,gearcase_lid,inverter_lid,motor_case,gearcase]:
     ob.hide_render=False
     ob.keyframe_insert(data_path="hide_render",frame=24)
     ob.hide_render=True
     ob.keyframe_insert(data_path="hide_render",frame=25)
-    for fc in ob.animation_data.action.fcurves:
+    for fc in action_fcurves(ob):
         for kp in fc.keyframe_points:
             kp.interpolation="CONSTANT"
 
@@ -361,7 +380,7 @@ def keyed_rotation(obj, start_angle, end_angle):
     obj.rotation_euler[0]=start_angle; obj.keyframe_insert(data_path="rotation_euler",index=0,frame=1)
     obj.rotation_euler[0]=end_angle; obj.keyframe_insert(data_path="rotation_euler",index=0,frame=48)
     if obj.animation_data:
-        for fc in obj.animation_data.action.fcurves:
+        for fc in action_fcurves(obj):
             for kp in fc.keyframe_points:
                 kp.interpolation="LINEAR"
 keyed_rotation(rotor_root,0,math.tau*3.0)
@@ -394,7 +413,7 @@ aim_camera(cam,(4.0,-3.2,2.25),(0,-1.1,0.78))
 cam.keyframe_insert(data_path="location",frame=25); cam.keyframe_insert(data_path="rotation_euler",frame=25)
 aim_camera(cam,(3.3,-2.8,1.9),(0,-1.15,0.76))
 cam.keyframe_insert(data_path="location",frame=48); cam.keyframe_insert(data_path="rotation_euler",frame=48)
-for fc in cam.animation_data.action.fcurves:
+for fc in action_fcurves(cam):
     for kp in fc.keyframe_points:
         kp.interpolation="BEZIER"
 
