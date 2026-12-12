@@ -1,4 +1,6 @@
 import * as pc from 'playcanvas';
+import { desiredSpeed, stepSpeed } from './traffic-behaviour.js';
+import { attachVehicleLights } from './vehicle-lights.js';
 
 const BASE = import.meta.env?.BASE_URL || '/';
 
@@ -136,6 +138,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
   const materialVariants = new Map();
   const activeRadius = lowMemoryDevice ? 165 : 220;
   let destroyed = false;
+  const environment = { night: 0, rain: 0, time: 0, obstacles: [], emergency: [] };
+  const LIGHT_RADIUS = 90;
 
   function loadAsset(descriptor) {
     if (assets.has(descriptor.id)) return assets.get(descriptor.id);
@@ -269,7 +273,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
         id: `${district}-${type}-${index + 1}`, district, type, paintName, paint: paintName,
         entity, route, progress, direction,
         speed: DISTRICT_VEHICLE_PROFILES[type].speed * (0.88 + (index % 4) * 0.055),
-        updates: 0, playerControlled: false, modelReady: false, modelRoot: null,
+        currentSpeed: DISTRICT_VEHICLE_PROFILES[type].speed * 0.9, lastAcceleration: 0, lights: null, updates: 0, playerControlled: false, modelReady: false, modelRoot: null,
         assetId: null, wheelNodeNames: [], wheelNodes: [], wheelBaseEuler: [], wheelSpinRadians: 0, modelError: null
       };
       records.push(record); all.push(record);
@@ -281,6 +285,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     const p = Array.isArray(playerPosition) ? playerPosition : playerPosition?.toArray?.() || [playerPosition?.x || 0, playerPosition?.y || 0, playerPosition?.z || 0];
     const step = Math.min(0.05, Math.max(0, Number(dt) || 0));
     const active = [];
+    environment.time += step;
     const fleetDistances = Object.entries(fleets).map(([district, fleet]) => ({
       district,
       distance: Math.hypot(Number(p[0] || 0) - fleet.center[0], Number(p[2] || 0) - fleet.center[1])
@@ -301,7 +306,28 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       for (const vehicle of fleet.records) {
         if (vehicle.playerControlled) continue;
         const route = vehicle.route;
-        vehicle.progress += vehicle.speed * step * vehicle.direction;
+        const pos = vehicle.entity.getPosition();
+        const fx = route.ux * vehicle.direction, fz = route.uz * vehicle.direction;
+        let gapAhead = Infinity, aheadSpeed = vehicle.speed;
+        for (const other of fleet.records) {
+          if (other === vehicle || other.route !== route || other.direction !== vehicle.direction) continue;
+          let delta = (other.progress - vehicle.progress) * vehicle.direction;
+          if (delta < 0) delta += route.length;
+          if (delta < gapAhead) { gapAhead = delta; aheadSpeed = other.currentSpeed; }
+        }
+        gapAhead -= 4.5; // roughly one vehicle length
+        let pedestrianGap = Infinity;
+        for (const o of environment.obstacles) {
+          const dx = o[0] - pos.x, dz = o[1] - pos.z, along = dx * fx + dz * fz, lateral = Math.abs(dx * fz - dz * fx);
+          if (along > 0 && lateral < 2.2 && along < pedestrianGap) pedestrianGap = along;
+        }
+        let yieldToEmergency = false;
+        for (const e of environment.emergency) if (Math.hypot(e[0] - pos.x, e[1] - pos.z) < 45) { yieldToEmergency = true; break; }
+        const wanted = desiredSpeed({ cruise: vehicle.speed, gapAhead, aheadSpeed, pedestrianGap, yieldToEmergency, rain: environment.rain, night: environment.night });
+        const before = vehicle.currentSpeed;
+        vehicle.currentSpeed = stepSpeed(before, wanted, step);
+        vehicle.lastAcceleration = (vehicle.currentSpeed - before) / step;
+        vehicle.progress += vehicle.currentSpeed * step * vehicle.direction;
         if (vehicle.progress >= route.length) vehicle.progress -= route.length;
         if (vehicle.progress < 0) vehicle.progress += route.length;
         const progress = vehicle.progress;
@@ -313,8 +339,14 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
         const yaw = Math.atan2(route.ux * vehicle.direction, route.uz * vehicle.direction) * 180 / Math.PI;
         vehicle.entity.setEulerAngles(0, yaw, 0);
         vehicle.updates++;
+        const nearDist = Math.hypot(p[0] - pos.x, p[2] - pos.z);
+        if (nearDist < LIGHT_RADIUS && vehicle.modelReady) {
+          if (!vehicle.lights) { const prof = DISTRICT_VEHICLE_PROFILES[vehicle.type]; vehicle.lights = attachVehicleLights({ app, entity: vehicle.entity, width: prof.width, length: prof.length, height: prof.body }); }
+          vehicle.lights.setEnabled(true);
+          vehicle.lights.apply({ speed: vehicle.currentSpeed, acceleration: vehicle.lastAcceleration, night: environment.night, rain: environment.rain, time: environment.time });
+        } else vehicle.lights?.setEnabled(false);
         if (vehicle.wheelNodes?.length) {
-          vehicle.wheelSpinRadians = (vehicle.wheelSpinRadians + vehicle.speed * step * vehicle.direction / 0.34) % (Math.PI * 2);
+          vehicle.wheelSpinRadians = (vehicle.wheelSpinRadians + vehicle.currentSpeed * step * vehicle.direction / 0.34) % (Math.PI * 2);
           const spin = vehicle.wheelSpinRadians * 180 / Math.PI;
           vehicle.wheelNodes.forEach((wheel, index) => {
             const base = vehicle.wheelBaseEuler[index];
@@ -438,6 +470,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
   }
 
   return {
+    setEnvironment(next = {}) { if (next.night !== undefined) environment.night = +next.night || 0; if (next.rain !== undefined) environment.rain = +next.rain || 0; if (Array.isArray(next.obstacles)) environment.obstacles = next.obstacles; if (Array.isArray(next.emergency)) environment.emergency = next.emergency; },
+    getLightStats: () => { let withLights = 0, headOn = 0; for (const v of all) if (v.lights) { withLights++; if (v.lights.lenses.headL.render.meshInstances[0].material.name === 'VL_HeadOn') headOn++; } return { vehicles: all.length, withLights, headOn }; },
     update, getNearbyActivity, getNearestEnterableVehicle, setPlayerControlled, getState,
     ensureDistrictAssets, getDistrictState: district => getState().byDistrict[district] || null,
     destroy

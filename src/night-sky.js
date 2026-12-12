@@ -19,6 +19,9 @@ export function createStarField({ app, count = 420 }) {
   }
   const mesh = new pc.Mesh(app.graphicsDevice);
   mesh.setPositions(positions);
+  const normals = new Float32Array(positions.length);
+  for (let i = 0; i < normals.length; i += 3) normals[i + 1] = 1;
+  mesh.setNormals(normals);
   mesh.setIndices(indices);
   mesh.update();
   const material = new pc.StandardMaterial();

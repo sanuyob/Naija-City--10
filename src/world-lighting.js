@@ -467,6 +467,39 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false,
   let shadowAccumulator = 0;
   let lastSunElevation = 42;
 
+  // Weather modifiers sit on top of the day/night profile so they never fight it.
+  const weatherMod = { cloud: 0, rain: 0, haze: 0, flash: 0, dirty: true };
+  const baseLook = { intensity: 1, ambient: [0.3, 0.3, 0.3], sky: [0.5, 0.6, 0.7], fogStart: 285, fogEnd: 790, cloudOpacity: 0.7 };
+  let qualityShadows = true;
+  const tmpAmbient = new pc.Color(), tmpSky = new pc.Color(), tmpSun = new pc.Color();
+  let baseSun = [1, 1, 1];
+
+  function applyWeather() {
+    const { cloud, rain, haze, flash } = weatherMod;
+    const luma = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    const grey = Math.min(0.65, cloud * 0.5 + rain * 0.2), dust = Math.min(0.75, haze * 0.7);
+    const mixSky = baseLook.sky.map((value, i) => {
+      const l = luma(baseLook.sky), overcast = l * (0.9 + i * 0.02);
+      const sand = l * [1.25, 1.0, 0.72][i];
+      let out = value + (overcast - value) * grey;
+      out += (sand - out) * dust;
+      return out * (1 - rain * 0.12) + flash * 0.25;
+    });
+    sun.light.intensity = baseLook.intensity * (1 - 0.55 * cloud - 0.12 * rain - 0.25 * haze) + flash * 1.1;
+    tmpSun.set(baseSun[0], baseSun[1], baseSun[2]);
+    sun.light.color = tmpSun;
+    const ambientScale = 1 - 0.18 * cloud + flash * 0.9;
+    tmpAmbient.set(baseLook.ambient[0] * ambientScale + flash * 0.1, baseLook.ambient[1] * ambientScale + flash * 0.1, baseLook.ambient[2] * ambientScale + flash * 0.12);
+    app.scene.ambientLight = tmpAmbient;
+    tmpSky.set(mixSky[0], mixSky[1], mixSky[2]);
+    camera.camera.clearColor = tmpSky;
+    app.scene.fog.color = tmpSky;
+    const closing = Math.max(rain * 0.55, haze * 0.7);
+    app.scene.fog.start = baseLook.fogStart * (1 - closing * 0.85);
+    app.scene.fog.end = baseLook.fogEnd * (1 - closing * 0.62);
+    weatherMod.dirty = false;
+  }
+
   function applyProfile() {
     const profile = sampleProfile(gameHours);
     sun.light.intensity = profile.intensity;
@@ -484,9 +517,17 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false,
     app.scene.fog.end = blend(lowMemoryDevice ? 610 : 790, lowMemoryDevice ? 500 : 650);
     // The existing directional light becomes a soft cool moonlight at night;
     // it remains the only directional light and never casts night shadows.
-    sun.light.castShadows = !night && gameHours >= 6.15 && gameHours <= 18.6;
-    cloudMaterial.opacity = blend(0.72, 0.18);
+    sun.light.castShadows = qualityShadows && !night && gameHours >= 6.15 && gameHours <= 18.6;
+    baseLook.intensity = profile.intensity;
+    baseLook.ambient = profile.ambient.slice(0, 3);
+    baseLook.sky = profile.sky.slice(0, 3);
+    baseLook.fogStart = app.scene.fog.start;
+    baseLook.fogEnd = app.scene.fog.end;
+    baseSun = profile.sun.slice(0, 3);
+    const nightCloud = 0.18;
+    cloudMaterial.opacity = blend(0.72, nightCloud) + (1 - blend(0, 1)) * weatherMod.cloud * 0.25;
     cloudMaterial.update();
+    applyWeather();
   }
 
   function applySunAndShadow() {
@@ -495,7 +536,7 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false,
     const azimuth = 28 + (gameHours - 9.25) * 15;
     sun.setEulerAngles(90 - elevation, azimuth, 0);
     const daylight = gameHours >= 6.15 && gameHours <= 18.6;
-    sun.light.castShadows = daylight;
+    sun.light.castShadows = qualityShadows && daylight;
     sun.light.shadowUpdateMode = daylight ? pc.SHADOWUPDATE_THISFRAME : pc.SHADOWUPDATE_NONE;
   }
 
@@ -541,6 +582,22 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false,
       cloudEntity.setPosition(cameraPosition.x, 245, cameraPosition.z);
       updateCelestialDisc(gameHours);
       updateLocalLighting(lastPlayerPosition, lastRemoteDistrictKey);
+      if (weatherMod.dirty || weatherMod.flash > 0.001) applyWeather();
+    },
+    setWeather(state = {}) {
+      const next = { cloud: +state.cloud || 0, rain: +state.rain || 0, haze: +state.haze || 0, flash: +state.flash || 0 };
+      const changed = Math.abs(next.cloud - weatherMod.cloud) > 0.004 || Math.abs(next.rain - weatherMod.rain) > 0.004 || Math.abs(next.haze - weatherMod.haze) > 0.004 || next.flash !== weatherMod.flash;
+      Object.assign(weatherMod, next);
+      if (changed) weatherMod.dirty = true;
+    },
+    setQuality(profile = {}) {
+      if (typeof profile.shadows === 'boolean') qualityShadows = profile.shadows;
+      if (Number.isFinite(Number(profile.shadowResolution)) && Number(profile.shadowResolution) >= 256) {
+        sun.light.shadowResolution = Math.max(256, Math.min(4096, Math.round(Number(profile.shadowResolution))));
+      }
+      applyProfile();
+      applySunAndShadow();
+      return { shadows: qualityShadows, shadowResolution: sun.light.shadowResolution };
     },
     setTimeHours,
     applyInitialShadowPolicy,
@@ -554,6 +611,7 @@ export function createWorldLighting({ app, camera, sun, lowMemoryDevice = false,
         daySeconds: cycle.daySeconds,
         nightSeconds: cycle.nightSeconds,
         nightFactor: Number(nightFactor(gameHours).toFixed(3)),
+        weather: { cloud: weatherMod.cloud, rain: weatherMod.rain, haze: weatherMod.haze, flash: weatherMod.flash },
         stars: stars.getState(),
         timeHours: Number(gameHours.toFixed(3)),
         timeLabel: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,

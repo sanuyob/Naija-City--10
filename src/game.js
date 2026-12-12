@@ -716,6 +716,53 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   });
   window.__NAIJA_DRONE_SCAN__=droneScan;
 
+  // Quality profile, weather, versioned save and traffic environment wiring.
+  const [{createWeatherSystem},{createQualityManager},{createSaveSystem}]=await Promise.all([import('./weather-system.js'),import('./quality-profiles.js'),import('./save-system.js')]);
+  const urlParams=new URLSearchParams(window.location.search);
+  const saveSystem=createSaveSystem({storage:(()=>{try{return window.localStorage;}catch{return null;}})()});
+  const savedGame=urlParams.get('fresh')==='1'?null:saveSystem.load();
+  const weatherSystem=createWeatherSystem({
+    app,camera,worldLighting,audioSystem,foliage:stage08N,
+    initial:urlParams.get('weather')||savedGame?.weather?.condition||'clear',
+    auto:urlParams.get('weather')?false:true,
+    quality:{rainLayers:lowMemoryDevice?1:2,wetRoads:!lowMemoryDevice}
+  });
+  if(savedGame?.weather&&!urlParams.get('weather'))weatherSystem.restore(savedGame.weather);
+  const qualityManager=createQualityManager({
+    storage:(()=>{try{return window.localStorage;}catch{return null;}})(),
+    search:window.location.search,
+    detect:{deviceMemory:Number(navigator.deviceMemory)||0,cores:Number(navigator.hardwareConcurrency)||0,mobile:/Android|iPhone|iPad/i.test(navigator.userAgent),saveData:!!navigator.connection?.saveData},
+    apply:profile=>{
+      weatherSystem.setQuality({rainLayers:profile.rainLayers,wetRoads:profile.wetRoads});
+      worldLighting.setQuality?.(profile);
+      camera.camera.farClip=profile.farClip;
+      device.maxPixelRatio=profile.pixelRatio;
+      if(device.resizeCanvas)device.resizeCanvas(app.graphicsDevice?.canvas?.clientWidth||window.innerWidth,app.graphicsDevice?.canvas?.clientHeight||window.innerHeight);
+    }
+  });
+  if(savedGame?.quality&&!urlParams.get('quality'))qualityManager.set(savedGame.quality,false);
+  if(savedGame?.time?.hours!=null&&!urlParams.get('day')&&!urlParams.get('time'))worldLighting.setTimeHours(savedGame.time.hours);
+  if(savedGame?.player?.position)playerController.setPosition([savedGame.player.position[0],savedGame.player.position[1]+0.2,savedGame.player.position[2]],savedGame.player.yaw||0);
+  let saveClock=0;
+  function writeSave(){
+    const vehicle=vehicleSystem?.getState?.();
+    // Do not overwrite the last safe on-foot checkpoint with the temporary
+    // seat position while the vehicle entry/occupancy transition is active.
+    if(vehicle?.occupied||vehicle?.entering)return saveSystem.load();
+    const ps=playerController.getState();
+    return saveSystem.save({
+      player:{position:ps.position,yaw:ps.facingYaw??ps.yaw??0},time:{hours:worldLighting.getState().timeHours},
+      weather:{condition:weatherSystem.getState().condition,wetness:weatherSystem.getState().wetness,puddles:weatherSystem.getState().puddles},
+      scannedCameras:droneScan.getState().unlocked,
+      discovered:savedGame?.discovered||[],missions:savedGame?.missions,wanted:actionLayer.combat?.getState().wanted||0,quality:qualityManager.get().id
+    });
+  }
+  droneScan.restore(savedGame?.scannedCameras);
+  window.__NAIJA_WEATHER__=weatherSystem;
+  window.__NAIJA_QUALITY__=qualityManager;
+  window.__NAIJA_SAVE__={write:writeSave,load:()=>saveSystem.load(),clear:()=>saveSystem.clear()};
+  window.addEventListener('pagehide',writeSave);
+
   // Stage 06: city traffic continues as lightweight kinematic scenery.
   // The human character is now the only player-controlled actor.
   let hudClock=0;
@@ -755,6 +802,14 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     policePatrolSystem?.update(step);
     actionLayer.update(step);
     droneScan.update(step);
+    {
+      const wState=weatherSystem.update(step);
+      const wl=worldLighting.getState();
+      const pedestrianObstacles=pedestrianSystem.getState().roster.map(a=>[a.position[0],a.position[2]]);
+      if(!vehicleState?.occupied)pedestrianObstacles.push([playerState.position[0],playerState.position[2]]);
+      districtVehicleTraffic.setEnvironment({night:wl.nightFactor,rain:wState.rain,obstacles:pedestrianObstacles});
+      saveClock+=step;if(saveClock>=15){saveClock=0;writeSave();}
+    }
     vfxSystem.update(step);
     stage08E.update(worldActorState.position);
     if(!vehicleState?.occupied)updateRoofAccessVisuals(playerState.position,step);

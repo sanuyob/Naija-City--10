@@ -155,6 +155,49 @@ export function createAudioSystem() {
   function playVehicleSkid() { return play('vehicleSkid'); }
   function playVehicleImpact() { return play('vehicleImpact'); }
 
+
+  // Weather bed: looping filtered noise for rain and wind, plus distant thunder.
+  let weatherBed = null;
+  function ensureWeatherBed() {
+    if (weatherBed || !ensureContext() || !context || !master) return weatherBed;
+    const length = context.sampleRate * 2;
+    const buffer = context.createBuffer(1, length, context.sampleRate);
+    const data = buffer.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < length; i++) { last = last * 0.97 + (Math.random() * 2 - 1) * 0.03; data[i] = Math.random() * 2 - 1 + last * 6; }
+    const make = (type, frequency, q) => {
+      const source = context.createBufferSource(); source.buffer = buffer; source.loop = true;
+      const filter = context.createBiquadFilter(); filter.type = type; filter.frequency.value = frequency; filter.Q.value = q;
+      const gain = context.createGain(); gain.gain.value = 0;
+      source.connect(filter); filter.connect(gain); gain.connect(master); source.start();
+      return { source, filter, gain };
+    };
+    weatherBed = { rain: make('highpass', 1800, 0.4), wind: make('lowpass', 420, 0.8) };
+    return weatherBed;
+  }
+  function setWeatherAudio(state = {}) {
+    if (!unlocked && !context) return;
+    const bed = ensureWeatherBed();
+    if (!bed) return;
+    const t = now();
+    // Real AudioParams support scheduled smoothing; minimal browser-test and
+    // embedded audio shims may expose only `.value`, so retain a safe fallback.
+    const set = (param, value, timeConstant) => {
+      if (typeof param?.setTargetAtTime === 'function') param.setTargetAtTime(value, t, timeConstant);
+      else if (param && 'value' in param) param.value = value;
+    };
+    set(bed.rain.gain, Math.min(0.2, (state.rain || 0) * 0.17), 0.8);
+    set(bed.wind.gain, Math.min(0.16, (state.wind || 0) * (state.gust || 0.5) * 0.15), 0.6);
+    set(bed.wind.filter.frequency, 260 + (state.gust || 0) * 520, 0.5);
+  }
+  function playThunder(distance = 1200, strength = 0.8) {
+    if (!ensureContext()) return;
+    const far = Math.min(1, distance / 2700), gain = (0.2 + 0.25 * strength) * (1 - far * 0.55);
+    noise({ duration: 2.4 + far * 2.2, frequency: 220 - far * 90, endFrequency: 55, gain, q: 0.5 });
+    tone({ frequency: 62, endFrequency: 30, duration: 2.2, type: 'sawtooth', gain: gain * 0.35, delay: 0.05 });
+    played.thunder = (played.thunder || 0) + 1;
+  }
+
   function destroy() {
     destroyed = true;
     window.removeEventListener('pointerdown', unlock);
@@ -166,5 +209,5 @@ export function createAudioSystem() {
     noiseBuffer = null;
   }
 
-  return { play, unlock, startVehicleEngine, updateVehicleEngine, stopVehicleEngine, playVehicleSkid, playVehicleImpact, destroy, getState: () => ({ available: !!AudioContextClass, unlocked, state: context?.state || 'locked-until-user-gesture', effects: ['footstep', 'jump', 'landing', 'parkour', 'vehicle-engine', 'vehicle-skid', 'vehicle-impact', 'gear-equip', 'utility-ping', 'repair-ready'], played: { ...played }, playedSurfaces: { ...playedSurfaces }, mode: 'procedural-web-audio', surfaceProfiles: ['asphalt','concrete','grass','metal','wet'] }) };
+  return { setWeatherAudio, playThunder, play, unlock, startVehicleEngine, updateVehicleEngine, stopVehicleEngine, playVehicleSkid, playVehicleImpact, destroy, getState: () => ({ available: !!AudioContextClass, unlocked, state: context?.state || 'locked-until-user-gesture', effects: ['footstep', 'jump', 'landing', 'parkour', 'vehicle-engine', 'vehicle-skid', 'vehicle-impact', 'gear-equip', 'utility-ping', 'repair-ready'], played: { ...played }, playedSurfaces: { ...playedSurfaces }, mode: 'procedural-web-audio', surfaceProfiles: ['asphalt','concrete','grass','metal','wet'] }) };
 }

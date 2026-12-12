@@ -200,9 +200,11 @@ export function createStage08NFoliage({ app, districtRoots = {}, districtSpecs =
     } catch(error){app.assets.remove(asset);state.failedAssets.push({id,level,error:error.message});throw error;}
   }
 
+  let windScale=1;
+  function setWind(gust){windScale=0.45+Math.max(0,Math.min(1.6,Number(gust)||0))*2.1;}
   function matrixFor(item,windTime) {
     const definition=ASSETS[item.asset];
-    const sway=definition.sway||0;
+    const sway=(definition.sway||0)*windScale;
     const windX=sway*Math.sin(windTime*1.17+item.phase);
     const windZ=sway*0.72*Math.cos(windTime*0.83+item.phase*1.31);
     const q=new pc.Quat().setFromEulerAngles(windX,item.yaw,windZ);
@@ -368,5 +370,5 @@ export function createStage08NFoliage({ app, districtRoots = {}, districtSpecs =
 
   function getState(){return {...state,loadedAssets:[...assets.keys()],availableDistricts:[...DISTRICT_KEYS],instances:[...roots.keys()],groupCount:groups.size,lodPolicy:{lod0WithinMetres:lowMemoryDevice?LOW_QUALITY_LOD0:HIGH_QUALITY_LOD0,lod1ToMetres:MAX_VISIBLE_DISTANCE,cellMetres:CELL_SIZE},instancing:'PlayCanvas MeshInstance.setInstancing + dynamic matrix VertexBuffers'};}
   function destroy(){destroyed=true;requestToken++;clearDistrict();}
-  return {update,getState,destroy};
+  return {update,getState,destroy,setWind,getWindScale:()=>windScale};
 }

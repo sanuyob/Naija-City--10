@@ -45,6 +45,7 @@ export function createScanSession({ cameras, hasLineOfSight = () => true, onComp
   }
   return {
     start, update, candidate, aim,
+    restore: ids => { for (const id of Array.isArray(ids) ? ids : []) unlocked.add(id); },
     getState: () => ({ phase, progress, targetId: target?.id || null, targetName: target?.name || null, unlocked: [...unlocked] }),
     getTarget: () => target
   };
@@ -189,5 +190,5 @@ export function createDroneScan({ app, camera, cameras, getDroneState, hasLineOf
     const label = state.phase === 'success' ? '▶ VIEW FEED' : '◎ SCAN LENS · H';
     if (button.textContent !== label) button.textContent = label;
   }
-  return { update, press, getState: session.getState };
+  return { update, press, getState: session.getState, restore: session.restore };
 }
