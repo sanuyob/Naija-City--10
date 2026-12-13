@@ -208,12 +208,46 @@ export function createDistrictNpcSystem({
     const walk = resolveClip(names, /^walk$/i, resolveClip(names, /^run$/i, idle));
     const work = resolveClip(names, /special|work|calculate|greet|explain|command|bow|cheer|run/i, idle);
     const interact = resolveClip(names, /talk|speech|wave|salute|greet|bow|explain/i, work);
+
+    // Use generated, punctuation-free state IDs rather than raw imported clip
+    // names. Some GLB exporters include dots or path-like separators in clip
+    // names; AnimComponent.assignAnimation treats dots as blend-tree paths.
+    // Giving every imported clip an explicit state prevents a malformed
+    // animation state from reaching PlayCanvas' per-frame controller update.
+    const stateByClip = new Map(names.map((name, index) => [name, 'NpcClip' + index]));
+    const stateFor = name => stateByClip.get(name);
+    const loopable = new Set([idle, walk, work, interact]);
+    const idleState = stateFor(idle);
+    root.anim.loadStateGraph({
+      layers: [{
+        name: 'Base',
+        states: [
+          { name: 'START', speed: 1 },
+          ...names.map(name => ({
+            name: stateFor(name),
+            speed: 1,
+            loop: loopable.has(name),
+            defaultState: name === idle
+          }))
+        ],
+        transitions: [{ from: 'START', to: idleState }]
+      }],
+      parameters: {}
+    });
+    const layer = root.anim.baseLayer;
     for (const [name, track] of tracks) {
-      const loop = [idle, walk, work, interact].includes(name);
-      root.anim.assignAnimation(name, track, undefined, 1, loop);
+      layer.assignAnimation(stateFor(name), track, 1, loopable.has(name));
     }
-    root.anim.baseLayer.transition(idle, 0.12);
-    return { root, asset, clips: { idle, walk, work, interact }, clipNames: names };
+    if (!layer || !layer.states.includes(idleState) || !layer.playable) {
+      throw new Error('District NPC animation graph is incomplete for ' + def.id);
+    }
+    layer.transition(idleState, 0.12);
+    return {
+      root, asset,
+      clips: { idle: stateFor(idle), walk: stateFor(walk), work: stateFor(work), interact: stateFor(interact) },
+      clipNames: names,
+      clipStateNames: Object.fromEntries(stateByClip)
+    };
     } catch (error) {
       root?.destroy?.();
       releaseAsset(asset);
