@@ -126,10 +126,10 @@ jobs:
           preview = pathlib.Path("scripts/production-preview-smoke.mjs")
           preview_text = preview.read_text()
           if "return fleet?.totalVehicles === 70" in preview_text:
-              preview_text = preview_text.replace("return fleet?.totalVehicles === 70", "return fleet?.totalVehicles >= 70")
+              preview_text = preview_text.replace("return fleet?.totalVehicles === 70", "return fleet?.totalVehicles === 74")
           if "result.vehicleFleets.total !== 70 ||" in preview_text:
               preview_text = preview_text.replace("result.vehicleFleets.total !== 70 ||", "result.vehicleFleets.total !== 74 ||")
-          if "return fleet?.totalVehicles >= 70" not in preview_text or "result.vehicleFleets.total !== 74 ||" not in preview_text:
+          if ("return fleet?.totalVehicles === 74" not in preview_text and "return fleet?.totalVehicles >= 70" not in preview_text) or "result.vehicleFleets.total !== 74 ||" not in preview_text:
               raise SystemExit("production preview smoke: 74-vehicle roster assertions were not applied")
           preview.write_text(preview_text)
           subprocess.run(["git", "add", "--", str(preview)], check=True)
