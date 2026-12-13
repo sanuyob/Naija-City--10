@@ -9,7 +9,7 @@ const types = new Set();
 let total = 0;
 let carCount = 0;
 for (const [district, roster] of Object.entries(DISTRICT_VEHICLE_ROSTERS)) {
-  assert.equal(roster.length, 10, `${district} should have ten representative traffic vehicles`);
+  assert.ok(roster.length === 10 || (['yaba', 'ikeja'].includes(district) && roster.length === 12), `${district} should have ten representative traffic vehicles (Yaba and Ikeja add an ambulance and a police car for the emergency layer)`);
   for (const [type, paint] of roster) {
     assert.ok(DISTRICT_VEHICLE_PROFILES[type], `${district} references unknown vehicle type ${type}`);
     assert.ok(DISTRICT_VEHICLE_PROFILES[type].speed > 0, `${type} needs a positive cruising speed`);
@@ -19,7 +19,7 @@ for (const [district, roster] of Object.entries(DISTRICT_VEHICLE_ROSTERS)) {
     if (DISTRICT_VEHICLE_PROFILES[type].car) carCount++;
   }
 }
-assert.equal(total, 70);
+assert.equal(total, 74);
 assert.ok(types.has('saloon') && types.has('suv') && types.has('hatchback') && types.has('taxi'));
 assert.ok(types.has('danfo') && types.has('minibus') && types.has('city-bus'));
 assert.ok(!types.has('coaster'), 'Coaster roster entry was replaced by a model that matches the actual city-bus asset');
@@ -47,8 +47,8 @@ for (const type of types) {
   assert.match(readFileSync(licensePath, 'utf8'), /CC0 1\.0 Universal/, `${descriptor.id} must retain CC0 provenance`);
 }
 assert.ok(DISTRICT_VEHICLE_ROSTERS.ekoAtlantic.filter(([type]) => DISTRICT_VEHICLE_PROFILES[type].car).length >= 7);
-assert.equal(DISTRICT_VEHICLE_ROSTERS.yaba.length, 10, 'Yaba start district has its own imported vehicle fleet');
-assert.equal(DISTRICT_VEHICLE_ROSTERS.ikeja.length, 10, 'Ikeja electronics district has its own imported vehicle fleet');
+assert.equal(DISTRICT_VEHICLE_ROSTERS.yaba.length, 12, 'Yaba start district has its own imported vehicle fleet');
+assert.equal(DISTRICT_VEHICLE_ROSTERS.ikeja.length, 12, 'Ikeja electronics district has its own imported vehicle fleet');
 assert.ok(DISTRICT_VEHICLE_ROSTERS.ekiti.some(([type]) => type === 'tractor'));
 assert.ok(DISTRICT_VEHICLE_ROSTERS.alimosho.some(([type]) => type === 'danfo'));
 const uniqueGlbFiles = new Set([...types].map(type => DISTRICT_VEHICLE_ASSETS[type].file));

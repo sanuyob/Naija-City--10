@@ -499,12 +499,30 @@ export async function createVehicleSystem({
     return true;
   }
 
-  function toggle(playerState) {
-    if(entering)return true;
+  let occupants = null, pendingTakeover = null;
+  function beginTakeover(nearest, playerState, viaGadget = false) {
+    // An NPC is at the wheel: they react, step out through the driver's side and walk off before we get in.
+    const wait = occupants.evict(nearest.record, { viaGadget });
+    pendingTakeover = { nearest, playerState, remaining: wait };
+    onStatus(viaGadget ? 'Access granted · the driver is climbing out' : 'The driver is climbing out…');
+    return true;
+  }
+  function updateTakeover(step) {
+    if (!pendingTakeover) return;
+    pendingTakeover.remaining -= step;
+    if (pendingTakeover.remaining > 0) return;
+    const { nearest, playerState } = pendingTakeover;
+    pendingTakeover = null;
+    districtTraffic?.setHold?.(nearest.record, false);
+    if (prepareDistrictTrafficVehicle(nearest)) enter(true, playerController.getState());
+  }
+  function toggle(playerState, { viaGadget = false } = {}) {
+    if(entering||pendingTakeover)return true;
     if (occupied) return exit();
-    const nearest = districtTraffic?.getNearestEnterableVehicle?.(playerState?.position, 6.5);
-    if (nearest && prepareDistrictTrafficVehicle(nearest)) return enter(false, playerState);
-    return enter(false, playerState);
+    const nearest = districtTraffic?.getNearestEnterableVehicle?.(playerState?.position, viaGadget ? 12 : 6.5);
+    if (nearest && occupants?.hasDriver?.(nearest.record)) return beginTakeover(nearest, playerState, viaGadget);
+    if (nearest && prepareDistrictTrafficVehicle(nearest)) return enter(viaGadget, playerState);
+    return enter(viaGadget, playerState);
   }
 
   function onAccelerateDown(event) {
@@ -643,6 +661,7 @@ export async function createVehicleSystem({
   }
 
   function update(dt) {
+    updateTakeover(dt);
     if (destroyed || !vehiclePhysics) return;
     const step = Math.min(.05, Math.max(0, Number(dt) || 0));
     breakableImpactThisFrame = false;
@@ -861,6 +880,9 @@ export async function createVehicleSystem({
 
   return {
     car, enter, exit, toggle, update, destroy,
+    setOccupants: value => { occupants = value || null; return Boolean(occupants); },
+    isTakeoverPending: () => Boolean(pendingTakeover),
+    isOccupied: () => occupied,
     setDistrictTrafficSystem: system => { districtTraffic = system || null; return Boolean(districtTraffic); },
     addStaticColliders: (items, ownerId) => vehiclePhysics?.addStaticColliders?.(items, ownerId) || 0,
     removeStaticColliders: ownerId => vehiclePhysics?.removeStaticColliders?.(ownerId) || 0,
