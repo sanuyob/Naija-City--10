@@ -82,7 +82,7 @@ jobs:
               "src/vehicle-lights.js": ["theirs", "theirs", "theirs", "theirs"],
               "src/world-lighting.js": ["ours", "ours", "ours"],
           }
-          pattern = re.compile(r"^<<<<<<< ours\\n(.*?)^=======\\n(.*?)^>>>>>>> theirs\\n?", re.M | re.S)
+          pattern = re.compile(r"(?ms)^<<<<<<< ours$([\\s\\S]*?)^=======$([\\s\\S]*?)^>>>>>>> theirs$")
 
           def resolve(path, text, choices):
               matches = list(pattern.finditer(text))
@@ -98,7 +98,6 @@ jobs:
                       picked = theirs
                   elif choice == "audio-weather":
                       picked = ours.replace("set(bed.rain.gain,", "set(bed.rain.gain.gain,").replace("set(bed.wind.gain,", "set(bed.wind.gain.gain,")
-                      if picked if False else False: pass
                   elif choice == "game-save":
                       picked = ours.replace("missions:savedGame?.missions", "missions:missionSystem?missionSystem.serialize():savedGame?.missions")
                       if "missions:missionSystem?missionSystem.serialize():savedGame?.missions" not in picked:
