@@ -63,7 +63,20 @@ jobs:
           bzip2 --decompress --stdout "${RUNNER_TEMP}/update4.patch.bz2" > "${RUNNER_TEMP}/update4.patch"
           echo "f6ce5348f76e667d664475f1e1db6eaa1c73ab74933946578090e5ed9f093edb  ${RUNNER_TEMP}/update4.patch" | sha256sum --check
           git merge-base --is-ancestor e84b48250b35d3490d958a17041cb9627718c5bc HEAD
+          set +e
           git apply --3way "${RUNNER_TEMP}/update4.patch"
+          apply_status=$?
+          set -e
+          if [ "$apply_status" -ne 0 ]; then
+            echo "::group::Update 4 merge conflict summary"
+            git status --short
+            for file in $(git diff --name-only --diff-filter=U); do
+              echo "===== CONFLICT: $file ====="
+              git diff --cc --unified=2 -- "$file" || true
+            done
+            echo "::endgroup::"
+            exit 1
+          fi
           git diff --check
           git status --short
 
