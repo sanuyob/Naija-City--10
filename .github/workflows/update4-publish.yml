@@ -3,7 +3,7 @@ name: Naija City Update 4 validation and publish
 on:
   push:
     branches:
-      - candidate/update4-2026-12-13
+      - 'candidate/update4-*'
 
 permissions:
   contents: write
