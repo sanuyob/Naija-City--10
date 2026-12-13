@@ -51,7 +51,10 @@ try {
   await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.closeFeed?.());
   const cleanerCamera = await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.openCamera?.('cctv-alimosho-1'));
   if (!cleanerCamera?.ok) throw new Error('Production build could not activate Alimosho for cleaner outfit verification.');
-  await page.waitForFunction(() => window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.()?.byDistrict?.alimosho?.active === true, null, { timeout: 15000 });
+  await page.waitForFunction(() => {
+    const fleet = window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.();
+    return fleet?.byDistrict?.alimosho?.active === true && fleet.activeVehicles === 10;
+  }, null, { timeout: 15000 });
   const alimoshoTraffic = await page.evaluate(() => window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.());
   if (alimoshoTraffic.activeVehicles !== 10 || alimoshoTraffic.byDistrict.alimosho.count !== 10) throw new Error('Alimosho district fleet did not stream ten vehicles: ' + JSON.stringify(alimoshoTraffic));
   try {
