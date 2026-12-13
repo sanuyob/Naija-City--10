@@ -116,6 +116,8 @@ export async function createVehicleSystem({
   let engineTempC = 77;
   let engineLoad = 0;
   let debugSteering = null;
+  let debugAccelerate = null;
+  let debugBrake = null;
   let cameraYaw = Math.PI;
   let cameraPitch = .18;
   let cameraDistance = 6.2;
@@ -660,8 +662,8 @@ export async function createVehicleSystem({
         ? (twoHanded?(Number(steerRightHeld)-Number(steerLeftHeld)):touchInput.x)
         : debugSteering;
       const steering = pc.math.clamp(steeringSource + (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), -1, 1);
-      const accelerate = (twoHanded?accelerateHeld:touchInput.y<-.18) || keys.w || keys.arrowup;
-      const braking = (twoHanded?brakeHeld:touchInput.y>.18) || keys.s || keys.arrowdown;
+      const accelerate = debugAccelerate === null ? ((twoHanded?accelerateHeld:touchInput.y<-.18) || keys.w || keys.arrowup) : debugAccelerate;
+      const braking = debugBrake === null ? ((twoHanded?brakeHeld:touchInput.y>.18) || keys.s || keys.arrowdown) : debugBrake;
       throttle = accelerate && !braking ? 1 : 0;
       brake = Boolean(braking);
       const wasSpeed = previousSpeed;
@@ -869,10 +871,11 @@ export async function createVehicleSystem({
     debugActivateFlightBoost: activateFlightBoost,
     debugSetInput: (steering = 0, accelerate = false, brakeInput = false) => {
       accelerateHeld = Boolean(accelerate); brakeHeld = Boolean(brakeInput);
+      debugAccelerate = Boolean(accelerate); debugBrake = Boolean(brakeInput);
       const input = Math.max(-1,Math.min(1,Number(steering)||0));
       debugSteering = input;
       return getState();
     },
-    debugClearInput: () => { debugSteering=null; accelerateHeld=false; brakeHeld=false; steerLeftHeld=false; steerRightHeld=false; return getState(); }
+    debugClearInput: () => { debugSteering=null; debugAccelerate=null; debugBrake=null; accelerateHeld=false; brakeHeld=false; steerLeftHeld=false; steerRightHeld=false; return getState(); }
   };
 }
