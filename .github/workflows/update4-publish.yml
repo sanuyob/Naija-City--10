@@ -56,7 +56,7 @@ jobs:
           fi
           "$ktx_bin" --version
 
-      - name: Reassemble and verify the exact uploaded Update 4 patch
+      - name: Reassemble, verify and integrate the exact Update 4 patch
         shell: bash
         run: |
           cat .github/update4-parts/part-*.bz2 > "${RUNNER_TEMP}/update4.patch.bz2"
@@ -68,16 +68,68 @@ jobs:
           apply_status=$?
           set -e
           if [ "$apply_status" -ne 0 ]; then
-            echo "::group::Update 4 merge conflict summary"
-            git status --short
-            for file in $(git diff --name-only --diff-filter=U); do
-              echo "===== CONFLICT: $file ====="
-              git diff --cc --unified=2 -- "$file" || true
-            done
-            echo "::endgroup::"
-            exit 1
+            python3 - <<'PY'
+          import pathlib, re, subprocess
+
+          plans = {
+              "docs/WEATHER-QUALITY-SAVE-UPDATE.md": ["theirs"],
+              "package.json": ["theirs"],
+              "scripts/analyze-bundle.mjs": ["theirs"],
+              "src/audio-system.js": ["audio-weather", "theirs", "theirs"],
+              "src/district-vehicle-traffic.js": ["theirs", "theirs", "theirs", "theirs"],
+              "src/game.js": ["theirs", "ours", "game-save", "theirs", "theirs"],
+              "src/quality-profiles.js": ["theirs"],
+              "src/vehicle-lights.js": ["theirs", "theirs", "theirs", "theirs"],
+              "src/world-lighting.js": ["ours", "ours", "ours"],
+          }
+          pattern = re.compile(r"^<<<<<<< ours\\n(.*?)^=======\\n(.*?)^>>>>>>> theirs\\n?", re.M | re.S)
+
+          def resolve(path, text, choices):
+              matches = list(pattern.finditer(text))
+              if len(matches) != len(choices):
+                  raise SystemExit(f"{path}: expected {len(choices)} merge regions, found {len(matches)}")
+              result, cursor = [], 0
+              for match, choice in zip(matches, choices):
+                  result.append(text[cursor:match.start()])
+                  ours, theirs = match.group(1), match.group(2)
+                  if choice == "ours":
+                      picked = ours
+                  elif choice == "theirs":
+                      picked = theirs
+                  elif choice == "audio-weather":
+                      picked = ours.replace("set(bed.rain.gain,", "set(bed.rain.gain.gain,").replace("set(bed.wind.gain,", "set(bed.wind.gain.gain,")
+                      if picked if False else False: pass
+                  elif choice == "game-save":
+                      picked = ours.replace("missions:savedGame?.missions", "missions:missionSystem?missionSystem.serialize():savedGame?.missions")
+                      if "missions:missionSystem?missionSystem.serialize():savedGame?.missions" not in picked:
+                          raise SystemExit("game.js: could not preserve the current save logic and add Update 4 mission serialization")
+                  else:
+                      raise SystemExit(f"{path}: unknown merge choice {choice}")
+                  if choice == "audio-weather":
+                      if "set(bed.rain.gain.gain," not in picked or "set(bed.wind.gain.gain," not in picked:
+                          raise SystemExit("audio-system.js: safe weather gain merge failed")
+                  result.append(picked)
+                  cursor = match.end()
+              result.append(text[cursor:])
+              merged = "".join(result)
+              if "<<<<<<< ours" in merged or ">>>>>>> theirs" in merged:
+                  raise SystemExit(f"{path}: unresolved conflict marker remains")
+              pathlib.Path(path).write_text(merged)
+              subprocess.run(["git", "add", "--", path], check=True)
+              print(f"Resolved {path}: {len(matches)} overlapping region(s), choices={choices}")
+
+          unresolved = subprocess.check_output(["git", "diff", "--name-only", "--diff-filter=U"], text=True).splitlines()
+          for path in unresolved:
+              if path not in plans:
+                  raise SystemExit(f"Unexpected conflict needs manual integration: {path}")
+              resolve(path, pathlib.Path(path).read_text(), plans[path])
+          remaining = subprocess.check_output(["git", "diff", "--name-only", "--diff-filter=U"], text=True).strip()
+          if remaining:
+              raise SystemExit("Unresolved merge paths remain: " + remaining)
+          PY
           fi
           git diff --check
+          test -z "$(git diff --name-only --diff-filter=U)"
           git status --short
 
       - name: Run the complete project verification suite
