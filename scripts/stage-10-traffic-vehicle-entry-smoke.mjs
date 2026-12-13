@@ -47,20 +47,27 @@ try {
       }
       const during = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
       if (!during?.playerControlled) throw new Error(`AI did not pause for ${target.id}`);
-      game.debugSetVehicleInputForSmoke(0, true, false);
-      // Engine startup, contact resolution and the seat-entry handoff can leave
-      // a short initial interval with almost no speed. Keep throttle applied in
-      // bounded 1.5s steps until wheel rotation and real displacement are both
-      // visible, with a strict 6s cap for genuinely blocked vehicles.
-      let drive = null;
-      for (let attempt = 0; attempt < 4; attempt++) {
+      // Some district routes terminate at a junction or road edge. Try straight
+      // ahead, a gentle correction each way, then reverse to pull clear when the
+      // parked vehicle faces the route boundary. Every attempt still requires
+      // real chassis displacement and visible wheel rotation.
+      const driveInputs = [
+        { steering: 0, accelerate: true, brake: false, label: 'forward' },
+        { steering: 0.55, accelerate: true, brake: false, label: 'forward-left' },
+        { steering: -0.55, accelerate: true, brake: false, label: 'forward-right' },
+        { steering: 0, accelerate: false, brake: true, label: 'reverse' }
+      ];
+      let drive = null, driveMode = null;
+      for (const input of driveInputs) {
+        game.debugSetVehicleInputForSmoke(input.steering, input.accelerate, input.brake);
         drive = game.debugAdvanceVehicleForSmoke(30, null, 0.05);
+        driveMode = input.label;
         const displacement = Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]);
-        if (drive.vehicle.trafficVisualWheelSpinRadians > 0.01 && displacement >= 0.1) break;
+        if (Math.abs(drive.vehicle.trafficVisualWheelSpinRadians) > 0.01 && displacement >= 0.1) break;
       }
       game.debugClearVehicleInputForSmoke();
-      if (!(drive.vehicle.trafficVisualWheelSpinRadians > 0.01)) {
-        throw new Error(`Visual wheel pivots did not animate on ${target.id} after ${drive.frames} frames: ${JSON.stringify({speedKmh:drive.vehicle.speedKmh,wheelSpin:drive.vehicle.trafficVisualWheelSpinRadians,position:drive.vehicle.position,physics:drive.vehicle.dynamics})}`);
+      if (!(Math.abs(drive.vehicle.trafficVisualWheelSpinRadians) > 0.01)) {
+        throw new Error(`Visual wheel pivots did not animate on ${target.id} after ${drive.frames} frames (${driveMode}): ${JSON.stringify({speedKmh:drive.vehicle.speedKmh,wheelSpin:drive.vehicle.trafficVisualWheelSpinRadians,position:drive.vehicle.position,physics:drive.vehicle.dynamics})}`);
       }
       if (Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]) < 0.1) {
         throw new Error(`Player input did not move ${target.id} after ${drive.frames} frames: ${JSON.stringify({speedKmh:drive.vehicle.speedKmh,position:drive.vehicle.position,dynamics:drive.vehicle.dynamics})}`);
