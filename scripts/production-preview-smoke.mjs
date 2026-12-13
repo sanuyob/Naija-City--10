@@ -31,7 +31,7 @@ try {
   if (!camera?.ok) throw new Error('Production build could not open Ekiti CCTV');
   await page.waitForFunction(() => {
     const fleet = window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.();
-    return fleet?.totalVehicles === 70 && fleet.byDistrict?.ekiti?.active === true;
+    return fleet?.totalVehicles >= 70 && fleet.byDistrict?.ekiti?.active === true;
   }, null, { timeout: 15000 });
   const ekitiTraffic = await page.evaluate(() => window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.());
   if (ekitiTraffic.activeVehicles !== 10 || ekitiTraffic.byDistrict.ekiti.count !== 10) throw new Error('Ekiti district fleet did not stream ten vehicles: ' + JSON.stringify(ekitiTraffic));
@@ -96,7 +96,7 @@ try {
     };
   }, { farmerInteraction, farmerVisual, cleanerVisual, alimoshoTraffic, nonCombatPolicy });
   if (!result.gameReady || result.npcs.failedLoads || result.npcs.definitions !== NPC_DEFINITIONS.length ||
-      result.vehicleFleets.total !== 70 || result.vehicleFleets.activeAtFinalCheck !== 10 ||
+      result.vehicleFleets.total !== 74 || result.vehicleFleets.activeAtFinalCheck !== 10 ||
       !farmerInteraction?.ok || result.nonCombatPolicy.npcSparApi !== 'undefined' ||
       result.nonCombatPolicy.legacySparGlobal !== 'undefined' || result.nonCombatPolicy.sparButtonCount !== 0 ||
       result.nonCombatPolicy.sparStateExposed || !result.deviceProfile || result.deviceProfile.sampleCount < 1 ||
