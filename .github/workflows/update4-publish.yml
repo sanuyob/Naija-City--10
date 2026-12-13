@@ -75,6 +75,7 @@ jobs:
               "docs/WEATHER-QUALITY-SAVE-UPDATE.md": ["theirs"],
               "package.json": ["theirs"],
               "scripts/analyze-bundle.mjs": ["theirs"],
+              "scripts/production-preview-smoke.mjs": ["theirs"],
               "src/audio-system.js": ["audio-weather", "theirs", "theirs"],
               "src/district-vehicle-traffic.js": ["theirs", "theirs", "theirs", "theirs"],
               "src/game.js": ["theirs", "ours", "game-save", "theirs", "theirs"],
@@ -122,6 +123,18 @@ jobs:
               if path not in plans:
                   raise SystemExit(f"Unexpected conflict needs manual integration: {path}")
               resolve(path, pathlib.Path(path).read_text(), plans[path])
+          preview = pathlib.Path("scripts/production-preview-smoke.mjs")
+          preview_text = preview.read_text()
+          if "return fleet?.totalVehicles === 70" in preview_text:
+              preview_text = preview_text.replace("return fleet?.totalVehicles === 70", "return fleet?.totalVehicles >= 70")
+          if "result.vehicleFleets.total !== 70 ||" in preview_text:
+              preview_text = preview_text.replace("result.vehicleFleets.total !== 70 ||", "result.vehicleFleets.total !== 74 ||")
+          if "return fleet?.totalVehicles >= 70" not in preview_text or "result.vehicleFleets.total !== 74 ||" not in preview_text:
+              raise SystemExit("production preview smoke: 74-vehicle roster assertions were not applied")
+          preview.write_text(preview_text)
+          subprocess.run(["git", "add", "--", str(preview)], check=True)
+          print("Updated production preview smoke to validate the current 74-vehicle fleet.")
+
           remaining = subprocess.check_output(["git", "diff", "--name-only", "--diff-filter=U"], text=True).strip()
           if remaining:
               raise SystemExit("Unresolved merge paths remain: " + remaining)
