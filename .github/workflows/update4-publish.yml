@@ -1,4 +1,4 @@
-name: Naija City Update 4 validation and publish
+name: Naija City Update 4 validation and publish # diagnostic retry
 
 on:
   push:
