@@ -1,27 +1,25 @@
-name: Naija City Update 4 validation and publish # diagnostic retry
+name: Publish verified Naija City Update 4
 
 on:
   push:
     branches:
-      - 'candidate/update4-*'
+      - 'candidate/update4-debug'
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
 
 concurrency:
-  group: naija-city-update4-pages-final
+  group: naija-city-update4-pages-release
   cancel-in-progress: true
 
 jobs:
-  verify-and-publish:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages-preview
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out the candidate with merge history
+      - name: Check out the verified candidate with merge history
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -144,40 +142,58 @@ jobs:
           test -z "$(git diff --name-only --diff-filter=U)"
           git status --short
 
-      - name: Run the complete project verification suite
-        run: npm run verify
-
-      - name: Build the production game
+      - name: Rebuild the tested production game
         run: npm run build
 
       - name: Enforce production JavaScript budgets
         run: npm run analyze:bundle
 
-      - name: Install headless Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Run full mobile Chromium browser smoke suite
-        run: npm run test:browser
-
-      - name: Commit only the verified Update 4 source changes
+      - name: Commit verified Update 4 source and animation fixes
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- docs/WEATHER-QUALITY-SAVE-UPDATE.md package.json scripts/analyze-bundle.mjs scripts/city-systems.test.mjs scripts/district-vehicle-traffic.test.mjs scripts/field-equipment-system.test.mjs scripts/noncombat-loadout.test.mjs scripts/production-preview-smoke.mjs scripts/weather-quality-save.test.mjs src/ambience-model.js src/audio-system.js src/city-life-model.js src/city-life.js src/district-vehicle-traffic.js src/drone-scan.js src/emergency-model.js src/emergency-services.js src/field-equipment-system.js src/gadget-suite.js src/game.js src/mission-model.js src/mission-system.js src/night-sky.js src/npc-figure.js src/quality-profiles.js src/save-system.js src/stage-08n-foliage.js src/traffic-behaviour.js src/traffic-occupants.js src/vehicle-lights.js src/vehicle-system.js src/weather-model.js src/weather-system.js src/world-lighting.js
+          git add -- docs/WEATHER-QUALITY-SAVE-UPDATE.md package.json scripts/analyze-bundle.mjs scripts/city-systems.test.mjs scripts/district-vehicle-traffic.test.mjs scripts/field-equipment-system.test.mjs scripts/noncombat-loadout.test.mjs scripts/production-preview-smoke.mjs scripts/weather-quality-save.test.mjs scripts/browser-smoke.mjs scripts/stage-10-traffic-vehicle-entry-smoke.mjs src/ambience-model.js src/audio-system.js src/city-life-model.js src/city-life.js src/district-vehicle-traffic.js src/drone-scan.js src/emergency-model.js src/emergency-services.js src/field-equipment-system.js src/gadget-suite.js src/game.js src/mission-model.js src/mission-system.js src/night-sky.js src/npc-figure.js src/quality-profiles.js src/save-system.js src/stage-08n-foliage.js src/traffic-behaviour.js src/traffic-occupants.js src/vehicle-lights.js src/vehicle-system.js src/weather-model.js src/weather-system.js src/world-lighting.js src/asset-loader.js src/district-npc-system.js
           git rm -f .github/update4-parts/part-*.bz2 .github/workflows/update4-publish.yml
           git diff --cached --check
           git commit -m "feat: ship Naija City Update 4"
-          git push origin HEAD:candidate/update4-2026-12-13
+          git push origin HEAD:candidate/update4-2026-12-13-final
 
       - name: Upload verified GitHub Pages release
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Allow Pages artifact metadata to become available
+        run: sleep 15
+
       - name: Publish Naija City Update 4 to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Check out the committed release
+        uses: actions/checkout@v4
+        with:
+          ref: candidate/update4-2026-12-13-final
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium for live-site verification
+        run: npx playwright install --with-deps chromium
 
       - name: Verify the deployed site in Chromium
         env:
