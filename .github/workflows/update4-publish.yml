@@ -11,8 +11,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: naija-city-update4-pages
-  cancel-in-progress: false
+  group: naija-city-update4-pages-final
+  cancel-in-progress: true
 
 jobs:
   verify-and-publish:
