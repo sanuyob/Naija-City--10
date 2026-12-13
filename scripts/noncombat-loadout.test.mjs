@@ -21,7 +21,7 @@ assert.doesNotMatch(game + main, /NAIJA_WEAPON_SYSTEM|createWeaponSystem|WeaponS
 assert.doesNotMatch(game, /sparNearest/i,
   'The game API must not expose the retired NPC sparring interaction.');
 
-const allowedItems = ['field-radio', 'repair-kit', 'survey-beacon', 'scout-drone'];
+const allowedItems = ['field-radio', 'repair-kit', 'survey-beacon', 'scout-drone', 'id-scanner', 'holo-map', 'access-key'];
 assert.deepEqual(
   FIELD_EQUIPMENT_DEFINITIONS.map(item => item.id).sort(),
   allowedItems.slice().sort(),
@@ -29,7 +29,7 @@ assert.deepEqual(
 );
 assert.ok(
   FIELD_EQUIPMENT_DEFINITIONS.every(item =>
-    ['communication', 'maintenance', 'navigation', 'remote-scouting'].includes(item.kind)
+    ['communication', 'maintenance', 'navigation', 'remote-scouting', 'identification', 'access'].includes(item.kind)
   ),
   'Every carried item must remain non-combat utility equipment.'
 );

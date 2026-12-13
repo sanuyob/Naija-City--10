@@ -186,8 +186,8 @@ export function createAudioSystem() {
       if (typeof param?.setTargetAtTime === 'function') param.setTargetAtTime(value, t, timeConstant);
       else if (param && 'value' in param) param.value = value;
     };
-    set(bed.rain.gain, Math.min(0.2, (state.rain || 0) * 0.17), 0.8);
-    set(bed.wind.gain, Math.min(0.16, (state.wind || 0) * (state.gust || 0.5) * 0.15), 0.6);
+    set(bed.rain.gain.gain, Math.min(0.2, (state.rain || 0) * 0.17), 0.8);
+    set(bed.wind.gain.gain, Math.min(0.16, (state.wind || 0) * (state.gust || 0.5) * 0.15), 0.6);
     set(bed.wind.filter.frequency, 260 + (state.gust || 0) * 520, 0.5);
   }
   function playThunder(distance = 1200, strength = 0.8) {
@@ -197,6 +197,85 @@ export function createAudioSystem() {
     tone({ frequency: 62, endFrequency: 30, duration: 2.2, type: 'sawtooth', gain: gain * 0.35, delay: 0.05 });
     played.thunder = (played.thunder || 0) + 1;
   }
+
+
+  // Emergency siren: wail oscillator whose loudness follows distance to the nearest responder.
+  let siren = null;
+  function setSiren(gain = 0, distance = Infinity) {
+    if (gain < 0.004 && !siren) return;
+    if (!ensureContext() || !context || !master) return;
+    if (!siren) {
+      const osc = context.createOscillator(); osc.type = 'sawtooth'; osc.frequency.value = 760;
+      const lfo = context.createOscillator(); lfo.frequency.value = 0.42;
+      const lfoGain = context.createGain(); lfoGain.gain.value = 260;
+      const filter = context.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1100; filter.Q.value = 0.7;
+      const out = context.createGain(); out.gain.value = 0;
+      lfo.connect(lfoGain); lfoGain.connect(osc.frequency); osc.connect(filter); filter.connect(out); out.connect(master);
+      osc.start(); lfo.start();
+      siren = { osc, lfo, out, filter };
+    }
+    const t = now();
+    siren.out.gain.setTargetAtTime(Math.min(0.12, gain * 0.14), t, 0.15);
+    siren.filter.frequency.setTargetAtTime(700 + Math.max(0, 1 - Math.min(1, distance / 260)) * 900, t, 0.3);
+    if (gain < 0.004) { siren.out.gain.setTargetAtTime(0, t, 0.1); }
+  }
+
+
+  // Distinct gadget voices: scanner = falling triple chirp, holo map = rising shimmer, access key = handshake + lock clunk.
+  function playGadget(kind) {
+    if (!ensureContext()) return;
+    if (kind === 'scanner') { for (let i = 0; i < 3; i++) tone({ frequency: 1500 - i * 260, endFrequency: 1200 - i * 260, duration: 0.09, type: 'square', gain: 0.05, delay: i * 0.11 }); }
+    else if (kind === 'scanner-lock') { tone({ frequency: 620, endFrequency: 940, duration: 0.18, type: 'triangle', gain: 0.07 }); tone({ frequency: 1240, duration: 0.12, type: 'sine', gain: 0.05, delay: 0.16 }); }
+    else if (kind === 'holo-open') { for (let i = 0; i < 5; i++) tone({ frequency: 330 * Math.pow(1.26, i), duration: 0.35, type: 'sine', gain: 0.035, delay: i * 0.05 }); noise({ duration: 0.4, frequency: 3200, endFrequency: 900, gain: 0.02, q: 2 }); }
+    else if (kind === 'holo-close') { for (let i = 0; i < 4; i++) tone({ frequency: 880 / Math.pow(1.26, i), duration: 0.22, type: 'sine', gain: 0.03, delay: i * 0.05 }); }
+    else if (kind === 'access-scan') { for (let i = 0; i < 8; i++) tone({ frequency: 440 + (i % 4) * 220, duration: 0.06, type: 'sawtooth', gain: 0.025, delay: i * 0.12 }); }
+    else if (kind === 'access-granted') { [523, 659, 784, 1047].forEach((f, i) => tone({ frequency: f, duration: 0.14, type: 'triangle', gain: 0.06, delay: i * 0.08 })); noise({ duration: 0.12, frequency: 260, endFrequency: 120, gain: 0.12, q: 0.9, delay: 0.4 }); }
+    else if (kind === 'access-denied') { tone({ frequency: 190, endFrequency: 130, duration: 0.4, type: 'sawtooth', gain: 0.06 }); }
+  }
+
+
+  // District ambience beds driven by ambience-model mixes (traffic, crowd, market, generator, insects) + sparse bird calls.
+  let ambience = null, birdTimer = 0, lastMix = null;
+  function ensureAmbience() {
+    if (ambience || !ensureContext() || !context || !master) return ambience;
+    const length = context.sampleRate * 2, buffer = context.createBuffer(1, length, context.sampleRate), data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+    const bed = (type, frequency, q, lfoRate = 0, lfoDepth = 0) => {
+      const src = context.createBufferSource(); src.buffer = buffer; src.loop = true;
+      const f = context.createBiquadFilter(); f.type = type; f.frequency.value = frequency; f.Q.value = q;
+      const g = context.createGain(); g.gain.value = 0;
+      const out = context.createGain(); out.gain.value = 1;
+      src.connect(f); f.connect(g); g.connect(out); out.connect(master); src.start();
+      if (lfoRate) { const lfo = context.createOscillator(); lfo.frequency.value = lfoRate; const d = context.createGain(); d.gain.value = lfoDepth; lfo.connect(d); d.connect(out.gain); lfo.start(); }
+      return { g };
+    };
+    const osc = (type, frequency, filterFreq, lfoRate = 0, lfoDepth = 0) => {
+      const o = context.createOscillator(); o.type = type; o.frequency.value = frequency;
+      const f = context.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filterFreq;
+      const g = context.createGain(); g.gain.value = 0; const out = context.createGain(); out.gain.value = 1;
+      o.connect(f); f.connect(g); g.connect(out); out.connect(master); o.start();
+      if (lfoRate) { const lfo = context.createOscillator(); lfo.frequency.value = lfoRate; const d = context.createGain(); d.gain.value = lfoDepth; lfo.connect(d); d.connect(out.gain); lfo.start(); }
+      return { g };
+    };
+    ambience = {
+      traffic: bed('lowpass', 170, 0.7), crowd: bed('bandpass', 480, 0.9, 0.35, 0.35), market: bed('bandpass', 1500, 1.2, 2.3, 0.45),
+      generator: osc('sawtooth', 46, 150, 0.6, 0.15), insects: osc('square', 4300, 6500, 8.5, 0.5)
+    };
+    return ambience;
+  }
+  function setAmbienceMix(mix = {}, dt = 0.5) {
+    if (!unlocked && !context) return;
+    const a = ensureAmbience(); if (!a) return;
+    lastMix = mix; const t = now();
+    const level = { traffic: 0.11, crowd: 0.07, market: 0.045, generator: 0.03, insects: 0.012 };
+    for (const key of Object.keys(level)) a[key].g.gain.setTargetAtTime((mix[key] || 0) * level[key], t, 1.2);
+    birdTimer -= dt;
+    if (birdTimer <= 0) {
+      birdTimer = 2 + Math.random() * 6 / Math.max(0.1, mix.birds || 0.1);
+      if ((mix.birds || 0) > 0.15 && Math.random() < mix.birds + 0.2) { const f = 2200 + Math.random() * 1400; tone({ frequency: f, endFrequency: f * 1.3, duration: 0.08, type: 'sine', gain: 0.02 * mix.birds }); tone({ frequency: f * 1.2, endFrequency: f * 0.9, duration: 0.09, type: 'sine', gain: 0.018 * mix.birds, delay: 0.12 }); }
+    }
+  }
+  function getAmbienceMix() { return lastMix; }
 
   function destroy() {
     destroyed = true;
@@ -209,5 +288,5 @@ export function createAudioSystem() {
     noiseBuffer = null;
   }
 
-  return { setWeatherAudio, playThunder, play, unlock, startVehicleEngine, updateVehicleEngine, stopVehicleEngine, playVehicleSkid, playVehicleImpact, destroy, getState: () => ({ available: !!AudioContextClass, unlocked, state: context?.state || 'locked-until-user-gesture', effects: ['footstep', 'jump', 'landing', 'parkour', 'vehicle-engine', 'vehicle-skid', 'vehicle-impact', 'gear-equip', 'utility-ping', 'repair-ready'], played: { ...played }, playedSurfaces: { ...playedSurfaces }, mode: 'procedural-web-audio', surfaceProfiles: ['asphalt','concrete','grass','metal','wet'] }) };
+  return { setAmbienceMix, getAmbienceMix, playGadget, setSiren, setWeatherAudio, playThunder, play, unlock, startVehicleEngine, updateVehicleEngine, stopVehicleEngine, playVehicleSkid, playVehicleImpact, destroy, getState: () => ({ available: !!AudioContextClass, unlocked, state: context?.state || 'locked-until-user-gesture', effects: ['footstep', 'jump', 'landing', 'parkour', 'vehicle-engine', 'vehicle-skid', 'vehicle-impact', 'gear-equip', 'utility-ping', 'repair-ready'], played: { ...played }, playedSurfaces: { ...playedSurfaces }, mode: 'procedural-web-audio', surfaceProfiles: ['asphalt','concrete','grass','metal','wet'] }) };
 }

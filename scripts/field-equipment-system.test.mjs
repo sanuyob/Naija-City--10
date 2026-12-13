@@ -9,8 +9,8 @@ import {
   resolveDronePath
 } from '../src/field-equipment-system.js';
 
-assert.equal(FIELD_EQUIPMENT_DEFINITIONS.length, 4);
-assert.equal(new Set(FIELD_EQUIPMENT_DEFINITIONS.map(item => item.id)).size, 4);
+assert.equal(FIELD_EQUIPMENT_DEFINITIONS.length, 7);
+assert.equal(new Set(FIELD_EQUIPMENT_DEFINITIONS.map(item => item.id)).size, 7);
 assert.deepEqual(FIELD_EQUIPMENT_DEFAULT_SLOTS, ['field-radio', 'survey-beacon', 'repair-kit', 'scout-drone']);
 
 const inventory = normalizeFieldEquipmentInventory({ 'field-radio': 5, 'survey-beacon': -2, 'repair-kit': 'bad' });
