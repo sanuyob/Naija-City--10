@@ -157,7 +157,7 @@ jobs:
           git rm -f .github/update4-parts/part-*.bz2 .github/workflows/update4-publish.yml
           git diff --cached --check
           git commit -m "feat: ship Naija City Update 4"
-          git push origin HEAD:candidate/update4-2026-12-13-final
+          git push origin HEAD:candidate/update4-2026-12-13-release
 
       - name: Upload verified GitHub Pages release
         uses: actions/upload-pages-artifact@v4
@@ -181,7 +181,7 @@ jobs:
       - name: Check out the committed release
         uses: actions/checkout@v4
         with:
-          ref: candidate/update4-2026-12-13-final
+          ref: candidate/update4-2026-12-13-release
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
