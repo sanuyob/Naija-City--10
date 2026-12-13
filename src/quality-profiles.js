@@ -2,12 +2,15 @@
 export const QUALITY_PROFILES = Object.freeze({
   low: Object.freeze({
     id: 'low', pixelRatio: 1, shadows: false, shadowResolution: 512, farClip: 650, rainLayers: 1, wetRoads: false,
+    vfxPool: 12, foliageDensity: 0.45, npcBudget: 0.5, trafficBudget: 0.5, weatherAudio: true, stars: 600
   }),
   medium: Object.freeze({
     id: 'medium', pixelRatio: 1.0, shadows: true, shadowResolution: 1024, farClip: 900, rainLayers: 1, wetRoads: true,
+    vfxPool: 18, foliageDensity: 0.75, npcBudget: 0.75, trafficBudget: 0.75, weatherAudio: true, stars: 1200
   }),
   high: Object.freeze({
     id: 'high', pixelRatio: 1.25, shadows: true, shadowResolution: 2048, farClip: 1300, rainLayers: 2, wetRoads: true,
+    vfxPool: 24, foliageDensity: 1, npcBudget: 1, trafficBudget: 1, weatherAudio: true, stars: 2000
   })
 });
 

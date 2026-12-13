@@ -586,7 +586,8 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   });
   for (const device of stage08M.interactions) interactionSystem.register(device);
 
-  fieldEquipment=createFieldEquipmentSystem({camera,
+  const gadgetHandlers={};
+  fieldEquipment=createFieldEquipmentSystem({gadgetHandlers,camera,
     app,player:playerController.player,playerController,playerPhysics,vfxSystem,audioSystem,lowMemoryDevice,
     onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
     onDialogue:(dialogue,choose)=>window.__NAIJA_RPG_UI__?.showNpcDialogue?.(dialogue,choose)
@@ -710,6 +711,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       if(cleared)actionLayer.combat.clearWanted();
       window.__NAIJA_RPG_UI__?.showToast(record.name+' · scanned'+(cleared?' · police trace wiped':' · feed unlocked'));
       audioSystem.play?.('utilityPing');
+      missionSystem?.feed('camera-unlock',{id:record.id});
     },
     faceDrone:(point,dt)=>fieldEquipment.faceDronePoint(point,dt),
     openFeed:id=>citySurveillance.openCameraFromDrone(id,fieldEquipment.getDroneState())?.ok!==false
@@ -719,6 +721,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   // Quality profile, weather, versioned save and traffic environment wiring.
   const [{createWeatherSystem},{createQualityManager},{createSaveSystem}]=await Promise.all([import('./weather-system.js'),import('./quality-profiles.js'),import('./save-system.js')]);
   const urlParams=new URLSearchParams(window.location.search);
+  let missionSystem=null;
   const saveSystem=createSaveSystem({storage:(()=>{try{return window.localStorage;}catch{return null;}})()});
   const savedGame=urlParams.get('fresh')==='1'?null:saveSystem.load();
   const weatherSystem=createWeatherSystem({
@@ -754,7 +757,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       player:{position:ps.position,yaw:ps.facingYaw??ps.yaw??0},time:{hours:worldLighting.getState().timeHours},
       weather:{condition:weatherSystem.getState().condition,wetness:weatherSystem.getState().wetness,puddles:weatherSystem.getState().puddles},
       scannedCameras:droneScan.getState().unlocked,
-      discovered:savedGame?.discovered||[],missions:savedGame?.missions,wanted:actionLayer.combat?.getState().wanted||0,quality:qualityManager.get().id
+      discovered:savedGame?.discovered||[],missions:missionSystem?missionSystem.serialize():savedGame?.missions,wanted:actionLayer.combat?.getState().wanted||0,quality:qualityManager.get().id
     });
   }
   droneScan.restore(savedGame?.scannedCameras);
@@ -762,6 +765,67 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   window.__NAIJA_QUALITY__=qualityManager;
   window.__NAIJA_SAVE__={write:writeSave,load:()=>saveSystem.load(),clear:()=>saveSystem.clear()};
   window.addEventListener('pagehide',writeSave);
+
+  // City life, emergency services, drivers/takeover, gadgets, missions and district ambience.
+  const [{createCityLife},{createEmergencyServices},{createTrafficOccupants},{createGadgetSuite},{createMissionSystem},{ambienceMix}]=await Promise.all([
+    import('./city-life.js'),import('./emergency-services.js'),import('./traffic-occupants.js'),import('./gadget-suite.js'),import('./mission-system.js'),import('./ambience-model.js')]);
+  const playerPos=()=>playerController.getState().position;
+  const hourNow=()=>worldLighting.getState().timeHours;
+  const cityLife=createCityLife({app,getRoutes:()=>districtVehicleTraffic.getRoutes(),getBuildings:()=>actionLayer.buildings,getPlayerPosition:playerPos,getHour:hourNow,getRain:()=>weatherSystem.getState().rain,budget:Math.round(qualityManager.get().npcBudget*18)});
+  const trafficOccupants=createTrafficOccupants({app,traffic:districtVehicleTraffic,cityLife,getPlayerPosition:playerPos,maxSeated:lowMemoryDevice?4:8,onMessage:message=>window.__NAIJA_RPG_UI__?.showToast(message)});
+  vehicleSystem?.setOccupants?.(trafficOccupants);
+  const emergencyServices=createEmergencyServices({app,traffic:districtVehicleTraffic,getPlayerPosition:playerPos,getHour:hourNow,getRain:()=>weatherSystem.getState().rain,audioSystem,onMessage:message=>window.__NAIJA_RPG_UI__?.showToast(message)});
+  const gadgetSuite=createGadgetSuite({
+    app,camera,getPlayerState:()=>playerController.getState(),audioSystem,maxBuildings:lowMemoryDevice?70:160,
+    onMessage:message=>window.__NAIJA_RPG_UI__?.showToast(message),
+    getRoutes:()=>districtVehicleTraffic.getRoutes(),getBuildings:()=>actionLayer.buildings,getWaypoint:()=>worldWaypoint,
+    getVehicles:()=>districtVehicleTraffic.getRecords().filter(v=>v.modelReady&&v.entity.enabled).map(v=>{const q=v.entity.getPosition();return{position:[q.x,q.y,q.z],emergency:!!v.responding};}).slice(0,40),
+    notifyCityLife:(event,position)=>cityLife.notify(event,position),
+    getScanTargets:()=>{
+      const out=[];
+      for(const w of cityLife.getWalkers())out.push({kind:'person',role:w.role,label:'Pedestrian · '+w.role,detail:w.activity.replace('-',' ')+' · '+w.personality,id:'ped',position:[w.x,0,w.z],height:1.8,radius:.7,live:()=>[w.x,0,w.z]});
+      for(const r of districtVehicleTraffic.getRecords()){
+        if(!r.modelReady||!r.entity.enabled||r.playerControlled)continue;
+        const q=r.entity.getPosition();
+        out.push({kind:'vehicle',type:r.type,label:(r.paint+' '+r.type).replace('-',' '),detail:(r.responding?'emergency response · ':'')+(trafficOccupants.hasDriver(r)?'driver aboard':'unattended')+' · '+r.district,id:r.id,position:[q.x,0,q.z],height:1.7,radius:2.3,live:()=>{const z=r.entity.getPosition();return[z.x,0,z.z];}});
+      }
+      for(const c of stage08M.surveillanceCameras){const q=c.pivot?.getPosition?.();if(q)out.push({kind:'camera',label:c.name||'CCTV camera',detail:'network node',id:c.id,position:[q.x,q.y-1.2,q.z],height:1.4,radius:.9});}
+      return out;
+    },
+    onScan:target=>{missionSystem?.feed('scan',{kind:target.kind,type:target.type,role:target.role});},
+    getAccessCandidate:(position,range)=>{
+      const t=districtVehicleTraffic.getNearestEnterableVehicle(position,range);
+      if(t)return{label:(t.paint+' '+t.type).replace('-',' '),position:t.position,height:1.5,radius:2.4,live:()=>{const q=t.record.entity.getPosition();return[q.x,0,q.z];}};
+      const car=vehicleSystem?.car?.getPosition?.();
+      if(car&&Math.hypot(car.x-position[0],car.z-position[2])<range)return{label:'Naija City sedan',sedan:true,position:[car.x,0,car.z],height:1.4,radius:2.4,live:()=>{const q=vehicleSystem.car.getPosition();return[q.x,0,q.z];}};
+      return null;
+    },
+    onAccess:c=>{if(!vehicleSystem||vehicleSystem.isOccupied?.())return false;const ps=playerController.getState();if(c.sedan)return vehicleSystem.enter(true,ps);return vehicleSystem.toggle(ps,{viaGadget:true});}
+  });
+  Object.assign(gadgetHandlers,gadgetSuite.handlers);
+  missionSystem=createMissionSystem({
+    app,interactionSystem,cityEconomy,audioSystem,getPlayerPosition:playerPos,saved:savedGame?.missions,
+    isDriving:()=>!!vehicleSystem?.isOccupied?.(),getVehiclePosition:()=>{const q=vehicleSystem?.car?.getPosition?.();return q?[q.x,q.y,q.z]:null;},
+    setWaypoint:record=>window.__NAIJA_SET_WAYPOINT__?.(record),
+    onMessage:message=>window.__NAIJA_RPG_UI__?.showToast(message)
+  });
+  window.__NAIJA_CITY_LIFE__=cityLife;window.__NAIJA_EMERGENCY__=emergencyServices;window.__NAIJA_OCCUPANTS__=trafficOccupants;
+  window.__NAIJA_GADGETS__=gadgetSuite;window.__NAIJA_TRAFFIC__=districtVehicleTraffic;window.__NAIJA_PLAYER__=playerController;window.__NAIJA_VEHICLE__=vehicleSystem;window.__NAIJA_MISSIONS__=missionSystem;
+  let ambienceClock=0,currentDistrictKey='yaba';
+  function updateCityLayers(step){
+    const nearVehicles=districtVehicleTraffic.getNearbyActivity(playerPos(),70);
+    cityLife.update(step,{vehicles:nearVehicles});
+    trafficOccupants.update(step);
+    emergencyServices.update(step);
+    gadgetSuite.update(step);
+    missionSystem.update(step);
+    ambienceClock+=step;
+    if(ambienceClock>=0.5){
+      ambienceClock=0;
+      const w=weatherSystem.getState();
+      audioSystem.setAmbienceMix?.(ambienceMix({district:currentDistrictKey||'default',hour:hourNow(),rain:w.rain,wind:w.wind,vehicles:nearVehicles.length,walkers:cityLife.getState().count,emergency:emergencyServices.getState().active.length>0}),0.5);
+    }
+  }
 
   // Stage 06: city traffic continues as lightweight kinematic scenery.
   // The human character is now the only player-controlled actor.
@@ -791,6 +855,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
         Math.abs(playerState.position[2]-boundsCenter[1])<=spec.half[1];
     })?.[0] || null;
     districtVehicleTraffic.update(step,playerState.position,remoteDistrictKey || localDistrict);
+    currentDistrictKey=remoteDistrictKey || localDistrict;
     districtActivity.setActiveDistrict(localDistrict);
     districtNpcSystem.setActiveDistrict(localDistrict);
     districtNpcSystem.update(step,playerState);
@@ -808,6 +873,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       const pedestrianObstacles=pedestrianSystem.getState().roster.map(a=>[a.position[0],a.position[2]]);
       if(!vehicleState?.occupied)pedestrianObstacles.push([playerState.position[0],playerState.position[2]]);
       districtVehicleTraffic.setEnvironment({night:wl.nightFactor,rain:wState.rain,obstacles:pedestrianObstacles});
+      updateCityLayers(step);
       saveClock+=step;if(saveClock>=15){saveClock=0;writeSave();}
     }
     vfxSystem.update(step);

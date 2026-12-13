@@ -4,6 +4,9 @@ export const FIELD_EQUIPMENT_DEFINITIONS = Object.freeze([
   { id: 'field-radio', name: 'Field Radio', shortName: 'RADIO', description: 'Communications and location pings', kind: 'communication', cooldown: 1.4, maxCount: 1 },
   { id: 'repair-kit', name: 'Repair Kit', shortName: 'REPAIR', description: 'Utility kit for service-point interactions', kind: 'maintenance', cooldown: 4, maxCount: 2 },
   { id: 'survey-beacon', name: 'Survey Beacon', shortName: 'BEACON', description: 'Marks your current location with a visual pulse', kind: 'navigation', cooldown: 2.5, maxCount: 3 },
+  { id: 'id-scanner', name: 'ID Scanner', shortName: 'SCAN', description: 'Identify people, vehicles and cameras in front of you', kind: 'identification', cooldown: 3, maxCount: 1 },
+  { id: 'holo-map', name: 'Holo Map', shortName: 'HOLO', description: 'Project a heading-up hologram of nearby streets and your objective', kind: 'navigation', cooldown: 0.5, maxCount: 1 },
+  { id: 'access-key', name: 'Access Key', shortName: 'ACCESS', description: 'Fictional digital key: link to a vehicle, unlock it and open the door', kind: 'access', cooldown: 5, maxCount: 1 },
   { id: 'scout-drone', name: 'Scout Drone', shortName: 'DRONE', description: 'Deploy a camera drone to scout streets and rooftops', kind: 'remote-scouting', cooldown: 2, maxCount: 1 }
 ]);
 
@@ -11,7 +14,10 @@ export const FIELD_EQUIPMENT_DEFAULT_INVENTORY = Object.freeze({
   'field-radio': 1,
   'repair-kit': 1,
   'survey-beacon': 2,
-  'scout-drone': 1
+  'scout-drone': 1,
+  'id-scanner': 1,
+  'holo-map': 1,
+  'access-key': 1
 });
 
 export const FIELD_EQUIPMENT_DEFAULT_SLOTS = Object.freeze([
@@ -128,6 +134,7 @@ export function stepScoutDrone(state, deltaSeconds, controls = {}) {
 
 /** Mobile-first non-combat field equipment, visual carry props and dropped-item physics. */
 export function createFieldEquipmentSystem({
+  gadgetHandlers = {},
   app,
   player,
   playerController,
@@ -163,6 +170,9 @@ export function createFieldEquipmentSystem({
   makeMaterial('field-drone-carbon', [0.045, 0.06, 0.07], 0.5);
   makeMaterial('field-drone-arm', [0.17, 0.21, 0.22], 0.46);
   makeMaterial('field-drone-led', [0.08, 0.72, 0.62], 0.22);
+  makeMaterial('field-amber', [0.9, 0.58, 0.08], 0.35);
+  makeMaterial('field-violet', [0.38, 0.2, 0.72], 0.3);
+  makeMaterial('field-glass-teal', [0.1, 0.65, 0.6], 0.2);
 
   function addBox(parent, name, position, scale, material) {
     const entity = new pc.Entity(name);
@@ -212,6 +222,26 @@ export function createFieldEquipmentSystem({
       addSphere(group, 'beacon-dome', [0, 0.16, 0], [0.12, 0.07, 0.12], screen);
       addBox(group, 'beacon-base', [0, -0.14, 0], [0.22, 0.035, 0.18], metal);
       addBox(group, 'beacon-foot', [0, -0.18, 0], [0.13, 0.04, 0.11], green);
+    } else if (itemId === 'id-scanner') {
+      // Pistol-grip wand with an amber lens ring: a point-and-identify tool.
+      addBox(group, 'scanner-grip', [0, -0.11, 0.02], [0.065, 0.2, 0.08], rubber);
+      addBox(group, 'scanner-body', [0, 0.04, -0.04], [0.1, 0.11, 0.3], charcoal);
+      addSphere(group, 'scanner-lens', [0, 0.04, -0.2], [0.11, 0.11, 0.035], materials['field-amber']);
+      addSphere(group, 'scanner-lens-core', [0, 0.04, -0.215], [0.05, 0.05, 0.02], screen);
+      addBox(group, 'scanner-fin', [0, 0.11, 0.0], [0.03, 0.04, 0.16], metal);
+    } else if (itemId === 'holo-map') {
+      // Round puck projector with an emitter dome and a wrist strap.
+      addBox(group, 'holo-puck', [0, 0, 0], [0.17, 0.045, 0.17], charcoal);
+      addSphere(group, 'holo-emitter', [0, 0.04, 0], [0.1, 0.05, 0.1], materials['field-glass-teal']);
+      addBox(group, 'holo-ring', [0, 0.02, 0], [0.19, 0.012, 0.19], metal);
+      addBox(group, 'holo-strap', [0, -0.03, 0], [0.07, 0.02, 0.23], rubber);
+    } else if (itemId === 'access-key') {
+      // Slim key-fob with a violet antenna and a notched lock plate.
+      addBox(group, 'key-body', [0, 0, 0], [0.075, 0.2, 0.025], charcoal);
+      addBox(group, 'key-plate', [0, 0.03, 0.016], [0.05, 0.07, 0.008], materials['field-violet']);
+      addBox(group, 'key-antenna', [0.025, 0.13, 0], [0.012, 0.09, 0.012], metal);
+      addSphere(group, 'key-led', [0, -0.07, 0.016], [0.02, 0.02, 0.01], materials['field-violet']);
+      addBox(group, 'key-ring', [0, -0.11, 0], [0.04, 0.03, 0.01], metal);
     } else if (itemId === 'scout-drone') {
       const droneBody = materials['field-drone-carbon'];
       const droneArm = materials['field-drone-arm'];
@@ -485,6 +515,12 @@ export function createFieldEquipmentSystem({
     const playerState = playerController.getState();
     const position = playerState.position.slice();
     let message = '';
+    if (gadgetHandlers[itemId]) {
+      const result = gadgetHandlers[itemId]();
+      if (!result.ok) return status(result.message, false);
+      cooldowns[itemId] = DEFINITION_MAP.get(itemId).cooldown; stats.uses++;
+      return status(result.message);
+    }
     if (itemId === 'field-radio') {
       vfxSystem?.emit?.('scan', [position[0], position[1] + 0.85, position[2]], 0.7, 'concrete');
       audioSystem?.play?.('utilityPing');
