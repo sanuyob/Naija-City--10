@@ -768,6 +768,10 @@ export async function loadHeroCharacter(app, {
       if (name) loopable.add(name);
     }
 
+    // The public clip list may include optional procedural aliases that this rig
+    // cannot bind. Publish only clips that receive a real AnimTrack below.
+    let availableClipNames = clipNames.slice();
+
     function createAnimatedInstance(instanceName, tint = [1, 1, 1]) {
       const instanceRoot = asset.resource.instantiateRenderEntity();
       instanceRoot.name = instanceName;
@@ -813,6 +817,34 @@ export async function loadHeroCharacter(app, {
             clipDurations[alias] = clipDurations[match[0]] || 1;
           }
         }
+
+        // A synthetic alias is useful only when a real clip was imported or
+        // generated for this rig. Never put an unbound state into the graph:
+        // PlayCanvas' controller updates every state each frame.
+        const fallbackByKey = {
+          walk: defaultClips.idle, run: defaultClips.walk,
+          jumpStart: defaultClips.jump, jump: defaultClips.idle, landing: defaultClips.idle,
+          vault: defaultClips.jump, climb: defaultClips.walk, step: defaultClips.walk,
+          ledgeHang: defaultClips.idle, ledgeShimmy: defaultClips.idle, ledgePullUp: defaultClips.walk,
+          wallRun: defaultClips.run, wallHop: defaultClips.jump, drop: defaultClips.idle,
+          roll: defaultClips.idle, dodgeLeft: defaultClips.idle, dodgeRight: defaultClips.idle,
+          crouch: defaultClips.idle, crouchWalk: defaultClips.walk,
+          getUpFaceUp: defaultClips.idle, getUpFaceDown: defaultClips.idle,
+          doorOpen: defaultClips.idle, enterVehicle: defaultClips.idle, exitVehicle: defaultClips.idle,
+          enterVehicleSUV: defaultClips.idle, exitVehicleSUV: defaultClips.idle,
+          driveVehicle: defaultClips.idle, driveSUV: defaultClips.idle,
+          ladderMount: defaultClips.walk, ladderClimb: defaultClips.walk, ladderDismount: defaultClips.walk,
+          talk: defaultClips.idle, phone: defaultClips.idle, punch: defaultClips.idle, block: defaultClips.idle
+        };
+        for (const [key, name] of Object.entries(defaultClips)) {
+          if (name && !tracks.has(name)) {
+            const fallback = fallbackByKey[key] || defaultClips.idle;
+            defaultClips[key] = tracks.has(fallback) ? fallback : defaultClips.idle;
+          }
+        }
+        if (!tracks.has(defaultClips.idle)) throw new Error('The character has no bound idle AnimTrack.');
+        availableClipNames = [...tracks.keys()];
+
         const actionNames = [...tracks.keys()].filter(name =>
           ![defaultClips.idle, defaultClips.walk, defaultClips.run, defaultClips.crouch, defaultClips.crouchWalk].includes(name)
         );
@@ -851,8 +883,12 @@ export async function loadHeroCharacter(app, {
         layer.assignAnimation('Locomotion.Idle', tracks.get(defaultClips.idle), 1, true);
         layer.assignAnimation('Locomotion.Walk', tracks.get(defaultClips.walk), 1, true);
         layer.assignAnimation('Locomotion.Run', tracks.get(defaultClips.run), 1, true);
-        layer.assignAnimation(defaultClips.crouch, tracks.get(defaultClips.crouch), 1, true);
-        layer.assignAnimation(defaultClips.crouchWalk, tracks.get(defaultClips.crouchWalk), 1, true);
+        if (defaultClips.crouch && ![defaultClips.idle, defaultClips.walk, defaultClips.run].includes(defaultClips.crouch)) {
+          layer.assignAnimation(defaultClips.crouch, tracks.get(defaultClips.crouch), 1, true);
+        }
+        if (defaultClips.crouchWalk && ![defaultClips.idle, defaultClips.walk, defaultClips.run, defaultClips.crouch].includes(defaultClips.crouchWalk)) {
+          layer.assignAnimation(defaultClips.crouchWalk, tracks.get(defaultClips.crouchWalk), 1, true);
+        }
         for (const name of actionNames) layer.assignAnimation(name, tracks.get(name), 1, loopable.has(name));
         layer.transition('Locomotion', .12);
       } else {
@@ -1184,13 +1220,13 @@ export async function loadHeroCharacter(app, {
     };
 
     const displayName=characterId==='ara-female'?'Ara 3D Female':characterId==='male-player'?'The Gangster':'Hero 01';
-    setStatus(displayName+' ready · '+clipNames.length+' animation clips');
+    setStatus(displayName+' ready · '+availableClipNames.length+' animation clips');
     return {
-      root, asset, characterId, displayName, clipNames, clipDurations, defaultClips, source, metadata,
+      root, asset, characterId, displayName, clipNames: availableClipNames, clipDurations, defaultClips, source, metadata,
       renderMeshCount: renderMeshInstances.length, skinnedMeshCount, visualGroundOffset, visualScale, rawVisualHeight,
       morphNames: Array.from(morphNames).sort(),
       setFaceExpression, getRigSnapshot, getRenderMeshSnapshot, getVisualBounds, getFootPositions, getLimbPositions, getSoleMarkerInfo, applyHipsWorldOffset, getFacingDirection, forwardAxisCorrectionDegrees, createInstance: createAnimatedInstance,
-      setProceduralPose, applyLimbIK, getFootSoleNormal, getRagdollPose, getRagdollBones: ragdollBoneNodes, applyRagdollPose, applyBlendedRagdollPose, hasAnimation: name => clipNames.includes(name),
+      setProceduralPose, applyLimbIK, getFootSoleNormal, getRagdollPose, getRagdollBones: ragdollBoneNodes, applyRagdollPose, applyBlendedRagdollPose, hasAnimation: name => availableClipNames.includes(name),
       proceduralPoseNames: [], semanticBoneCount: 0
     };
   } catch (error) {
