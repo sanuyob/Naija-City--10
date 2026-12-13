@@ -1,0 +1,108 @@
+name: Naija City Update 4 validation and publish
+
+on:
+  push:
+    branches:
+      - candidate/update4-2026-12-13
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: naija-city-update4-pages
+  cancel-in-progress: false
+
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the candidate with merge history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install verified Khronos KTX-Software 4.4.2
+        shell: bash
+        run: |
+          archive="${RUNNER_TEMP}/KTX-Software-4.4.2-Linux-x86_64.tar.bz2"
+          install_dir="${RUNNER_TEMP}/ktx-software"
+          curl --fail --location --silent --show-error "https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.tar.bz2" --output "$archive"
+          echo "a8781bad05f9624edbf910b7f258cd0a4ba7d3e63b49ecc0a0ab440bf6a0a245  $archive" | sha256sum --check
+          mkdir -p "$install_dir"
+          tar -xjf "$archive" -C "$install_dir"
+          ktx_bin="$(find "$install_dir" -type f -name ktx -perm -u+x -print -quit)"
+          test -n "$ktx_bin"
+          echo "$(dirname "$ktx_bin")" >> "$GITHUB_PATH"
+          ktx_lib="$(find "$install_dir" -type d -name lib -print -quit)"
+          if [ -n "$ktx_lib" ]; then
+            echo "LD_LIBRARY_PATH=$ktx_lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+          fi
+          "$ktx_bin" --version
+
+      - name: Reassemble and verify the exact uploaded Update 4 patch
+        shell: bash
+        run: |
+          cat .github/update4-parts/part-*.bz2 > "${RUNNER_TEMP}/update4.patch.bz2"
+          bzip2 --decompress --stdout "${RUNNER_TEMP}/update4.patch.bz2" > "${RUNNER_TEMP}/update4.patch"
+          echo "f6ce5348f76e667d664475f1e1db6eaa1c73ab74933946578090e5ed9f093edb  ${RUNNER_TEMP}/update4.patch" | sha256sum --check
+          git merge-base --is-ancestor e84b48250b35d3490d958a17041cb9627718c5bc HEAD
+          git apply --3way "${RUNNER_TEMP}/update4.patch"
+          git diff --check
+          git status --short
+
+      - name: Run the complete project verification suite
+        run: npm run verify
+
+      - name: Build the production game
+        run: npm run build
+
+      - name: Enforce production JavaScript budgets
+        run: npm run analyze:bundle
+
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run full mobile Chromium browser smoke suite
+        run: npm run test:browser
+
+      - name: Commit only the verified Update 4 source changes
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs/WEATHER-QUALITY-SAVE-UPDATE.md package.json scripts/analyze-bundle.mjs scripts/city-systems.test.mjs scripts/district-vehicle-traffic.test.mjs scripts/field-equipment-system.test.mjs scripts/noncombat-loadout.test.mjs scripts/production-preview-smoke.mjs scripts/weather-quality-save.test.mjs src/ambience-model.js src/audio-system.js src/city-life-model.js src/city-life.js src/district-vehicle-traffic.js src/drone-scan.js src/emergency-model.js src/emergency-services.js src/field-equipment-system.js src/gadget-suite.js src/game.js src/mission-model.js src/mission-system.js src/night-sky.js src/npc-figure.js src/quality-profiles.js src/save-system.js src/stage-08n-foliage.js src/traffic-behaviour.js src/traffic-occupants.js src/vehicle-lights.js src/vehicle-system.js src/weather-model.js src/weather-system.js src/world-lighting.js
+          git rm -f .github/update4-parts/part-*.bz2 .github/workflows/update4-publish.yml
+          git diff --cached --check
+          git commit -m "feat: ship Naija City Update 4"
+          git push origin HEAD:candidate/update4-2026-12-13
+
+      - name: Upload verified GitHub Pages release
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+      - name: Publish Naija City Update 4 to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify the deployed site in Chromium
+        env:
+          SMOKE_BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: npm run test:production
