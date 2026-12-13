@@ -82,7 +82,7 @@ jobs:
               "src/vehicle-lights.js": ["theirs", "theirs", "theirs", "theirs"],
               "src/world-lighting.js": ["ours", "ours", "ours"],
           }
-          pattern = re.compile(r"(?ms)^<<<<<<< ours$([\s\\S]*?)^=======$([\s\\S]*?)^>>>>>>> theirs$")
+          pattern = re.compile(r"(?ms)^<<<<<<< ours\n(.*?)^=======\n(.*?)^>>>>>>> theirs\n?")
 
           def resolve(path, text, choices):
               matches = list(pattern.finditer(text))
