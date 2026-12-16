@@ -1,0 +1,93 @@
+name: EkoMotion V1 Blender Redesign
+on:
+  push:
+    branches:
+      - feature/ekomotion-v1-redesign-2026-12-17
+    paths:
+      - "ev-explainer/**"
+      - ".github/workflows/ekomotion-redesign.yml"
+      - ".agents/skills/**"
+      - ".claude/skills/**"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-review-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout redesign branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/ekomotion-v1-redesign-2026-12-17
+          fetch-depth: 0
+      - name: Install preview encoder and runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1
+      - name: Download verified Blender 5.2.5 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          filename="blender-5.2.5-linux-x64.tar.xz"
+          base="https://download.blender.org/release/Blender5.2"
+          curl -fL --retry 3 "$base/$filename" -o "/tmp/$filename"
+          curl -fL --retry 3 "$base/blender-5.2.5.sha256" -o /tmp/blender.sha256
+          expected="$(grep 'linux-x64.tar.xz' /tmp/blender.sha256 | awk '{print $1}' | head -n1)"
+          test -n "$expected"
+          echo "$expected  /tmp/$filename" | sha256sum --check -
+          tar -xf "/tmp/$filename" -C /tmp
+          echo "BLENDER_BIN=/tmp/blender-5.2.5-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Verify Blender runtime
+        run: |
+          "$BLENDER_BIN" --background --factory-startup --python-expr \
+            "import bpy; print('BLENDER_VERSION', bpy.app.version_string); assert bpy.app.version >= (5,2,0)"
+      - name: Build Blender source, GLB and review views
+        run: |
+          export EKOMOTION_OUTPUT="$GITHUB_WORKSPACE/ev-explainer/outputs/ekomotion-v1"
+          mkdir -p "$EKOMOTION_OUTPUT"
+          "$BLENDER_BIN" --background --factory-startup \
+            --python ev-explainer/build_ekomotion_v1_redesign.py \
+            2>&1 | tee "$EKOMOTION_OUTPUT/build.log"
+      - name: Encode turntable preview
+        run: |
+          ffmpeg -y -hide_banner -loglevel error -framerate 12 \
+            -i ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_%03d.png \
+            -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -movflags +faststart \
+            ev-explainer/outputs/ekomotion-v1/EkoMotion_V1_Turntable.mp4
+          test -s ev-explainer/outputs/ekomotion-v1/EkoMotion_V1_Turntable.mp4
+      - name: Re-import and validate GLB
+        run: |
+          "$BLENDER_BIN" --background ev-explainer/outputs/ekomotion-v1/EkoMotion_V1_Redesigned.blend \
+            --python ev-explainer/validate_ekomotion_v1.py -- \
+            ev-explainer/outputs/ekomotion-v1/EkoMotion_V1_Redesigned.blend \
+            ev-explainer/outputs/ekomotion-v1/EkoMotion_V1_Redesigned.glb \
+            ev-explainer/outputs/ekomotion-v1/geometry_report.json \
+            2>&1 | tee ev-explainer/outputs/ekomotion-v1/validation.log
+      - name: Prepare repository deliverables
+        run: |
+          rm -rf ev-explainer/outputs/ekomotion-v1/turntable_frames
+          test -s ev-explainer/outputs/ekomotion-v1/EkoMotion_V1_Redesigned.blend
+          test -s ev-explainer/outputs/ekomotion-v1/EkoMotion_V1_Redesigned.glb
+          test -s ev-explainer/outputs/ekomotion-v1/geometry_report.json
+          test -s ev-explainer/outputs/ekomotion-v1/reviews/front_three_quarter.png
+          test -s ev-explainer/outputs/ekomotion-v1/reviews/rear_three_quarter.png
+      - name: Commit verified Blender deliverables to redesign branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ev-explainer/outputs/ekomotion-v1
+          if ! git diff --cached --quiet; then
+            git commit -m "build: add verified EkoMotion V1 redesigned Blender asset"
+            git push origin HEAD:feature/ekomotion-v1-redesign-2026-12-17
+          else
+            echo "No generated asset changes to commit."
+          fi
+      - name: Upload review bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EkoMotion-V1-Blender-Redesign
+          path: ev-explainer/outputs/ekomotion-v1/
+          if-no-files-found: warn
+          retention-days: 30
