@@ -118,7 +118,7 @@ def torus(name,loc,major,minor,material,col,axis="X",major_segments=64,minor_seg
     for p in ob.data.polygons:p.use_smooth=True
     return ob
 def pipe(name,points,radius,material,col):
-    data=bpy.data.curves.new(name+"_Curve","CURVE"); data.dimensions="3D"; data.resolution_u=6
+    data=bpy.data.curves.new(name+"_Curve","CURVE"); data.dimensions="3D"; data.resolution_u=3
     data.bevel_depth=radius; data.bevel_resolution=2
     s=data.splines.new("BEZIER"); s.bezier_points.add(len(points)-1)
     for bp,co in zip(s.bezier_points,points):
@@ -174,7 +174,7 @@ BODY_STATIONS=[
  (.80,1.00,.37,.48,1.02,1.09),(1.52,.97,.38,.47,1.00,1.07),(2.10,.89,.40,.50,.95,1.02),
  (2.42,.72,.42,.53,.86,.94),(2.55,.53,.45,.57,.72,.81)
 ]
-body=loft("EV_BODY_SHELL",BODY_STATIONS,BODY_COL,PAINT,88,True)
+body=loft("EV_BODY_SHELL",BODY_STATIONS,BODY_COL,PAINT,72,True)
 body["design_role"]="continuous sculpted shell"
 body["vehicle"]="EkoMotion V1"
 CABIN=[
@@ -182,7 +182,7 @@ CABIN=[
  (-.38,.70,1.055,1.18,1.45,1.585),(.34,.69,1.045,1.17,1.41,1.55),(.86,.685,1.035,1.16,1.32,1.44),
  (1.25,.63,1.02,1.10,1.18,1.27),(1.48,.52,1.00,1.04,1.10,1.15)
 ]
-greenhouse=loft("EV_GREENHOUSE_FRAME",CABIN,GLASS,DARK,64,False)
+greenhouse=loft("EV_GREENHOUSE_FRAME",CABIN,GLASS,DARK,48,False)
 greenhouse["design_role"]="sloped fastback greenhouse with separate glazing"
 
 def window(name,side,coords):
