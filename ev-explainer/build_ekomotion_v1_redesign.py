@@ -66,7 +66,7 @@ def mat(name,color,metal=0,rough=.4,emission=None,power=0):
         p.inputs[key].default_value=(*emission,1)
         p.inputs["Emission Strength"].default_value=power
     return m
-PAINT=mat("EkoMotion | obsidian titanium graphite",(.055,.078,.095),.82,.22)
+PAINT=mat("EkoMotion | obsidian titanium graphite",(.125,.155,.175),.78,.24)
 DARK=mat("EkoMotion | satin lower graphite",(.018,.026,.034),.72,.28)
 GLASS_M=mat("EkoMotion | smoked panoramic glass",(.012,.035,.048),.42,.12)
 RUBBER=mat("EkoMotion | performance tyre rubber",(.009,.012,.015),.02,.78)
@@ -101,7 +101,7 @@ def cube(name,loc,dims,material,col,b=.015,rot=(0,0,0)):
     ob=bpy.context.object; ob.name=name; ob.dimensions=dims
     bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     move(ob,col); assign(ob,material)
-    if b: bevel(ob,b,3)
+    if b: bevel(ob,b,2)
     return ob
 def cyl(name,loc,radius,depth,material,col,axis="Z",verts=64,b=.006):
     rot=(0,0,0) if axis=="Z" else ((0,math.pi/2,0) if axis=="X" else (math.pi/2,0,0))
@@ -118,8 +118,8 @@ def torus(name,loc,major,minor,material,col,axis="X",major_segments=64,minor_seg
     for p in ob.data.polygons:p.use_smooth=True
     return ob
 def pipe(name,points,radius,material,col):
-    data=bpy.data.curves.new(name+"_Curve","CURVE"); data.dimensions="3D"; data.resolution_u=18
-    data.bevel_depth=radius; data.bevel_resolution=3
+    data=bpy.data.curves.new(name+"_Curve","CURVE"); data.dimensions="3D"; data.resolution_u=6
+    data.bevel_depth=radius; data.bevel_resolution=2
     s=data.splines.new("BEZIER"); s.bezier_points.add(len(points)-1)
     for bp,co in zip(s.bezier_points,points):
         bp.co=co; bp.handle_left_type="AUTO"; bp.handle_right_type="AUTO"
@@ -140,8 +140,10 @@ def interp(stations,y):
     return out
 def loft(name,stations,col,material,samples=72,arch=False):
     # Ring walks across the undertray, up the flank and across the crown.
-    ring=[(0,0),(.52,0),(.84,.025),(1,0),(1,.55),(.96,.82),(.82,.95),(.60,1),
-          (0,1.015),(-.60,1),(-.82,.95),(-.96,.82),(-1,.55),(-1,0),(-.84,.025),(-.52,0)]
+    ring=[(0,0),(.42,0),(.70,.012),(.86,.04),(.95,.12),(.985,.24),(1,.42),(1,.58),
+          (.985,.72),(.95,.84),(.86,.93),(.68,.99),(.40,1.01),(0,1.015),
+          (-.40,1.01),(-.68,.99),(-.86,.93),(-.95,.84),(-.985,.72),(-1,.58),
+          (-1,.42),(-.985,.24),(-.95,.12),(-.86,.04),(-.70,.012),(-.42,0)]
     verts=[]; faces=[]; y0,y1=stations[0][0],stations[-1][0]; n=len(ring)
     for i in range(samples):
         y=y0+(y1-y0)*i/(samples-1)
@@ -151,11 +153,12 @@ def loft(name,stations,col,material,samples=72,arch=False):
                 d=abs(y-wy)
                 if d<.56: side=max(side,.43+.46*math.sqrt(max(0,1-(d/.56)**2)))
         for sx,level in ring:
-            if level==0: z=bottom if abs(sx)<.9 else side
-            elif level<.1:z=bottom+.025
-            elif level<.6:z=side+(shoulder-side)*(level/.6)
-            else:z=shoulder+(top-shoulder)*((level-.6)/.4)
-            if abs(level-1.015)<.001:z=top+.015
+            if level<=.45:
+                t=level/.45; z=bottom+(side-bottom)*(t*t*(3-2*t))
+            elif level<=.72:
+                t=(level-.45)/.27; z=side+(shoulder-side)*(t*t*(3-2*t))
+            else:
+                t=min(1.0,(level-.72)/.295); z=shoulder+(top-shoulder)*(t*t*(3-2*t))
             verts.append((sx*w,y,z))
     for i in range(samples-1):
         for j in range(n):
@@ -166,10 +169,10 @@ def loft(name,stations,col,material,samples=72,arch=False):
 
 # Primary sedan body: true lofted surface, not stacked cube primitives.
 BODY_STATIONS=[
- (-2.55,.60,.40,.56,.82,.91),(-2.42,.76,.39,.50,.94,1.02),(-2.15,.91,.37,.45,1.03,1.10),
- (-1.70,.985,.37,.43,1.05,1.13),(-1.05,1.01,.37,.43,1.04,1.11),(-.20,1.02,.37,.43,1.03,1.10),
- (.80,1.00,.37,.43,1.02,1.09),(1.52,.97,.38,.44,1.01,1.08),(2.10,.89,.40,.49,.97,1.04),
- (2.42,.77,.42,.54,.89,.98),(2.55,.55,.45,.59,.78,.86)
+ (-2.55,.54,.40,.50,.66,.80),(-2.42,.72,.39,.52,.86,.96),(-2.15,.91,.37,.54,.99,1.07),
+ (-1.70,.985,.37,.52,1.05,1.13),(-1.05,1.01,.37,.50,1.04,1.11),(-.20,1.02,.37,.49,1.03,1.10),
+ (.80,1.00,.37,.48,1.02,1.09),(1.52,.97,.38,.47,1.00,1.07),(2.10,.89,.40,.50,.95,1.02),
+ (2.42,.72,.42,.53,.86,.94),(2.55,.53,.45,.57,.72,.81)
 ]
 body=loft("EV_BODY_SHELL",BODY_STATIONS,BODY_COL,PAINT,88,True)
 body["design_role"]="continuous sculpted shell"
@@ -242,14 +245,14 @@ for axle,wy in (("F",-1.48),("R",1.48)):
         rig.location=(wx,wy,wz); rig.empty_display_type="CIRCLE"; rig.empty_display_size=.14
         wheel_roots.append(rig)
         for ob in [
-            torus("TIRE_"+wid+"_MESH",(wx,wy,wz),.275,.095,RUBBER,WHEELS,"X",64,16),
-            cyl("WHEEL_BARREL_"+wid,(wx,wy,wz),.248,.205,DARK_ALLOY,WHEELS,"X",64,.012),
-            cyl("BRAKE_DISC_"+wid,(wx+side*.045,wy,wz),.205,.035,BRAKE,WHEELS,"X",64,.004),
-            cyl("RIM_"+wid+"_FACE",(wx+side*.115,wy,wz),.224,.035,ALLOY,WHEELS,"X",64,.009),
-            cyl("CENTER_CAP_"+wid,(wx+side*.14,wy,wz),.067,.04,PAINT,WHEELS,"X",48,.006)
+            torus("TIRE_"+wid+"_MESH",(wx,wy,wz),.275,.095,RUBBER,WHEELS,"X",48,10),
+            cyl("WHEEL_BARREL_"+wid,(wx,wy,wz),.248,.205,DARK_ALLOY,WHEELS,"X",32,.012),
+            cyl("BRAKE_DISC_"+wid,(wx+side*.045,wy,wz),.205,.035,BRAKE,WHEELS,"X",32,.004),
+            cyl("RIM_"+wid+"_FACE",(wx+side*.115,wy,wz),.224,.035,ALLOY,WHEELS,"X",32,.009),
+            cyl("CENTER_CAP_"+wid,(wx+side*.14,wy,wz),.067,.04,PAINT,WHEELS,"X",24,.006)
         ]: parent_keep_world(ob,rig)
-        for j in range(10):
-            a=2*math.pi*j/10
+        for j in range(8):
+            a=2*math.pi*j/8
             spoke=cube(f"AERO_SPOKE_{wid}_{j:02d}",(wx+side*.145,wy+.156*math.cos(a),wz+.156*math.sin(a)),
               (.026,.168,.044),ALLOY,WHEELS,.009,rot=(a+.22,0,0))
             parent_keep_world(spoke,rig)
@@ -271,11 +274,11 @@ for x in (-.48,-.24,0,.24,.48):
 # Integrated twin thrusters. Nozzle geometry is static; gameplay VFX remains external.
 for side,suffix in ((-1,"L"),(1,"R")):
     tx,ty,tz=side*.51,2.34,.56
-    cyl(f"THRUSTER_HOUSING_{suffix}",(tx,ty,tz),.185,.27,DARK_ALLOY,THRUSTERS,"Y",64,.012)
-    cyl(f"THRUSTER_NOZZLE_{suffix}",(tx,2.47,tz),.155,.16,CARBON,THRUSTERS,"Y",64,.012)
-    torus(f"THRUSTER_REAR_RIM_{suffix}",(tx,2.55,tz),.143,.025,ALLOY,THRUSTERS,"Y",48,12)
-    torus(f"THRUSTER_ION_RING_{suffix}",(tx,2.565,tz),.105,.012,CYAN,THRUSTERS,"Y",48,12)
-    cyl(f"THRUSTER_CORE_{suffix}",(tx,2.54,tz),.082,.025,CYAN,THRUSTERS,"Y",48,.004)
+    cyl(f"THRUSTER_HOUSING_{suffix}",(tx,ty,tz),.185,.27,DARK_ALLOY,THRUSTERS,"Y",32,.012)
+    cyl(f"THRUSTER_NOZZLE_{suffix}",(tx,2.47,tz),.155,.16,CARBON,THRUSTERS,"Y",32,.012)
+    torus(f"THRUSTER_REAR_RIM_{suffix}",(tx,2.55,tz),.143,.025,ALLOY,THRUSTERS,"Y",32,8)
+    torus(f"THRUSTER_ION_RING_{suffix}",(tx,2.565,tz),.105,.012,CYAN,THRUSTERS,"Y",32,8)
+    cyl(f"THRUSTER_CORE_{suffix}",(tx,2.54,tz),.082,.025,CYAN,THRUSTERS,"Y",24,.004)
     for j in range(8):
         a=2*math.pi*j/8
         cube(f"THRUSTER_TURBINE_VANE_{suffix}_{j:02d}",(tx+.105*math.cos(a),2.535,tz+.105*math.sin(a)),
@@ -288,7 +291,7 @@ for side,suffix in ((-1,"L"),(1,"R")):
 # Charging sockets and fender vents.
 for side,suffix in ((-1,"L"),(1,"R")):
     cyl(f"CHARGE_PORT_{suffix}",(side*.91,.78,.78),.052,.018,DARK_ALLOY,BODY_COL,"X",32,.004)
-    torus(f"CHARGE_PORT_RING_{suffix}",(side*.925,.78,.78),.041,.006,ALLOY,BODY_COL,"X",32,8)
+    torus(f"CHARGE_PORT_RING_{suffix}",(side*.925,.78,.78),.041,.006,ALLOY,BODY_COL,"X",24,6)
     pipe(f"FRONT_FENDER_VENT_{suffix}",[(side*.99,-1.83,.88),(side*1.01,-1.65,.91),(side*1,-1.48,.88)],.009,CARBON,BODY_COL)
     pipe(f"REAR_FENDER_VENT_{suffix}",[(side*.97,1.65,.87),(side*.98,1.83,.90),(side*.95,2.02,.85)],.008,CARBON,BODY_COL)
 
