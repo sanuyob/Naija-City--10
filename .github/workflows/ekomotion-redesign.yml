@@ -44,6 +44,7 @@ jobs:
             "import bpy; print('BLENDER_VERSION', bpy.app.version_string); assert bpy.app.version >= (5,2,0)"
       - name: Build Blender source, GLB and review views
         run: |
+          set -euo pipefail
           export EKOMOTION_OUTPUT="$GITHUB_WORKSPACE/ev-explainer/outputs/ekomotion-v1"
           mkdir -p "$EKOMOTION_OUTPUT"
           "$BLENDER_BIN" --background --factory-startup \
@@ -58,6 +59,7 @@ jobs:
           test -s ev-explainer/outputs/ekomotion-v1/EkoMotion_V1_Turntable.mp4
       - name: Re-import and validate GLB
         run: |
+          set -euo pipefail
           "$BLENDER_BIN" --background ev-explainer/outputs/ekomotion-v1/EkoMotion_V1_Redesigned.blend \
             --python ev-explainer/validate_ekomotion_v1.py -- \
             ev-explainer/outputs/ekomotion-v1/EkoMotion_V1_Redesigned.blend \

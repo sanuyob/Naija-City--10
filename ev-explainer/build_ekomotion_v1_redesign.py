@@ -13,8 +13,14 @@ from mathutils import Vector
 
 if tuple(bpy.app.version) < (5,2,0):
     raise RuntimeError("Blender 5.2+ required")
-if len(bpy.data.objects):
-    raise RuntimeError("Refusing to clear a non-empty scene; use --factory-startup")
+startup_names = set(bpy.data.objects.keys())
+if startup_names == {"Cube", "Camera", "Light"}:
+    # --factory-startup keeps Blender's untouched default scene objects.
+    # Remove only those exact defaults in this disposable build process.
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete(use_global=False)
+elif startup_names:
+    raise RuntimeError("Refusing to clear authored scene content: " + ", ".join(sorted(startup_names)))
 
 OUT=Path(os.environ.get("EKOMOTION_OUTPUT",Path.cwd()/"ekomotion-v1-output")).resolve()
 for p in ("reviews","turntable_frames"):
