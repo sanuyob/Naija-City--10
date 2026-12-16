@@ -1,0 +1,375 @@
+/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/build_ekomotion_v1_redesign.py:59: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
+/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/build_ekomotion_v1_redesign.py:340: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world=world; world.use_nodes=True
+00:04.007  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/reviews/hero.png'
+00:04.932  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/reviews/front.png'
+00:05.932  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/reviews/rear.png'
+00:07.003  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/reviews/side.png'
+00:08.001  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/reviews/top.png'
+00:08.920  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/reviews/front_three_quarter.png'
+00:09.942  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/reviews/rear_three_quarter.png'
+00:10.551  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_001.png'
+00:11.139  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_002.png'
+00:11.619  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_003.png'
+00:12.069  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_004.png'
+00:12.524  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_005.png'
+00:12.989  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_006.png'
+00:13.455  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_007.png'
+00:13.929  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_008.png'
+00:14.432  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_009.png'
+00:14.901  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_010.png'
+00:15.401  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_011.png'
+00:15.877  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_012.png'
+00:16.354  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_013.png'
+00:16.912  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_014.png'
+00:17.446  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_015.png'
+00:17.968  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_016.png'
+00:18.484  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_017.png'
+00:19.004  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_018.png'
+00:19.524  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_019.png'
+00:20.042  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_020.png'
+00:20.548  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_021.png'
+00:21.053  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_022.png'
+00:21.561  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_023.png'
+00:22.087  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_024.png'
+00:22.617  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_025.png'
+00:23.149  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_026.png'
+00:23.699  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_027.png'
+00:24.266  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_028.png'
+00:24.756  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_029.png'
+00:25.232  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_030.png'
+00:25.722  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_031.png'
+00:26.254  render           | Saved: '/home/runner/work/Naija-City--10/Naija-City--10/ev-explainer/outputs/ekomotion-v1/turntable_frames/frame_032.png'
+INFO Draco is available, use library at /tmp/blender-5.2.5-linux-x64/lib/libbf_intern_draco_bridge.so
+INFO MeshOptimizer is available, use library at /tmp/blender-5.2.5-linux-x64/lib/libbf_intern_meshopt_bridge.so
+23:39:35 | INFO: Starting glTF 2.0 export
+23:39:35 | INFO: Extracting primitive: A_PILLAR_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: A_PILLAR_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.045
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.046
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: B_PILLAR_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: B_PILLAR_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.047
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.048
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.049
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.050
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.051
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.044
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: C_PILLAR_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: C_PILLAR_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cylinder.022
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cylinder.023
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Torus.008
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Torus.009
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.043
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.055
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.056
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.057
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.054
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.053
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: DOOR_HANDLE_EDGE_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: DOOR_HANDLE_EDGE_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: EV_BODY_SHELL_Mesh
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: EV_GREENHOUSE_FRAME_Mesh
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: FENDER_ARCH_LIP_F_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: FENDER_ARCH_LIP_F_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: FENDER_ARCH_LIP_R_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: FENDER_ARCH_LIP_R_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.001
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.003
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.006
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.007
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: FRONT_DOOR_SEAM_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: FRONT_DOOR_SEAM_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: FRONT_EV_SHIELD_Mesh
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.005
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: FRONT_FENDER_VENT_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: FRONT_FENDER_VENT_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: FRONT_LOWER_AERO_LIP_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: HEADLIGHT_BLADE_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: HEADLIGHT_BLADE_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: HEADLIGHT_LOWER_SIGNATURE_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: HEADLIGHT_LOWER_SIGNATURE_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: HOOD_CHARACTER_LINE_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: HOOD_CHARACTER_LINE_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.002
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: Cube.004
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: MIRROR_STALK_L_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: MIRROR_STALK_R_Curve
+23:39:35 | INFO: Primitives created: 1
+23:39:35 | INFO: Extracting primitive: PANORAMIC_ROOF_GLASS_Mesh
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: QUARTER_GLASS_L_Mesh
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: QUARTER_GLASS_R_Mesh
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: REAR_CORNER_LAMP_L_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: REAR_CORNER_LAMP_R_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.052
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: REAR_DOOR_SEAM_L_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: REAR_DOOR_SEAM_R_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.008
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: REAR_FENDER_VENT_L_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: REAR_FENDER_VENT_R_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: REAR_LIGHTBAR_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: REAR_QUARTER_SHOULDER_L_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: REAR_QUARTER_SHOULDER_R_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.009
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.010
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: ROOF_EDGE_RAIL_L_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: ROOF_EDGE_RAIL_R_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: SIDE_GLASS_FRONT_L_Mesh
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: SIDE_GLASS_FRONT_R_Mesh
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: SIDE_GLASS_REAR_L_Mesh
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: SIDE_GLASS_REAR_R_Mesh
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: SUSPENSION_LINK_F_L_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: SUSPENSION_LINK_F_R_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: SUSPENSION_LINK_R_L_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: SUSPENSION_LINK_R_R_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.018
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.021
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.016
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.019
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Torus.005
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Torus.007
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.017
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.020
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Torus.004
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Torus.006
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.058
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.059
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.060
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.061
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.062
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.063
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.064
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.065
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.066
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.067
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.068
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.069
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.070
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.071
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.072
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.073
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.011
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.012
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.013
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.014
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.015
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.016
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.017
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.018
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.001
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.003
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.002
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Torus
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.019
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.020
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.021
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.022
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.023
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.024
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.025
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.026
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.005
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.007
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.006
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Torus.001
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.004
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.027
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.028
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.029
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.030
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.031
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.032
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.033
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.034
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.009
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.011
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.010
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Torus.002
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.008
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.035
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.036
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.037
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.038
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.039
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.040
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.041
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cube.042
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.013
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.015
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.014
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Torus.003
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: Cylinder.012
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: WINDOW_BELT_RAIL_L_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: WINDOW_BELT_RAIL_R_Curve
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: WINDSCREEN_FRONT_Mesh
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Extracting primitive: WINDSCREEN_REAR_Mesh
+23:39:36 | INFO: Primitives created: 1
+23:39:36 | INFO: Finished glTF 2.0 export in 0.3214912414550781 s
+
+Info: Saved as "EkoMotion_V1_Redesigned.blend"
+EKOMOTION_BUILD_COMPLETE {"asset": "EkoMotion V1", "status": "BUILT_PREVIEW_PENDING_GAME_INTEGRATION", "blender_version": "5.2.5 LTS", "body_dimensions_m": [2.0405495166778564, 5.099999904632568, 0.7627151906490326], "greenhouse_dimensions_m": [1.4309351444244385, 3.0399999618530273, 0.5849112272262573], "mesh_objects": 161, "estimated_triangles": 38492, "wheel_pivots": ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"], "thruster_fx_anchors": ["THRUSTER_FX_L", "THRUSTER_FX_R"], "files": {"blend": "EkoMotion_V1_Redesigned.blend", "glb": "EkoMotion_V1_Redesigned.glb", "review_views": ["front.png", "front_three_quarter.png", "hero.png", "rear.png", "rear_three_quarter.png", "side.png", "top.png"], "turntable_frames": 32}, "note": "Separate source and game asset; existing game model is not replaced."}
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 02:15:05)
+
+Blender quit

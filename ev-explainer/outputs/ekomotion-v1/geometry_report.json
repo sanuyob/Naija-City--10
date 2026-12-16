@@ -1,0 +1,106 @@
+{
+  "status": "PASS",
+  "blender_version": "5.2.5 LTS",
+  "body_dimensions_m": [
+    2.0405495166778564,
+    5.099999904632568,
+    0.7627151906490326
+  ],
+  "source_mesh_objects": 161,
+  "source_evaluated_triangles": 38492,
+  "largest_source_meshes": [
+    {
+      "object": "EV_BODY_SHELL",
+      "triangles": 5332
+    },
+    {
+      "object": "EV_GREENHOUSE_FRAME",
+      "triangles": 3432
+    },
+    {
+      "object": "TIRE_FL_MESH",
+      "triangles": 960
+    },
+    {
+      "object": "TIRE_FR_MESH",
+      "triangles": 960
+    },
+    {
+      "object": "TIRE_RL_MESH",
+      "triangles": 960
+    },
+    {
+      "object": "TIRE_RR_MESH",
+      "triangles": 960
+    },
+    {
+      "object": "FENDER_ARCH_LIP_F_L",
+      "triangles": 576
+    },
+    {
+      "object": "FENDER_ARCH_LIP_F_R",
+      "triangles": 576
+    },
+    {
+      "object": "FENDER_ARCH_LIP_R_L",
+      "triangles": 576
+    },
+    {
+      "object": "FENDER_ARCH_LIP_R_R",
+      "triangles": 576
+    },
+    {
+      "object": "THRUSTER_ION_RING_L",
+      "triangles": 512
+    },
+    {
+      "object": "THRUSTER_ION_RING_R",
+      "triangles": 512
+    },
+    {
+      "object": "THRUSTER_REAR_RIM_L",
+      "triangles": 512
+    },
+    {
+      "object": "THRUSTER_REAR_RIM_R",
+      "triangles": 512
+    },
+    {
+      "object": "BRAKE_DISC_FL",
+      "triangles": 380
+    },
+    {
+      "object": "BRAKE_DISC_FR",
+      "triangles": 380
+    },
+    {
+      "object": "BRAKE_DISC_RL",
+      "triangles": 380
+    },
+    {
+      "object": "BRAKE_DISC_RR",
+      "triangles": 380
+    },
+    {
+      "object": "CHARGE_PORT_L",
+      "triangles": 380
+    },
+    {
+      "object": "CHARGE_PORT_R",
+      "triangles": 380
+    }
+  ],
+  "glb_mesh_objects": 161,
+  "glb_triangles": 38492,
+  "required_nodes": [
+    "EV_BODY_SHELL",
+    "EV_GREENHOUSE_FRAME",
+    "wheel_FL",
+    "wheel_FR",
+    "wheel_RL",
+    "wheel_RR",
+    "THRUSTER_FX_L",
+    "THRUSTER_FX_R"
+  ],
+  "issues": []
+}

@@ -1,0 +1,42 @@
+{
+  "asset": "EkoMotion V1",
+  "status": "BUILT_PREVIEW_PENDING_GAME_INTEGRATION",
+  "blender_version": "5.2.5 LTS",
+  "body_dimensions_m": [
+    2.0405495166778564,
+    5.099999904632568,
+    0.7627151906490326
+  ],
+  "greenhouse_dimensions_m": [
+    1.4309351444244385,
+    3.0399999618530273,
+    0.5849112272262573
+  ],
+  "mesh_objects": 161,
+  "estimated_triangles": 38492,
+  "wheel_pivots": [
+    "wheel_FL",
+    "wheel_FR",
+    "wheel_RL",
+    "wheel_RR"
+  ],
+  "thruster_fx_anchors": [
+    "THRUSTER_FX_L",
+    "THRUSTER_FX_R"
+  ],
+  "files": {
+    "blend": "EkoMotion_V1_Redesigned.blend",
+    "glb": "EkoMotion_V1_Redesigned.glb",
+    "review_views": [
+      "front.png",
+      "front_three_quarter.png",
+      "hero.png",
+      "rear.png",
+      "rear_three_quarter.png",
+      "side.png",
+      "top.png"
+    ],
+    "turntable_frames": 32
+  },
+  "note": "Separate source and game asset; existing game model is not replaced."
+}
