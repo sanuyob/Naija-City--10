@@ -29,8 +29,8 @@ scene=bpy.context.scene
 scene.unit_settings.system="METRIC"
 scene.unit_settings.scale_length=1.0
 scene.render.fps=12
-scene.render.frame_start=1
-scene.render.frame_end=32
+scene.frame_start=1
+scene.frame_end=32
 scene.render.image_settings.file_format="PNG"
 scene.render.image_settings.color_mode="RGBA"
 
