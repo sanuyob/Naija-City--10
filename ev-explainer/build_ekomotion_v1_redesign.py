@@ -39,7 +39,7 @@ def coll(name,parent=None):
     (parent or scene.collection).children.link(c)
     return c
 ROOT=coll("EkoMotion_V1")
-BODY=coll("01_Body_Surfacing",ROOT)
+BODY_COL=coll("01_Body_Surfacing",ROOT)
 GLASS=coll("02_Glass_And_Greenhouse",ROOT)
 WHEELS=coll("03_Wheel_Assemblies",ROOT)
 LIGHTS=coll("04_Lighting",ROOT)
@@ -165,13 +165,13 @@ def loft(name,stations,col,material,samples=72,arch=False):
     return mesh_obj(name,verts,faces,material,col,True)
 
 # Primary sedan body: true lofted surface, not stacked cube primitives.
-BODY=[
+BODY_STATIONS=[
  (-2.55,.60,.40,.56,.82,.91),(-2.42,.76,.39,.50,.94,1.02),(-2.15,.91,.37,.45,1.03,1.10),
  (-1.70,.985,.37,.43,1.05,1.13),(-1.05,1.01,.37,.43,1.04,1.11),(-.20,1.02,.37,.43,1.03,1.10),
  (.80,1.00,.37,.43,1.02,1.09),(1.52,.97,.38,.44,1.01,1.08),(2.10,.89,.40,.49,.97,1.04),
  (2.42,.77,.42,.54,.89,.98),(2.55,.55,.45,.59,.78,.86)
 ]
-body=loft("EV_BODY_SHELL",BODY,BODY_COL,PAINT,88,True)
+body=loft("EV_BODY_SHELL",BODY_STATIONS,BODY_COL,PAINT,88,True)
 body["design_role"]="continuous sculpted shell"
 body["vehicle"]="EkoMotion V1"
 CABIN=[
@@ -199,14 +199,14 @@ for side,suffix in ((-1,"L"),(1,"R")):
     pipe(f"B_PILLAR_{suffix}",[(side*.71,-.15,1.16),(side*.70,-.12,1.34),(side*.68,-.10,1.53)],.025,PAINT,GLASS)
     pipe(f"C_PILLAR_{suffix}",[(side*.68,.98,1.12),(side*.66,1.18,1.22),(side*.60,1.42,1.15)],.028,PAINT,GLASS)
     pipe(f"ROOF_EDGE_RAIL_{suffix}",[(side*.60,-.85,1.56),(side*.61,-.30,1.59),(side*.60,.30,1.56),(side*.58,.70,1.50)],.016,ALLOY,GLASS)
-    pipe(f"HOOD_CHARACTER_LINE_{suffix}",[(side*.58,-2.36,1.015),(side*.66,-2.08,1.09),(side*.65,-1.64,1.12),(side*.60,-1.27,1.12)],.009,DARK_ALLOY,BODY)
-    pipe(f"FRONT_DOOR_SEAM_{suffix}",[(side*.985,-1.12,.49),(side*1.002,-1.02,.86),(side*.99,-.86,1.055),(side*.99,-.18,1.055),(side*.99,.03,.50)],.006,DARK,BODY)
-    pipe(f"REAR_DOOR_SEAM_{suffix}",[(side*.99,.09,.50),(side*.985,.20,1.055),(side*.975,.93,1.02),(side*.965,1.17,.48)],.006,DARK,BODY)
-    pipe(f"REAR_QUARTER_SHOULDER_{suffix}",[(side*.91,1.18,.98),(side*.99,1.48,.99),(side*.97,1.84,.94),(side*.82,2.25,.88)],.012,ALLOY,BODY)
-    cube(f"FLUSH_DOOR_HANDLE_{suffix}",(side*.995,-.42,.93),(.018,.19,.035),DARK,BODY,.012)
-    pipe(f"DOOR_HANDLE_EDGE_{suffix}",[(side*1.004,-.51,.95),(side*1.006,-.42,.957),(side*1.004,-.33,.95)],.004,ALLOY,BODY)
-    pipe(f"MIRROR_STALK_{suffix}",[(side*.93,-1.23,1.12),(side*1.02,-1.27,1.21),(side*1.10,-1.28,1.22)],.026,DARK_ALLOY,BODY)
-    cube(f"MIRROR_POD_{suffix}",(side*1.105,-1.30,1.24),(.19,.25,.105),PAINT,BODY,.045)
+    pipe(f"HOOD_CHARACTER_LINE_{suffix}",[(side*.58,-2.36,1.015),(side*.66,-2.08,1.09),(side*.65,-1.64,1.12),(side*.60,-1.27,1.12)],.009,DARK_ALLOY,BODY_COL)
+    pipe(f"FRONT_DOOR_SEAM_{suffix}",[(side*.985,-1.12,.49),(side*1.002,-1.02,.86),(side*.99,-.86,1.055),(side*.99,-.18,1.055),(side*.99,.03,.50)],.006,DARK,BODY_COL)
+    pipe(f"REAR_DOOR_SEAM_{suffix}",[(side*.99,.09,.50),(side*.985,.20,1.055),(side*.975,.93,1.02),(side*.965,1.17,.48)],.006,DARK,BODY_COL)
+    pipe(f"REAR_QUARTER_SHOULDER_{suffix}",[(side*.91,1.18,.98),(side*.99,1.48,.99),(side*.97,1.84,.94),(side*.82,2.25,.88)],.012,ALLOY,BODY_COL)
+    cube(f"FLUSH_DOOR_HANDLE_{suffix}",(side*.995,-.42,.93),(.018,.19,.035),DARK,BODY_COL,.012)
+    pipe(f"DOOR_HANDLE_EDGE_{suffix}",[(side*1.004,-.51,.95),(side*1.006,-.42,.957),(side*1.004,-.33,.95)],.004,ALLOY,BODY_COL)
+    pipe(f"MIRROR_STALK_{suffix}",[(side*.93,-1.23,1.12),(side*1.02,-1.27,1.21),(side*1.10,-1.28,1.22)],.026,DARK_ALLOY,BODY_COL)
+    cube(f"MIRROR_POD_{suffix}",(side*1.105,-1.30,1.24),(.19,.25,.105),PAINT,BODY_COL,.045)
 
 # Sculpted wheel arches rise with the wheel envelope and receive a continuous arch lip.
 for axle,wy in (("F",-1.48),("R",1.48)):
@@ -215,19 +215,19 @@ for axle,wy in (("F",-1.48),("R",1.48)):
         for i in range(13):
             a=math.pi*i/12
             pts.append((side*1.022,wy+.475*math.cos(a),.43+.475*math.sin(a)))
-        pipe(f"FENDER_ARCH_LIP_{axle}_{suffix}",pts,.024,DARK,BODY)
+        pipe(f"FENDER_ARCH_LIP_{axle}_{suffix}",pts,.024,DARK,BODY_COL)
 
 # Front: tapered, sealed EV nose, black shield and swept light blades.
-cube("FRONT_FASCIA_CARRIER",(0,-2.475,.72),(1.48,.10,.27),DARK,BODY,.055)
-mesh_obj("FRONT_EV_SHIELD",[(-.52,-2.535,.69),(.52,-2.535,.69),(.43,-2.54,.91),(-.43,-2.54,.91)],[(0,1,2,3)],CARBON,BODY,False)
-pipe("FRONT_LOWER_AERO_LIP",[(-.80,-2.49,.53),(-.48,-2.53,.50),(0,-2.545,.49),(.48,-2.53,.50),(.80,-2.49,.53)],.025,CARBON,BODY)
+cube("FRONT_FASCIA_CARRIER",(0,-2.475,.72),(1.48,.10,.27),DARK,BODY_COL,.055)
+mesh_obj("FRONT_EV_SHIELD",[(-.52,-2.535,.69),(.52,-2.535,.69),(.43,-2.54,.91),(-.43,-2.54,.91)],[(0,1,2,3)],CARBON,BODY_COL,False)
+pipe("FRONT_LOWER_AERO_LIP",[(-.80,-2.49,.53),(-.48,-2.53,.50),(0,-2.545,.49),(.48,-2.53,.50),(.80,-2.49,.53)],.025,CARBON,BODY_COL)
 for side,suffix in ((-1,"L"),(1,"R")):
     pipe(f"HEADLIGHT_BLADE_{suffix}",[(side*.34,-2.535,.94),(side*.58,-2.49,.99),(side*.80,-2.43,1.015),(side*.92,-2.34,.98)],.025,WHITE,LIGHTS)
     pipe(f"HEADLIGHT_LOWER_SIGNATURE_{suffix}",[(side*.72,-2.49,.79),(side*.88,-2.43,.81)],.010,CYAN,LIGHTS)
-    cube(f"FRONT_CORNER_SENSOR_{suffix}",(side*.39,-2.53,.63),(.16,.025,.045),DARK_ALLOY,BODY,.012)
+    cube(f"FRONT_CORNER_SENSOR_{suffix}",(side*.39,-2.53,.63),(.16,.025,.045),DARK_ALLOY,BODY_COL,.012)
 
 # Rear lightbar and bumper.
-cube("REAR_FASCIA_CARRIER",(0,2.475,.72),(1.46,.10,.26),DARK,BODY,.055)
+cube("REAR_FASCIA_CARRIER",(0,2.475,.72),(1.46,.10,.26),DARK,BODY_COL,.055)
 pipe("REAR_LIGHTBAR",[(-.78,2.515,.91),(-.48,2.535,.95),(0,2.54,.96),(.48,2.535,.95),(.78,2.515,.91)],.028,RED,LIGHTS)
 for side,suffix in ((-1,"L"),(1,"R")):
     pipe(f"REAR_CORNER_LAMP_{suffix}",[(side*.56,2.51,.94),(side*.82,2.47,.90),(side*.91,2.40,.82)],.018,RED,LIGHTS)
@@ -287,10 +287,10 @@ for side,suffix in ((-1,"L"),(1,"R")):
 
 # Charging sockets and fender vents.
 for side,suffix in ((-1,"L"),(1,"R")):
-    cyl(f"CHARGE_PORT_{suffix}",(side*.91,.78,.78),.052,.018,DARK_ALLOY,BODY,"X",32,.004)
-    torus(f"CHARGE_PORT_RING_{suffix}",(side*.925,.78,.78),.041,.006,ALLOY,BODY,"X",32,8)
-    pipe(f"FRONT_FENDER_VENT_{suffix}",[(side*.99,-1.83,.88),(side*1.01,-1.65,.91),(side*1,-1.48,.88)],.009,CARBON,BODY)
-    pipe(f"REAR_FENDER_VENT_{suffix}",[(side*.97,1.65,.87),(side*.98,1.83,.90),(side*.95,2.02,.85)],.008,CARBON,BODY)
+    cyl(f"CHARGE_PORT_{suffix}",(side*.91,.78,.78),.052,.018,DARK_ALLOY,BODY_COL,"X",32,.004)
+    torus(f"CHARGE_PORT_RING_{suffix}",(side*.925,.78,.78),.041,.006,ALLOY,BODY_COL,"X",32,8)
+    pipe(f"FRONT_FENDER_VENT_{suffix}",[(side*.99,-1.83,.88),(side*1.01,-1.65,.91),(side*1,-1.48,.88)],.009,CARBON,BODY_COL)
+    pipe(f"REAR_FENDER_VENT_{suffix}",[(side*.97,1.65,.87),(side*.98,1.83,.90),(side*.95,2.02,.85)],.008,CARBON,BODY_COL)
 
 # Blender-only collision proxies (excluded from the GLB export).
 p=cube("COLLISION_BODY",(0,0,.69),(2.22,4.88,.70),None,COLLISION,0)
@@ -301,7 +301,7 @@ for side,suffix in ((-1,"L"),(1,"R")):
         p.display_type="WIRE"; p.hide_render=True; p.hide_viewport=True
 
 # Group body, glazing, lights, thrusters and underbody under a single vehicle root.
-for col in (BODY,GLASS,LIGHTS,THRUSTERS,UNDER):
+for col in (BODY_COL,GLASS,LIGHTS,THRUSTERS,UNDER):
     for ob in list(col.objects):
         if ob.parent is None: parent_keep_world(ob,root)
 
@@ -371,7 +371,7 @@ for frame in range(32):
     bpy.ops.render.render(write_still=True)
 
 # Select only game-visible vehicle collections for GLB; no collision or studio objects.
-export_cols=(BODY,GLASS,WHEELS,LIGHTS,THRUSTERS,UNDER)
+export_cols=(BODY_COL,GLASS,WHEELS,LIGHTS,THRUSTERS,UNDER)
 export_objects=[ob for col in export_cols for ob in col.objects]
 bpy.ops.object.select_all(action="DESELECT")
 for ob in export_objects: ob.hide_set(False); ob.select_set(True)
