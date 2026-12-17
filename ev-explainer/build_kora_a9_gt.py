@@ -592,29 +592,7 @@ scene.render.resolution_x,scene.render.resolution_y=1600,900
 scene.render.resolution_percentage=100
 scene.render.film_transparent=False
 scene.view_settings.view_transform="AgX"
-views={
- "hero":((5.8,-7.9,3.45),(0,0,.88)),
- "front":((0,-9.0,2.15),(0,0,.86)),
- "rear":((0,9.2,2.2),(0,0,.86)),
- "side":((9.5,0,2.0),(0,0,.87)),
- "top":((0,0,10.5),(0,0,.4)),
- "front_three_quarter":((6.25,-7.8,3.15),(0,0,.87)),
- "rear_three_quarter":((6.35,7.8,3.1),(0,0,.87)),
- "low_front_three_quarter":((6.6,-8.0,1.65),(0,0,.82))
-}
-for name,(loc,target) in views.items():
-    cam.location=loc; look_at(cam,target)
-    scene.render.filepath=str(OUT/"reviews"/(name+".png"))
-    bpy.ops.render.render(write_still=True)
-
-# 32-frame turntable preview: encode PNGs as MP4 in the GitHub workflow.
-scene.render.resolution_x,scene.render.resolution_y=960,540
-for frame in range(48):
-    t=2*math.pi*frame/48
-    cam.location=(8.2*math.sin(t),-8.2*math.cos(t),2.75)
-    look_at(cam,(0,0,.82))
-    scene.render.filepath=str(OUT/"turntable_frames"/f"frame_{frame+1:03d}.png")
-    bpy.ops.render.render(write_still=True)
+# Review imagery and turntable animation are rendered by render_kora_a9_gt_reviews.py after asset export.
 
 # Select only game-visible vehicle collections for GLB; no collision or studio objects.
 export_cols=(BODY_COL,GLASS,WHEELS,LIGHTS,THRUSTERS,UNDER,INTERIOR)
@@ -647,12 +625,12 @@ for ob in export_objects:
         tris+=sum(max(0,len(poly.vertices)-2) for poly in me.polygons)
         ev.to_mesh_clear()
 meta={
- "asset":"KORA A9 GT","status":"BUILT_PREVIEW_PENDING_GAME_INTEGRATION",
+ "asset":"KORA A9 GT","status":"BUILT_PENDING_GLTF_VALIDATION",
  "blender_version":bpy.app.version_string,"body_dimensions_m":dimensions(body),
  "greenhouse_dimensions_m":dimensions(greenhouse),"mesh_objects":mesh_count,"estimated_triangles":tris,"triangle_budget_enforced":False,
  "wheel_pivots":["wheel_FL","wheel_FR","wheel_RL","wheel_RR"],
  "thruster_fx_anchors":["THRUSTER_FX_L","THRUSTER_FX_R"],
- "files":{"blend":blend.name,"glb":glb.name,"review_views":sorted(p.name for p in (OUT/"reviews").glob("*.png")),"turntable_frames":48},
+ "files":{"blend":blend.name,"glb":glb.name,"review_views":"rendered in separate review stage","turntable_frames":24},
  "pbr_assets":{"ambientCG":["Metal009","Rubber004"],"polyhaven_hdri":"Studio Small 03","license":"CC0 1.0"},"note":"KORA Mobility GT asset. Production game car remains untouched pending PlayCanvas approval."
 }
 (OUT/"build_metadata.json").write_text(json.dumps(meta,indent=2),encoding="utf-8")

@@ -6,6 +6,7 @@ on:
     paths:
       - "ev-explainer/build_kora_a9_gt.py"
       - "ev-explainer/validate_kora_a9_gt.py"
+      - "ev-explainer/render_kora_a9_gt_reviews.py"
       - "ev-explainer/assets/pbr/**"
       - "docs/KORA-A9-GT-ART-DIRECTION.md"
       - ".github/workflows/kora-a9-gt.yml"
@@ -58,7 +59,7 @@ jobs:
         run: |
           "$BLENDER_BIN" --background --factory-startup --python-expr \
             "import bpy; print('BLENDER_VERSION',bpy.app.version_string); assert bpy.app.version >= (5,2,0)"
-      - name: Build KORA A9 GT .blend, GLB and review views
+      - name: Build KORA A9 GT .blend and GLB
         run: |
           set -euo pipefail
           export KORA_OUTPUT="$GITHUB_WORKSPACE/ev-explainer/outputs/kora-a9-gt"
@@ -70,6 +71,27 @@ jobs:
           grep -q "KORA_A9_GT_BUILD_COMPLETE" "$KORA_OUTPUT/build.log"
           test -s "$KORA_OUTPUT/KORA_A9_GT.blend"
           test -s "$KORA_OUTPUT/KORA_A9_GT.glb"
+      - name: Validate Blender and GLB round-trip
+        if: success()
+        run: |
+          set -euo pipefail
+          "$BLENDER_BIN" --background ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.blend \
+            --python ev-explainer/validate_kora_a9_gt.py -- \
+            ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.blend \
+            ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb \
+            ev-explainer/outputs/kora-a9-gt/geometry_report.json \
+            2>&1 | tee ev-explainer/outputs/kora-a9-gt/validation.log
+
+      - name: Render product-review views and lightweight turntable
+        if: success()
+        run: |
+          set -euo pipefail
+          export KORA_OUTPUT="$GITHUB_WORKSPACE/ev-explainer/outputs/kora-a9-gt"
+          "$BLENDER_BIN" --background ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.blend \
+            --python ev-explainer/render_kora_a9_gt_reviews.py \
+            2>&1 | tee "$KORA_OUTPUT/review_render.log"
+          grep -q "KORA_A9_GT_REVIEWS_COMPLETE" "$KORA_OUTPUT/review_render.log"
+
       - name: Encode KORA turntable
         if: success()
         run: |
