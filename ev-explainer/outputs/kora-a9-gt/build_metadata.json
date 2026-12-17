@@ -1,0 +1,43 @@
+{
+  "asset": "KORA A9 GT",
+  "status": "BUILT_PENDING_GLTF_VALIDATION",
+  "blender_version": "5.2.5 LTS",
+  "body_dimensions_m": [
+    2.0779473781585693,
+    5.169131278991699,
+    0.8255093693733215
+  ],
+  "greenhouse_dimensions_m": [
+    1.4180704951286316,
+    3.0592275857925415,
+    0.6960797309875488
+  ],
+  "mesh_objects": 212,
+  "estimated_triangles": 609066,
+  "triangle_budget_enforced": false,
+  "wheel_pivots": [
+    "wheel_FL",
+    "wheel_FR",
+    "wheel_RL",
+    "wheel_RR"
+  ],
+  "thruster_fx_anchors": [
+    "THRUSTER_FX_L",
+    "THRUSTER_FX_R"
+  ],
+  "files": {
+    "blend": "KORA_A9_GT.blend",
+    "glb": "KORA_A9_GT.glb",
+    "review_views": "rendered in separate review stage",
+    "turntable_frames": 24
+  },
+  "pbr_assets": {
+    "ambientCG": [
+      "Metal009",
+      "Rubber004"
+    ],
+    "polyhaven_hdri": "Studio Small 03",
+    "license": "CC0 1.0"
+  },
+  "note": "KORA Mobility GT asset. Production game car remains untouched pending PlayCanvas approval."
+}

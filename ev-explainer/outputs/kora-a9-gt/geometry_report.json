@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "asset": "KORA A9 GT",
+  "manufacturer": "KORA Mobility",
+  "blender_version": "5.2.5 LTS",
+  "body_dimensions_m": [
+    2.0779473781585693,
+    5.169131278991699,
+    0.8255093693733215
+  ],
+  "source_mesh_objects": 213,
+  "source_evaluated_triangles": 609068,
+  "glb_mesh_objects": 214,
+  "glb_triangles": 610918,
+  "triangle_budget_enforced": false,
+  "required_nodes": [
+    "KORA_A9_GT_BODY",
+    "KORA_A9_GT_GREENHOUSE",
+    "wheel_FL",
+    "wheel_FR",
+    "wheel_RL",
+    "wheel_RR",
+    "THRUSTER_FX_L",
+    "THRUSTER_FX_R",
+    "WINDSCREEN_FRONT",
+    "WINDSCREEN_REAR",
+    "PANORAMIC_ROOF_GLASS",
+    "DASHBOARD_UPPER",
+    "CURVED_WIDE_OLED",
+    "SEAT_BASE_L",
+    "SEAT_BASE_R"
+  ],
+  "pbr_assets": [
+    "ambientCG Metal009",
+    "ambientCG Rubber004",
+    "Poly Haven Studio Small 03 HDRI"
+  ],
+  "largest_source_meshes": [
+    {
+      "object": "KORA_A9_GT_BODY",
+      "triangles": 245120
+    },
+    {
+      "object": "KORA_A9_GT_GREENHOUSE",
+      "triangles": 164168
+    },
+    {
+      "object": "ARCH_INNER_SEAL_F_L",
+      "triangles": 12288
+    },
+    {
+      "object": "ARCH_INNER_SEAL_F_R",
+      "triangles": 12288
+    },
+    {
+      "object": "ARCH_INNER_SEAL_R_L",
+      "triangles": 12288
+    },
+    {
+      "object": "ARCH_INNER_SEAL_R_R",
+      "triangles": 12288
+    },
+    {
+      "object": "FENDER_ARCH_LIP_F_L",
+      "triangles": 4608
+    },
+    {
+      "object": "FENDER_ARCH_LIP_F_R",
+      "triangles": 4608
+    },
+    {
+      "object": "FENDER_ARCH_LIP_R_L",
+      "triangles": 4608
+    },
+    {
+      "object": "FENDER_ARCH_LIP_R_R",
+      "triangles": 4608
+    },
+    {
+      "object": "TIRE_FL_MESH",
+      "triangles": 4608
+    },
+    {
+      "object": "TIRE_FR_MESH",
+      "triangles": 4608
+    },
+    {
+      "object": "TIRE_RL_MESH",
+      "triangles": 4608
+    },
+    {
+      "object": "TIRE_RR_MESH",
+      "triangles": 4608
+    },
+    {
+      "object": "WINDSCREEN_FRONT",
+      "triangles": 3368
+    },
+    {
+      "object": "PANORAMIC_ROOF_GLASS",
+      "triangles": 2776
+    },
+    {
+      "object": "WINDSCREEN_REAR",
+      "triangles": 2472
+    },
+    {
+      "object": "QUARTER_GLASS_L",
+      "triangles": 1704
+    },
+    {
+      "object": "QUARTER_GLASS_R",
+      "triangles": 1704
+    },
+    {
+      "object": "SIDE_GLASS_FRONT_L",
+      "triangles": 1704
+    }
+  ],
+  "issues": []
+}
