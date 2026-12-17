@@ -583,7 +583,7 @@ if hdri_path.is_file():
     bg.inputs["Strength"].default_value=.42
 else:
     bg.inputs["Color"].default_value=(.22,.25,.29,1); bg.inputs["Strength"].default_value=.35
-scene.render.engine="BLENDER_EEVEE_NEXT"
+scene.render.engine="BLENDER_EEVEE"
 try: scene.eevee.taa_render_samples=96
 except Exception: pass
 try: scene.eevee.use_raytracing=True

@@ -67,7 +67,11 @@ jobs:
           mkdir -p "$KORA_OUTPUT"
           "$BLENDER_BIN" --background --factory-startup --python ev-explainer/build_kora_a9_gt.py \
             2>&1 | tee "$KORA_OUTPUT/build.log"
+          grep -q "KORA_A9_GT_BUILD_COMPLETE" "$KORA_OUTPUT/build.log"
+          test -s "$KORA_OUTPUT/KORA_A9_GT.blend"
+          test -s "$KORA_OUTPUT/KORA_A9_GT.glb"
       - name: Encode KORA turntable
+        if: success()
         run: |
           set -euo pipefail
           ffmpeg -y -hide_banner -loglevel error -framerate 12 \
@@ -76,6 +80,7 @@ jobs:
             ev-explainer/outputs/kora-a9-gt/KORA_A9_GT_Turntable.mp4
           test -s ev-explainer/outputs/kora-a9-gt/KORA_A9_GT_Turntable.mp4
       - name: Validate Blender and GLB round-trip
+        if: success()
         run: |
           set -euo pipefail
           "$BLENDER_BIN" --background ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.blend \
@@ -85,6 +90,7 @@ jobs:
             ev-explainer/outputs/kora-a9-gt/geometry_report.json \
             2>&1 | tee ev-explainer/outputs/kora-a9-gt/validation.log
       - name: Prepare deliverables
+        if: success()
         run: |
           set -euo pipefail
           rm -rf ev-explainer/outputs/kora-a9-gt/turntable_frames
@@ -96,6 +102,7 @@ jobs:
           test -s ev-explainer/outputs/kora-a9-gt/reviews/front_three_quarter.png
           test -s ev-explainer/outputs/kora-a9-gt/reviews/rear_three_quarter.png
       - name: Commit model outputs and downloaded CC0 PBR maps
+        if: success()
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
