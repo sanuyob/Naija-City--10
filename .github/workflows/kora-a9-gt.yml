@@ -1,0 +1,115 @@
+name: KORA A9 GT Premium Blender Build
+on:
+  push:
+    branches:
+      - feature/kora-a9-gt-premium-model-2026-12-17
+    paths:
+      - "ev-explainer/build_kora_a9_gt.py"
+      - "ev-explainer/validate_kora_a9_gt.py"
+      - "ev-explainer/assets/pbr/**"
+      - "docs/KORA-A9-GT-ART-DIRECTION.md"
+      - ".github/workflows/kora-a9-gt.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-premium-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout KORA A9 GT branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/kora-a9-gt-premium-model-2026-12-17
+          fetch-depth: 0
+      - name: Install Blender runtime and PBR archive tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg unzip libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1
+      - name: Download and verify Blender 5.2.5 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          filename="blender-5.2.5-linux-x64.tar.xz"
+          base="https://download.blender.org/release/Blender5.2"
+          curl -fL --retry 3 "$base/$filename" -o "/tmp/$filename"
+          curl -fL --retry 3 "$base/blender-5.2.5.sha256" -o /tmp/blender.sha256
+          expected="$(grep 'linux-x64.tar.xz' /tmp/blender.sha256 | awk '{print $1}' | head -n1)"
+          test -n "$expected"
+          echo "$expected  /tmp/$filename" | sha256sum --check -
+          tar -xf "/tmp/$filename" -C /tmp
+          echo "BLENDER_BIN=/tmp/blender-5.2.5-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Download CC0 automotive PBR maps and studio HDRI
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="ev-explainer/assets/pbr"
+          mkdir -p "$root/Metal009" "$root/Rubber004" "$root/HDRI"
+          curl -fL --retry 3 "https://ambientcg.com/get?file=Metal009_1K-JPG.zip" -o /tmp/Metal009.zip
+          curl -fL --retry 3 "https://ambientcg.com/get?file=Rubber004_1K-JPG.zip" -o /tmp/Rubber004.zip
+          unzip -oq /tmp/Metal009.zip -d "$root/Metal009"
+          unzip -oq /tmp/Rubber004.zip -d "$root/Rubber004"
+          curl -fL --retry 3 "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/studio_small_03_2k.hdr" -o "$root/HDRI/studio_small_03_2k.hdr"
+          echo "ec6591c2a18e9bbb27206b99b28dade5  $root/HDRI/studio_small_03_2k.hdr" | md5sum --check -
+          test -n "$(find "$root/Metal009" -type f | head -n1)"
+          test -n "$(find "$root/Rubber004" -type f | head -n1)"
+          test -s "$root/HDRI/studio_small_03_2k.hdr"
+      - name: Verify Blender runtime
+        run: |
+          "$BLENDER_BIN" --background --factory-startup --python-expr \
+            "import bpy; print('BLENDER_VERSION',bpy.app.version_string); assert bpy.app.version >= (5,2,0)"
+      - name: Build KORA A9 GT .blend, GLB and review views
+        run: |
+          set -euo pipefail
+          export KORA_OUTPUT="$GITHUB_WORKSPACE/ev-explainer/outputs/kora-a9-gt"
+          export KORA_PBR_DIR="$GITHUB_WORKSPACE/ev-explainer/assets/pbr"
+          export KORA_HDRI_PATH="$GITHUB_WORKSPACE/ev-explainer/assets/pbr/HDRI/studio_small_03_2k.hdr"
+          mkdir -p "$KORA_OUTPUT"
+          "$BLENDER_BIN" --background --factory-startup --python ev-explainer/build_kora_a9_gt.py \
+            2>&1 | tee "$KORA_OUTPUT/build.log"
+      - name: Encode KORA turntable
+        run: |
+          set -euo pipefail
+          ffmpeg -y -hide_banner -loglevel error -framerate 12 \
+            -i ev-explainer/outputs/kora-a9-gt/turntable_frames/frame_%03d.png \
+            -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart \
+            ev-explainer/outputs/kora-a9-gt/KORA_A9_GT_Turntable.mp4
+          test -s ev-explainer/outputs/kora-a9-gt/KORA_A9_GT_Turntable.mp4
+      - name: Validate Blender and GLB round-trip
+        run: |
+          set -euo pipefail
+          "$BLENDER_BIN" --background ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.blend \
+            --python ev-explainer/validate_kora_a9_gt.py -- \
+            ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.blend \
+            ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb \
+            ev-explainer/outputs/kora-a9-gt/geometry_report.json \
+            2>&1 | tee ev-explainer/outputs/kora-a9-gt/validation.log
+      - name: Prepare deliverables
+        run: |
+          set -euo pipefail
+          rm -rf ev-explainer/outputs/kora-a9-gt/turntable_frames
+          test -s ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.blend
+          test -s ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb
+          test -s ev-explainer/outputs/kora-a9-gt/KORA_A9_GT_Turntable.mp4
+          test -s ev-explainer/outputs/kora-a9-gt/geometry_report.json
+          test -s ev-explainer/outputs/kora-a9-gt/reviews/hero.png
+          test -s ev-explainer/outputs/kora-a9-gt/reviews/front_three_quarter.png
+          test -s ev-explainer/outputs/kora-a9-gt/reviews/rear_three_quarter.png
+      - name: Commit model outputs and downloaded CC0 PBR maps
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ev-explainer/assets/pbr ev-explainer/outputs/kora-a9-gt
+          if ! git diff --cached --quiet; then
+            git commit -m "build: add KORA A9 GT premium Blender asset and CC0 PBR maps"
+            git push origin HEAD:feature/kora-a9-gt-premium-model-2026-12-17
+          fi
+      - name: Upload KORA review package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KORA-A9-GT-Premium-Model
+          path: ev-explainer/outputs/kora-a9-gt/
+          if-no-files-found: warn
+          retention-days: 30
