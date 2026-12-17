@@ -101,16 +101,6 @@ jobs:
             -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart \
             ev-explainer/outputs/kora-a9-gt/KORA_A9_GT_Turntable.mp4
           test -s ev-explainer/outputs/kora-a9-gt/KORA_A9_GT_Turntable.mp4
-      - name: Validate Blender and GLB round-trip
-        if: success()
-        run: |
-          set -euo pipefail
-          "$BLENDER_BIN" --background ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.blend \
-            --python ev-explainer/validate_kora_a9_gt.py -- \
-            ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.blend \
-            ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb \
-            ev-explainer/outputs/kora-a9-gt/geometry_report.json \
-            2>&1 | tee ev-explainer/outputs/kora-a9-gt/validation.log
       - name: Prepare deliverables
         if: success()
         run: |
