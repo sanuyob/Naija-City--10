@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate the KORA A9 GT Blender source and exported GLB handoff."""
-import bpy,sys,json
+import bpy,sys,json,struct
 from pathlib import Path
 from mathutils import Vector
 args=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
@@ -8,6 +8,38 @@ if len(args)<3: raise SystemExit("usage: -- source.blend asset.glb report.json")
 blend,glb,report=map(Path,args[:3])
 if not blend.is_file() or not glb.is_file(): raise SystemExit("Missing KORA source or GLB")
 if tuple(bpy.app.version)<(5,2,0): raise SystemExit("Blender 5.2+ required")
+
+def inspect_glb_paint(path):
+    raw=path.read_bytes()
+    if len(raw)<20: raise ValueError("GLB is too small")
+    magic,version,total=struct.unpack_from("<4sII",raw,0)
+    if magic!=b"glTF" or version!=2 or total!=len(raw):
+        raise ValueError("Invalid GLB header or length")
+    offset=12
+    document=None
+    while offset<len(raw):
+        length,kind=struct.unpack_from("<II",raw,offset)
+        offset+=8
+        chunk=raw[offset:offset+length]
+        offset+=length
+        if kind==0x4E4F534A:
+            document=json.loads(chunk.rstrip(b" \\t\\r\\n\\0"))
+            break
+    if document is None: raise ValueError("GLB JSON chunk not found")
+    materials=document.get("materials",[])
+    paint=next((m for m in materials if m.get("name")=="KORA A9 GT | deep Atlantic titanium metallic"),None)
+    if paint is None: raise ValueError("KORA paint material missing from GLB")
+    pbr=paint.get("pbrMetallicRoughness",{})
+    expected=[0.008,0.055,0.072,1.0]
+    actual=pbr.get("baseColorFactor")
+    if actual is None or any(abs(a-b)>1e-5 for a,b in zip(actual,expected)):
+        raise ValueError("KORA body-paint baseColorFactor was not preserved in GLB")
+    if "KHR_materials_clearcoat" not in paint.get("extensions",{}):
+        raise ValueError("KORA paint clearcoat missing from GLB")
+    return {"baseColorFactor":actual,"metallicFactor":pbr.get("metallicFactor"),
+            "roughnessFactor":pbr.get("roughnessFactor"),
+            "clearcoat":paint["extensions"]["KHR_materials_clearcoat"]}
+
 required=[
  "KORA_A9_GT_BODY","KORA_A9_GT_GREENHOUSE",
  "wheel_FL","wheel_FR","wheel_RL","wheel_RR",
@@ -16,6 +48,11 @@ required=[
  "DASHBOARD_UPPER","CURVED_WIDE_OLED","SEAT_BASE_L","SEAT_BASE_R"
 ]
 issues=[]
+paint_export={}
+try:
+    paint_export=inspect_glb_paint(glb)
+except Exception as exc:
+    issues.append('GLB paint material check failed: '+str(exc))
 for name in required:
     if bpy.data.objects.get(name) is None: issues.append("Source missing "+name)
 body=bpy.data.objects.get("KORA_A9_GT_BODY")
@@ -58,6 +95,7 @@ result={
  "glb_mesh_objects":glb_meshes,"glb_triangles":glb_tris,
  "triangle_budget_enforced":False,"required_nodes":required,
  "pbr_assets":["ambientCG Metal009","ambientCG Rubber004","Poly Haven Studio Small 03 HDRI"],
+ "glb_paint_material":paint_export,
  "largest_source_meshes":sorted(detail,key=lambda x:x["triangles"],reverse=True)[:20],
  "issues":issues
 }

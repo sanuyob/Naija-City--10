@@ -7,7 +7,7 @@ KORA_OUTPUT=/path/to/output blender -b --factory-startup --python build_kora_a9_
 Game nodes: wheel_FL / wheel_FR / wheel_RL / wheel_RR
 Thruster effect anchors: THRUSTER_FX_L / THRUSTER_FX_R
 """
-import bpy, bmesh, math, os, json
+import bpy, bmesh, math, os, json, struct
 from pathlib import Path
 from mathutils import Vector
 
@@ -606,6 +606,60 @@ props={p.identifier for p in bpy.ops.export_scene.gltf.get_rna_type().properties
 kwargs={"filepath":str(glb),"export_format":"GLB","use_selection":True,"export_apply":True,
         "export_yup":True,"export_cameras":False,"export_lights":False,"export_materials":"EXPORT"}
 bpy.ops.export_scene.gltf(**{k:v for k,v in kwargs.items() if k in props})
+
+def patch_glb_paint_color(path, material_name, rgba):
+    """Preserve the Blender car-paint colour in standard glTF 2.0.
+
+    Blender's procedural metallic-flake nodes are kept in the .blend master.
+    glTF cannot represent that procedural node graph, so we write its intended
+    base-coat colour as a standard baseColorFactor while retaining exported
+    metallic, roughness, clearcoat and anisotropy properties.
+    """
+    raw=bytearray(Path(path).read_bytes())
+    magic,version,total=struct.unpack_from("<4sII",raw,0)
+    if magic!=b"glTF" or version!=2 or total!=len(raw):
+        raise RuntimeError("Invalid GLB before paint material patch")
+    chunks=[]
+    offset=12
+    json_doc=None
+    for _ in range(2):
+        chunk_len,chunk_type=struct.unpack_from("<II",raw,offset)
+        offset+=8
+        chunk=bytes(raw[offset:offset+chunk_len])
+        offset+=chunk_len
+        if chunk_type==0x4E4F534A:
+            json_doc=json.loads(chunk.rstrip(b" \\t\\r\\n\\0"))
+        chunks.append((chunk_type,chunk))
+    if json_doc is None:
+        raise RuntimeError("GLB JSON chunk is missing")
+    matches=[m for m in json_doc.get("materials",[]) if m.get("name")==material_name]
+    if len(matches)!=1:
+        raise RuntimeError("Could not uniquely locate KORA body-paint material in GLB")
+    material=matches[0]
+    pbr=material.setdefault("pbrMetallicRoughness",{})
+    pbr["baseColorFactor"]=list(rgba)
+    pbr.setdefault("metallicFactor",0.88)
+    pbr.setdefault("roughnessFactor",0.19)
+    clearcoat=material.get("extensions",{}).get("KHR_materials_clearcoat")
+    if not clearcoat:
+        raise RuntimeError("KORA body-paint clearcoat extension was not exported")
+    encoded=json.dumps(json_doc,separators=(",",":"),ensure_ascii=False).encode("utf-8")
+    encoded+=b" "*((-len(encoded))%4)
+    rebuilt=bytearray(struct.pack("<4sII",b"glTF",2,0))
+    for chunk_type,chunk in chunks:
+        if chunk_type==0x4E4F534A:
+            chunk=encoded
+        rebuilt+=struct.pack("<II",len(chunk),chunk_type)+chunk
+    struct.pack_into("<I",rebuilt,8,len(rebuilt))
+    Path(path).write_bytes(rebuilt)
+    return len(rebuilt)
+
+paint_bytes=patch_glb_paint_color(
+    glb,
+    "KORA A9 GT | deep Atlantic titanium metallic",
+    (0.008,0.055,0.072,1.0)
+)
+
 
 scene.frame_set(1)
 cam.location=(6.0,-7.9,3.25); look_at(cam,(0,0,.87))
