@@ -6,7 +6,6 @@ on:
     paths:
       - "ev-explainer/build_kora_a9_gt.py"
       - "ev-explainer/validate_kora_a9_gt.py"
-      - "ev-explainer/render_kora_a9_gt_reviews.py"
       - "ev-explainer/assets/pbr/**"
       - "docs/KORA-A9-GT-ART-DIRECTION.md"
       - ".github/workflows/kora-a9-gt.yml"
@@ -26,7 +25,7 @@ jobs:
       - name: Install Blender runtime and PBR archive tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg unzip libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1
+          sudo apt-get install -y unzip libxi6 libxrender1 libxfixes3 libxkbcommon0 libsm6 libgl1 libegl1
       - name: Download and verify Blender 5.2.5 LTS
         shell: bash
         run: |
@@ -82,37 +81,15 @@ jobs:
             ev-explainer/outputs/kora-a9-gt/geometry_report.json \
             2>&1 | tee ev-explainer/outputs/kora-a9-gt/validation.log
 
-      - name: Render product-review views and lightweight turntable
+      - name: Prepare validated KORA deliverables
         if: success()
         run: |
           set -euo pipefail
-          export KORA_OUTPUT="$GITHUB_WORKSPACE/ev-explainer/outputs/kora-a9-gt"
-          "$BLENDER_BIN" --background ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.blend \
-            --python ev-explainer/render_kora_a9_gt_reviews.py \
-            2>&1 | tee "$KORA_OUTPUT/review_render.log"
-          grep -q "KORA_A9_GT_REVIEWS_COMPLETE" "$KORA_OUTPUT/review_render.log"
-
-      - name: Encode KORA turntable
-        if: success()
-        run: |
-          set -euo pipefail
-          ffmpeg -y -hide_banner -loglevel error -framerate 12 \
-            -i ev-explainer/outputs/kora-a9-gt/turntable_frames/frame_%03d.png \
-            -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart \
-            ev-explainer/outputs/kora-a9-gt/KORA_A9_GT_Turntable.mp4
-          test -s ev-explainer/outputs/kora-a9-gt/KORA_A9_GT_Turntable.mp4
-      - name: Prepare deliverables
-        if: success()
-        run: |
-          set -euo pipefail
-          rm -rf ev-explainer/outputs/kora-a9-gt/turntable_frames
           test -s ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.blend
           test -s ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb
-          test -s ev-explainer/outputs/kora-a9-gt/KORA_A9_GT_Turntable.mp4
           test -s ev-explainer/outputs/kora-a9-gt/geometry_report.json
-          test -s ev-explainer/outputs/kora-a9-gt/reviews/hero.png
-          test -s ev-explainer/outputs/kora-a9-gt/reviews/front_three_quarter.png
-          test -s ev-explainer/outputs/kora-a9-gt/reviews/rear_three_quarter.png
+          grep -q '"status": "PASS"' ev-explainer/outputs/kora-a9-gt/geometry_report.json
+          echo "KORA A9 GT .blend, GLB and round-trip report are ready."
       - name: Commit model outputs and downloaded CC0 PBR maps
         if: success()
         run: |
