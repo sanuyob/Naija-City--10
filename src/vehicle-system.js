@@ -398,7 +398,7 @@ export async function createVehicleSystem({
         modelSource = baseModelSource;
         activeVehicleName = baseVehicleName;
         physicsWheelRoots.splice(0, physicsWheelRoots.length, ...baseWheelRoots);
-        driverDoor = carVisual?.findByName('Door_FR') || carVisual.findByName('Vehicle_9_Door_left') || null;
+        driverDoor = carVisual?.findByName('Door_FR') || carVisual?.findByName('Vehicle_9_Door_left') || null;
         driverWindow = carVisual?.findByName('Window_FR') || carVisual?.findByName('Vehicle_10_Window_left') || null;
         passengerDoor = carVisual?.findByName('Door_FL') || carVisual?.findByName('Vehicle_7_Door_right') || null;
         passengerWindow = carVisual?.findByName('Window_FL') || carVisual?.findByName('Vehicle_8_Window_right') || null;
@@ -408,7 +408,7 @@ export async function createVehicleSystem({
       } else {
         onStatus('Loading KORA A9 GT · premium vehicle…');
         await ensureKoraVehicle();
-        carVisual.enabled = false;
+        if (carVisual) carVisual.enabled = false;
         koraVisual.enabled = true;
         activePlayerVehicle = 'kora';
         modelSource = 'KORA A9 GT · KORA Mobility';
