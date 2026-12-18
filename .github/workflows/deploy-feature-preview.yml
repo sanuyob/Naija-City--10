@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'push' || github.head_ref == 'feature/alimosho-5km-game-integration'
+    if: github.event_name == 'push' || github.head_ref == 'feature/alimosho-5km-game-integration' || github.head_ref == 'feature/kora-a9-700kmh-fleet-2026-12-18'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the feature release
