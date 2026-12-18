@@ -31,7 +31,9 @@ const hudSource = readFileSync(resolve('src/rpg-ui.js'), 'utf8');
 assert.ok(vehicleSource.includes('preferredEkoMotionModel'), 'The original EkoMotion model must remain installed');
 assert.ok(vehicleSource.includes('KORA A9 GT · KORA Mobility'), 'KORA must be a separate selectable player vehicle');
 assert.ok(vehicleSource.includes('maxSpeedKmh: 700'), 'KORA must use the 700 km/h game speed cap');
-assert.ok(vehicleSource.includes('durationSeconds: 3.4'), 'KORA thruster flight must last a few seconds');
+assert.ok(vehicleSource.includes('durationSeconds: 4.2'), 'KORA thruster flight must last 4.2 seconds');
+assert.ok(vehicleSource.includes('KORA_UNDERBODY_THRUSTER_'), 'KORA must expose four underbody lift jets');
+assert.ok(vehicleSource.includes('koraThrusterVisuals.length !== 6'), 'KORA must initialise all six thrust points');
 assert.ok(vehicleSource.includes('activateVehicleJump'), 'KORA normal jump must be wired');
 assert.ok(vehicleSource.includes('activateBarrelRoll'), 'KORA aerial barrel roll must be wired');
 assert.ok(physicsSource.includes('function setPerformance'), 'Vehicle physics must expose per-car performance settings');
@@ -47,6 +49,8 @@ console.log(JSON.stringify({
   images: gltf.images.length,
   playerCars: ['EkoMotion V1 AeroHalo', 'KORA A9 GT'],
   koraTopSpeedKmh: 700,
-  thrusterFlightSeconds: 3.4,
+  thrusterFlightSeconds: 4.2,
+  underbodyThrusterCount: 4,
+  totalThrusterPoints: 6,
   jumpAndBarrelRoll: true
 }, null, 2));
