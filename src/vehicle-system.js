@@ -87,6 +87,7 @@ export async function createVehicleSystem({
   let switchingVehicle = false;
   let wheelRoots = [];
   let sedanWheelRoots = [];
+  let baseWheelRoots = [];
   let districtTraffic = null;
   let activeTrafficRecord = null;
   let trafficVisualClone = null;
@@ -283,6 +284,7 @@ export async function createVehicleSystem({
     return true;
   }
   sedanWheelRoots = wheelRoots.slice();
+  baseWheelRoots = sedanWheelRoots.slice();
   const sedanStartPosition = vehiclePhysics.getPosition();
   const sedanStartYaw = vehiclePhysics.getYaw();
   syncPlayerSedanCollider(true);
@@ -371,12 +373,12 @@ export async function createVehicleSystem({
         activePlayerVehicle = 'base';
         modelSource = baseModelSource;
         activeVehicleName = baseVehicleName;
-        physicsWheelRoots.splice(0, physicsWheelRoots.length, ...sedanWheelRoots);
-        driverDoor = carVisual.findByName('Door_FR') || carVisual.findByName('Vehicle_9_Door_left') || null;
-        driverWindow = carVisual.findByName('Window_FR') || carVisual.findByName('Vehicle_10_Window_left') || null;
-        passengerDoor = carVisual.findByName('Door_FL') || carVisual.findByName('Vehicle_7_Door_right') || null;
-        passengerWindow = carVisual.findByName('Window_FL') || carVisual.findByName('Vehicle_8_Window_right') || null;
-        steeringWheel = carVisual.findByName('SteeringWheel') || carVisual.findByName('Vehicle_6_Steering_wheel') || null;
+        physicsWheelRoots.splice(0, physicsWheelRoots.length, ...baseWheelRoots);
+        driverDoor = carVisual?.findByName('Door_FR') || carVisual.findByName('Vehicle_9_Door_left') || null;
+        driverWindow = carVisual?.findByName('Window_FR') || carVisual?.findByName('Vehicle_10_Window_left') || null;
+        passengerDoor = carVisual?.findByName('Door_FL') || carVisual?.findByName('Vehicle_7_Door_right') || null;
+        passengerWindow = carVisual?.findByName('Window_FL') || carVisual?.findByName('Vehicle_8_Window_right') || null;
+        steeringWheel = carVisual?.findByName('SteeringWheel') || carVisual?.findByName('Vehicle_6_Steering_wheel') || null;
         vehiclePhysics.setPerformance({ maxSpeedKmh: 85, accelerationMps2: 10.5, brakingMps2: 22 });
         onStatus('EkoMotion V1 restored · KORA A9 GT remains in your garage');
       } else {
@@ -466,7 +468,8 @@ export async function createVehicleSystem({
       trafficVisualWheelBaseEuler = clonedWheels.map(wheel => wheel.getLocalEulerAngles().clone());
       trafficVisualWheelSpinRadians = 0;
       wheelRoots = sedanWheelRoots.slice();
-      carVisual.enabled = false;
+      if (carVisual) carVisual.enabled = false;
+      if (koraVisual) koraVisual.enabled = false;
       record.entity.enabled = false;
       activeTrafficRecord = record;
       activeVehicleType = record.type;
@@ -481,14 +484,15 @@ export async function createVehicleSystem({
       trafficVisualWheelNodes = [];
       trafficVisualWheelBaseEuler = [];
       trafficVisualWheelSpinRadians = 0;
-      carVisual.enabled = true;
+      if (activePlayerVehicle === 'kora' && koraVisual) koraVisual.enabled = true;
+      else if (carVisual) carVisual.enabled = true;
       record.entity.enabled = true;
       districtTraffic.setPlayerControlled(record, false, position, yaw);
       vehiclePhysics.setTrafficVehicleCollisionEnabled(record, true);
       activeTrafficRecord = null;
       wheelRoots = sedanWheelRoots.slice();
       activeVehicleType = 'saloon';
-      activeVehicleName = 'Naija City Sedan';
+      activeVehicleName = activePlayerVehicle === 'kora' ? 'KORA A9 GT' : baseVehicleName;
       console.warn('Could not prepare district traffic vehicle:', error);
       return false;
     }
@@ -502,11 +506,12 @@ export async function createVehicleSystem({
     trafficVisualWheelNodes = [];
     trafficVisualWheelBaseEuler = [];
     trafficVisualWheelSpinRadians = 0;
-    carVisual.enabled = true;
+    if (activePlayerVehicle === 'kora' && koraVisual) koraVisual.enabled = true;
+    else if (carVisual) carVisual.enabled = true;
     wheelRoots = sedanWheelRoots.slice();
     activeTrafficRecord = null;
     activeVehicleType = 'saloon';
-    activeVehicleName = 'Naija City Sedan';
+    activeVehicleName = activePlayerVehicle === 'kora' ? 'KORA A9 GT' : baseVehicleName;
     vehiclePhysics.setPositionForSmoke(sedanStartPosition, sedanStartYaw);
     districtTraffic?.setPlayerControlled?.(record, false, position, yaw);
     vehiclePhysics.setTrafficVehicleCollisionEnabled(record, true);
