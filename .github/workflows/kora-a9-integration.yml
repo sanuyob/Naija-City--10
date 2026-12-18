@@ -1,4 +1,5 @@
 name: Stage KORA A9 GT in Naija City
+# Re-stage the normalized Khronos-valid GLB after the source Blender build.
 on:
   push:
     branches:
