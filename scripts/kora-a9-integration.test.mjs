@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import validator from 'gltf-validator';
-import { DISTRICT_VEHICLE_PROFILES, DISTRICT_VEHICLE_ROSTERS, VEHICLE_VARIANTS_PER_TYPE } from '../src/district-vehicle-traffic.js';
+import { DISTRICT_VEHICLE_ASSETS, DISTRICT_VEHICLE_PROFILES, DISTRICT_VEHICLE_ROSTERS, VEHICLE_VARIANTS_PER_TYPE } from '../src/district-vehicle-traffic.js';
 
 const assetPath = resolve('public/assets/vehicles/kora-a9-gt.glb');
 const vehiclePath = resolve('src/vehicle-system.js');
@@ -80,7 +80,14 @@ for (const [type, count] of countByType) {
   assert.equal(count, 50, `${type} must have 50 city-wide clones`);
   assert.equal(paintByType.get(type).size, 50, `${type} must have 50 distinct paint variants`);
 }
-assert.equal(total, 900, '18 vehicle archetypes x 50 should create 900 logical traffic records');
+assert.equal(countByType.size, 20, 'The 18 existing vehicle archetypes plus EkoMotion and KORA must remain distinct vehicle types');
+assert.equal(total, 1000, '20 vehicle archetypes x 50 should create 1,000 logical traffic records');
+assert.ok(countByType.has('ekomotion-ev') && countByType.has('kora-a9-gt'), 'Both player electric cars must be included in the city traffic fleet');
+for (const type of ['ekomotion-ev', 'kora-a9-gt']) {
+  assert.equal(countByType.get(type), 50, `${type} must have 50 traffic copies`);
+  assert.equal(DISTRICT_VEHICLE_ASSETS[type].wheels.length, 4, `${type} must retain four wheel pivots`);
+  assert.ok(DISTRICT_VEHICLE_ASSETS[type].url, `${type} must load its own full player GLB`);
+}
 assert.match(traffic, /maxRenderedModels\s*=\s*lowMemoryDevice\s*\?\s*18\s*:\s*36/, 'Traffic GLBs must be streamed through the mobile-safe render pool');
 assert.match(traffic, /function unloadVehicleModel/, 'Far-away mesh instances must be released');
 const assetBytes = (await stat(assetPath)).size;
@@ -98,6 +105,7 @@ console.log(JSON.stringify({
   vehicleTypes: countByType.size,
   variantsPerType: 50,
   trafficInstances: total,
+  electricVehicleTypes: ['ekomotion-ev', 'kora-a9-gt'],
   distinctPaintFinishes: 50 * countByType.size,
   streamedModelPool: { lowMemory: 18, standard: 36 },
   gltfErrors: validation.issues.numErrors
