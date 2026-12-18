@@ -415,9 +415,9 @@ export async function createVehicleSystem({
         activeVehicleName = 'KORA A9 GT';
         physicsWheelRoots.splice(0, physicsWheelRoots.length, ...koraWheelRoots);
         driverDoor = null; driverWindow = null; passengerDoor = null; passengerWindow = null; steeringWheel = null;
-        vehiclePhysics.setPerformance({ maxSpeedKmh: 700, accelerationMps2: 36, brakingMps2: 34 });
+        vehiclePhysics.setPerformance({ maxSpeedKmh: 320, boostMaxSpeedKmh: 700, accelerationMps2: 22, boostAccelerationMps2: 65, brakingMps2: 34 });
         boostVisualTimer = 0;
-        onStatus('KORA A9 GT selected · 700 km/h overdrive · twin ion thrusters online');
+        onStatus('KORA A9 GT selected · 320 km/h road · 700 km/h thruster overdrive online');
       }
       wheelRoots = physicsWheelRoots;
       sedanWheelRoots = physicsWheelRoots.slice();
@@ -1028,7 +1028,8 @@ export async function createVehicleSystem({
       modelSource,
       playerVehicle: activePlayerVehicle,
       switchingVehicle,
-      maxSpeedKmh: Number((performanceState.maxSpeedKmh || 85).toFixed(1)),
+      maxSpeedKmh: Number(((activePlayerVehicle === 'kora' ? performanceState.boostMaxSpeedKmh : performanceState.maxSpeedKmh) || 85).toFixed(1)),
+      speedLimitKmh: Number(((flightState.active ? performanceState.boostMaxSpeedKmh : performanceState.maxSpeedKmh) || 85).toFixed(1)),
       modelReady: Boolean((activeTrafficRecord ? trafficVisualClone : (activePlayerVehicle === 'kora' ? koraVisual : carVisual)) || wheelRoots.length),
       wheelCount: wheelRoots.length,
       wheelAlignmentMaxError: Number.isFinite(wheelAlignmentMaxError) ? Number(wheelAlignmentMaxError.toFixed(4)) : null,
