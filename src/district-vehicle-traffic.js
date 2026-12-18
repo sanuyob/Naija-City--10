@@ -515,7 +515,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     const radius = Math.max(1, Math.min(12, Number(radiusMetres) || 6.5));
     let nearest = null;
     for (const vehicle of all) {
-      if (!vehicle.modelReady || vehicle.playerControlled || !fleets[vehicle.district]?.active || !DISTRICT_VEHICLE_PROFILES[vehicle.type]?.car) continue;
+      if (!vehicle.modelReady || vehicle.lowDetailProxy || vehicle.playerControlled || !fleets[vehicle.district]?.active ||
+          !DISTRICT_VEHICLE_PROFILES[vehicle.type]?.car || vehicle.wheelNodes.length !== DISTRICT_VEHICLE_PROFILES[vehicle.type].wheels) continue;
       const p = vehicle.entity.getPosition();
       const distance = Math.hypot(position[0] - p.x, position[2] - p.z);
       if (distance <= radius && (!nearest || distance < nearest.distance)) {
@@ -577,7 +578,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
         vehicles: fleet.records.map(vehicle => ({
           id: vehicle.id, type: vehicle.type, paint: vehicle.paint, assetId: vehicle.assetId,
           modelReady: vehicle.modelReady, wheelCount: vehicle.wheelNodes?.length || 0, meshInstanceCount: vehicle.meshInstanceCount || 0, wheelSpinRadians: vehicle.wheelSpinRadians || 0,
-          modelError: vehicle.modelError, playerControlled: vehicle.playerControlled,
+          modelError: vehicle.modelError, lowDetailProxy: Boolean(vehicle.lowDetailProxy), playerControlled: vehicle.playerControlled,
           position: vehicle.entity.getPosition().toArray(), updates: vehicle.updates
         }))
       };
