@@ -394,9 +394,19 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       vehicle.updateWheelTransform(i, true);
       const wt = vehicle.getWheelTransformWS(i);
       const wp = wt.getOrigin(), wq = wt.getRotation();
-      wheelRoots[i].setPosition(wp.x(), wp.y(), wp.z());
-      wheelRoots[i].setRotation(new pc.Quat(wq.x(), wq.y(), wq.z(), wq.w()));
+      const visualWheel = wheelRoots[i];
+      visualWheel?.setPosition(wp.x(), wp.y(), wp.z());
+      visualWheel?.setRotation(new pc.Quat(wq.x(), wq.y(), wq.z(), wq.w()));
     }
+  }
+
+  function setWheelRoots(nextRoots) {
+    if (!Array.isArray(nextRoots) || nextRoots.length !== 4 || nextRoots.some(root => !root?.setPosition)) {
+      throw new Error('Vehicle model must provide four wheel pivot entities.');
+    }
+    wheelRoots = nextRoots;
+    syncPlayer();
+    return true;
   }
 
   function restoreUpright() {
@@ -634,6 +644,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     step,
     syncTraffic,
     setTrafficVehicleCollisionEnabled,
+    setWheelRoots,
     syncPlayer,
     getSpeedKmh: () => controlledSpeedMps*3.6,
     getStepCount: () => simulationSteps,
