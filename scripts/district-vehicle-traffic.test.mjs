@@ -57,3 +57,19 @@ assert.ok(DISTRICT_VEHICLE_ROSTERS.alimosho.some(([type]) => type === 'danfo'));
 const uniqueGlbFiles = new Set([...types].map(type => DISTRICT_VEHICLE_ASSETS[type].file));
 assert.equal(uniqueGlbFiles.size, 16, 'the traffic roster uses the 16 downloaded GLB files without claiming extra models');
 console.log(JSON.stringify({ result: 'PASS', districts: districts.length, vehicles: total, uniqueTypes: types.size, uniqueGlbFiles: uniqueGlbFiles.size, carCount, carShare: `${(carCount / total * 100).toFixed(1)}%`, byDistrict: Object.fromEntries(Object.entries(DISTRICT_VEHICLE_ROSTERS).map(([key, items]) => [key, items.map(([type]) => type)])) }, null, 2));
+
+assert.equal(VEHICLE_CLONES_PER_MODEL, 50, 'Every existing vehicle model must have fifty clone/paint slots');
+assert.equal(VEHICLE_PAINT_VARIANTS.length, 50, 'The livery pool must contain fifty variants');
+assert.equal(new Set(VEHICLE_PAINT_VARIANTS.map(variant => variant.id)).size, 50, 'Paint variant IDs must be unique');
+assert.equal(new Set(VEHICLE_PAINT_VARIANTS.map(variant => variant.rgb.join(','))).size, 50, 'Paint colours must be visually distinct');
+assert.deepEqual(Object.keys(VEHICLE_CLONE_CATALOG).sort(), Object.keys(DISTRICT_VEHICLE_PROFILES).sort());
+for (const [type, clones] of Object.entries(VEHICLE_CLONE_CATALOG)) {
+  assert.equal(clones.length, 50, `${type} must have fifty clone variants`);
+  assert.equal(new Set(clones.map(clone => clone.id)).size, 50, `${type} clone IDs must be unique`);
+  assert.equal(new Set(clones.map(clone => clone.paintId)).size, 50, `${type} must use fifty distinct paints`);
+  assert.ok(clones.every(clone => clone.assetId === DISTRICT_VEHICLE_ASSETS[type].id), `${type} clone variants must point to the existing GLB model`);
+  assert.ok(clones.every(clone => clone.paintColor.length === 3 && clone.paintColor.every(Number.isFinite)), `${type} clone paints must have valid RGB values`);
+}
+const clonePoolSize = Object.values(VEHICLE_CLONE_CATALOG).reduce((sum, clones) => sum + clones.length, 0);
+assert.equal(clonePoolSize, 900, 'The eighteen current vehicle types must expose a total of 900 clone/paint variants');
+console.log(JSON.stringify({ result: 'PASS', clonePoolSize, clonesPerModel: VEHICLE_CLONES_PER_MODEL, uniquePaints: VEHICLE_PAINT_VARIANTS.length }));
