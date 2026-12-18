@@ -115,7 +115,7 @@ export const DISTRICT_VEHICLE_PROFILES = {
   tractor: { width: 2.38, length: 4.73, body: 1.05, cabin: 1.55, speed: 3.6, wheels: 4, tractor: true }
 };
 
-const PAINT_TINTS = {
+export const VEHICLE_PAINT_TINTS = {
   silver:[.91,.93,.95], white:[1,1,1], black:[.25,.27,.30], dark:[.40,.42,.45],
   navy:[.24,.31,.52], blue:[.18,.40,.82], yellow:[1,.76,.08], green:[.12,.48,.24], red:[.78,.06,.08],
   pearl:[.94,.90,.78], 'pearl-white':[.97,.95,.88], 'pearl-blue':[.58,.78,.92],
@@ -130,6 +130,7 @@ const PAINT_TINTS = {
   sand:[.68,.58,.40], beige:[.78,.69,.53], mocha:[.36,.21,.14], chocolate:[.24,.11,.065],
   cream:[.94,.84,.64], 'satin-black':[.10,.12,.15], slate:[.35,.40,.48], olive:[.36,.38,.10]
 };
+const PAINT_TINTS = VEHICLE_PAINT_TINTS;
 
 export const VEHICLE_VARIANTS_PER_TYPE = 50;
 const PAINT_VARIANT_NAMES = Object.keys(PAINT_TINTS);
