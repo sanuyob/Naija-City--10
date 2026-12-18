@@ -43,7 +43,7 @@ assert.equal(validation.issues.numErrors, 0, 'Khronos rejected KORA GLB: ' + JSO
 
 assert.match(vehicle, /maxSpeedKmh:\s*koraSelected\s*&&\s*!activeTrafficRecord\s*\?\s*700/, 'KORA must expose a 700 km/h maximum profile');
 assert.match(vehicle, /speedLimitKmh:\s*koraSelected\s*&&\s*!activeTrafficRecord\s*\?\s*\(koraFlightActive\s*\?\s*700\s*:\s*320\)/, 'KORA should reach 700 km/h only while its underbody thrusters are active');
-assert.match(vehicle, /accelerationMps2:\s*koraSelected\s*&&\s*!activeTrafficRecord\s*\?\s*\(koraFlightActive\s*\?\s*58\s*:\s*22\)/, 'KORA should reserve its higher acceleration for active thrust');
+assert.match(vehicle, /accelerationMps2:\s*koraSelected\s*&&\s*!activeTrafficRecord\s*\?\s*\(koraFlightActive\s*\?\s*64\s*:\s*22\)/, 'KORA should reserve its higher acceleration for active thrust');
 assert.match(physics, /Number\(controls\.speedLimitKmh\)\s*\|\|\s*Number\(controls\.maxSpeedKmh\)/, 'Vehicle physics must enforce the boost-dependent speed limit');
 assert.match(vehicle, /forwardImpulse:\s*22,\s*verticalImpulse:\s*14,\s*duration:\s*3\.2/, 'KORA flight must use its short under-thruster boost');
 assert.match(vehicle, /activateJump\?\.\(4\.2\)/, 'KORA normal jump must call the jump impulse');
