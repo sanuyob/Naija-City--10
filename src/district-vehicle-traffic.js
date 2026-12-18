@@ -194,6 +194,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
   const all = [];
   const assets = new Map();
   const materialVariants = new Map();
+  const lowDetailMaterials = new Map();
+  let sharedLowDetailGlass = null;
   const activeRadius = lowMemoryDevice ? 165 : 220;
   let destroyed = false;
   const environment = { night: 0, rain: 0, time: 0, obstacles: [], emergency: [] };
@@ -267,6 +269,68 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     return true;
   }
 
+  function createLowDetailTrafficModel(record) {
+    if (record.modelReady) return true;
+    const profile = DISTRICT_VEHICLE_PROFILES[record.type];
+    if (!profile) throw new Error(`No low-detail profile for ${record.type}`);
+    const paintName = record.paintName || record.paintVariant || 'paint-01';
+    const rgb = PAINT_TINTS[paintName] || [.42, .48, .54];
+    let bodyMaterial = lowDetailMaterials.get(paintName);
+    if (!bodyMaterial) {
+      bodyMaterial = new pc.StandardMaterial();
+      bodyMaterial.diffuse = new pc.Color(rgb[0], rgb[1], rgb[2]);
+      bodyMaterial.metalness = .58;
+      bodyMaterial.shininess = 78;
+      bodyMaterial.update();
+      lowDetailMaterials.set(paintName, bodyMaterial);
+    }
+    if (!sharedLowDetailGlass) {
+      sharedLowDetailGlass = new pc.StandardMaterial();
+      sharedLowDetailGlass.diffuse = new pc.Color(.035, .09, .13);
+      sharedLowDetailGlass.metalness = .34;
+      sharedLowDetailGlass.shininess = 105;
+      sharedLowDetailGlass.update();
+    }
+    const root = new pc.Entity(`traffic-low-detail-${record.id}`);
+    const width = Math.max(.72, profile.width * .92);
+    const length = Math.max(1.55, profile.length * .93);
+    const bodyHeight = Math.max(.36, Math.min(1.95, profile.body || .6));
+    const cabinHeight = Math.max(.24, Math.min(2.2, (profile.cabin || .7) * .62));
+    const body = new pc.Entity('LOW_DETAIL_PAINTED_BODY');
+    body.addComponent('render', { type: 'box', material: bodyMaterial });
+    body.setLocalPosition(0, .26 + bodyHeight * .31, 0);
+    body.setLocalScale(width, bodyHeight * .62, length);
+    root.addChild(body);
+    const cabin = new pc.Entity('LOW_DETAIL_GLASS_CABIN');
+    cabin.addComponent('render', { type: 'box', material: sharedLowDetailGlass });
+    cabin.setLocalPosition(0, .28 + bodyHeight * .62 + cabinHeight * .36, length * .045);
+    cabin.setLocalScale(width * .76, cabinHeight, length * .48);
+    root.addChild(cabin);
+    if (profile.emergency) {
+      const lightMaterial = new pc.StandardMaterial();
+      lightMaterial.diffuse = new pc.Color(.12, .44, .92);
+      lightMaterial.emissive = new pc.Color(.14, .28, .85);
+      lightMaterial.update();
+      const roofLight = new pc.Entity('LOW_DETAIL_EMERGENCY_LIGHT');
+      roofLight.addComponent('render', { type: 'box', material: lightMaterial });
+      roofLight.setLocalPosition(0, .28 + bodyHeight * .62 + cabinHeight * .92, length * .045);
+      roofLight.setLocalScale(width * .44, .09, .18);
+      root.addChild(roofLight);
+    }
+    record.entity.addChild(root);
+    record.modelRoot = root;
+    record.lowDetailProxy = true;
+    record.assetId = 'low-detail-' + record.type;
+    record.wheelNodeNames = [];
+    record.wheelNodes = [];
+    record.wheelBaseEuler = [];
+    record.wheelSpinRadians = 0;
+    record.meshInstanceCount = (root.findComponents('render') || []).reduce((sum, component) => sum + (component.meshInstances?.length || 0), 0);
+    record.modelReady = record.meshInstanceCount >= 2;
+    record.modelError = null;
+    return record.modelReady;
+  }
+
   function yieldToRenderFrame() {
     return new Promise(resolve => {
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => resolve());
@@ -279,28 +343,50 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     fleet.assetState = 'loading';
     fleet.assetPromise = (async () => {
       const results = [];
-      // The full 900-vehicle pool is simulated as lightweight traffic records.
-      // Only a bounded number of GLB scene graphs are instantiated per district.
-      // This keeps KTX2 texture memory and draw calls under control on phones.
+      // Full GLB assets are reserved for a bounded selection on mobile.
+      // Every remaining traffic record still gets a visible, paint-distinct
+      // two-part silhouette proxy, so clones are present rather than invisible.
       const modelBudget = lowMemoryDevice ? 10 : 24;
       const modelCandidates = fleet.records.slice(0, modelBudget);
+      const proxyCandidates = fleet.records.slice(modelBudget);
       for (const record of modelCandidates) {
         try {
           await attachVehicleModel(record);
-          results.push({ id: record.id, ready: true });
+          results.push({ id: record.id, ready: true, detail: 'glb' });
         } catch (error) {
           record.modelError = String(error?.message || error);
-          results.push({ id: record.id, ready: false, error: record.modelError });
+          try {
+            createLowDetailTrafficModel(record);
+            results.push({ id: record.id, ready: true, detail: 'proxy', warning: record.modelError });
+          } catch (proxyError) {
+            record.modelError += ' | proxy: ' + String(proxyError?.message || proxyError);
+            results.push({ id: record.id, ready: false, error: record.modelError });
+          }
         }
         await yieldToRenderFrame();
         if (destroyed) break;
       }
-      const ready = results.filter(result => result.ready).length;
-      fleet.modelsReady = ready;
+      let proxiesReady = 0;
+      for (const record of proxyCandidates) {
+        try {
+          if (createLowDetailTrafficModel(record)) proxiesReady++;
+          else results.push({ id: record.id, ready: false, error: 'Low-detail proxy has no visible meshes.' });
+        } catch (error) {
+          record.modelError = String(error?.message || error);
+          results.push({ id: record.id, ready: false, error: record.modelError });
+        }
+        if (proxiesReady % 8 === 0) await yieldToRenderFrame();
+        if (destroyed) break;
+      }
+      const detailedReady = results.filter(result => result.ready && result.detail === 'glb').length;
+      const proxyReady = results.filter(result => result.ready && result.detail === 'proxy').length + proxiesReady;
+      const visibleReady = detailedReady + proxyReady;
+      fleet.detailedModelsReady = detailedReady;
+      fleet.proxyModelsReady = proxyReady;
+      fleet.modelsReady = visibleReady;
       fleet.modelBudget = modelBudget;
-      fleet.assetState = ready === modelCandidates.length && modelCandidates.length === fleet.records.length
-        ? 'ready' : (ready > 0 ? 'partial' : 'error');
-      return { state: fleet.assetState, ready, total: fleet.records.length, modelBudget, errors: results.filter(result => !result.ready) };
+      fleet.assetState = visibleReady === fleet.records.length ? 'ready' : (visibleReady > 0 ? 'partial' : 'error');
+      return { state: fleet.assetState, ready: visibleReady, detailedReady: detailedReady, proxyReady, total: fleet.records.length, modelBudget, errors: results.filter(result => !result.ready) };
     })();
     return fleet.assetPromise;
   }
@@ -485,7 +571,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     for (const [district, fleet] of Object.entries(fleets)) {
       byDistrict[district] = {
         count: fleet.records.length, active: fleet.active, assetState: fleet.assetState,
-        modelsReady: fleet.modelsReady, modelTotal: fleet.records.length,
+        modelsReady: fleet.modelsReady, detailedModelsReady: fleet.detailedModelsReady || 0,
+        proxyModelsReady: fleet.proxyModelsReady || 0, modelBudget: fleet.modelBudget || 0, modelTotal: fleet.records.length,
         types: fleet.records.reduce((out, vehicle) => { out[vehicle.type] = (out[vehicle.type] || 0) + 1; return out; }, {}),
         vehicles: fleet.records.map(vehicle => ({
           id: vehicle.id, type: vehicle.type, paint: vehicle.paint, assetId: vehicle.assetId,
