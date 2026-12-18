@@ -1,0 +1,52 @@
+name: KORA A9 GT game integration validation
+
+on:
+  push:
+    branches:
+      - feature/kora-a9-gt-game-integration
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out game integration
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install Khronos KTX-Software 4.4.2
+        shell: bash
+        run: |
+          archive="${RUNNER_TEMP}/KTX-Software-4.4.2-Linux-x86_64.tar.bz2"
+          install_dir="${RUNNER_TEMP}/ktx-software"
+          curl --fail --location --silent --show-error "https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.tar.bz2" --output "$archive"
+          echo "a8781bad05f9624edbf910b7f258cd0a4ba7d3e63b49ecc0a0ab440bf6a0a245  $archive" | sha256sum --check
+          mkdir -p "$install_dir"
+          tar -xjf "$archive" -C "$install_dir"
+          ktx_bin="$(find "$install_dir" -type f -name ktx -perm -u+x -print -quit)"
+          test -n "$ktx_bin"
+          echo "$(dirname "$ktx_bin")" >> "$GITHUB_PATH"
+          ktx_lib="$(find "$install_dir" -type d -name lib -print -quit)"
+          if [ -n "$ktx_lib" ]; then
+            echo "LD_LIBRARY_PATH=$ktx_lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+          fi
+          "$ktx_bin" --version
+      - name: Check updated vehicle modules
+        run: |
+          node --check src/vehicle-physics.js
+          node --check src/vehicle-system.js
+          node --check src/district-vehicle-traffic.js
+          node --check src/rpg-ui.js
+      - name: Verify KORA model, wheel pivots and thruster rig
+        run: npm run test:kora-a9-gt
+      - name: Verify 50 distinct paints for all existing vehicle types
+        run: npm run test:district-vehicles
+      - name: Build the playable game
+        run: npm run build
