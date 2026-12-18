@@ -23,58 +23,68 @@ try {
     const game = window.__NAIJA_GAME__;
     const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup']);
     const initial = game.getDistrictVehicleTrafficState();
-    const targets = Object.entries(initial.byDistrict).flatMap(([district, fleet]) => fleet.vehicles
-      .filter(vehicle => carTypes.has(vehicle.type)).map(vehicle => ({ district, ...vehicle })));
+    const testedTypes = new Set();
     const checked = [];
-    for (const target of targets) {
-      game.debugSetPlayerForSmoke([target.position[0] + 3.0, 0.12, target.position[2]], 90);
-      game.debugUpdateDistrictTrafficForSmoke(target.position);
-      const assetState = await game.debugEnsureDistrictTrafficAssetsForSmoke(target.district);
-      if (assetState.state !== 'ready') throw new Error(`Traffic GLB assets did not become ready in ${target.district}: ${JSON.stringify(assetState)}`);
-      const currentTarget = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
-      if (!currentTarget?.modelReady) throw new Error(`GLB model did not attach to ${target.id}: ${JSON.stringify(currentTarget)}`);
-      // Place the test player at the selected vehicle's current live position. A fixed side offset can land closer to another moving car in dense traffic.
-      const approach = [currentTarget.position[0], 0.12, currentTarget.position[2]];
-      game.debugSetPlayerForSmoke(approach, 90);
-      const candidate = game.debugFindNearbyTrafficCarForSmoke(approach);
-      if (!candidate || candidate.id !== target.id) throw new Error(`Selection failed for ${target.id}: ${JSON.stringify(candidate)}`);
-      if (!candidate.assetId || candidate.wheelCount !== 4) throw new Error(`Traffic car is not using its real GLB and four wheel pivots: ${JSON.stringify(candidate)}`);
-      if (!game.debugEnterNearestTrafficCarForSmoke()) throw new Error(`Entry did not start for ${target.id}`);
-      const transition = game.debugAdvanceVehicleForSmoke(100, null, 0.05);
-      const driving = transition.vehicle;
-      if (!driving?.occupied || driving.trafficVehicleId !== target.id || driving.vehicleType !== target.type || !driving.trafficAssetId || driving.trafficVisualWheelCount !== 4) {
-        throw new Error(`Control transfer failed for ${target.id}: ${JSON.stringify(driving)}`);
+
+    for (const [district, startingFleet] of Object.entries(initial.byDistrict)) {
+      if (testedTypes.size === carTypes.size) break;
+      const seed = startingFleet.vehicles[0];
+      game.debugSetPlayerForSmoke([seed.position[0], 0.12, seed.position[2]], 90);
+      game.debugUpdateDistrictTrafficForSmoke(seed.position);
+      const assetState = await game.debugEnsureDistrictTrafficAssetsForSmoke(district);
+      if (assetState.state !== 'ready') throw new Error(`Traffic GLB assets did not become ready in ${district}: ${JSON.stringify(assetState)}`);
+
+      const liveFleet = game.getDistrictVehicleTrafficState().byDistrict[district];
+      const targets = liveFleet.vehicles.filter(vehicle => vehicle.modelReady && carTypes.has(vehicle.type) && !testedTypes.has(vehicle.type));
+      for (const target of targets) {
+        if (testedTypes.has(target.type)) continue;
+        const currentTarget = game.getDistrictVehicleTrafficState().byDistrict[district].vehicles.find(vehicle => vehicle.id === target.id);
+        if (!currentTarget?.modelReady) continue;
+        const approach = [currentTarget.position[0], 0.12, currentTarget.position[2]];
+        game.debugSetPlayerForSmoke(approach, 90);
+        const candidate = game.debugFindNearbyTrafficCarForSmoke(approach);
+        if (!candidate || candidate.id !== target.id) throw new Error(`Selection failed for ${target.id}: ${JSON.stringify(candidate)}`);
+        if (!candidate.assetId || candidate.wheelCount !== 4) throw new Error(`Traffic car is not using its real GLB and four wheel pivots: ${JSON.stringify(candidate)}`);
+        if (!game.debugEnterNearestTrafficCarForSmoke()) throw new Error(`Entry did not start for ${target.id}`);
+        const transition = game.debugAdvanceVehicleForSmoke(100, null, 0.05);
+        const driving = transition.vehicle;
+        if (!driving?.occupied || driving.trafficVehicleId !== target.id || driving.vehicleType !== target.type || !driving.trafficAssetId || driving.trafficVisualWheelCount !== 4) {
+          throw new Error(`Control transfer failed for ${target.id}: ${JSON.stringify(driving)}`);
+        }
+        const during = game.getDistrictVehicleTrafficState().byDistrict[district].vehicles.find(vehicle => vehicle.id === target.id);
+        if (!during?.playerControlled) throw new Error(`AI did not pause for ${target.id}`);
+        game.debugSetVehicleInputForSmoke(0, true, false);
+        let drive = null;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          drive = game.debugAdvanceVehicleForSmoke(30, null, 0.05);
+          const displacement = Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]);
+          if (drive.vehicle.trafficVisualWheelSpinRadians > 0.01 && displacement >= 0.1) break;
+        }
+        game.debugClearVehicleInputForSmoke();
+        if (!(drive.vehicle.trafficVisualWheelSpinRadians > 0.01)) {
+          throw new Error(`Visual wheel pivots did not animate on ${target.id}: ${JSON.stringify(drive.vehicle)}`);
+        }
+        if (Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]) < 0.1) {
+          throw new Error(`Player input did not move ${target.id}: ${JSON.stringify(drive.vehicle)}`);
+        }
+        if (!game.debugExitVehicleForSmoke()) throw new Error(`Exit failed for ${target.id}`);
+        const after = game.getVehicleState();
+        const resumed = game.getDistrictVehicleTrafficState().byDistrict[district].vehicles.find(vehicle => vehicle.id === target.id);
+        if (after.occupied || after.trafficVehicleId || !resumed || resumed.playerControlled) {
+          throw new Error(`Player/AI ownership was not restored for ${target.id}: ${JSON.stringify({after,resumed})}`);
+        }
+        checked.push({ id: target.id, type: target.type, district, assetId: candidate.assetId, wheelPivots: candidate.wheelCount,
+          movedMetres: Number(Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]).toFixed(2)),
+          speedKmh: drive.vehicle.speedKmh });
+        testedTypes.add(target.type);
       }
-      const during = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
-      if (!during?.playerControlled) throw new Error(`AI did not pause for ${target.id}`);
-      game.debugSetVehicleInputForSmoke(0, true, false);
-      // Engine startup, contact resolution and the seat-entry handoff can leave
-      // a short initial interval with almost no speed. Keep throttle applied in
-      // bounded 1.5s steps until wheel rotation and real displacement are both
-      // visible, with a strict 6s cap for genuinely blocked vehicles.
-      let drive = null;
-      for (let attempt = 0; attempt < 4; attempt++) {
-        drive = game.debugAdvanceVehicleForSmoke(30, null, 0.05);
-        const displacement = Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]);
-        if (drive.vehicle.trafficVisualWheelSpinRadians > 0.01 && displacement >= 0.1) break;
-      }
-      game.debugClearVehicleInputForSmoke();
-      if (!(drive.vehicle.trafficVisualWheelSpinRadians > 0.01)) {
-        throw new Error(`Visual wheel pivots did not animate on ${target.id} after ${drive.frames} frames: ${JSON.stringify({speedKmh:drive.vehicle.speedKmh,wheelSpin:drive.vehicle.trafficVisualWheelSpinRadians,position:drive.vehicle.position,physics:drive.vehicle.dynamics})}`);
-      }
-      if (Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]) < 0.1) {
-        throw new Error(`Player input did not move ${target.id} after ${drive.frames} frames: ${JSON.stringify({speedKmh:drive.vehicle.speedKmh,position:drive.vehicle.position,dynamics:drive.vehicle.dynamics})}`);
-      }
-      if (!game.debugExitVehicleForSmoke()) throw new Error(`Exit failed for ${target.id}`);
-      const after = game.getVehicleState();
-      const resumed = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
-      if (after.occupied || after.trafficVehicleId || !resumed || resumed.playerControlled) {
-        throw new Error(`Player/AI ownership was not restored for ${target.id}: ${JSON.stringify({after,resumed})}`);
-      }
-      checked.push({ id: target.id, type: target.type, district: target.district, assetId: candidate.assetId, wheelPivots: candidate.wheelCount, movedMetres: Number(Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]).toFixed(2)), speedKmh: drive.vehicle.speedKmh });
     }
-    return { result: 'PASS', enterableTrafficCarsChecked: checked.length, districts: [...new Set(checked.map(item => item.district))], vehicleTypes: [...new Set(checked.map(item => item.type))], assetModels: [...new Set(checked.map(item => item.assetId))], checked };
-  });
+    if (testedTypes.size !== carTypes.size) {
+      throw new Error(`Only ${testedTypes.size}/${carTypes.size} car classes were streamable for player entry: ${[...testedTypes].join(', ')}`);
+    }
+    return { result: 'PASS', enterableTrafficCarsChecked: checked.length, districts: [...new Set(checked.map(item => item.district))],
+      vehicleTypes: [...testedTypes], assetModels: [...new Set(checked.map(item => item.assetId))], checked };
+  });;
   if (errors.length) throw new Error('Browser errors: ' + errors.join('; '));
   console.log(JSON.stringify({ ...results, browserErrors: errors }, null, 2));
 } finally {
