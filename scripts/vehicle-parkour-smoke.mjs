@@ -268,7 +268,7 @@ try {
     throw new Error('KORA A9 GT and its four-wheel/thruster HUD did not load: ' + JSON.stringify(koraSelected));
   }
 
-  const jumpStarted = await page.evaluate(() => window.__NAIJA_GAME__.debugActivateKoraMove('jump'));
+  const jumpStarted = await page.evaluate(() => window.__NAIJA_GAME__.debugActivateKoraMoveForSmoke('jump'));
   const jumpState = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
   await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(2, null, .05));
   const jumpVfx = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
@@ -278,7 +278,7 @@ try {
     throw new Error('KORA normal jump did not fire all six rear/underbody thruster effects: ' + JSON.stringify({jumpStarted,jumpState,jumpVfx}));
   }
   await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(32, null, .05));
-  const barrelStarted = await page.evaluate(() => window.__NAIJA_GAME__.debugActivateKoraMove('barrel'));
+  const barrelStarted = await page.evaluate(() => window.__NAIJA_GAME__.debugActivateKoraMoveForSmoke('barrel'));
   const barrelState = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
   await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(2, null, .05));
   const barrelVfx = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
@@ -290,7 +290,7 @@ try {
   await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(52, null, .05));
   await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0,.94,-100],180));
   await page.evaluate(() => {
-    window.__NAIJA_GAME__.debugSetHyperDrive(true);
+    window.__NAIJA_GAME__.debugSetHyperDriveForSmoke(true);
     window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0,true,false);
   });
   const hyperRun = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(48, null, .05));
@@ -301,7 +301,7 @@ try {
     throw new Error('KORA must reach its 700 km/h hyper-thruster limit with the full plume effect: ' + JSON.stringify(hyperState));
   }
   await page.evaluate(() => {
-    window.__NAIJA_GAME__.debugSetHyperDrive(false);
+    window.__NAIJA_GAME__.debugSetHyperDriveForSmoke(false);
     window.__NAIJA_GAME__.debugClearVehicleInputForSmoke();
     window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0,.94,5.5],180);
   });
