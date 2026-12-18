@@ -1002,6 +1002,9 @@ export async function createVehicleSystem({
       barrelRollActive: Boolean(koraSelected && vehiclePhysics?.getFlightState?.().barrelRollActive),
       koraRearThrusterPlumeCount: koraThrusterPlumes.length,
       koraUnderbodyPlumeCount: koraUnderbodyPlumes.length,
+      koraThrusterPlumesActive: Boolean(koraSelected &&
+        koraThrusterPlumes.length === 2 && koraUnderbodyPlumes.length === 4 &&
+        [...koraThrusterPlumes, ...koraUnderbodyPlumes].every(plume => plume.render?.enabled)),
       liftSystemReady: liftPodRoots.length === 4 && liftShutters.length === 8,
       liftShuttersOpen: Number(boostOpenAmount.toFixed(2)),
       liftPlumeCount: boostPlumes.length,
