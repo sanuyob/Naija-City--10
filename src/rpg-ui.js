@@ -107,8 +107,10 @@ export function mountRPGInterface() {
         <b id="vehicle-speed">0 km/h</b>
         <span id="vehicle-temp">ENGINE 77°C</span>
         <span id="vehicle-fuel">FUEL 100%</span>
+        <span id="vehicle-max-speed">MAX SPEED 85 KM/H</span>
       </div>
       <button id="drive-exit" type="button" aria-label="Exit vehicle">EXIT</button>
+      <button id="drive-switch" type="button" aria-label="Switch between EkoMotion and KORA A9 GT">SWITCH · KORA</button>
       <div class="drive-steering" aria-label="Steering">
         <button id="drive-left" type="button" aria-label="Steer left">←<small>LEFT</small></button>
         <button id="drive-right" type="button" aria-label="Steer right">→<small>RIGHT</small></button>
@@ -117,7 +119,8 @@ export function mountRPGInterface() {
         <button id="drive-accelerate" type="button" aria-label="Accelerate">↑<small>ACCELERATE</small></button>
         <button id="drive-brake" type="button" aria-label="Brake or reverse">↓<small>BRAKE / REVERSE</small></button>
       </div>
-      <button id="drive-boost" type="button" aria-label="Activate EkoMotion lift boost">✦<small id="drive-boost-label">BOOST READY</small></button>
+      <button id="drive-boost" type="button" aria-label="Activate thruster flight or barrel jump">✦<small id="drive-boost-label">BOOST READY</small></button>
+      <button id="drive-jump" type="button" aria-label="KORA A9 GT normal vertical jump" hidden>↑<small>JUMP</small></button>
     </section>
     <div class="loadout-tools" aria-label="Loadout controls">
       <button type="button" data-loadout="gadgets" aria-expanded="false">◈ <span>GADGETS</span></button>
@@ -820,7 +823,22 @@ export function mountRPGInterface() {
     const temp = root.querySelector('#vehicle-temp');
     if (name) name.textContent = String(state.vehicleName || 'Naija City Sedan').toUpperCase();
     const fuel = root.querySelector('#vehicle-fuel');
+    const maxSpeed = root.querySelector('#vehicle-max-speed');
+    const switchButton = root.querySelector('#drive-switch');
+    const jumpButton = root.querySelector('#drive-jump');
     if (speed) speed.textContent = Math.round(Math.abs(state.speedKmh || 0)) + ' km/h';
+    if (maxSpeed) maxSpeed.textContent = 'MAX SPEED ' + Math.round(Number(state.maxSpeedKmh) || 85) + ' KM/H';
+    if (switchButton) {
+      switchButton.textContent = state.driveModel === 'kora' ? 'SWITCH · EKOMOTION' : 'SWITCH · KORA A9 GT';
+      switchButton.disabled = !state.koraAvailable || !state.canSwitchDriveModel;
+      switchButton.title = !state.koraAvailable ? 'KORA A9 GT asset unavailable' :
+        !state.canSwitchDriveModel ? 'Stop the vehicle before switching' : 'Switch vehicle';
+    }
+    if (jumpButton) {
+      jumpButton.hidden = state.driveModel !== 'kora';
+      jumpButton.disabled = !state.normalJumpReady;
+      jumpButton.title = state.normalJumpReady ? 'Normal vertical jump' : 'Jump recharge';
+    }
     if (temp) {
       const temperature = Math.round(state.engineTempC || 77);
       temp.textContent = 'ENGINE ' + temperature + '°C';
@@ -830,11 +848,12 @@ export function mountRPGInterface() {
     const boost = root.querySelector('#drive-boost');
     const boostLabel = root.querySelector('#drive-boost-label');
     if (boostLabel) {
+      const kora = state.driveModel === 'kora';
       boostLabel.textContent = state.flightMode
-        ? 'LIFT ' + Number(state.flightTimeRemaining || 0).toFixed(1) + 's'
+        ? 'FLIGHT ' + Number(state.flightTimeRemaining || 0).toFixed(1) + 's'
         : Number(state.boostCooldownRemaining || 0) > 0
           ? 'RECHARGE ' + Number(state.boostCooldownRemaining).toFixed(1) + 's'
-          : state.boostReady ? 'BOOST READY' : 'LIFT LOCKED';
+          : state.boostReady ? (kora ? 'BARREL + FLIGHT' : 'BOOST READY') : 'LIFT LOCKED';
     }
     if (boost) boost.classList.toggle('flight-active', Boolean(state.flightMode));
   }
