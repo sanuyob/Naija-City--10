@@ -632,6 +632,26 @@ def patch_glb_paint_color(path, material_name, rgba):
         chunks.append((chunk_type,chunk))
     if json_doc is None:
         raise RuntimeError("GLB JSON chunk is missing")
+
+    # Blender can emit an invalid negative TEXCOORD set when an unused or
+    # unassigned UV layer is present. glTF textureInfo defaults to UV set 0;
+    # normalize those sentinels so the exported GLB remains spec-compliant.
+    normalized_texcoords=[]
+    def normalize_texcoords(value, location="$"):
+        if isinstance(value,dict):
+            for key,item in list(value.items()):
+                if key=="texCoord" and isinstance(item,(int,float)) and item<0:
+                    value[key]=0
+                    normalized_texcoords.append(location+".texCoord")
+                else:
+                    normalize_texcoords(item,location+"."+key)
+        elif isinstance(value,list):
+            for index,item in enumerate(value):
+                normalize_texcoords(item,f"{location}[{index}]")
+    normalize_texcoords(json_doc)
+    if normalized_texcoords:
+        print("KORA_GLTF_TEXCOORD_NORMALIZED",json.dumps(normalized_texcoords),flush=True)
+
     matches=[m for m in json_doc.get("materials",[]) if m.get("name")==material_name]
     if len(matches)!=1:
         raise RuntimeError("Could not uniquely locate KORA body-paint material in GLB")
