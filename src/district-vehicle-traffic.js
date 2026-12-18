@@ -4,38 +4,10 @@ import { attachVehicleLights } from './vehicle-lights.js';
 
 const BASE = import.meta.env?.BASE_URL || '/';
 
+// Runtime rosters are generated below: 50 distinct paint variants per vehicle type.
 export const DISTRICT_VEHICLE_ROSTERS = {
-  // These are the two districts where the player currently starts and spends
-  // time. Imported vehicles must be present here too, not only in the five
-  // remote district slices.
-  yaba: [
-    ['saloon','silver'], ['hatchback','white'], ['taxi','yellow'], ['danfo','yellow'], ['keke','green'],
-    ['okada','red'], ['suv','black'], ['pickup','white'], ['delivery-van','white'], ['minibus','white']
-  ],
-  ikeja: [
-    ['saloon','black'], ['suv','silver'], ['hatchback','blue'], ['taxi','yellow'], ['minibus','white'],
-    ['keke','green'], ['okada','blue'], ['pickup','silver'], ['delivery-van','white'], ['city-bus','white']
-  ],
-  alimosho: [
-    ['saloon', 'silver'], ['hatchback', 'white'], ['suv', 'black'], ['taxi', 'yellow'], ['pickup', 'white'],
-    ['danfo', 'yellow'], ['minibus', 'white'], ['keke', 'green'], ['okada', 'red'], ['light-truck', 'white']
-  ],
-  lekki: [
-    ['saloon', 'white'], ['saloon', 'silver'], ['suv', 'black'], ['suv', 'blue'], ['executive', 'navy'],
-    ['hatchback', 'silver'], ['taxi', 'dark'], ['minibus', 'white'], ['delivery-van', 'white'], ['keke', 'green']
-  ],
-  victoriaIsland: [
-    ['saloon', 'black'], ['saloon', 'silver'], ['suv', 'white'], ['executive', 'navy'], ['taxi', 'yellow'],
-    ['hatchback', 'silver'], ['police-car', 'black'], ['city-bus', 'white'], ['delivery-van', 'silver'], ['ambulance', 'white']
-  ],
-  ekoAtlantic: [
-    ['saloon', 'white'], ['saloon', 'silver'], ['saloon', 'navy'], ['suv', 'black'], ['suv', 'white'],
-    ['executive', 'dark'], ['hatchback', 'silver'], ['police-car', 'black'], ['service-van', 'white'], ['pickup', 'silver']
-  ],
-  ekiti: [
-    ['saloon', 'silver'], ['station-wagon', 'green'], ['taxi', 'yellow'], ['pickup', 'white'], ['suv', 'blue'],
-    ['minibus', 'white'], ['keke', 'green'], ['okada', 'blue'], ['tractor', 'green'], ['light-truck', 'white']
-  ]
+  yaba: [], ikeja: [], alimosho: [], lekki: [],
+  victoriaIsland: [], ekoAtlantic: [], ekiti: []
 };
 
 const DISTRICT_ROUTES = {
@@ -120,6 +92,40 @@ const PAINT_TINTS = {
   navy: [0.54, 0.63, 0.83], blue: [0.68, 0.82, 1], yellow: [1, 0.86, 0.48],
   green: [0.68, 0.92, 0.68], red: [1, 0.66, 0.60]
 };
+
+function hslToRgb(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+  const m = l - c / 2;
+  let rgb;
+  if (h < 60) rgb = [c, x, 0];
+  else if (h < 120) rgb = [x, c, 0];
+  else if (h < 180) rgb = [0, c, x];
+  else if (h < 240) rgb = [0, x, c];
+  else if (h < 300) rgb = [x, 0, c];
+  else rgb = [c, 0, x];
+  return rgb.map(value => Number((value + m).toFixed(4)));
+}
+
+const FLEET_PAINT_NAMES = Array.from({ length: 50 }, (_, index) => `fleet-paint-${String(index + 1).padStart(2, '0')}`);
+FLEET_PAINT_NAMES.forEach((name, index) => {
+  const hue = (index * 137.508) % 360;
+  const saturation = .64 + (index % 4) * .055;
+  const lightness = .36 + (index % 5) * .045;
+  PAINT_TINTS[name] = hslToRgb(hue, Math.min(.86, saturation), Math.min(.62, lightness));
+});
+
+// Every existing traffic model gets exactly fifty separate game vehicles.
+// Distribute each type across all seven districts and rotate through fifty
+// distinct paint finishes, without duplicating the underlying GLB files.
+const FLEET_DISTRICTS = Object.keys(DISTRICT_VEHICLE_ROSTERS);
+Object.keys(DISTRICT_VEHICLE_PROFILES).forEach((type, typeIndex) => {
+  for (let variant = 0; variant < 50; variant++) {
+    const districtIndex = (variant * 5 + typeIndex * 3) % FLEET_DISTRICTS.length;
+    const paintIndex = (variant * 17 + typeIndex * 11) % FLEET_PAINT_NAMES.length;
+    DISTRICT_VEHICLE_ROSTERS[FLEET_DISTRICTS[districtIndex]].push([type, FLEET_PAINT_NAMES[paintIndex]]);
+  }
+});
 
 function makeRoute(route) {
   const dx = route.end[0] - route.start[0];
@@ -216,30 +222,56 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     });
   }
 
-  function ensureFleetAssets(fleet) {
+  const maxRenderedModelsPerDistrict = lowMemoryDevice ? 12 : 24;
+  const streamRecenterDistance = lowMemoryDevice ? 22 : 34;
+  const streamRefreshSeconds = 6;
+
+  function releaseVehicleModel(record) {
+    record.lights?.setEnabled(false);
+    record.lights = null;
+    record.modelRoot?.destroy?.();
+    record.modelRoot = null;
+    record.wheelNodes = [];
+    record.wheelBaseEuler = [];
+    record.modelReady = false;
+    record.meshInstanceCount = 0;
+  }
+
+  function ensureFleetAssets(fleet, playerPosition = [fleet.center[0], 0, fleet.center[1]]) {
     if (fleet.assetPromise) return fleet.assetPromise;
+    const [px, , pz] = playerPosition;
+    const nearest = fleet.records
+      .map(record => ({ record, distance: Math.hypot(record.entity.getPosition().x - px, record.entity.getPosition().z - pz) }))
+      .sort((a, b) => a.distance - b.distance);
+    const desiredRecords = nearest.slice(0, maxRenderedModelsPerDistrict).map(item => item.record);
+    const desired = new Set(desiredRecords);
+    fleet.lastStreamCenter = [px, pz];
+    fleet.lastStreamAt = environment.time;
     fleet.assetState = 'loading';
     fleet.assetPromise = (async () => {
-      const results = [];
-      // Load/instantiate one vehicle at a time. KTX2 transcoding and scene-node
-      // creation can spike on low-memory phones; yielding between vehicles
-      // keeps the city interactive while its nearest district streams in.
+      // Keep the nearest 12 (low-memory) or 24 (normal) complete GLB models
+      // visible. The remaining vehicles retain route, paint and traffic AI data
+      // but no per-instance mesh hierarchy, so a 900-car city stays mobile-safe.
       for (const record of fleet.records) {
+        if (!desired.has(record) && record.modelReady && !record.playerControlled) releaseVehicleModel(record);
+      }
+      const errors = [];
+      for (const record of desiredRecords) {
         try {
           await attachVehicleModel(record);
-          results.push({ id: record.id, ready: true });
         } catch (error) {
           record.modelError = String(error?.message || error);
-          results.push({ id: record.id, ready: false, error: record.modelError });
+          errors.push({ id: record.id, error: record.modelError });
         }
         await yieldToRenderFrame();
         if (destroyed) break;
       }
-      const ready = results.filter(result => result.ready).length;
-      fleet.modelsReady = ready;
-      fleet.assetState = ready === fleet.records.length ? 'ready' : (ready > 0 ? 'partial' : 'error');
-      return { state: fleet.assetState, ready, total: fleet.records.length, errors: results.filter(result => !result.ready) };
-    })();
+      fleet.modelsReady = fleet.records.filter(record => record.modelReady).length;
+      fleet.assetState = errors.length === 0 && fleet.modelsReady >= desiredRecords.length
+        ? 'ready' : (fleet.modelsReady > 0 ? 'partial' : 'error');
+      return { state: fleet.assetState, ready: fleet.modelsReady, total: fleet.records.length,
+        renderedBudget: maxRenderedModelsPerDistrict, errors };
+    })().finally(() => { fleet.assetPromise = null; });
     return fleet.assetPromise;
   }
 
@@ -248,7 +280,18 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     const spec = districtSpecs[district];
     if (!districtParent || !spec?.center) continue;
     const [cx, cz] = spec.center;
-    const routes = (DISTRICT_ROUTES[district]?.(cx, cz) || []).map(makeRoute);
+    const baseRoutes = DISTRICT_ROUTES[district]?.(cx, cz) || [];
+    const offsets = [-12, -6, 0, 6, 12];
+    const routes = baseRoutes.flatMap(route => offsets.map(offset => {
+      const dx = route.end[0] - route.start[0];
+      const dz = route.end[1] - route.start[1];
+      const vertical = Math.abs(dz) > Math.abs(dx);
+      return makeRoute({
+        ...route,
+        start: vertical ? [route.start[0] + offset, route.start[1]] : [route.start[0], route.start[1] + offset],
+        end: vertical ? [route.end[0] + offset, route.end[1]] : [route.end[0], route.end[1] + offset]
+      });
+    }));
     const root = new pc.Entity(`district-traffic-${district}`);
     districtParent.addChild(root);
     const records = [];
@@ -278,7 +321,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       };
       records.push(record); all.push(record);
     });
-    fleets[district] = { root, records, center: spec.center.slice(), active: false, assetState: 'idle', assetPromise: null, modelsReady: 0 };
+    fleets[district] = { root, records, center: spec.center.slice(), active: false, assetState: 'idle',
+      assetPromise: null, modelsReady: 0, lastStreamCenter: null, lastStreamAt: -Infinity };
   }
 
   function update(dt, playerPosition = [0, 0, 0], remoteDistrictKey = null) {
@@ -301,7 +345,10 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       fleet.active = enabled;
       if (!enabled) continue;
       active.push(district);
-      if (fleet.assetState === 'idle') void ensureFleetAssets(fleet);
+      const streamMoved = !fleet.lastStreamCenter ||
+        Math.hypot(p[0] - fleet.lastStreamCenter[0], p[2] - fleet.lastStreamCenter[1]) >= streamRecenterDistance;
+      const streamExpired = environment.time - fleet.lastStreamAt >= streamRefreshSeconds;
+      if (fleet.assetState === 'idle' || streamMoved || streamExpired) void ensureFleetAssets(fleet, p);
       if (step <= 0) continue;
       for (const vehicle of fleet.records) {
         if (vehicle.playerControlled) continue;
