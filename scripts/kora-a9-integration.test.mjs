@@ -58,6 +58,8 @@ for (const id of ['drive-jump', 'drive-boost', 'drive-barrel', 'drive-swap']) {
   assert.ok(ui.includes(id), `Mobile UI is missing ${id}`);
 }
 assert.match(uiCss, /\.drive-aerial/, 'Mobile KORA aerial controls require layout styles');
+assert.match(ui, /MAX 700 KM\\/H/, 'KORA speed HUD must advertise the 700 km/h performance cap');
+assert.match(ui, /ENERGY /, 'KORA dashboard should use an electric energy readout');
 
 assert.equal(VEHICLE_VARIANTS_PER_TYPE, 50, 'Fleet must request exactly 50 variants per type');
 const countByType = new Map();
