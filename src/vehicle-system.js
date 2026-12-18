@@ -436,6 +436,9 @@ export async function createVehicleSystem({
   function activateVehicleJump() {
     if (!occupied || activeTrafficRecord || activePlayerVehicle !== 'kora') return false;
     if (!vehiclePhysics?.activateJump?.({ verticalImpulseMps: 7.6 })) return false;
+    boostVisualDuration = 1.25;
+    boostVisualTimer = 1.25;
+    boostVisualClock = 0;
     onStatus('KORA underbody jump engaged · prepare for an aerial roll');
     for (const item of koraThrusterVisuals) {
       const p = item.anchor.getPosition();
