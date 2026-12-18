@@ -54,8 +54,12 @@ jobs:
             echo "LD_LIBRARY_PATH=$ktx_lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
           fi
           "$ktx_bin" --version
+      - name: Verify vehicle systems, fleet records and project assets
+        run: npm run verify
       - name: Build the playable game with GitHub Pages base path
         run: npm run build
+      - name: Enforce production JavaScript budgets
+        run: npm run analyze:bundle
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
