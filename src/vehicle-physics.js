@@ -97,9 +97,13 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   let controlledSpeedMps = 0;
   let simulationSteps = 0;
   let simulationTimeSeconds = 0;
+  let maxSpeedKmh = 85;
+  let accelerationMps2 = 10.5;
+  let highSpeedSteeringDamping = 0;
   let flightMode = false;
   let flightTimeRemaining = 0;
   let boostCooldownRemaining = 0;
+  let jumpCooldownRemaining = 0;
   vehicle.setCoordinateSystem(0, 1, 2);
   world.addAction(vehicle);
 
@@ -414,7 +418,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     world.updateSingleAabb(chassis.body);
   }
 
-  function activateFlightBoost() {
+  function activateFlightBoost(profile = {}) {
     if (flightMode || boostCooldownRemaining > 0) return false;
     const q = chassis.body.getWorldTransform().getRotation();
     const fx0 = -2 * (q.x() * q.z() + q.w() * q.y());
@@ -422,17 +426,55 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     const length = Math.hypot(fx0, fz0) || 1;
     const fx = fx0 / length, fz = fz0 / length;
     const mass = 820;
-    const impulse = vector(fx * mass * 4.6, mass * 5.6, fz * mass * 4.6);
-    chassis.body.applyCentralImpulse(impulse);
+    const forwardImpulse = Math.max(0, Math.min(18, Number(profile.forwardImpulseFactor ?? 4.6)));
+    const verticalImpulse = Math.max(0, Math.min(18, Number(profile.verticalImpulseFactor ?? 5.6)));
+    const pitchRate = Math.max(-5.2, Math.min(5.2, Number(profile.pitchRate ?? 2.1)));
+    const rollRate = Math.max(-5.2, Math.min(5.2, Number(profile.rollRate ?? 0)));
+    const duration = Math.max(.5, Math.min(6, Number(profile.durationSeconds ?? 2.65)));
+    const cooldown = Math.max(1, Math.min(15, Number(profile.cooldownSeconds ?? 5.5)));
+    const gravityY = Math.max(-9.81, Math.min(-.75, Number(profile.gravityY ?? -3.25)));
+    driveForceVector.setValue(fx * mass * forwardImpulse, mass * verticalImpulse, fz * mass * forwardImpulse);
+    chassis.body.applyCentralImpulse(driveForceVector);
     chassis.body.setAngularFactor(flightAngularFactor);
-    steeringTorqueVector.setValue(2.1, 0, 0);
+    steeringTorqueVector.setValue(pitchRate, 0, rollRate);
     chassis.body.setAngularVelocity(steeringTorqueVector);
     chassis.body.activate(true);
+    flightGravity.setValue(0, gravityY, 0);
     world.setGravity(flightGravity);
     flightMode = true;
-    flightTimeRemaining = 2.65;
-    boostCooldownRemaining = 5.5;
+    flightTimeRemaining = duration;
+    boostCooldownRemaining = cooldown;
     return true;
+  }
+
+  function activateNormalJump() {
+    if (flightMode || jumpCooldownRemaining > 0) return false;
+    const verticalVelocity = Number(chassis.body.getLinearVelocity().y()) || 0;
+    if (verticalVelocity > 1.35) return false;
+    driveForceVector.setValue(0, 820 * 3.6, 0);
+    chassis.body.applyCentralImpulse(driveForceVector);
+    chassis.body.activate(true);
+    jumpCooldownRemaining = .82;
+    return true;
+  }
+
+  function setVehicleTuning(next = {}) {
+    const max = Number(next.maxSpeedKmh);
+    const acceleration = Number(next.accelerationMps2);
+    const damping = Number(next.highSpeedSteeringDamping);
+    if (Number.isFinite(max) && max >= 25 && max <= 900) maxSpeedKmh = max;
+    if (Number.isFinite(acceleration) && acceleration >= 2 && acceleration <= 80) accelerationMps2 = acceleration;
+    if (Number.isFinite(damping)) highSpeedSteeringDamping = Math.max(0, Math.min(.9, damping));
+    controlledSpeedMps = Math.max(-5.5, Math.min(maxSpeedKmh / 3.6, controlledSpeedMps));
+    return getTuningState();
+  }
+
+  function getTuningState() {
+    return {
+      maxSpeedKmh,
+      accelerationMps2,
+      highSpeedSteeringDamping
+    };
   }
 
   function cancelFlight() {
@@ -461,7 +503,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     chassis.body.clearForces();
     chassis.body.activate(true);
     controlledSpeedMps = 0;
-    flightMode = false; flightTimeRemaining = 0; boostCooldownRemaining = 0;
+    flightMode = false; flightTimeRemaining = 0; boostCooldownRemaining = 0; jumpCooldownRemaining = 0;
     world.setGravity(normalGravity);
     chassis.body.setAngularFactor(uprightAngularFactor);
     world.updateSingleAabb(chassis.body);
@@ -474,6 +516,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     const h=Math.max(0,Math.min(.05,Number(dt)||0));
     if(!h)return;
     boostCooldownRemaining = Math.max(0, boostCooldownRemaining - h);
+    jumpCooldownRemaining = Math.max(0, jumpCooldownRemaining - h);
     if (flightMode) {
       flightTimeRemaining = Math.max(0, flightTimeRemaining - h);
       if (flightTimeRemaining <= 0) {
@@ -501,7 +544,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       controlledSpeedMps=approach(controlledSpeedMps,0,20*h);
     } else if(accelerating&&!braking) {
       if(controlledSpeedMps<-.4) controlledSpeedMps=approach(controlledSpeedMps,0,14*h);
-      else controlledSpeedMps=Math.min(23.6,controlledSpeedMps+10.5*h);
+      else controlledSpeedMps=Math.min(maxSpeedKmh / 3.6, controlledSpeedMps + accelerationMps2*h);
     } else if(braking) {
       if(controlledSpeedMps>.3) controlledSpeedMps=Math.max(0,controlledSpeedMps-22*h);
       else controlledSpeedMps=Math.max(-5.5,controlledSpeedMps-5.0*h);
@@ -513,7 +556,9 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     // The Bullet rigid body still resolves chassis impacts against city proxies.
     const speedSign=controlledSpeedMps<-.05?-1:1;
     // Keep low-speed parking turns responsive while capping high-speed yaw.
-    const yawRate=-steeringInput*Math.min(1.25,.84+Math.abs(controlledSpeedMps)*.055)*speedSign;
+    const speedRatio = Math.min(1, Math.abs(controlledSpeedMps) / Math.max(1, maxSpeedKmh / 3.6));
+    const steeringScale = 1 - highSpeedSteeringDamping * speedRatio;
+    const yawRate=-steeringInput*Math.min(1.25,.84+Math.abs(controlledSpeedMps)*.055)*speedSign*steeringScale;
     // setAngularVelocity expects radians/second. Multiplying this by chassis
     // mass (820 kg) was the source of the violent spin/tumble on throttle.
     if (flightMode) {
@@ -600,8 +645,11 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     getBreakableState,
     setPositionForSmoke,
     activateFlightBoost,
+    activateNormalJump,
+    setVehicleTuning,
+    getTuningState,
     cancelFlight,
-    getFlightState: () => ({ active: flightMode, remaining: flightTimeRemaining, cooldown: boostCooldownRemaining }),
+    getFlightState: () => ({ active: flightMode, remaining: flightTimeRemaining, cooldown: boostCooldownRemaining, jumpCooldown: jumpCooldownRemaining }),
     getWheelPositions: () => {
       const positions = [];
       for (let i = 0; i < 4; i++) {
