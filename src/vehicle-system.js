@@ -684,6 +684,9 @@ export async function createVehicleSystem({
   const jumpButton = document.getElementById('drive-jump');
   const rollButton = document.getElementById('drive-roll');
   const switchButton = document.getElementById('drive-switch');
+  const onJumpClick = () => activateVehicleJump();
+  const onRollClick = () => activateBarrelRoll(1);
+  const onSwitchClick = () => { void switchPlayerVehicle(); };
   accelerator?.addEventListener('pointerdown', onAccelerateDown);
   accelerator?.addEventListener('pointerup', onAccelerateUp);
   accelerator?.addEventListener('pointercancel', onAccelerateUp);
@@ -701,9 +704,9 @@ export async function createVehicleSystem({
   steerRightButton?.addEventListener('pointercancel',onSteerRightUp);
   steerRightButton?.addEventListener('lostpointercapture',onSteerRightUp);
   exitButton?.addEventListener('click', exit);
-  jumpButton?.addEventListener('click', activateVehicleJump);
-  rollButton?.addEventListener('click', () => activateBarrelRoll(1));
-  switchButton?.addEventListener('click', () => { void switchPlayerVehicle(); });
+  jumpButton?.addEventListener('click', onJumpClick);
+  rollButton?.addEventListener('click', onRollClick);
+  switchButton?.addEventListener('click', onSwitchClick);
 
   function activateFlightBoost() {
     if (!occupied || activeTrafficRecord) return false;
@@ -944,6 +947,8 @@ export async function createVehicleSystem({
 
   function getState() {
     const speedKmh = vehiclePhysics?.getSpeedKmh?.() || 0;
+    const flightState = vehiclePhysics?.getFlightState?.() || {};
+    const performanceState = vehiclePhysics?.getPerformance?.() || { maxSpeedKmh: 85 };
     const physicsWheelPositions = vehiclePhysics?.getWheelPositions?.() || [];
     const renderedWheelPositions = wheelRoots.map(root => {
       const position = root.getPosition();
@@ -974,7 +979,10 @@ export async function createVehicleSystem({
       vehicleControlsMode:window.__NAIJA_RPG_UI__?.getVehicleControlsMode?.()||'two-handed',
       playerCarColliderReady,
       modelSource,
-      modelReady: Boolean((activeTrafficRecord ? trafficVisualClone : carVisual) || wheelRoots.length),
+      playerVehicle: activePlayerVehicle,
+      switchingVehicle,
+      maxSpeedKmh: Number((performanceState.maxSpeedKmh || 85).toFixed(1)),
+      modelReady: Boolean((activeTrafficRecord ? trafficVisualClone : (activePlayerVehicle === 'kora' ? koraVisual : carVisual)) || wheelRoots.length),
       wheelCount: wheelRoots.length,
       wheelAlignmentMaxError: Number.isFinite(wheelAlignmentMaxError) ? Number(wheelAlignmentMaxError.toFixed(4)) : null,
       modelParts: {
@@ -987,11 +995,16 @@ export async function createVehicleSystem({
         driverDoorTarget: Number(driverDoorTarget.toFixed(1))
       },
       speedKmh: Number(speedKmh.toFixed(1)),
-      flightMode: Boolean(vehiclePhysics?.getFlightState?.().active),
-      flightTimeRemaining: Number((vehiclePhysics?.getFlightState?.().remaining || 0).toFixed(2)),
-      boostCooldownRemaining: Number((vehiclePhysics?.getFlightState?.().cooldown || 0).toFixed(2)),
-      boostReady: Boolean(modelSource.startsWith('EkoMotion V1') && !activeTrafficRecord && (vehiclePhysics?.getFlightState?.().cooldown || 0) <= 0),
+      flightMode: Boolean(flightState.active),
+      flightTimeRemaining: Number((flightState.remaining || 0).toFixed(2)),
+      jumpActive: Boolean(flightState.jumpActive),
+      jumpTimeRemaining: Number((flightState.jumpRemaining || 0).toFixed(2)),
+      barrelRollRemaining: Number((flightState.barrelRollRemaining || 0).toFixed(2)),
+      boostCooldownRemaining: Number((flightState.cooldown || 0).toFixed(2)),
+      boostReady: Boolean((activePlayerVehicle === 'kora' || modelSource.startsWith('EkoMotion V1')) && !activeTrafficRecord && (flightState.cooldown || 0) <= 0),
       liftSystemReady: liftPodRoots.length === 4 && liftShutters.length === 8,
+      koraThrusterReady: koraThrusterVisuals.length === 2,
+      koraThrusterActive: koraThrusterVisuals.length === 2 && koraThrusterVisuals.every(item => item.plume.render?.enabled),
       liftShuttersOpen: Number(boostOpenAmount.toFixed(2)),
       liftPlumeCount: boostPlumes.length,
       liftPlumesActive: boostPlumes.length === 4 && boostPlumes.every(plume => plume.render?.enabled),
@@ -1044,9 +1057,9 @@ export async function createVehicleSystem({
     steerRightButton?.removeEventListener('lostpointercapture',onSteerRightUp);
     exitButton?.removeEventListener('click', exit);
     boostButton?.removeEventListener('pointerdown', onBoostDown);
-    jumpButton?.removeEventListener('click', activateVehicleJump);
-    rollButton?.removeEventListener('click', () => activateBarrelRoll(1));
-    switchButton?.removeEventListener('click', () => { void switchPlayerVehicle(); });
+    jumpButton?.removeEventListener('click', onJumpClick);
+    rollButton?.removeEventListener('click', onRollClick);
+    switchButton?.removeEventListener('click', onSwitchClick);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('blur', onBlur);
