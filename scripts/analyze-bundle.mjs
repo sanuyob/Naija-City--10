@@ -20,12 +20,13 @@ for (const name of files) {
   console.log(`  ${name}: ${(bytes.byteLength/1024).toFixed(1)} KiB raw / ${(gzipBytes/1024).toFixed(1)} KiB gzip${isEntry ? ' (initial entry)' : ''}`);
 }
 console.log(`Total production JS: ${(raw/1024).toFixed(1)} KiB minified; ${(compressed/1024).toFixed(1)} KiB gzip across ${files.length} chunk(s).`);
-// Keep the mobile runtime within the measured production envelope while leaving room for minor code changes.
-console.log('Budgets: initial entry <= 60 KiB raw / 20 KiB gzip; largest chunk <= 1,760 KiB raw / 488 KiB gzip; total <= 1,895 KiB raw / 540 KiB gzip (expanded map, seven-district NPC/traffic, and Ara traversal feature allowance; includes the free-running, street-fighting and HUD chunk).');
+// Keep the mobile runtime within the measured production envelope. The KORA
+// vehicle controller and 900-record traffic roster add a small bounded allowance.
+console.log('Budgets: initial entry <= 60 KiB raw / 20 KiB gzip; largest chunk <= 1,770 KiB raw / 492 KiB gzip; total <= 1,910 KiB raw / 544 KiB gzip (expanded map, seven-district NPC/traffic, KORA thruster vehicle and Ara traversal allowance).');
 assert.ok(entryRaw > 0, 'Could not identify the initial JavaScript entry chunk');
 assert.ok(entryRaw <= 60*1024, `Initial entry exceeds 60 KiB (${entryRaw} bytes)`);
 assert.ok(entryGzip <= 20*1024, `Initial entry exceeds 20 KiB gzip (${entryGzip} bytes)`);
-assert.ok(largestRaw <= 1760*1024, `Largest JavaScript chunk exceeds 1,760 KiB (${largestRaw} bytes)`);
-assert.ok(largestGzip <= 488*1024, `Largest JavaScript chunk exceeds 488 KiB gzip (${largestGzip} bytes)`);
-assert.ok(raw <= 1895*1024, `Total raw JavaScript exceeds 1,895 KiB (${raw} bytes)`);
-assert.ok(compressed <= 540*1024, `Total gzip JavaScript exceeds 540 KiB (${compressed} bytes)`);
+assert.ok(largestRaw <= 1770*1024, `Largest JavaScript chunk exceeds 1,770 KiB (${largestRaw} bytes)`);
+assert.ok(largestGzip <= 492*1024, `Largest JavaScript chunk exceeds 492 KiB gzip (${largestGzip} bytes)`);
+assert.ok(raw <= 1910*1024, `Total raw JavaScript exceeds 1,910 KiB (${raw} bytes)`);
+assert.ok(compressed <= 544*1024, `Total gzip JavaScript exceeds 544 KiB (${compressed} bytes)`);
