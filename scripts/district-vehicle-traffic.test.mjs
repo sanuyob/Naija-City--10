@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { DISTRICT_VEHICLE_ASSETS, DISTRICT_VEHICLE_PROFILES, DISTRICT_VEHICLE_ROSTERS } from '../src/district-vehicle-traffic.js';
+import {
+  DISTRICT_VEHICLE_ASSETS, DISTRICT_VEHICLE_PROFILES, DISTRICT_VEHICLE_ROSTERS,
+  VEHICLE_CLONE_CATALOG, VEHICLE_CLONES_PER_MODEL, VEHICLE_PAINT_VARIANTS
+} from '../src/district-vehicle-traffic.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
