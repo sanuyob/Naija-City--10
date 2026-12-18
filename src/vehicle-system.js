@@ -276,7 +276,7 @@ export async function createVehicleSystem({
       visual.setLocalPosition(0, -.94, 0);
       visual.setLocalEulerAngles(0, 180, 0);
       const wheels = ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'].map(name => visual.findByName(name));
-      const anchors = ['THRUSTER_FX_L', 'THRUSTER_FX_R'].map(name => visual.findByName(name));
+      const anchors = ['THRUSTER_NOZZLE_L', 'THRUSTER_NOZZLE_R'].map(name => visual.findByName(name));
       if (wheels.some(wheel => !wheel) || anchors.some(anchor => !anchor)) {
         visual.destroy();
         throw new Error('KORA A9 GT requires four wheel pivots and both named thruster anchors.');
@@ -304,7 +304,7 @@ export async function createVehicleSystem({
       koraThrusterPlumes = anchors.map((anchor, index) =>
         makePlume(anchor, 'kora-rear-thruster-flame-' + (index + 1), [.17, .72, .17]));
       koraUnderbodyPlumes = [
-        [-.50, -.66, -.82], [.50, -.66, -.82], [-.50, -.66, .82], [.50, -.66, .82]
+        [-.50, .28, -.82], [.50, .28, -.82], [-.50, .28, .82], [.50, .28, .82]
       ].map((position, index) =>
         makePlume(visual, 'kora-underbody-lift-flame-' + (index + 1), [.20, .88, .20], position));
       koraVisual = visual;
@@ -999,6 +999,9 @@ export async function createVehicleSystem({
       koraThrusterSystemReady: Boolean(koraAvailable && koraWheelRoots.length === 4 && koraThrusterAnchors.length === 2 && koraUnderbodyPlumes.length === 4),
       normalJumpReady: Boolean(koraSelected && (vehiclePhysics?.getFlightState?.().jumpCooldown || 0) <= 0),
       barrelRollReady: Boolean(koraSelected && vehiclePhysics?.getFlightState?.().active && !vehiclePhysics?.getFlightState?.().barrelRollActive),
+      barrelRollActive: Boolean(koraSelected && vehiclePhysics?.getFlightState?.().barrelRollActive),
+      koraRearThrusterPlumeCount: koraThrusterPlumes.length,
+      koraUnderbodyPlumeCount: koraUnderbodyPlumes.length,
       liftSystemReady: liftPodRoots.length === 4 && liftShutters.length === 8,
       liftShuttersOpen: Number(boostOpenAmount.toFixed(2)),
       liftPlumeCount: boostPlumes.length,
