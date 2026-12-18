@@ -169,6 +169,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
   const assets = new Map();
   const materialVariants = new Map();
   const activeRadius = lowMemoryDevice ? 165 : 220;
+  const maxRenderedModels = lowMemoryDevice ? 18 : 36;
   let destroyed = false;
   const environment = { night: 0, rain: 0, time: 0, obstacles: [], emergency: [] };
   const LIGHT_RADIUS = 90;
@@ -209,35 +210,59 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
   }
 
   async function attachVehicleModel(record) {
-    const descriptor = DISTRICT_VEHICLE_ASSETS[record.type];
-    if (!descriptor) throw new Error(`No GLB manifest entry for district vehicle type ${record.type}`);
-    const asset = await loadAsset(descriptor);
-    if (destroyed || record.modelReady) return record.modelReady;
-    const modelRoot = asset.resource.instantiateRenderEntity();
-    modelRoot.name = `district-vehicle-model-${descriptor.id}-${record.id}`;
-    modelRoot.setLocalPosition(0, 0, 0);
-    modelRoot.setLocalEulerAngles(0, 0, 0);
-    modelRoot.setLocalScale(1, 1, 1);
-    tintModel(modelRoot, descriptor, record.paint);
-    const wheelNodes = descriptor.wheels.map(name => modelRoot.findByName(name)).filter(Boolean);
-    if (wheelNodes.length !== descriptor.wheels.length) {
-      modelRoot.destroy();
-      throw new Error(`${descriptor.id} GLB wheel nodes missing: ${descriptor.wheels.filter(name => !modelRoot.findByName(name)).join(', ')}`);
+    if (record.modelReady) return true;
+    if (record.modelLoading) return false;
+    record.modelLoading = true;
+    let modelRoot = null;
+    try {
+      const descriptor = DISTRICT_VEHICLE_ASSETS[record.type];
+      if (!descriptor) throw new Error(`No GLB manifest entry for district vehicle type ${record.type}`);
+      const asset = await loadAsset(descriptor);
+      if (destroyed) return false;
+      modelRoot = asset.resource.instantiateRenderEntity();
+      modelRoot.name = `district-vehicle-model-${descriptor.id}-${record.id}`;
+      modelRoot.setLocalPosition(0, 0, 0);
+      modelRoot.setLocalEulerAngles(0, 0, 0);
+      modelRoot.setLocalScale(1, 1, 1);
+      tintModel(modelRoot, descriptor, record.paint);
+      const wheelNodes = descriptor.wheels.map(name => modelRoot.findByName(name)).filter(Boolean);
+      if (wheelNodes.length !== descriptor.wheels.length) {
+        throw new Error(`${descriptor.id} GLB wheel nodes missing: ${descriptor.wheels.filter(name => !modelRoot.findByName(name)).join(', ')}`);
+      }
+      const meshCount = (modelRoot.findComponents('render') || []).reduce((sum, component) => sum + (component.meshInstances?.length || 0), 0);
+      if (meshCount < 1) throw new Error(`${descriptor.id} GLB did not instantiate any visible mesh components.`);
+      record.entity.addChild(modelRoot);
+      record.modelRoot = modelRoot;
+      record.assetId = descriptor.id;
+      record.wheelNodeNames = descriptor.wheels.slice();
+      record.wheelNodes = wheelNodes;
+      record.meshInstanceCount = meshCount;
+      record.wheelBaseEuler = wheelNodes.map(node => node.getLocalEulerAngles().clone());
+      record.wheelSpinRadians = 0;
+      record.modelReady = true;
+      record.modelError = null;
+      return true;
+    } catch (error) {
+      modelRoot?.destroy?.();
+      record.modelError = String(error?.message || error);
+      throw error;
+    } finally {
+      record.modelLoading = false;
     }
-    record.entity.addChild(modelRoot);
-    record.modelRoot = modelRoot;
-    record.assetId = descriptor.id;
-    record.wheelNodeNames = descriptor.wheels.slice();
-    record.wheelNodes = wheelNodes;
-    record.meshInstanceCount = (modelRoot.findComponents('render') || []).reduce((sum, component) => sum + (component.meshInstances?.length || 0), 0);
-    if (record.meshInstanceCount < 1) {
-      modelRoot.destroy();
-      throw new Error(`${descriptor.id} GLB did not instantiate any visible mesh components.`);
-    }
-    record.wheelBaseEuler = wheelNodes.map(node => node.getLocalEulerAngles().clone());
+  }
+
+  function unloadVehicleModel(record) {
+    if (!record?.modelRoot) return false;
+    record.modelRoot.destroy();
+    record.modelRoot = null;
+    record.modelReady = false;
+    record.assetId = null;
+    record.wheelNodeNames = [];
+    record.wheelNodes = [];
+    record.wheelBaseEuler = [];
+    record.meshInstanceCount = 0;
     record.wheelSpinRadians = 0;
-    record.modelReady = true;
-    record.modelError = null;
+    record.modelLoading = false;
     return true;
   }
 
@@ -248,29 +273,34 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     });
   }
 
-  function ensureFleetAssets(fleet) {
+  function ensureFleetAssets(fleet, playerPosition = fleet.center) {
     if (fleet.assetPromise) return fleet.assetPromise;
     fleet.assetState = 'loading';
     fleet.assetPromise = (async () => {
+      const target = Array.isArray(playerPosition) ? playerPosition : [0, 0, 0];
+      const ordered = fleet.records.map(record => {
+        const p = record.entity.getPosition();
+        return { record, distance: Math.hypot(target[0] - p.x, target[2] - p.z) };
+      }).sort((a, b) => a.distance - b.distance);
       const results = [];
-      // Load/instantiate one vehicle at a time. KTX2 transcoding and scene-node
-      // creation can spike on low-memory phones; yielding between vehicles
-      // keeps the city interactive while its nearest district streams in.
-      for (const record of fleet.records) {
+      // Keep only a nearby pool of detailed car meshes resident. All 900 city
+      // traffic records remain simulated; far-away model clones stream in as
+      // the player moves, and old mesh instances are released on mobile.
+      for (const item of ordered.slice(0, maxRenderedModels)) {
         try {
-          await attachVehicleModel(record);
-          results.push({ id: record.id, ready: true });
+          await attachVehicleModel(item.record);
+          results.push({ id: item.record.id, ready: item.record.modelReady });
         } catch (error) {
-          record.modelError = String(error?.message || error);
-          results.push({ id: record.id, ready: false, error: record.modelError });
+          item.record.modelError = String(error?.message || error);
+          results.push({ id: item.record.id, ready: false, error: item.record.modelError });
         }
         await yieldToRenderFrame();
         if (destroyed) break;
       }
-      const ready = results.filter(result => result.ready).length;
+      const ready = fleet.records.filter(record => record.modelReady).length;
       fleet.modelsReady = ready;
-      fleet.assetState = ready === fleet.records.length ? 'ready' : (ready > 0 ? 'partial' : 'error');
-      return { state: fleet.assetState, ready, total: fleet.records.length, errors: results.filter(result => !result.ready) };
+      fleet.assetState = ready > 0 ? 'ready' : 'error';
+      return { state: fleet.assetState, ready, total: fleet.records.length, poolLimit: maxRenderedModels, errors: results.filter(result => !result.ready) };
     })();
     return fleet.assetPromise;
   }
@@ -308,6 +338,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
         currentSpeed: DISTRICT_VEHICLE_PROFILES[type].speed * 0.9, lastAcceleration: 0, lights: null, updates: 0, playerControlled: false, modelReady: false, modelRoot: null,
         assetId: null, wheelNodeNames: [], wheelNodes: [], wheelBaseEuler: [], wheelSpinRadians: 0, modelError: null
       };
+      entity.tags.add(`vehicle-paint-${paintName}`);
+      entity.tags.add(`vehicle-variant-${index + 1}`);
       records.push(record); all.push(record);
     });
     fleets[district] = { root, records, center: spec.center.slice(), active: false, assetState: 'idle', assetPromise: null, modelsReady: 0 };
@@ -330,11 +362,50 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       // overlapping radii would multiply draw calls and background simulation.
       const enabled = district === selectedFleet;
       fleet.root.enabled = enabled;
-      fleet.active = enabled;
-      if (!enabled) continue;
+      if (!enabled) {
+        if (fleet.active) {
+          for (const record of fleet.records) unloadVehicleModel(record);
+          fleet.modelsReady = 0;
+          fleet.assetState = 'idle';
+          fleet.assetPromise = null;
+        }
+        fleet.active = false;
+        continue;
+      }
+      fleet.active = true;
       active.push(district);
-      if (fleet.assetState === 'idle') void ensureFleetAssets(fleet);
+      if (fleet.assetState === 'idle') void ensureFleetAssets(fleet, p);
       if (step <= 0) continue;
+      fleet.modelStreamClock = (fleet.modelStreamClock || 0) - step;
+      if (fleet.modelStreamClock <= 0) {
+        fleet.modelStreamClock = lowMemoryDevice ? 1.7 : 1.1;
+        const nearestPool = fleet.records.map(record => {
+          const pos = record.entity.getPosition();
+          return { record, distance: Math.hypot(p[0] - pos.x, p[2] - pos.z) };
+        }).filter(item => item.distance <= activeRadius * .96)
+          .sort((a, b) => a.distance - b.distance).slice(0, maxRenderedModels);
+        const desired = new Set(nearestPool.map(item => item.record));
+        const ready = fleet.records.filter(record => record.modelReady);
+        const farthestUnneeded = ready.filter(record => !desired.has(record))
+          .map(record => {
+            const pos = record.entity.getPosition();
+            return { record, distance: Math.hypot(p[0] - pos.x, p[2] - pos.z) };
+          }).sort((a, b) => b.distance - a.distance);
+        const missing = nearestPool.find(item => !item.record.modelReady && !item.record.modelLoading && !item.record.modelError);
+        if (missing) {
+          if (ready.length >= maxRenderedModels && farthestUnneeded.length) {
+            unloadVehicleModel(farthestUnneeded[0].record);
+            fleet.modelsReady = Math.max(0, fleet.modelsReady - 1);
+          }
+          if (fleet.records.filter(record => record.modelReady || record.modelLoading).length < maxRenderedModels) {
+            void attachVehicleModel(missing.record).then(() => {
+              fleet.modelsReady = fleet.records.filter(record => record.modelReady).length;
+            }).catch(error => {
+              missing.record.modelError = String(error?.message || error);
+            });
+          }
+        }
+      }
       for (const vehicle of fleet.records) {
         if (vehicle.playerControlled) continue;
         const route = vehicle.route;
