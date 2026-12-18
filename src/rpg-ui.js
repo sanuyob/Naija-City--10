@@ -829,8 +829,8 @@ export function mountRPGInterface() {
     if (speed) speed.textContent = Math.round(Math.abs(state.speedKmh || 0)) + ' km/h';
     if (maxSpeed) maxSpeed.textContent = 'MAX SPEED ' + Math.round(Number(state.maxSpeedKmh) || 85) + ' KM/H';
     if (switchButton) {
-      switchButton.textContent = state.driveModel === 'kora' ? 'SWITCH · EKOMOTION' : 'SWITCH · KORA A9 GT';
-      switchButton.disabled = !state.koraAvailable || !state.canSwitchDriveModel;
+      switchButton.textContent = state.koraLoadState === 'loading' ? 'LOADING KORA…' : state.driveModel === 'kora' ? 'SWITCH · EKOMOTION' : 'SWITCH · KORA A9 GT';
+      switchButton.disabled = state.koraLoadState === 'loading' || !state.koraAvailable || !state.canSwitchDriveModel;
       switchButton.title = !state.koraAvailable ? 'KORA A9 GT asset unavailable' :
         !state.canSwitchDriveModel ? 'Stop the vehicle before switching' : 'Switch vehicle';
     }
