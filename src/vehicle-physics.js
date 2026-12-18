@@ -622,7 +622,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     const postLength=Math.hypot(postForwardX,postForwardZ)||1;
     const postVelocity=chassis.body.getLinearVelocity();
     const postSpeed=postVelocity.x()*postForwardX/postLength+postVelocity.z()*postForwardZ/postLength;
-    controlledSpeedMps = Math.max(-speedLimitMps, Math.min(speedLimitMps, postSpeed));
+    controlledSpeedMps = Math.max(-absoluteSpeedLimitMps, Math.min(absoluteSpeedLimitMps, postSpeed));
     syncPlayer();
   }
 
