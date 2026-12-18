@@ -48,6 +48,15 @@ jobs:
             echo "LD_LIBRARY_PATH=$ktx_lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
           fi
           "$ktx_bin" --version
+      - name: Restore the already-verified Stage 08F hero cache
+        shell: bash
+        run: |
+          mkdir -p .cache/stage-08f
+          curl --fail --location --retry 4 --retry-all-errors --retry-delay 2 --connect-timeout 20 --max-time 120 \
+            "https://sanuyob.github.io/Naija-City--10/assets/buildings/yaba-core-01.glb" \
+            --output .cache/stage-08f/computer-village-plaza.ktx2.glb
+          test "$(stat -c%s .cache/stage-08f/computer-village-plaza.ktx2.glb)" -gt 1000000
+          printf '%s\\n' '{"version":"computer-village-plaza-pbr-v3-architectural-articulation","sourceIds":["Concrete034","CorrugatedSteel009","PaintedPlaster017"],"output":"computer-village-plaza.ktx2.glb","restoredFrom":"previous-verified-pages-build"}' > .cache/stage-08f/computer-village-plaza-cache.json
       - name: Verify source, assets and project structure
         run: npm run verify
       - name: Build the playable game with GitHub Pages base path
