@@ -309,7 +309,7 @@ export async function createVehicleSystem({
       record.entity.enabled = false;
       activeTrafficRecord = record;
       activeVehicleType = record.type;
-      activeVehicleName = record.type === 'kora-a9-gt' ? `KORA A9 GT · ${record.paint}` : `${record.paint} ${record.type.replace(/-/g, ' ')}`;
+      activeVehicleName = record.type === 'kora-a9-gt' ? `KORA A9 GT · ${record.paint}` : record.type === 'naija-electric-sedan' ? `Naija Electric Sedan · ${record.paint}` : `${record.paint} ${record.type.replace(/-/g, ' ')}`;
       vehiclePhysics.setPositionForSmoke(position.map((value, index) => index === 1 ? .94 : value), yaw);
       syncPlayerSedanCollider(true);
       onStatus(`${activeVehicleName} selected · approach the driver side`);

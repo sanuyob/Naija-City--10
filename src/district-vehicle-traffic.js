@@ -14,7 +14,7 @@ const DISTRICT_NON_CAR_ROSTERS = {
 // regions. KORA's high-detail master is shared and streamed only near the player.
 export const CAR_FLEET_TYPES = [
   'saloon', 'hatchback', 'suv', 'executive', 'taxi',
-  'station-wagon', 'police-car', 'pickup', 'kora-a9-gt'
+  'station-wagon', 'police-car', 'pickup', 'naija-electric-sedan', 'kora-a9-gt'
 ];
 export const CAR_PAINT_VARIANTS = Array.from({ length: 50 }, (_, index) => `paint-${String(index + 1).padStart(2, '0')}`);
 
@@ -75,6 +75,7 @@ export const DISTRICT_VEHICLE_ASSETS = {
   taxi: { id: '1990s-taxi', file: '1990s-taxi.glb', wheels: ['1990s-taxi_wheel_fl', '1990s-taxi_wheel_fr', '1990s-taxi_wheel_rl', '1990s-taxi_wheel_rr'] },
   'station-wagon': { id: '1990s-station-wagon', file: '1990s-station-wagon.glb', wheels: ['1990s-station-wagon_wheel_fl', '1990s-station-wagon_wheel_fr', '1990s-station-wagon_wheel_rl', '1990s-station-wagon_wheel_rr'] },
   'police-car': { id: '1990s-police-car', file: '1990s-police-car.glb', wheels: ['1990s-police-car_wheel_fl', '1990s-police-car_wheel_fr', '1990s-police-car_wheel_rl', '1990s-police-car_wheel_rr'] },
+  'naija-electric-sedan': { id: 'naija-electric-sedan', path: 'ara-3d-gen-car.glb', wheels: ['Vehicle_3_Wheel_front_1', 'Vehicle_2_Wheel_front_-1', 'Vehicle_5_Wheel_rear_1', 'Vehicle_4_Wheel_rear_-1'] },
   'kora-a9-gt': { id: 'kora-a9-gt', path: 'kora-a9-gt.glb', wheels: ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'] },
   ambulance: { id: 'ambulance', file: 'ambulance.glb', wheels: ['ambulance_wheel_fl', 'ambulance_wheel_fr', 'ambulance_wheel_rl', 'ambulance_wheel_rr'] },
   'light-truck': { id: '1990s-pickup-truck', file: '1990s-pickup-truck.glb', wheels: ['1990s-pickup-truck_wheel_fl', '1990s-pickup-truck_wheel_fr', '1990s-pickup-truck_wheel_rl', '1990s-pickup-truck_wheel_rr'] },
@@ -91,6 +92,7 @@ export const DISTRICT_VEHICLE_ASSETS = {
 
 export const DISTRICT_VEHICLE_PROFILES = {
   saloon: { width: 1.90, length: 4.67, body: 0.60, cabin: 0.72, speed: 8.5, wheels: 4, car: true },
+  'naija-electric-sedan': { width: 1.90, length: 4.67, body: 0.64, cabin: 0.78, speed: 9.4, wheels: 4, car: true, electric: true },
   'kora-a9-gt': { width: 2.08, length: 5.17, body: 0.82, cabin: 0.86, speed: 24, wheels: 4, car: true, hypercar: true },
   hatchback: { width: 1.86, length: 4.06, body: 0.62, cabin: 0.72, speed: 8.0, wheels: 4, car: true },
   suv: { width: 1.95, length: 4.69, body: 0.78, cabin: 0.92, speed: 8.8, wheels: 4, car: true },
@@ -199,7 +201,7 @@ let destroyed = false;
   function tintModel(modelRoot, descriptor, paintName) {
     const tint = PAINT_TINTS[paintName];
     if (!tint) return;
-    const paintPattern = /(body_pbr|paint_|KORA.*metallic)/i;
+    const paintPattern = /(body_pbr|paint_|KORA.*metallic|Vehicle paint)/i;
     for (const component of modelRoot.findComponents('render') || []) {
       for (const meshInstance of component.meshInstances || []) {
         const baseMaterial = meshInstance.material;

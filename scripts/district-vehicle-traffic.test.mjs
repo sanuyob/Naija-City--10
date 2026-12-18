@@ -37,6 +37,8 @@ assert.ok(uniqueTypes.has('danfo') && uniqueTypes.has('minibus') && uniqueTypes.
 assert.ok(uniqueTypes.has('keke') && uniqueTypes.has('okada') && uniqueTypes.has('tractor'));
 assert.ok(uniqueTypes.has('ambulance') && uniqueTypes.has('delivery-van') && uniqueTypes.has('light-truck'));
 assert.ok(nonCarTotal >= 15, 'Keep non-car Nigerian traffic in all districts');
+assert.equal(nonCarTotal, 18, 'All original non-car Nigerian traffic variants should remain');
+assert.equal(total, 518, 'Fleet should contain 500 cars plus 18 non-car vehicles');
 
 for (const type of CAR_FLEET_TYPES) {
   const descriptor = DISTRICT_VEHICLE_ASSETS[type];

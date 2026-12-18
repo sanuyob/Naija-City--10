@@ -21,7 +21,7 @@ try {
   await page.waitForFunction(() => window.__NAIJA_GAME__?.ready && window.__NAIJA_GAME__?.getVehicleState?.()?.modelReady, null, { timeout: 120000 });
   const results = await page.evaluate(async () => {
     const game = window.__NAIJA_GAME__;
-    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup','kora-a9-gt']);
+    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup','naija-electric-sedan','kora-a9-gt']);
     const initial = game.getDistrictVehicleTrafficState();
     // One real, drivable sample of each family in each district; painted proxies represent the rest.
     const targets = Object.entries(initial.byDistrict).flatMap(([district, fleet]) => {

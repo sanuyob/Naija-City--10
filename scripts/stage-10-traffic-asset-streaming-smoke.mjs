@@ -23,12 +23,12 @@ try {
     const game = window.__NAIJA_GAME__;
     const initial = game.getDistrictVehicleTrafficState();
     const districts = Object.keys(initial.byDistrict);
-    const expectedFamilies = ['saloon','hatchback','suv','executive','taxi','station-wagon','police-car','pickup','kora-a9-gt'];
+    const expectedFamilies = ['saloon','hatchback','suv','executive','taxi','station-wagon','police-car','pickup','naija-electric-sedan','kora-a9-gt'];
     const reports = [];
     for (const district of districts) {
       const initialFleet = initial.byDistrict[district];
       const nonCarCount = { alimosho: 5, lekki: 3, victoriaIsland: 3, ekoAtlantic: 2, ekiti: 5 }[district];
-      const expectedTrafficCount = 90 + nonCarCount;
+      const expectedTrafficCount = 100 + nonCarCount;
       if (initialFleet.count !== expectedTrafficCount) throw new Error(`${district} should contain 90 cars plus ${nonCarCount} retained non-car vehicles; got ${initialFleet.count}`);
       for (const type of expectedFamilies) {
         if (initialFleet.types[type] !== 10) throw new Error(`${district} is missing ten ${type} variants: ${JSON.stringify(initialFleet.types)}`);
