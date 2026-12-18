@@ -244,6 +244,77 @@ try {
   if (!recharged.boostReady || recharged.boostCooldownRemaining > .1) {
     throw new Error('EkoMotion boost cooldown did not recover: ' + JSON.stringify(recharged));
   }
+
+  const koraSwitchButton = await page.locator('#drive-switch').isVisible();
+  if (!koraSwitchButton) throw new Error('The in-game vehicle selector is missing after EkoMotion flight.');
+  await page.locator('#drive-switch').click();
+  await page.waitForFunction(() => {
+    const vehicle=window.__NAIJA_GAME__?.getVehicleState?.();
+    return vehicle?.isKora && vehicle?.modelReady && vehicle?.wheelCount===4 && vehicle?.liftSystemReady;
+  }, null, { timeout: 45000 });
+  const koraSelected = await page.evaluate(() => ({
+    vehicle: window.__NAIJA_GAME__.getVehicleState(),
+    controls: ['drive-switch','drive-jump','drive-barrel','drive-hyper','drive-boost'].map(id => ({
+      id, exists: !!document.getElementById(id),
+      hidden: document.getElementById(id)?.hidden ?? true
+    }))
+  }));
+  if (!koraSelected.vehicle.isKora ||
+      !String(koraSelected.vehicle.modelSource).includes('KORA A9 GT') ||
+      koraSelected.vehicle.wheelCount !== 4 || !koraSelected.vehicle.liftSystemReady ||
+      koraSelected.vehicle.maxSpeedKmh !== 260 ||
+      koraSelected.controls.some(control => !control.exists) ||
+      koraSelected.controls.slice(1,4).some(control => control.hidden)) {
+    throw new Error('KORA A9 GT and its four-wheel/thruster HUD did not load: ' + JSON.stringify(koraSelected));
+  }
+
+  const jumpStarted = await page.evaluate(() => window.__NAIJA_GAME__.debugActivateKoraMove('jump'));
+  const jumpState = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(2, null, .05));
+  const jumpVfx = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (!jumpStarted || !jumpState.flightMode || jumpState.flightModeKind !== 'jump' ||
+      jumpState.flightTimeRemaining < .8 || jumpVfx.liftPlumeCount !== 6 ||
+      !jumpVfx.liftPlumesActive) {
+    throw new Error('KORA normal jump did not fire all six rear/underbody thruster effects: ' + JSON.stringify({jumpStarted,jumpState,jumpVfx}));
+  }
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(32, null, .05));
+  const barrelStarted = await page.evaluate(() => window.__NAIJA_GAME__.debugActivateKoraMove('barrel'));
+  const barrelState = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(2, null, .05));
+  const barrelVfx = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (!barrelStarted || !barrelState.flightMode || barrelState.flightModeKind !== 'barrel' ||
+      Math.abs(barrelState.dynamics.angularVelocity[2]) < 3.5 ||
+      barrelVfx.liftPlumeCount !== 6 || !barrelVfx.liftPlumesActive) {
+    throw new Error('KORA barrel jump did not begin a full aerial roll with all thrusters: ' + JSON.stringify({barrelStarted,barrelState,barrelVfx}));
+  }
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(52, null, .05));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0,.94,-100],180));
+  await page.evaluate(() => {
+    window.__NAIJA_GAME__.debugSetHyperDrive(true);
+    window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0,true,false);
+  });
+  const hyperRun = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(48, null, .05));
+  const hyperState = hyperRun?.vehicle || await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (!hyperState.isKora || !hyperState.hyperDriveActive ||
+      hyperState.maxSpeedKmh !== 700 || hyperState.speedKmh < 690 ||
+      hyperState.liftPlumeCount !== 6 || !hyperState.liftPlumesActive) {
+    throw new Error('KORA must reach its 700 km/h hyper-thruster limit with the full plume effect: ' + JSON.stringify(hyperState));
+  }
+  await page.evaluate(() => {
+    window.__NAIJA_GAME__.debugSetHyperDrive(false);
+    window.__NAIJA_GAME__.debugClearVehicleInputForSmoke();
+    window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0,.94,5.5],180);
+  });
+  await page.locator('#drive-switch').click();
+  await page.waitForFunction(() => {
+    const vehicle=window.__NAIJA_GAME__?.getVehicleState?.();
+    return vehicle && !vehicle.isKora && String(vehicle.modelSource||'').includes('EkoMotion V1');
+  }, null, { timeout: 15000 });
+  const originalSedanRestored = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (originalSedanRestored.isKora || !String(originalSedanRestored.modelSource).includes('EkoMotion V1') ||
+      originalSedanRestored.wheelCount !== 4 || !originalSedanRestored.liftSystemReady) {
+    throw new Error('Switching away from KORA must restore the original EkoMotion V1 AeroHalo: ' + JSON.stringify(originalSedanRestored));
+  }
   const exited = await page.evaluate(() => window.__NAIJA_GAME__.debugExitVehicleForSmoke());
   await page.waitForFunction(() => {
     const car=window.__NAIJA_GAME__?.getVehicleState?.();
