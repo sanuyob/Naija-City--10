@@ -351,7 +351,31 @@ export async function createVehicleSystem({
         anchor.addChild(glow);
         koraThrusterVisuals.push({ anchor, plume, glow, baseScale: .22 });
       }
-      if (koraThrusterVisuals.length !== 2) throw new Error('KORA A9 GT twin thruster anchors did not initialise.');
+      // Four underside lift jets turn the KORA's twin rear thrusters into a
+      // six-point VTOL system for normal jumps, short flight and barrel rolls.
+      for (const [name, x, z] of [
+        ['FR', -.70, 1.24], ['FL', .70, 1.24],
+        ['RR', -.70, -1.24], ['RL', .70, -1.24]
+      ]) {
+        const anchor = new pc.Entity('KORA_UNDERBODY_THRUSTER_' + name);
+        anchor.setLocalPosition(x, .34, z);
+        visual.addChild(anchor);
+        const plume = new pc.Entity('kora-a9-gt-underbody-plume-' + name);
+        plume.addComponent('render', { type: 'cone', material });
+        plume.setLocalPosition(0, -.46, 0);
+        plume.setLocalEulerAngles(180, 0, 0);
+        plume.setLocalScale(.18, .92, .18);
+        plume.render.enabled = false;
+        anchor.addChild(plume);
+        const glow = new pc.Entity('kora-a9-gt-underbody-glow-' + name);
+        glow.addComponent('render', { type: 'sphere', material });
+        glow.setLocalPosition(0, -.04, 0);
+        glow.setLocalScale(.22, .22, .22);
+        glow.render.enabled = false;
+        anchor.addChild(glow);
+        koraThrusterVisuals.push({ anchor, plume, glow, baseScale: .18, plumeLength: .92, glowScale: .22, underbody: true });
+      }
+      if (koraThrusterVisuals.length !== 6) throw new Error('KORA A9 GT must initialise two rear thrusters and four underbody lift jets.');
       return true;
     })().catch(error => {
       koraLoadPromise = null;
@@ -713,10 +737,10 @@ export async function createVehicleSystem({
     const isKora = activePlayerVehicle === 'kora';
     if (!isKora && !modelSource.startsWith('EkoMotion V1')) return false;
     const settings = isKora
-      ? { durationSeconds: 3.4, verticalImpulseMps: 7.8, forwardImpulseMps: 6.4, cooldownSeconds: 5.2 }
+      ? { durationSeconds: 4.2, verticalImpulseMps: 8.1, forwardImpulseMps: 6.4, cooldownSeconds: 5.4 }
       : undefined;
     if (!vehiclePhysics?.activateFlightBoost?.(settings)) return false;
-    boostVisualDuration = isKora ? 3.4 : 2.65;
+    boostVisualDuration = isKora ? 4.2 : 2.65;
     boostVisualTimer = boostVisualDuration;
     boostVisualClock = 0;
     onStatus(isKora
@@ -779,29 +803,33 @@ export async function createVehicleSystem({
   }
 
   function updateLiftVisuals(step) {
+    const aerial = vehiclePhysics?.getFlightState?.() || {};
     const active = boostVisualTimer > 0;
+    const isKora = activePlayerVehicle === 'kora';
+    const koraAirMode = isKora && (Boolean(aerial.active) || Boolean(aerial.jumpActive) || Number(aerial.barrelRollRemaining || 0) > 0);
+    const koraVisualActive = isKora && (active || koraAirMode || throttle > .15);
     const pulse = .66 + .34 * Math.sin((boostVisualDuration - boostVisualTimer) * 34);
     boostOpenAmount += ((active ? 1 : 0) - boostOpenAmount) * Math.min(1, Math.max(0, step) * 9);
     const shutterAngle = 42 * boostOpenAmount;
     for (const { node, base } of liftShutters) node.setLocalEulerAngles(base.x + shutterAngle, base.y, base.z);
     for (const plume of boostPlumes) {
-      plume.render.enabled = active && activePlayerVehicle !== 'kora';
+      plume.render.enabled = active && !isKora;
       if (plume.render.enabled) plume.setLocalScale(.12 * pulse, .52 * pulse, .12 * pulse);
     }
     for (const item of koraThrusterVisuals) {
-      const visible = active && activePlayerVehicle === 'kora';
-      item.plume.render.enabled = visible;
-      item.glow.render.enabled = visible;
-      if (visible) {
-        item.plume.setLocalScale(item.baseScale * pulse, 1.18 * pulse, item.baseScale * pulse);
-        item.glow.setLocalScale(.26 * pulse, .26 * pulse, .26 * pulse);
+      item.plume.render.enabled = koraVisualActive;
+      item.glow.render.enabled = koraVisualActive;
+      if (koraVisualActive) {
+        item.plume.setLocalScale(item.baseScale * pulse, (item.plumeLength || 1.18) * pulse, item.baseScale * pulse);
+        const glowScale = item.glowScale || .26;
+        item.glow.setLocalScale(glowScale * pulse, glowScale * pulse, glowScale * pulse);
       }
     }
     if (active) {
       boostVisualTimer = Math.max(0, boostVisualTimer - step);
       boostVisualClock -= step;
       if (boostVisualClock <= 0) {
-        if (activePlayerVehicle === 'kora') {
+        if (isKora) {
           for (const item of koraThrusterVisuals) {
             const p = item.anchor.getPosition();
             vfxSystem?.emit?.('boost', [p.x, p.y - .22, p.z], 1.35 + .25 * pulse, 'metal');
@@ -812,11 +840,23 @@ export async function createVehicleSystem({
             vfxSystem?.emit?.('boost', [p.x, p.y - .18, p.z], .78, 'metal');
           }
         }
-        boostVisualClock = activePlayerVehicle === 'kora' ? .075 : .18;
+        boostVisualClock = isKora ? .075 : .18;
       }
     }
-    const aerial = vehiclePhysics?.getFlightState?.() || {};
-    if (activePlayerVehicle === 'kora' && aerial.barrelRollRemaining > 0) {
+    // Underbody jets also fire while a KORA jump or aerial manoeuvre is active,
+    // even after the short powered-flight timer has elapsed.
+    if (koraVisualActive && !active) {
+      koraThrusterVfxClock -= step;
+      if (koraThrusterVfxClock <= 0) {
+        const intensity = koraAirMode ? 1.6 : 1.05;
+        for (const item of koraThrusterVisuals) {
+          const p = item.anchor.getPosition();
+          vfxSystem?.emit?.('boost', [p.x, p.y - .2, p.z], intensity, 'metal');
+        }
+        koraThrusterVfxClock = koraAirMode ? .085 : .19;
+      }
+    }
+    if (isKora && Number(aerial.barrelRollRemaining || 0) > 0) {
       barrelRollVfxClock -= step;
       if (barrelRollVfxClock <= 0) {
         for (const item of koraThrusterVisuals) {
@@ -876,6 +916,10 @@ export async function createVehicleSystem({
       consumeBreakableImpactEvents();
       const speed = vehiclePhysics.getSpeedKmh();
       const absSpeed = Math.abs(speed);
+      const targetCameraDistance = activePlayerVehicle === 'kora'
+        ? 7.4 + 7.5 * Math.min(1, absSpeed / 700)
+        : 6.2;
+      cameraDistance += (targetCameraDistance - cameraDistance) * Math.min(1, step * 2.8);
       if (activeTrafficRecord && trafficVisualWheelNodes.length === 4) {
         trafficVisualWheelSpinRadians += (speed / 3.6) * step / 0.34;
         const spin = trafficVisualWheelSpinRadians * 180 / Math.PI;
@@ -1003,8 +1047,9 @@ export async function createVehicleSystem({
       boostCooldownRemaining: Number((flightState.cooldown || 0).toFixed(2)),
       boostReady: Boolean((activePlayerVehicle === 'kora' || modelSource.startsWith('EkoMotion V1')) && !activeTrafficRecord && (flightState.cooldown || 0) <= 0),
       liftSystemReady: liftPodRoots.length === 4 && liftShutters.length === 8,
-      koraThrusterReady: koraThrusterVisuals.length === 2,
-      koraThrusterActive: koraThrusterVisuals.length === 2 && koraThrusterVisuals.every(item => item.plume.render?.enabled),
+      koraThrusterReady: koraThrusterVisuals.length === 6,
+      koraThrusterCount: koraThrusterVisuals.length,
+      koraThrusterActive: koraThrusterVisuals.length === 6 && koraThrusterVisuals.every(item => item.plume.render?.enabled),
       liftShuttersOpen: Number(boostOpenAmount.toFixed(2)),
       liftPlumeCount: boostPlumes.length,
       liftPlumesActive: boostPlumes.length === 4 && boostPlumes.every(plume => plume.render?.enabled),
