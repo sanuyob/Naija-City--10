@@ -375,6 +375,12 @@ export async function createVehicleSystem({
       koraVisual.enabled = true;
       carVisual = koraVisual;
       wheelRoots = koraWheelRoots.slice();
+      if (!vehiclePhysics.setWheelRoots?.(koraWheelRoots)) {
+        onStatus('KORA wheel rig could not attach to the vehicle physics.');
+        koraVisual.enabled = false;
+        stockVehicleRig.visual.enabled = true;
+        return false;
+      }
       driverDoor = null;
       driverWindow = null;
       passengerDoor = null;
@@ -397,6 +403,7 @@ export async function createVehicleSystem({
       stockVehicleRig.visual.enabled = true;
       carVisual = stockVehicleRig.visual;
       wheelRoots = stockVehicleRig.wheelRoots.slice();
+      vehiclePhysics.setWheelRoots?.(stockVehicleRig.wheelRoots);
       driverDoor = stockVehicleRig.driverDoor;
       driverWindow = stockVehicleRig.driverWindow;
       passengerDoor = stockVehicleRig.passengerDoor;
@@ -690,8 +697,10 @@ export async function createVehicleSystem({
   steerRightButton?.addEventListener('pointercancel',onSteerRightUp);
   steerRightButton?.addEventListener('lostpointercapture',onSteerRightUp);
   exitButton?.addEventListener('click', exit);
-  switchButton?.addEventListener('click', () => switchDriveModel());
   
+  function onSwitchDown(event) { event?.preventDefault?.(); switchDriveModel(); }
+  switchButton?.addEventListener('click', onSwitchDown);
+
   function activateFlightBoost() {
     const isKora = activeDriveModel === 'kora';
     const isEkoMotion = modelSource.startsWith('EkoMotion V1');
@@ -1038,7 +1047,7 @@ export async function createVehicleSystem({
     steerRightButton?.removeEventListener('pointercancel',onSteerRightUp);
     steerRightButton?.removeEventListener('lostpointercapture',onSteerRightUp);
     exitButton?.removeEventListener('click', exit);
-    switchButton?.removeEventListener('click', switchDriveModel);
+    switchButton?.removeEventListener('click', onSwitchDown);
     boostButton?.removeEventListener('pointerdown', onBoostDown);
     jumpButton?.removeEventListener('pointerdown', onJumpDown);
     window.removeEventListener('keydown', onKeyDown);
