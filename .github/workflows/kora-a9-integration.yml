@@ -1,0 +1,35 @@
+name: Stage KORA A9 GT in Naija City
+on:
+  push:
+    branches:
+      - feature/kora-a9-700kmh-fleet-2026-12-18
+    paths:
+      - ".github/workflows/kora-a9-integration.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  stage-model:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout game feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/kora-a9-700kmh-fleet-2026-12-18
+          fetch-depth: 0
+      - name: Copy the validated KORA model from the art branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin feature/kora-a9-gt-premium-model-2026-12-17
+          mkdir -p public/assets/vehicles
+          git show FETCH_HEAD:ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb > public/assets/vehicles/kora-a9-gt.glb
+          test "$(head -c 4 public/assets/vehicles/kora-a9-gt.glb)" = "glTF"
+          test "$(stat -c%s public/assets/vehicles/kora-a9-gt.glb)" -gt 1000000
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/vehicles/kora-a9-gt.glb
+          if ! git diff --cached --quiet; then
+            git commit -m "feat: add KORA A9 GT premium vehicle model"
+            git push origin HEAD:feature/kora-a9-700kmh-fleet-2026-12-18
+          fi
