@@ -23,36 +23,55 @@ try {
     const game = window.__NAIJA_GAME__;
     const initial = game.getDistrictVehicleTrafficState();
     const districts = Object.keys(initial.byDistrict);
+    const expectedFamilies = ['saloon','hatchback','suv','executive','taxi','station-wagon','police-car','pickup','kora-a9-gt'];
     const reports = [];
     for (const district of districts) {
-      const first = initial.byDistrict[district].vehicles[0];
-      game.debugSetPlayerForSmoke([first.position[0] + 2.5, 0.12, first.position[2]], 90);
-      game.debugUpdateDistrictTrafficForSmoke(first.position);
-      const loaded = await game.debugEnsureDistrictTrafficAssetsForSmoke(district);
-      if (loaded.state !== 'ready' || loaded.ready !== loaded.total) {
-        throw new Error(`Traffic model stream failed in ${district}: ${JSON.stringify(loaded)}`);
+      const initialFleet = initial.byDistrict[district];
+      if (initialFleet.count !== 95) throw new Error(`${district} should contain 90 cloned cars plus its original non-car traffic; got ${initialFleet.count}`);
+      for (const type of expectedFamilies) {
+        if (initialFleet.types[type] !== 10) throw new Error(`${district} is missing ten ${type} variants: ${JSON.stringify(initialFleet.types)}`);
       }
-      const trafficState = game.getDistrictVehicleTrafficState();
-      if (trafficState.activeDistrictCount !== 1) {
-        throw new Error(`Expected exactly one active district fleet while streaming ${district}; got ${trafficState.activeDistrictCount}`);
+      const kora = initialFleet.vehicles.find(vehicle => vehicle.type === 'kora-a9-gt');
+      if (!kora) throw new Error(`KORA A9 GT fleet copies missing from ${district}`);
+      game.debugSetPlayerForSmoke([kora.position[0], 0.12, kora.position[2]], 90);
+      game.debugUpdateDistrictTrafficForSmoke(kora.position);
+      const koraReady = await game.debugEnsureTrafficVehicleForSmoke(kora.id);
+      if (!koraReady) throw new Error(`KORA A9 GT model failed to load in ${district}`);
+      await delay(500);
+      const traffic = game.getDistrictVehicleTrafficState();
+      if (traffic.activeDistrictCount !== 1) throw new Error(`Expected only the selected district to be active; got ${traffic.activeDistrictCount}`);
+      const fleet = traffic.byDistrict[district];
+      if (fleet.count !== 95) throw new Error(`Traffic count changed during model streaming in ${district}`);
+      if (fleet.modelsReady > fleet.detailedModelBudget) {
+        throw new Error(`Detailed-model budget exceeded in ${district}: ${fleet.modelsReady}/${fleet.detailedModelBudget}`);
       }
-      const fleet = trafficState.byDistrict[district];
-      const incomplete = fleet.vehicles.filter(vehicle => !vehicle.modelReady || !vehicle.assetId || vehicle.meshInstanceCount < 1 || vehicle.wheelCount !== ({saloon:4,hatchback:4,suv:4,executive:4,taxi:4,'station-wagon':4,'police-car':4,ambulance:4,'light-truck':4,'city-bus':4,danfo:4,minibus:4,'delivery-van':4,'service-van':4,pickup:4,keke:3,okada:2,tractor:4}[vehicle.type]));
-      if (incomplete.length) throw new Error(`Missing GLB mesh or wheel pivots in ${district}: ${JSON.stringify(incomplete)}`);
+      if (fleet.proxyCount + fleet.modelsReady !== fleet.count) {
+        throw new Error(`Distance proxy coverage mismatch in ${district}: ${fleet.proxyCount} proxies + ${fleet.modelsReady} detailed = ${fleet.count}`);
+      }
+      const koraRecord = fleet.vehicles.find(vehicle => vehicle.id === kora.id);
+      if (!koraRecord?.modelReady || koraRecord.assetId !== 'kora-a9-gt' || koraRecord.wheelCount !== 4) {
+        throw new Error(`KORA A9 GT detailed GLB or wheel pivots missing in ${district}: ${JSON.stringify(koraRecord)}`);
+      }
       reports.push({
         district,
-        vehicles: fleet.count,
+        trafficVehicles: fleet.count,
+        cars: expectedFamilies.reduce((sum, type) => sum + fleet.types[type], 0),
+        koraCopies: fleet.types['kora-a9-gt'],
         loadedModels: fleet.modelsReady,
-        uniqueModels: [...new Set(fleet.vehicles.map(vehicle => vehicle.assetId))],
-        totalMeshInstances: fleet.vehicles.reduce((sum, vehicle) => sum + vehicle.meshInstanceCount, 0),
-        wheelPivotsVerified: fleet.vehicles.reduce((sum, vehicle) => sum + vehicle.wheelCount, 0)
+        detailBudget: fleet.detailedModelBudget,
+        paintedProxyModels: fleet.proxyCount,
+        koraAsset: koraRecord.assetId,
+        koraWheelPivots: koraRecord.wheelCount
       });
     }
     return {
       result: 'PASS',
       streamedDistricts: reports.length,
-      trafficVehiclesVerified: reports.reduce((sum, report) => sum + report.vehicles, 0),
-      distinctAssetModels: [...new Set(reports.flatMap(report => report.uniqueModels))].length,
+      totalTrafficVehicles: reports.reduce((sum, report) => sum + report.trafficVehicles, 0),
+      totalCars: reports.reduce((sum, report) => sum + report.cars, 0),
+      carFamilies: expectedFamilies.length,
+      carsPerFamily: 50,
+      detailedModelBudgetRespected: reports.every(report => report.loadedModels <= report.detailBudget),
       reports
     };
   });

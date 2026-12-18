@@ -1,5 +1,5 @@
 import * as pc from 'playcanvas';
-import { createVehiclePhysics } from './vehicle-physics.js';
+import { createVehiclePhysics, KORA_A9_GT_TOP_SPEED_KMH, KORA_A9_GT_FLIGHT_DURATION_SECONDS } from './vehicle-physics.js';
 import { DISTRICT_VEHICLE_PROFILES } from './district-vehicle-traffic.js';
 
 const BASE = import.meta.env.BASE_URL || '/';
@@ -103,6 +103,14 @@ export async function createVehicleSystem({
   let brakeHeld = false;
   let steerLeftHeld = false;
   let steerRightHeld = false;
+  let boostHeld = false;
+  let jumpQueued = false;
+  let flightRemaining = 0;
+  let flightCooldown = 0;
+  let barrelRollRemaining = 0;
+  let barrelRollDirection = 1;
+  let thrusterNodes = [];
+  let thrusterVfxClock = 0;
   let playerCarColliderReady = false;
   const playerCarColliderOwner = 'player-driven-sedan';
   let throttle = 0;
@@ -230,6 +238,38 @@ export async function createVehicleSystem({
     steerRightHeld = false;
     throttle = 0;
     brake = false;
+    boostHeld = false;
+    jumpQueued = false;
+  }
+
+  function isKoraVehicle() { return activeVehicleType === 'kora-a9-gt'; }
+
+  function requestKoraJump() {
+    if (!occupied || !isKoraVehicle()) return false;
+    jumpQueued = true;
+    vfxSystem?.emit?.('jump', vehiclePhysics.getPosition(), 1.1, 'metal');
+    return true;
+  }
+
+  function activateKoraFlight() {
+    if (!occupied || !isKoraVehicle() || flightCooldown > 0) return false;
+    flightRemaining = KORA_A9_GT_FLIGHT_DURATION_SECONDS;
+    flightCooldown = 6.5;
+    jumpQueued = true;
+    onStatus('KORA flight assist · 3.4 seconds');
+    return true;
+  }
+
+  function activateKoraBarrelJump() {
+    if (!occupied || !isKoraVehicle() || barrelRollRemaining > 0) return false;
+    barrelRollRemaining = 1.15;
+    barrelRollDirection = Math.random() < 0.5 ? -1 : 1;
+    jumpQueued = true;
+    const p = vehiclePhysics.getPosition();
+    vfxSystem?.emit?.('barrel', [p[0], p[1] + .45, p[2]], 1.35, 'metal');
+    vfxSystem?.emit?.('flight', [p[0], p[1] - .24, p[2]], 1.1, 'metal');
+    onStatus('KORA barrel jump · rotate and recover');
+    return true;
   }
 
   function prepareDistrictTrafficVehicle(candidate) {
@@ -255,13 +295,21 @@ export async function createVehicleSystem({
       trafficVisualClone.setLocalEulerAngles(0, 180, 0);
       trafficVisualWheelNodes = clonedWheels;
       trafficVisualWheelBaseEuler = clonedWheels.map(wheel => wheel.getLocalEulerAngles().clone());
+      thrusterNodes = record.type === 'kora-a9-gt'
+        ? ['THRUSTER_FX_L', 'THRUSTER_FX_R'].map(name => trafficVisualClone.findByName(name)).filter(Boolean)
+        : [];
+      if (record.type === 'kora-a9-gt' && thrusterNodes.length !== 2) throw new Error('KORA A9 GT is missing its left/right underbody thruster anchors.');
+      barrelRollRemaining = 0;
+      flightRemaining = 0;
+      flightCooldown = 0;
+      thrusterVfxClock = 0;
       trafficVisualWheelSpinRadians = 0;
       wheelRoots = sedanWheelRoots.slice();
       carVisual.enabled = false;
       record.entity.enabled = false;
       activeTrafficRecord = record;
       activeVehicleType = record.type;
-      activeVehicleName = `${record.paint} ${record.type.replace(/-/g, ' ')}`;
+      activeVehicleName = record.type === 'kora-a9-gt' ? `KORA A9 GT · ${record.paint}` : `${record.paint} ${record.type.replace(/-/g, ' ')}`;
       vehiclePhysics.setPositionForSmoke(position.map((value, index) => index === 1 ? .94 : value), yaw);
       syncPlayerSedanCollider(true);
       onStatus(`${activeVehicleName} selected · approach the driver side`);
@@ -271,6 +319,7 @@ export async function createVehicleSystem({
       trafficVisualClone = null;
       trafficVisualWheelNodes = [];
       trafficVisualWheelBaseEuler = [];
+      thrusterNodes = [];
       trafficVisualWheelSpinRadians = 0;
       carVisual.enabled = true;
       record.entity.enabled = true;
@@ -291,6 +340,12 @@ export async function createVehicleSystem({
     trafficVisualClone = null;
     trafficVisualWheelNodes = [];
     trafficVisualWheelBaseEuler = [];
+    thrusterNodes = [];
+    boostHeld = false;
+    jumpQueued = false;
+    flightRemaining = 0;
+    flightCooldown = 0;
+    barrelRollRemaining = 0;
     trafficVisualWheelSpinRadians = 0;
     carVisual.enabled = true;
     wheelRoots = sedanWheelRoots.slice();
@@ -458,12 +513,18 @@ export async function createVehicleSystem({
   function onSteerLeftUp(event) { event?.preventDefault?.(); steerLeftHeld = false; }
   function onSteerRightDown(event) { event?.preventDefault?.(); steerRightButton?.setPointerCapture?.(event.pointerId); steerRightHeld = true; }
   function onSteerRightUp(event) { event?.preventDefault?.(); steerRightHeld = false; }
+  function onKoraThrustDown(event) { event?.preventDefault?.(); thrustButton?.setPointerCapture?.(event.pointerId); if (occupied && isKoraVehicle()) boostHeld = true; audioSystem?.unlock?.(); }
+  function onKoraThrustUp(event) { event?.preventDefault?.(); boostHeld = false; }
 
   const accelerator = document.getElementById('drive-accelerate');
   const brakeButton = document.getElementById('drive-brake');
   const steerLeftButton = document.getElementById('drive-left');
   const steerRightButton = document.getElementById('drive-right');
   const exitButton = document.getElementById('drive-exit');
+  const thrustButton = document.getElementById('drive-thrust');
+  const jumpButton = document.getElementById('drive-kora-jump');
+  const flightButton = document.getElementById('drive-kora-flight');
+  const barrelButton = document.getElementById('drive-kora-barrel');
   accelerator?.addEventListener('pointerdown', onAccelerateDown);
   accelerator?.addEventListener('pointerup', onAccelerateUp);
   accelerator?.addEventListener('pointercancel', onAccelerateUp);
@@ -481,9 +542,24 @@ export async function createVehicleSystem({
   steerRightButton?.addEventListener('pointercancel',onSteerRightUp);
   steerRightButton?.addEventListener('lostpointercapture',onSteerRightUp);
   exitButton?.addEventListener('click', exit);
+  thrustButton?.addEventListener('pointerdown', onKoraThrustDown);
+  thrustButton?.addEventListener('pointerup', onKoraThrustUp);
+  thrustButton?.addEventListener('pointercancel', onKoraThrustUp);
+  thrustButton?.addEventListener('lostpointercapture', onKoraThrustUp);
+  jumpButton?.addEventListener('click', requestKoraJump);
+  flightButton?.addEventListener('click', activateKoraFlight);
+  barrelButton?.addEventListener('click', activateKoraBarrelJump);
 
-  const onKeyDown = event => { keys[event.key.toLowerCase()] = true; };
-  const onKeyUp = event => { keys[event.key.toLowerCase()] = false; };
+  const onKeyDown = event => {
+    const key = event.key.toLowerCase();
+    keys[key] = true;
+    if (!occupied || !isKoraVehicle() || event.repeat) return;
+    if (event.code === 'Space') { event.preventDefault(); requestKoraJump(); }
+    else if (key === 'q') activateKoraFlight();
+    else if (key === 'e') activateKoraBarrelJump();
+    else if (key === 'shift') boostHeld = true;
+  };
+  const onKeyUp = event => { keys[event.key.toLowerCase()] = false; if(event.key.toLowerCase()==='shift')boostHeld=false; };
   const onBlur = () => { Object.keys(keys).forEach(key => keys[key] = false); clearInput(); };
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
@@ -557,11 +633,33 @@ export async function createVehicleSystem({
       const braking = (twoHanded?brakeHeld:touchInput.y>.18) || keys.s || keys.arrowdown;
       throttle = accelerate && !braking ? 1 : 0;
       brake = Boolean(braking);
+      const koraMode = isKoraVehicle();
+      flightRemaining = Math.max(0, flightRemaining - step);
+      flightCooldown = Math.max(0, flightCooldown - step);
       const wasSpeed = previousSpeed;
-      vehiclePhysics.step(step, { enabled: true, accelerate: throttle > 0, brake, steering });
+      vehiclePhysics.step(step, { enabled: true, accelerate: throttle > 0, brake, steering,
+        koraMode, boost: koraMode && boostHeld, jump: koraMode && jumpQueued,
+        flightActive: koraMode && flightRemaining > 0 });
+      jumpQueued = false;
       consumeBreakableImpactEvents();
       const speed = vehiclePhysics.getSpeedKmh();
       const absSpeed = Math.abs(speed);
+      if (barrelRollRemaining > 0 && isKoraVehicle() && trafficVisualClone) {
+        barrelRollRemaining = Math.max(0, barrelRollRemaining - step);
+        const progress = 1 - barrelRollRemaining / 1.15;
+        const roll = barrelRollDirection * progress * Math.PI * 2;
+        trafficVisualClone.setLocalEulerAngles(0, 180, roll * 180 / Math.PI);
+        if (barrelRollRemaining <= 0) trafficVisualClone.setLocalEulerAngles(0, 180, 0);
+      }
+      thrusterVfxClock -= step;
+      if (koraMode && (boostHeld || flightRemaining > 0) && thrusterVfxClock <= 0) {
+        for (const anchor of thrusterNodes) {
+          const position = anchor.getPosition();
+          vfxSystem?.emit?.(flightRemaining > 0 ? 'flight' : 'thruster', position.toArray(), boostHeld ? 1.2 : 0.9, 'metal');
+          if (boostHeld) vfxSystem?.emit?.('ion', [position.x, position.y - .18, position.z], .72, 'metal');
+        }
+        thrusterVfxClock = .11;
+      }
       if (activeTrafficRecord && trafficVisualWheelNodes.length === 4) {
         trafficVisualWheelSpinRadians += (speed / 3.6) * step / 0.34;
         const spin = trafficVisualWheelSpinRadians * 180 / Math.PI;
@@ -676,6 +774,13 @@ export async function createVehicleSystem({
         driverDoorTarget: Number(driverDoorTarget.toFixed(1))
       },
       speedKmh: Number(speedKmh.toFixed(1)),
+      isKora: isKoraVehicle(),
+      topSpeedKmh: isKoraVehicle() ? KORA_A9_GT_TOP_SPEED_KMH : null,
+      boostActive: Boolean(isKoraVehicle() && boostHeld),
+      flightActive: Boolean(isKoraVehicle() && flightRemaining > 0),
+      flightSecondsRemaining: Number(flightRemaining.toFixed(2)),
+      flightCooldownSeconds: Number(flightCooldown.toFixed(2)),
+      barrelRollActive: Boolean(isKoraVehicle() && barrelRollRemaining > 0),
       physicsSteps: vehiclePhysics?.getStepCount?.() || 0,
       physicsTimeSeconds: Number((vehiclePhysics?.getSimulationTime?.() || 0).toFixed(4)),
       fuelPercent: Number(fuelPercent.toFixed(1)),
@@ -723,6 +828,13 @@ export async function createVehicleSystem({
     steerRightButton?.removeEventListener('pointerup',onSteerRightUp);
     steerRightButton?.removeEventListener('pointercancel',onSteerRightUp);
     steerRightButton?.removeEventListener('lostpointercapture',onSteerRightUp);
+    thrustButton?.removeEventListener('pointerdown', onKoraThrustDown);
+    thrustButton?.removeEventListener('pointerup', onKoraThrustUp);
+    thrustButton?.removeEventListener('pointercancel', onKoraThrustUp);
+    thrustButton?.removeEventListener('lostpointercapture', onKoraThrustUp);
+    jumpButton?.removeEventListener('click', requestKoraJump);
+    flightButton?.removeEventListener('click', activateKoraFlight);
+    barrelButton?.removeEventListener('click', activateKoraBarrelJump);
     exitButton?.removeEventListener('click', exit);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
@@ -752,6 +864,8 @@ export async function createVehicleSystem({
       debugSteering = input;
       return getState();
     },
-    debugClearInput: () => { debugSteering=null; accelerateHeld=false; brakeHeld=false; steerLeftHeld=false; steerRightHeld=false; return getState(); }
+    debugClearInput: () => { debugSteering=null; accelerateHeld=false; brakeHeld=false; steerLeftHeld=false; steerRightHeld=false; boostHeld=false; return getState(); },
+    debugKoraAbility: action => action === 'jump' ? requestKoraJump() : action === 'flight' ? activateKoraFlight() : action === 'barrel' ? activateKoraBarrelJump() : false,
+    debugSetKoraBoost: active => { boostHeld = Boolean(active && occupied && isKoraVehicle()); return getState(); }
   };
 }

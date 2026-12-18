@@ -574,3 +574,15 @@
 .npc-dialogue-actions{display:flex;align-items:center;gap:6px}
 .npc-dialogue-actions button[data-npc-voice-toggle]{min-height:28px;padding:0 8px;border:1px solid #d8b77955;border-radius:7px;background:#1a2b25;color:#e8d0a1;font:700 7px/1 ui-monospace,monospace;letter-spacing:.04em}
 .npc-dialogue-actions button[data-npc-dialogue-close]{flex:0 0 28px}
+
+
+/* KORA A9 GT underbody thruster ability panel. */
+.kora-abilities{position:absolute;left:50%;bottom:calc(94px + var(--safe-bottom,0px));transform:translateX(-50%);display:flex;gap:7px;justify-content:center;align-items:center;flex-wrap:wrap;width:min(520px,72vw);pointer-events:auto}
+.kora-abilities[hidden]{display:none}
+.kora-abilities button{min-width:66px;min-height:50px;padding:5px 7px;border:1px solid #63d8f4aa;border-radius:12px;background:linear-gradient(145deg,#09222bdc,#071311ee);color:#d9f8ff;font-size:19px;font-weight:800;box-shadow:0 0 18px #28b8e633;touch-action:none}
+.kora-abilities button small{display:block;margin-top:2px;font-size:7px;line-height:1;color:#9eeeff;letter-spacing:.06em}
+#drive-thrust{background:linear-gradient(145deg,#066e83,#10282d);border-color:#76efff;box-shadow:0 0 19px #36ddff88}
+#drive-thrust:active{filter:brightness(1.45);box-shadow:0 0 24px #53e6ff}
+#vehicle-special{display:block;color:#86e9ff;font:700 8px/1.2 ui-monospace,monospace;letter-spacing:.08em}
+@media(max-width:600px){.kora-abilities{width:calc(100vw - 140px);left:50%;bottom:calc(100px + var(--safe-bottom,0px));gap:5px}.kora-abilities button{min-width:58px;min-height:43px;font-size:16px;padding:4px}.kora-abilities button small{font-size:6px}}
+@media (orientation:landscape) and (max-height:560px){.kora-abilities{bottom:calc(76px + var(--safe-bottom,0px));width:auto;gap:5px}.kora-abilities button{min-width:58px;min-height:44px}}

@@ -13,7 +13,11 @@ export function createVfxSystem({ app, poolSize = 24 } = {}) {
     scan: [0.18, 0.70, 0.82],
     exhaust: [0.38, 0.42, 0.43],
     skid: [0.18, 0.19, 0.19],
-    collision: [0.86, 0.56, 0.20]
+    collision: [0.86, 0.56, 0.20],
+    thruster: [0.12, 0.72, 1.0],
+    flight: [0.46, 0.88, 1.0],
+    barrel: [0.80, 0.36, 1.0],
+    ion: [0.68, 0.96, 1.0]
   };
   const pool = [];
   const stats = { emitted: 0, expired: 0, active: 0, byType: {}, bySurface: {} };
@@ -56,17 +60,17 @@ export function createVfxSystem({ app, poolSize = 24 } = {}) {
       const particle = pool[i];
       if (particle.active) continue;
       const angle = (i * 2.399963 + seed * 0.37) % (Math.PI * 2);
-      const radial = effect === 'parkour' || effect === 'skid' ? 0.78 : effect === 'landing' || effect === 'collision' ? 0.62 : effect === 'exhaust' ? .12 : effect === 'scan' ? 0.58 : 0.22;
+      const radial = effect === 'parkour' || effect === 'skid' ? 0.78 : effect === 'landing' || effect === 'collision' ? 0.62 : effect === 'exhaust' ? .12 : effect === 'scan' ? 0.58 : effect === 'thruster' || effect === 'flight' || effect === 'ion' ? 0.20 : effect === 'barrel' ? 0.92 : 0.22;
       particle.active = true;
       particle.age = 0;
-      particle.life = effect === 'dust' ? 0.46 : effect === 'landing' || effect === 'collision' ? 0.52 : effect === 'parkour' || effect === 'skid' ? 0.4 : effect === 'scan' ? 0.48 : 0.58;
+      particle.life = effect === 'dust' ? 0.46 : effect === 'landing' || effect === 'collision' ? 0.52 : effect === 'parkour' || effect === 'skid' ? 0.4 : effect === 'scan' ? 0.48 : effect === 'thruster' ? 0.72 : effect === 'flight' ? 0.64 : effect === 'barrel' ? 0.86 : effect === 'ion' ? 0.54 : 0.58;
       particle.type = effect;
-      particle.size = effect === 'landing' || effect === 'collision' ? 0.13 : effect === 'parkour' || effect === 'skid' ? 0.105 : effect === 'exhaust' ? 0.06 : effect === 'scan' ? 0.075 : 0.09;
+      particle.size = effect === 'landing' || effect === 'collision' ? 0.13 : effect === 'parkour' || effect === 'skid' ? 0.105 : effect === 'exhaust' ? 0.06 : effect === 'scan' ? 0.075 : effect === 'thruster' ? 0.14 : effect === 'flight' ? 0.13 : effect === 'barrel' ? 0.19 : effect === 'ion' ? 0.10 : 0.09;
       particle.position[0] = x + Math.cos(angle) * 0.11;
       particle.position[1] = y + (effect === 'jump' ? 0.12 : 0.035);
       particle.position[2] = z + Math.sin(angle) * 0.11;
       particle.velocity[0] = Math.cos(angle) * radial;
-      particle.velocity[1] = effect === 'jump' ? 1.55 : effect === 'parkour' ? 0.72 : effect === 'arrival' ? 0.95 : effect === 'exhaust' ? .28 : effect === 'collision' ? 1.1 : effect === 'scan' ? 0.18 : 0.48;
+      particle.velocity[1] = effect === 'jump' ? 1.55 : effect === 'parkour' ? 0.72 : effect === 'arrival' ? 0.95 : effect === 'exhaust' ? .28 : effect === 'collision' ? 1.1 : effect === 'scan' ? 0.18 : effect === 'thruster' ? -0.2 : effect === 'flight' ? -0.48 : effect === 'barrel' ? 1.35 : effect === 'ion' ? -0.10 : 0.48;
       particle.velocity[2] = Math.sin(angle) * radial;
       particle.rotation[0] = effect === 'dust' || effect === 'landing' ? -90 : 0;
       particle.rotation[1] = angle * 57.2958;
@@ -111,9 +115,9 @@ export function createVfxSystem({ app, poolSize = 24 } = {}) {
       const grow = 1 + t * (particle.type === 'landing' ? 1.75 : 1.25);
       const fade = 0.58 * (1 - t) * (1 - t * 0.18);
       const size = particle.size * grow;
-      const stretchX = particle.type === 'landing' ? 1.8 : particle.type === 'dust' ? 1.45 : 0.38;
-      const stretchY = particle.type === 'dust' || particle.type === 'landing' ? 0.32 : 2.15;
-      const stretchZ = particle.type === 'landing' ? 1.25 : particle.type === 'dust' ? 1.05 : 0.38;
+      const stretchX = particle.type === 'landing' ? 1.8 : particle.type === 'dust' ? 1.45 : particle.type === 'thruster' ? 0.56 : particle.type === 'flight' ? 0.72 : particle.type === 'barrel' ? 1.75 : 0.38;
+      const stretchY = particle.type === 'dust' || particle.type === 'landing' ? 0.32 : particle.type === 'thruster' || particle.type === 'flight' ? 3.1 : particle.type === 'barrel' ? 1.3 : 2.15;
+      const stretchZ = particle.type === 'landing' ? 1.25 : particle.type === 'dust' ? 1.05 : particle.type === 'thruster' || particle.type === 'flight' ? 0.56 : particle.type === 'barrel' ? 1.75 : 0.38;
       particle.entity.setPosition(particle.position[0], particle.position[1], particle.position[2]);
       particle.entity.setLocalScale(size * stretchX, size * stretchY, size * stretchZ);
       particle.material.opacity = fade;

@@ -2,50 +2,67 @@ import * as pc from 'playcanvas';
 
 const BASE = import.meta.env?.BASE_URL || '/';
 
-export const DISTRICT_VEHICLE_ROSTERS = {
-  alimosho: [
-    ['saloon', 'silver'], ['hatchback', 'white'], ['suv', 'black'], ['taxi', 'yellow'], ['pickup', 'white'],
-    ['danfo', 'yellow'], ['minibus', 'white'], ['keke', 'green'], ['okada', 'red'], ['light-truck', 'white']
-  ],
-  lekki: [
-    ['saloon', 'white'], ['saloon', 'silver'], ['suv', 'black'], ['suv', 'blue'], ['executive', 'navy'],
-    ['hatchback', 'silver'], ['taxi', 'dark'], ['minibus', 'white'], ['delivery-van', 'white'], ['keke', 'green']
-  ],
-  victoriaIsland: [
-    ['saloon', 'black'], ['saloon', 'silver'], ['suv', 'white'], ['executive', 'navy'], ['taxi', 'yellow'],
-    ['hatchback', 'silver'], ['police-car', 'black'], ['city-bus', 'white'], ['delivery-van', 'silver'], ['ambulance', 'white']
-  ],
-  ekoAtlantic: [
-    ['saloon', 'white'], ['saloon', 'silver'], ['saloon', 'navy'], ['suv', 'black'], ['suv', 'white'],
-    ['executive', 'dark'], ['hatchback', 'silver'], ['police-car', 'black'], ['service-van', 'white'], ['pickup', 'silver']
-  ],
-  ekiti: [
-    ['saloon', 'silver'], ['station-wagon', 'green'], ['taxi', 'yellow'], ['pickup', 'white'], ['suv', 'blue'],
-    ['minibus', 'white'], ['keke', 'green'], ['okada', 'blue'], ['tractor', 'green'], ['light-truck', 'white']
-  ]
+const DISTRICT_NON_CAR_ROSTERS = {
+  alimosho: [['danfo', 'yellow'], ['minibus', 'white'], ['keke', 'green'], ['okada', 'red'], ['light-truck', 'white']],
+  lekki: [['minibus', 'white'], ['delivery-van', 'white'], ['keke', 'green']],
+  victoriaIsland: [['city-bus', 'white'], ['delivery-van', 'silver'], ['ambulance', 'white']],
+  ekoAtlantic: [['service-van', 'white'], ['city-bus', 'white']],
+  ekiti: [['minibus', 'white'], ['keke', 'green'], ['okada', 'blue'], ['tractor', 'green'], ['light-truck', 'white']]
 };
 
+// Each drivable car family has 50 colour-distinct variants across the five
+// regions. KORA's high-detail master is shared and streamed only near the player.
+export const CAR_FLEET_TYPES = [
+  'saloon', 'hatchback', 'suv', 'executive', 'taxi',
+  'station-wagon', 'police-car', 'pickup', 'kora-a9-gt'
+];
+export const CAR_PAINT_VARIANTS = Array.from({ length: 50 }, (_, index) => `paint-${String(index + 1).padStart(2, '0')}`);
+
+function hslToRgb(h, s, l) {
+  const hue = ((h % 360) + 360) % 360 / 360;
+  const chroma = (1 - Math.abs(2 * l - 1)) * s;
+  const x = chroma * (1 - Math.abs((hue * 6) % 2 - 1));
+  const m = l - chroma / 2;
+  const sector = Math.floor(hue * 6);
+  const rgb = sector === 0 ? [chroma, x, 0] : sector === 1 ? [x, chroma, 0] :
+    sector === 2 ? [0, chroma, x] : sector === 3 ? [0, x, chroma] :
+    sector === 4 ? [x, 0, chroma] : [chroma, 0, x];
+  return rgb.map(value => Number((value + m).toFixed(4)));
+}
+
+const GENERATED_PAINT_TINTS = Object.fromEntries(CAR_PAINT_VARIANTS.map((name, index) => {
+  const hue = (index * 137.508) % 360;
+  const saturation = 0.58 + (index % 4) * 0.075;
+  const lightness = [0.30, 0.39, 0.47, 0.55, 0.63][index % 5];
+  return [name, hslToRgb(hue, saturation, lightness)];
+}));
+
+export const DISTRICT_VEHICLE_ROSTERS = Object.fromEntries(
+  Object.entries(DISTRICT_NON_CAR_ROSTERS).map(([district, nonCars], districtIndex) => {
+    const carVariants = CAR_FLEET_TYPES.flatMap(type =>
+      CAR_PAINT_VARIANTS.slice(districtIndex * 10, districtIndex * 10 + 10).map(paint => [type, paint])
+    );
+    return [district, [...carVariants, ...nonCars]];
+  })
+);
+
+function makeDistrictGridRoutes(x, z, lane) {
+  return [
+    { start: [x - 76, z - 48], end: [x + 76, z - 48], lane },
+    { start: [x - 76, z], end: [x + 76, z], lane },
+    { start: [x - 76, z + 48], end: [x + 76, z + 48], lane },
+    { start: [x - 50, z - 76], end: [x - 50, z + 76], lane },
+    { start: [x, z - 76], end: [x, z + 76], lane },
+    { start: [x + 50, z - 76], end: [x + 50, z + 76], lane }
+  ];
+}
+
 const DISTRICT_ROUTES = {
-  alimosho: (x, z) => [
-    { start: [x - 76, z], end: [x + 76, z], lane: 2.45 },
-    { start: [x, z - 61], end: [x, z + 61], lane: 2.25 }
-  ],
-  lekki: (x, z) => [
-    { start: [x - 78, z], end: [x + 78, z], lane: 2.55 },
-    { start: [x, z - 62], end: [x, z + 62], lane: 2.2 }
-  ],
-  victoriaIsland: (x, z) => [
-    { start: [x - 78, z], end: [x + 78, z], lane: 2.55 },
-    { start: [x, z - 60], end: [x, z + 60], lane: 2.15 }
-  ],
-  ekoAtlantic: (x, z) => [
-    { start: [x - 78, z], end: [x + 78, z], lane: 3.35 },
-    { start: [x, z - 62], end: [x, z + 62], lane: 3.25 }
-  ],
-  ekiti: (x, z) => [
-    { start: [x - 78, z + 51], end: [x + 78, z + 26], lane: 1.65 },
-    { start: [x - 35, z - 66], end: [x + 43, z + 65], lane: 1.45 }
-  ]
+  alimosho: (x, z) => makeDistrictGridRoutes(x, z, 2.25),
+  lekki: (x, z) => makeDistrictGridRoutes(x, z, 2.45),
+  victoriaIsland: (x, z) => makeDistrictGridRoutes(x, z, 2.45),
+  ekoAtlantic: (x, z) => makeDistrictGridRoutes(x, z, 3.15),
+  ekiti: (x, z) => makeDistrictGridRoutes(x, z, 1.65)
 };
 
 // Grab3D vehicle GLBs are CC0 1.0. Model pivots face local +Z and wheels are
@@ -58,6 +75,7 @@ export const DISTRICT_VEHICLE_ASSETS = {
   taxi: { id: '1990s-taxi', file: '1990s-taxi.glb', wheels: ['1990s-taxi_wheel_fl', '1990s-taxi_wheel_fr', '1990s-taxi_wheel_rl', '1990s-taxi_wheel_rr'] },
   'station-wagon': { id: '1990s-station-wagon', file: '1990s-station-wagon.glb', wheels: ['1990s-station-wagon_wheel_fl', '1990s-station-wagon_wheel_fr', '1990s-station-wagon_wheel_rl', '1990s-station-wagon_wheel_rr'] },
   'police-car': { id: '1990s-police-car', file: '1990s-police-car.glb', wheels: ['1990s-police-car_wheel_fl', '1990s-police-car_wheel_fr', '1990s-police-car_wheel_rl', '1990s-police-car_wheel_rr'] },
+  'kora-a9-gt': { id: 'kora-a9-gt', path: 'kora-a9-gt.glb', wheels: ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'] },
   ambulance: { id: 'ambulance', file: 'ambulance.glb', wheels: ['ambulance_wheel_fl', 'ambulance_wheel_fr', 'ambulance_wheel_rl', 'ambulance_wheel_rr'] },
   'light-truck': { id: '1990s-pickup-truck', file: '1990s-pickup-truck.glb', wheels: ['1990s-pickup-truck_wheel_fl', '1990s-pickup-truck_wheel_fr', '1990s-pickup-truck_wheel_rl', '1990s-pickup-truck_wheel_rr'] },
   'city-bus': { id: 'city-bus', file: 'city-bus.glb', wheels: ['city-bus_wheel_fl', 'city-bus_wheel_fr', 'city-bus_wheel_rl', 'city-bus_wheel_rr'] },
@@ -73,6 +91,7 @@ export const DISTRICT_VEHICLE_ASSETS = {
 
 export const DISTRICT_VEHICLE_PROFILES = {
   saloon: { width: 1.90, length: 4.67, body: 0.60, cabin: 0.72, speed: 8.5, wheels: 4, car: true },
+  'kora-a9-gt': { width: 2.08, length: 5.17, body: 0.82, cabin: 0.86, speed: 24, wheels: 4, car: true, hypercar: true },
   hatchback: { width: 1.86, length: 4.06, body: 0.62, cabin: 0.72, speed: 8.0, wheels: 4, car: true },
   suv: { width: 1.95, length: 4.69, body: 0.78, cabin: 0.92, speed: 8.8, wheels: 4, car: true },
   executive: { width: 1.79, length: 4.60, body: 0.60, cabin: 0.72, speed: 8.7, wheels: 4, car: true },
@@ -95,8 +114,51 @@ export const DISTRICT_VEHICLE_PROFILES = {
 const PAINT_TINTS = {
   silver: [0.91, 0.93, 0.95], white: [1, 1, 1], black: [0.25, 0.27, 0.30], dark: [0.40, 0.42, 0.45],
   navy: [0.54, 0.63, 0.83], blue: [0.68, 0.82, 1], yellow: [1, 0.86, 0.48],
-  green: [0.68, 0.92, 0.68], red: [1, 0.66, 0.60]
+  green: [0.68, 0.92, 0.68], red: [1, 0.66, 0.60], ...GENERATED_PAINT_TINTS
 };
+
+  function getProxyMaterial(paintName) {
+    const tint = PAINT_TINTS[paintName] || [0.42, 0.46, 0.49];
+    const key = paintName || 'default';
+    if (proxyMaterials.has(key)) return proxyMaterials.get(key);
+    const material = new pc.StandardMaterial();
+    material.diffuse = new pc.Color(tint[0], tint[1], tint[2]);
+    material.metalness = 0.42;
+    material.shininess = 52;
+    material.update();
+    proxyMaterials.set(key, material);
+    return material;
+  }
+
+  function getTrafficProxyGlass() {
+    if (proxyGlassMaterial) return proxyGlassMaterial;
+    proxyGlassMaterial = new pc.StandardMaterial();
+    proxyGlassMaterial.diffuse = new pc.Color(0.018, 0.055, 0.072);
+    proxyGlassMaterial.metalness = 0.22;
+    proxyGlassMaterial.shininess = 80;
+    proxyGlassMaterial.update();
+    return proxyGlassMaterial;
+  }
+
+  function createTrafficProxy(record) {
+    const profile = DISTRICT_VEHICLE_PROFILES[record.type];
+    if (!profile) return null;
+    const proxy = new pc.Entity(`traffic-proxy-${record.id}`);
+    const body = new pc.Entity(`traffic-proxy-body-${record.id}`);
+    body.addComponent('render', { type: 'box', material: getProxyMaterial(record.paint) });
+    body.setLocalPosition(0, Math.max(0.22, profile.body * 0.42), 0);
+    body.setLocalScale(profile.width * 0.88, Math.max(0.34, profile.body * 0.58), profile.length * 0.9);
+    proxy.addChild(body);
+    if (profile.car && !profile.truck && !profile.pickup) {
+      const cabin = new pc.Entity(`traffic-proxy-glasshouse-${record.id}`);
+      cabin.addComponent('render', { type: 'box', material: getTrafficProxyGlass() });
+      cabin.setLocalPosition(0, profile.body * 0.88 + profile.cabin * 0.18, -profile.length * 0.035);
+      cabin.setLocalScale(profile.width * 0.70, Math.max(0.24, profile.cabin * 0.42), profile.length * 0.42);
+      proxy.addChild(cabin);
+    }
+    record.entity.addChild(proxy);
+    return proxy;
+  }
 
 function makeRoute(route) {
   const dx = route.end[0] - route.start[0];
@@ -114,11 +176,16 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
   const assets = new Map();
   const materialVariants = new Map();
   const activeRadius = lowMemoryDevice ? 165 : 220;
+  const maxDetailedModels = lowMemoryDevice ? 18 : 28;
+  const maxDetailedPerCarType = lowMemoryDevice ? 2 : 3;
+  const proxyMaterials = new Map();
+  let proxyGlassMaterial = null;
   let destroyed = false;
 
   function loadAsset(descriptor) {
     if (assets.has(descriptor.id)) return assets.get(descriptor.id);
-    const url = new URL(`assets/vehicles/grab3d/${descriptor.file}`, new URL(BASE, window.location.origin)).href;
+    const assetPath = descriptor.path || `grab3d/${descriptor.file}`;
+    const url = new URL(`assets/vehicles/${assetPath}`, new URL(BASE, window.location.origin)).href;
     const promise = new Promise((resolve, reject) => {
       const asset = new pc.Asset(`district-vehicle-${descriptor.id}`, 'container', { url });
       app.assets.add(asset);
@@ -133,7 +200,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
   function tintModel(modelRoot, descriptor, paintName) {
     const tint = PAINT_TINTS[paintName];
     if (!tint) return;
-    const paintPattern = /(body_pbr|paint_)/i;
+    const paintPattern = /(body_pbr|paint_|KORA.*metallic)/i;
     for (const component of modelRoot.findComponents('render') || []) {
       for (const meshInstance of component.meshInstances || []) {
         const baseMaterial = meshInstance.material;
@@ -168,6 +235,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       throw new Error(`${descriptor.id} GLB wheel nodes missing: ${descriptor.wheels.filter(name => !modelRoot.findByName(name)).join(', ')}`);
     }
     record.entity.addChild(modelRoot);
+    if (record.proxyRoot) record.proxyRoot.enabled = false;
     record.modelRoot = modelRoot;
     record.assetId = descriptor.id;
     record.wheelNodeNames = descriptor.wheels.slice();
@@ -191,27 +259,83 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     });
   }
 
-  function ensureFleetAssets(fleet) {
+  function queueVehicleModel(record) {
+    if (!record) return Promise.resolve(false);
+    if (record.modelReady) return Promise.resolve(true);
+    if (record.modelLoadPromise) return record.modelLoadPromise;
+    record.modelLoading = true;
+    record.modelLoadPromise = (async () => {
+      try {
+        await attachVehicleModel(record);
+        record.modelError = null;
+        return true;
+      } catch (error) {
+        record.modelError = String(error?.message || error);
+        return false;
+      } finally {
+        record.modelLoading = false;
+        record.modelLoadPromise = null;
+        const fleet = fleets[record.district];
+        if (fleet) {
+          fleet.modelsReady = fleet.records.filter(item => item.modelReady).length;
+          const loading = fleet.records.some(item => item.modelLoading);
+          fleet.assetState = loading ? 'loading' : fleet.modelsReady > 0 ? 'partial' : 'error';
+        }
+      }
+    })();
+    return record.modelLoadPromise;
+  }
+
+  function streamNearbyFleetAssets(fleet, playerPosition) {
+    const nearby = fleet.records.map(record => {
+      const p = record.entity.getPosition();
+      return { record, distance: Math.hypot(playerPosition[0] - p.x, playerPosition[2] - p.z) };
+    }).sort((a, b) => a.distance - b.distance);
+    const selected = [];
+    const typeCounts = new Map();
+    for (const item of nearby) {
+      const type = item.record.type;
+      const profile = DISTRICT_VEHICLE_PROFILES[type];
+      const limit = type === 'kora-a9-gt' ? 1 : profile?.car ? maxDetailedPerCarType : 1;
+      const count = typeCounts.get(type) || 0;
+      if (count >= limit) continue;
+      typeCounts.set(type, count + 1);
+      selected.push(item.record);
+      if (selected.length >= maxDetailedModels) break;
+    }
+    const keepDetailed = new Set(selected);
+    for (const record of fleet.records) {
+      if (record.modelReady && !keepDetailed.has(record) && !record.playerControlled) {
+        record.modelRoot?.destroy?.();
+        record.modelRoot = null;
+        record.modelReady = false;
+        record.assetId = null;
+        record.wheelNodeNames = [];
+        record.wheelNodes = [];
+        record.wheelBaseEuler = [];
+        record.meshInstanceCount = 0;
+        if (record.proxyRoot) record.proxyRoot.enabled = true;
+      }
+    }
+    for (const record of selected) void queueVehicleModel(record);
+    fleet.modelsReady = fleet.records.filter(record => record.modelReady).length;
+    const loading = fleet.records.some(record => record.modelLoading);
+    fleet.assetState = loading ? 'loading' : fleet.modelsReady > 0 ? 'partial' : 'idle';
+  }
+
+  async function ensureFleetAssets(fleet) {
     if (fleet.assetPromise) return fleet.assetPromise;
     fleet.assetState = 'loading';
     fleet.assetPromise = (async () => {
       const results = [];
-      // Load/instantiate one vehicle at a time. KTX2 transcoding and scene-node
-      // creation can spike on low-memory phones; yielding between vehicles
-      // keeps the city interactive while its nearest district streams in.
       for (const record of fleet.records) {
-        try {
-          await attachVehicleModel(record);
-          results.push({ id: record.id, ready: true });
-        } catch (error) {
-          record.modelError = String(error?.message || error);
-          results.push({ id: record.id, ready: false, error: record.modelError });
-        }
+        const ready = await queueVehicleModel(record);
+        results.push({ id: record.id, ready, ...(record.modelError ? { error: record.modelError } : {}) });
         await yieldToRenderFrame();
         if (destroyed) break;
       }
       const ready = results.filter(result => result.ready).length;
-      fleet.modelsReady = ready;
+      fleet.modelsReady = fleet.records.filter(record => record.modelReady).length;
       fleet.assetState = ready === fleet.records.length ? 'ready' : (ready > 0 ? 'partial' : 'error');
       return { state: fleet.assetState, ready, total: fleet.records.length, errors: results.filter(result => !result.ready) };
     })();
@@ -249,8 +373,10 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
         entity, route, progress, direction,
         speed: DISTRICT_VEHICLE_PROFILES[type].speed * (0.88 + (index % 4) * 0.055),
         updates: 0, playerControlled: false, modelReady: false, modelRoot: null,
-        assetId: null, wheelNodeNames: [], wheelNodes: [], wheelBaseEuler: [], wheelSpinRadians: 0, modelError: null
+        assetId: null, wheelNodeNames: [], wheelNodes: [], wheelBaseEuler: [], wheelSpinRadians: 0, modelError: null,
+        modelLoading: false, modelLoadPromise: null, proxyRoot: null
       };
+      record.proxyRoot = createTrafficProxy(record);
       records.push(record); all.push(record);
     });
     fleets[district] = { root, records, center: spec.center.slice(), active: false, assetState: 'idle', assetPromise: null, modelsReady: 0 };
@@ -275,7 +401,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       fleet.active = enabled;
       if (!enabled) continue;
       active.push(district);
-      if (fleet.assetState === 'idle') void ensureFleetAssets(fleet);
+      streamNearbyFleetAssets(fleet, p);
       if (step <= 0) continue;
       for (const vehicle of fleet.records) {
         if (vehicle.playerControlled) continue;
@@ -371,10 +497,12 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       byDistrict[district] = {
         count: fleet.records.length, active: fleet.active, assetState: fleet.assetState,
         modelsReady: fleet.modelsReady, modelTotal: fleet.records.length,
+        detailedModelBudget: maxDetailedModels,
+        proxyCount: fleet.records.filter(vehicle => Boolean(vehicle.proxyRoot?.enabled)).length,
         types: fleet.records.reduce((out, vehicle) => { out[vehicle.type] = (out[vehicle.type] || 0) + 1; return out; }, {}),
         vehicles: fleet.records.map(vehicle => ({
           id: vehicle.id, type: vehicle.type, paint: vehicle.paint, assetId: vehicle.assetId,
-          modelReady: vehicle.modelReady, wheelCount: vehicle.wheelNodes?.length || 0, meshInstanceCount: vehicle.meshInstanceCount || 0, wheelSpinRadians: vehicle.wheelSpinRadians || 0,
+          modelReady: vehicle.modelReady, proxyVisible: Boolean(vehicle.proxyRoot?.enabled), wheelCount: vehicle.wheelNodes?.length || 0, meshInstanceCount: vehicle.meshInstanceCount || 0, wheelSpinRadians: vehicle.wheelSpinRadians || 0,
           modelError: vehicle.modelError, playerControlled: vehicle.playerControlled,
           position: vehicle.entity.getPosition().toArray(), updates: vehicle.updates
         }))
@@ -387,6 +515,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       totalVehicles: all.length,
       activeVehicles: all.filter(item => fleets[item.district]?.active).length,
       modelReadyVehicles: all.filter(item => item.modelReady).length,
+      detailedModelBudget: maxDetailedModels,
+      visibleProxyVehicles: all.filter(item => Boolean(item.proxyRoot?.enabled) && fleets[item.district]?.active).length,
       carCount, carShare: all.length ? Number((carCount / all.length).toFixed(3)) : 0,
       byDistrict, byType,
       assetStreaming: true,
@@ -408,6 +538,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     destroyed = true;
     for (const fleet of Object.values(fleets)) fleet.root.destroy();
     for (const material of materialVariants.values()) material.destroy?.();
+    for (const material of proxyMaterials.values()) material.destroy?.();
+    proxyGlassMaterial?.destroy?.();
     for (const promise of assets.values()) {
       promise.then(asset => {
         asset.unload?.();
@@ -418,7 +550,12 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
 
   return {
     update, getNearbyActivity, getNearestEnterableVehicle, setPlayerControlled, getState,
-    ensureDistrictAssets, getDistrictState: district => getState().byDistrict[district] || null,
+    ensureDistrictAssets,
+    ensureVehicleModel: recordOrId => {
+      const record = typeof recordOrId === 'string' ? all.find(item => item.id === recordOrId) : recordOrId;
+      return queueVehicleModel(record);
+    },
+    getDistrictState: district => getState().byDistrict[district] || null,
     destroy
   };
 }

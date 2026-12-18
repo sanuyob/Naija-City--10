@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - feature/stage-08m-nigerian-street-tech
+      - feature/naija-city-kora-fleet-2026-12-18
+  workflow_dispatch:
 
 permissions:
   contents: read

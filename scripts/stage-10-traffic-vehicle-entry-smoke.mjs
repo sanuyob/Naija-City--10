@@ -21,16 +21,23 @@ try {
   await page.waitForFunction(() => window.__NAIJA_GAME__?.ready && window.__NAIJA_GAME__?.getVehicleState?.()?.modelReady, null, { timeout: 120000 });
   const results = await page.evaluate(async () => {
     const game = window.__NAIJA_GAME__;
-    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup']);
+    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup','kora-a9-gt']);
     const initial = game.getDistrictVehicleTrafficState();
-    const targets = Object.entries(initial.byDistrict).flatMap(([district, fleet]) => fleet.vehicles
-      .filter(vehicle => carTypes.has(vehicle.type)).map(vehicle => ({ district, ...vehicle })));
+    // One real, drivable sample of each family in each district; painted proxies represent the rest.
+    const targets = Object.entries(initial.byDistrict).flatMap(([district, fleet]) => {
+      const seen = new Set();
+      return fleet.vehicles.filter(vehicle => {
+        if (!carTypes.has(vehicle.type) || seen.has(vehicle.type)) return false;
+        seen.add(vehicle.type);
+        return true;
+      }).map(vehicle => ({ district, ...vehicle }));
+    });
     const checked = [];
     for (const target of targets) {
       game.debugSetPlayerForSmoke([target.position[0] + 3.0, 0.12, target.position[2]], 90);
       game.debugUpdateDistrictTrafficForSmoke(target.position);
-      const assetState = await game.debugEnsureDistrictTrafficAssetsForSmoke(target.district);
-      if (assetState.state !== 'ready') throw new Error(`Traffic GLB assets did not become ready in ${target.district}: ${JSON.stringify(assetState)}`);
+      const assetReady = await game.debugEnsureTrafficVehicleForSmoke(target.id);
+      if (!assetReady) throw new Error(`Traffic GLB asset did not load for ${target.id}`);
       const currentTarget = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
       if (!currentTarget?.modelReady) throw new Error(`GLB model did not attach to ${target.id}: ${JSON.stringify(currentTarget)}`);
       // Place the test player at the selected vehicle's current live position. A fixed side offset can land closer to another moving car in dense traffic.
@@ -70,6 +77,14 @@ try {
       const resumed = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
       if (after.occupied || after.trafficVehicleId || !resumed || resumed.playerControlled) {
         throw new Error(`Player/AI ownership was not restored for ${target.id}: ${JSON.stringify({after,resumed})}`);
+      }
+      if (target.type === 'kora-a9-gt') {
+        if (drive.vehicle.topSpeedKmh !== 700 || !drive.vehicle.isKora) throw new Error('KORA A9 GT must expose its 700 km/h thruster speed cap.');
+        if (!game.debugKoraAbilityForSmoke('flight')) throw new Error('KORA flight ability did not activate.');
+        const flight = game.debugAdvanceVehicleForSmoke(12, null, 1/60).vehicle;
+        if (!flight.flightActive || flight.flightSecondsRemaining <= 0) throw new Error('KORA flight assist did not remain active after activation.');
+        if (!game.debugKoraAbilityForSmoke('barrel')) throw new Error('KORA barrel-jump ability did not activate.');
+        if (!game.getVehicleState().barrelRollActive) throw new Error('KORA barrel-roll animation did not activate.');
       }
       checked.push({ id: target.id, type: target.type, district: target.district, assetId: candidate.assetId, wheelPivots: candidate.wheelCount, movedMetres: Number(Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]).toFixed(2)), speedKmh: drive.vehicle.speedKmh });
     }

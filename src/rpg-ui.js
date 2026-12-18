@@ -108,6 +108,7 @@ export function mountRPGInterface() {
         <b id="vehicle-speed">0 km/h</b>
         <span id="vehicle-temp">ENGINE 77°C</span>
         <span id="vehicle-fuel">FUEL 100%</span>
+        <span id="vehicle-special" hidden></span>
       </div>
       <button id="drive-exit" type="button" aria-label="Exit vehicle">EXIT</button>
       <div class="drive-steering" aria-label="Steering">
@@ -117,6 +118,12 @@ export function mountRPGInterface() {
       <div class="drive-pedals" aria-label="Accelerator and brake">
         <button id="drive-accelerate" type="button" aria-label="Accelerate">↑<small>ACCELERATE</small></button>
         <button id="drive-brake" type="button" aria-label="Brake or reverse">↓<small>BRAKE / REVERSE</small></button>
+      </div>
+      <div class="kora-abilities" id="kora-abilities" hidden aria-label="KORA A9 GT thruster abilities">
+        <button id="drive-thrust" type="button" aria-label="Hold thruster boost">✦<small>THRUST</small></button>
+        <button id="drive-kora-jump" type="button" aria-label="KORA normal jump">↑<small>JUMP</small></button>
+        <button id="drive-kora-flight" type="button" aria-label="Activate 3.4 second flight">↟<small>FLY 3.4S</small></button>
+        <button id="drive-kora-barrel" type="button" aria-label="Perform a barrel jump">⟳<small>BARREL JUMP</small></button>
       </div>
     </section>
     <div class="loadout-tools" aria-label="Loadout controls">
@@ -834,13 +841,23 @@ export function mountRPGInterface() {
     const temp = root.querySelector('#vehicle-temp');
     if (name) name.textContent = String(state.vehicleName || 'Naija City Sedan').toUpperCase();
     const fuel = root.querySelector('#vehicle-fuel');
+    const special = root.querySelector('#vehicle-special');
+    const koraAbilities = root.querySelector('#kora-abilities');
+    const isKora = state.vehicleType === 'kora-a9-gt';
+    if (koraAbilities) koraAbilities.hidden = !isKora;
+    if (special) {
+      special.hidden = !isKora;
+      special.textContent = isKora
+        ? (state.flightActive ? 'FLIGHT · ' + Number(state.flightSecondsRemaining || 0).toFixed(1) + 'S' : state.boostActive ? 'THRUSTERS · ACTIVE' : 'THRUSTER MAX · 700 KM/H')
+        : '';
+    }
     if (speed) speed.textContent = Math.round(Math.abs(state.speedKmh || 0)) + ' km/h';
     if (temp) {
       const temperature = Math.round(state.engineTempC || 77);
-      temp.textContent = 'ENGINE ' + temperature + '°C';
+      temp.textContent = isKora ? 'DUAL UNDERBODY ION THRUSTERS' : 'ENGINE ' + temperature + '°C';
       temp.dataset.state = temperature > 108 ? 'hot' : temperature > 98 ? 'warm' : 'normal';
     }
-    if (fuel) fuel.textContent = 'FUEL ' + Math.round(state.fuelPercent ?? 100) + '%';
+    if (fuel) fuel.textContent = isKora ? 'FLIGHT ' + (state.flightActive ? Number(state.flightSecondsRemaining || 0).toFixed(1) + 'S' : 'READY') : 'FUEL ' + Math.round(state.fuelPercent ?? 100) + '%';
   }
   function setCameraMode(mode) {
     const firstPerson = mode === 'first-person';

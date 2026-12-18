@@ -1,6 +1,9 @@
 import * as pc from 'playcanvas';
 import { BREAKABLE_PROP_IMPACT_THRESHOLD, isBreakablePropImpact } from './breakable-prop-impact.js';
 
+export const KORA_A9_GT_TOP_SPEED_KMH = 700;
+export const KORA_A9_GT_FLIGHT_DURATION_SECONDS = 3.4;
+
 // Ammo is fetched only when the driving scene starts. The initial HTML shell and
 // PlayCanvas renderer stay separate from this several-hundred-kilobyte module.
 const BASE = import.meta.env.BASE_URL || '/';
@@ -90,6 +93,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   const driveForceVector = vector(0,0,0);
   const lateralForceVector = vector(0,0,0);
   const steeringTorqueVector = vector(0,0,0);
+  const hoverForceVector = vector(0, 820 * 9.81, 0);
   let controlledSpeedMps = 0;
   let simulationSteps = 0;
   let simulationTimeSeconds = 0;
@@ -382,16 +386,21 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     }
     const accelerating=Boolean(controls.accelerate),braking=Boolean(controls.brake);
     const steeringInput=Math.max(-1,Math.min(1,Number(controls.steering)||0));
+    const koraMode = Boolean(controls.koraMode);
+    const topSpeedMps = koraMode
+      ? (controls.boost ? 700 : 340) / 3.6
+      : 23.6;
+    const acceleration = koraMode ? (controls.boost ? 115 : 34) : 10.5;
     if(controls.enabled===false) {
       controlledSpeedMps=approach(controlledSpeedMps,0,20*h);
     } else if(accelerating&&!braking) {
       if(controlledSpeedMps<-.4) controlledSpeedMps=approach(controlledSpeedMps,0,14*h);
-      else controlledSpeedMps=Math.min(23.6,controlledSpeedMps+10.5*h);
+      else controlledSpeedMps=Math.min(topSpeedMps,controlledSpeedMps+acceleration*h);
     } else if(braking) {
       if(controlledSpeedMps>.3) controlledSpeedMps=Math.max(0,controlledSpeedMps-22*h);
       else controlledSpeedMps=Math.max(-5.5,controlledSpeedMps-5.0*h);
     } else {
-      controlledSpeedMps=approach(controlledSpeedMps,0,(.7+Math.abs(controlledSpeedMps)*.10)*h);
+      controlledSpeedMps=approach(controlledSpeedMps,0,((koraMode ? 1.35 : .7)+Math.abs(controlledSpeedMps)*.10)*h);
     }
 
     // Vehicle dynamics: v = v + a*dt, yaw-rate follows steering and speed.
@@ -403,19 +412,22 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     // mass (820 kg) was the source of the violent spin/tumble on throttle.
     steeringTorqueVector.setValue(0,yawRate,0);
     chassis.body.setAngularVelocity(steeringTorqueVector);
-    driveForceVector.setValue(fx*controlledSpeedMps,linear.y(),fz*controlledSpeedMps);
+    let verticalSpeed = linear.y();
+    if (koraMode && controls.jump) verticalSpeed = Math.max(verticalSpeed, 9.6);
+    driveForceVector.setValue(fx*controlledSpeedMps, verticalSpeed, fz*controlledSpeedMps);
     chassis.body.setLinearVelocity(driveForceVector);
+    if (koraMode && controls.flightActive) chassis.body.applyCentralForce(hoverForceVector);
     chassis.body.activate(true);
 
     const speedKmh=Math.abs(controlledSpeedMps*3.6);
-    const steerAngle=-steeringInput*.64*Math.max(.48,1-speedKmh/155);
+    const steerAngle=-steeringInput*.64*Math.max(koraMode ? .12 : .48,1-speedKmh/(koraMode ? 920 : 155));
     vehicle.setSteeringValue(steerAngle,0);
     vehicle.setSteeringValue(steerAngle,1);
     vehicle.applyEngineForce(0,2);
     vehicle.applyEngineForce(0,3);
     const parkBrake=0; // Longitudinal braking is already applied through controlledSpeedMps; avoid stacking Bullet wheel torque.
     for(let i=0;i<4;i++)vehicle.setBrake(parkBrake,i);
-    world.stepSimulation(h,4,1/60);
+    world.stepSimulation(h, koraMode ? 12 : 4, koraMode ? 1/120 : 1/60);
     processBreakableContacts();
     simulationSteps++;
     simulationTimeSeconds += h;
