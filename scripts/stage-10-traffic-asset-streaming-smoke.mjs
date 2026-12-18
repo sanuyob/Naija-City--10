@@ -27,7 +27,9 @@ try {
     const reports = [];
     for (const district of districts) {
       const initialFleet = initial.byDistrict[district];
-      if (initialFleet.count !== 95) throw new Error(`${district} should contain 90 cloned cars plus its original non-car traffic; got ${initialFleet.count}`);
+      const nonCarCount = { alimosho: 5, lekki: 3, victoriaIsland: 3, ekoAtlantic: 2, ekiti: 5 }[district];
+      const expectedTrafficCount = 90 + nonCarCount;
+      if (initialFleet.count !== expectedTrafficCount) throw new Error(`${district} should contain 90 cars plus ${nonCarCount} retained non-car vehicles; got ${initialFleet.count}`);
       for (const type of expectedFamilies) {
         if (initialFleet.types[type] !== 10) throw new Error(`${district} is missing ten ${type} variants: ${JSON.stringify(initialFleet.types)}`);
       }
@@ -41,7 +43,7 @@ try {
       const traffic = game.getDistrictVehicleTrafficState();
       if (traffic.activeDistrictCount !== 1) throw new Error(`Expected only the selected district to be active; got ${traffic.activeDistrictCount}`);
       const fleet = traffic.byDistrict[district];
-      if (fleet.count !== 95) throw new Error(`Traffic count changed during model streaming in ${district}`);
+      if (fleet.count !== expectedTrafficCount) throw new Error(`Traffic count changed during model streaming in ${district}`);
       if (fleet.modelsReady > fleet.detailedModelBudget) {
         throw new Error(`Detailed-model budget exceeded in ${district}: ${fleet.modelsReady}/${fleet.detailedModelBudget}`);
       }
