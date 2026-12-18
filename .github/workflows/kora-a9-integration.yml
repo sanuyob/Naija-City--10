@@ -21,10 +21,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin feature/kora-a9-gt-premium-model-2026-12-17
+          git fetch origin feature/kora-a9-gt-premium-model-2026-12-17:refs/remotes/origin/kora-art
           git pull --rebase origin feature/kora-a9-700kmh-fleet-2026-12-18
           mkdir -p public/assets/vehicles
-          git show FETCH_HEAD:ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb > public/assets/vehicles/kora-a9-gt.glb
+          git show refs/remotes/origin/kora-art:ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb > public/assets/vehicles/kora-a9-gt.glb
           test "$(head -c 4 public/assets/vehicles/kora-a9-gt.glb)" = "glTF"
           test "$(stat -c%s public/assets/vehicles/kora-a9-gt.glb)" -gt 1000000
           git config user.name "github-actions[bot]"
