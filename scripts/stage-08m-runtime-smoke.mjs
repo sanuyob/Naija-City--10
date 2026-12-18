@@ -156,7 +156,7 @@ try {
   })();
   if (remoteLive.activity?.activeDistrict !== 'lekki' || remoteLive.activity?.activePedestrians < 1 ||
       remoteLive.activity?.activeVehicles !== 1 || !remoteLive.rootEnabled || !remotePedestrianMoved || !remotePedestrianTicksAdvanced || !remoteVehicleMoved ||
-      remoteLive.districtTraffic?.count !== 10 || !remoteLive.districtTraffic?.active || !remoteDistrictVehicleMoved ||
+      remoteLive.districtTraffic?.count !== 81 || !remoteLive.districtTraffic?.active || !remoteDistrictVehicleMoved ||
       remoteLive.feed?.cameraId !== 'cctv-lekki-1') {
     throw new Error('Remote CCTV did not stream its district population and traffic as live scene entities: ' + JSON.stringify({ remoteStart, remoteLive, remotePedestrianMoved, remotePedestrianTicksAdvanced, remoteVehicleMoved, remoteDistrictVehicleMoved }));
   }
@@ -172,7 +172,7 @@ try {
     await page.waitForFunction(key => {
       const state = window.__NAIJA_GAME__?.getDistrictActivityState?.();
       const fleet = window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.()?.byDistrict?.[key];
-      return state?.activeDistrict === key && fleet?.active === true && fleet?.count === 10;
+      return state?.activeDistrict === key && fleet?.active === true && fleet?.count === ({alimosho:122,lekki:81,victoriaIsland:159,ekoAtlantic:125,ekiti:187})[key];
     }, district, { timeout: 12000 });
     const check = await page.evaluate(key => {
       const activity = window.__NAIJA_GAME__?.getDistrictActivityState?.();
@@ -185,7 +185,7 @@ try {
         vehicleFleet };
     }, district);
     if (check.activeDistrict !== district || !check.rootEnabled || check.activePedestrians < 1 || check.activeVehicles !== 1 ||
-        check.visiblePedestrians < 1 || check.visibleVehicles !== 1 || check.vehicleFleet?.vehicles?.length !== 10) {
+        check.visiblePedestrians < 1 || check.visibleVehicles !== 1 || check.vehicleFleet?.vehicles?.length !== ({alimosho:122,lekki:81,victoriaIsland:159,ekoAtlantic:125,ekiti:187})[district]) {
       throw new Error('Remote district streaming failed in ' + district + ': ' + JSON.stringify(check));
     }
     remoteDistrictChecks.push(check);
