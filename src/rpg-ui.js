@@ -117,7 +117,9 @@ export function mountRPGInterface() {
         <button id="drive-accelerate" type="button" aria-label="Accelerate">↑<small>ACCELERATE</small></button>
         <button id="drive-brake" type="button" aria-label="Brake or reverse">↓<small>BRAKE / REVERSE</small></button>
       </div>
-      <button id="drive-boost" type="button" aria-label="Activate EkoMotion lift boost">✦<small id="drive-boost-label">BOOST READY</small></button>
+      <button id="drive-boost" type="button" aria-label="Activate vehicle thruster flight">✦<small id="drive-boost-label">THRUST / FLY</small></button>
+      <button id="drive-jump" type="button" aria-label="KORA normal jump" hidden>↑<small>JUMP</small></button>
+      <button id="drive-barrel" type="button" aria-label="KORA barrel roll" hidden>↻<small>BARREL</small></button>
     </section>
     <div class="loadout-tools" aria-label="Loadout controls">
       <button type="button" data-loadout="gadgets" aria-expanded="false">◈ <span>GADGETS</span></button>
@@ -812,8 +814,14 @@ export function mountRPGInterface() {
   function setVehicleMode(active, state = {}) {
     const driving = Boolean(active);
     root.classList.toggle('in-vehicle', driving);
+    const isKora = driving && state.vehicleType === 'kora-a9-gt';
+    root.classList.toggle('kora-mode', isKora);
     const controls = root.querySelector('#vehicle-controls');
     if (controls) controls.hidden = !driving;
+    const jump = root.querySelector('#drive-jump');
+    const barrel = root.querySelector('#drive-barrel');
+    if (jump) jump.hidden = !isKora;
+    if (barrel) barrel.hidden = !isKora;
     if (!driving) return;
     const name = root.querySelector('#vehicle-name');
     const speed = root.querySelector('#vehicle-speed');
@@ -831,10 +839,10 @@ export function mountRPGInterface() {
     const boostLabel = root.querySelector('#drive-boost-label');
     if (boostLabel) {
       boostLabel.textContent = state.flightMode
-        ? 'LIFT ' + Number(state.flightTimeRemaining || 0).toFixed(1) + 's'
+        ? (isKora ? 'FLY ' : 'LIFT ') + Number(state.flightTimeRemaining || 0).toFixed(1) + 's'
         : Number(state.boostCooldownRemaining || 0) > 0
           ? 'RECHARGE ' + Number(state.boostCooldownRemaining).toFixed(1) + 's'
-          : state.boostReady ? 'BOOST READY' : 'LIFT LOCKED';
+          : state.boostReady ? (isKora ? 'THRUST READY' : 'BOOST READY') : 'LIFT LOCKED';
     }
     if (boost) boost.classList.toggle('flight-active', Boolean(state.flightMode));
   }

@@ -40,7 +40,7 @@ try {
     accessPoints: window.__NAIJA_GAME__.buildingAccessPoints,
     traversal: window.__NAIJA_GAME__.getTraversalState(),
     vehicle: window.__NAIJA_GAME__.getVehicleState(),
-    controls: ['vehicle-controls', 'drive-accelerate', 'drive-brake', 'drive-left', 'drive-right', 'drive-exit', 'drive-boost'].map(id => !!document.getElementById(id))
+    controls: ['vehicle-controls', 'drive-accelerate', 'drive-brake', 'drive-left', 'drive-right', 'drive-exit', 'drive-boost', 'drive-jump', 'drive-barrel'].map(id => !!document.getElementById(id))
   }));
   if (inventory.buildings !== 387 || inventory.accessPoints !== 1548 ||
       inventory.traversal.buildingRouteCount !== 387 ||

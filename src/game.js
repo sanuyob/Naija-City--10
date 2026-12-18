@@ -975,6 +975,8 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     gameApi.debugEnterNearestTrafficCarForSmoke=()=>vehicleSystem?.toggle?.(playerController.getState())||false;
     gameApi.debugExitVehicleForSmoke=()=>vehicleSystem?.debugExit?.()||false;
     gameApi.debugActivateVehicleBoostForSmoke=()=>vehicleSystem?.debugActivateFlightBoost?.()||false;
+    gameApi.debugActivateVehicleJumpForSmoke=()=>vehicleSystem?.debugActivateVehicleJump?.()||false;
+    gameApi.debugActivateVehicleBarrelRollForSmoke=()=>vehicleSystem?.debugActivateVehicleBarrelRoll?.()||false;
     gameApi.debugSetVehicleInputForSmoke=(steering=0,accelerate=false,brake=false)=>vehicleSystem?.debugSetInput?.(steering,accelerate,brake)||null;
     gameApi.debugAdvanceVehicleForSmoke=(maxFrames=300,target=null,dt=1/60)=>{
       const limit=Math.max(1,Math.min(1200,Math.floor(Number(maxFrames)||300)));

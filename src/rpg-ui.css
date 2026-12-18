@@ -203,6 +203,7 @@
 .vehicle-controls[hidden]{display:none}
 .vehicle-controls button{display:grid;place-content:center;gap:3px;min-height:58px;min-width:58px;padding:7px;border:1px solid #ffffff65;border-radius:15px;background:#091411e8;color:#f2f3eb;font-size:21px;font-weight:800;letter-spacing:.04em;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto}
 .vehicle-controls button small{font-size:7px;line-height:1.15;color:#d3c29b;letter-spacing:.07em}
+.vehicle-controls button[hidden]{display:none}
 #drive-exit{position:absolute;left:calc(18px + var(--safe-left,0px));top:calc(76px + var(--safe-top,0px));min-height:38px;min-width:54px;height:38px;border-radius:10px;background:#263a36;border-color:#94b6a4;font-size:9px}
 .drive-steering{position:absolute;left:calc(18px + var(--safe-left,0px));bottom:calc(22px + var(--safe-bottom,0px));display:flex;gap:9px;pointer-events:auto}
 .drive-pedals{position:absolute;right:calc(18px + var(--safe-right,0px));bottom:calc(22px + var(--safe-bottom,0px));display:flex;gap:9px;pointer-events:auto}
@@ -610,6 +611,12 @@
 #drive-boost small{color:#8cecff}
 #drive-boost.flight-active{background:linear-gradient(155deg,#0d7186f2,#12344af2);box-shadow:0 0 22px #22d8ffbb;border-color:#b4f8ff}
 #drive-boost:active{filter:brightness(1.35);transform:translateX(-50%) scale(.96)}
+#drive-jump,#drive-barrel{position:absolute;bottom:calc(22px + var(--safe-bottom,0px));min-width:66px;min-height:58px;border-color:#63dff4;background:linear-gradient(155deg,#0b3348ed,#101b2bf2);color:#b7f6ff;box-shadow:0 0 15px #20c7e855}
+#drive-jump{left:calc(50% - 128px)}
+#drive-barrel{left:calc(50% + 62px)}
+#drive-jump:active,#drive-barrel:active{filter:brightness(1.4);transform:scale(.95)}
+#rpg-interface.kora-mode #drive-boost{border-color:#9ef5ff;box-shadow:0 0 24px #20c7e8aa}
+#rpg-interface.kora-mode .vehicle-readout b{color:#98f0ff}
 @media (orientation:landscape) and (max-height:560px){
  #drive-boost{bottom:calc(12px + var(--safe-bottom,0px));min-width:74px;min-height:50px;font-size:18px}
 }

@@ -2,9 +2,9 @@
 
 ## Implementation
 
-The five streamed Stage 08L districts now have a local vehicle traffic fleet. The current game scene defines 50 lightweight procedural vehicle models (10 per district), across 18 types. Only the nearby or remotely selected district's ten-vehicle fleet is simulated and visible at a time; closing remote CCTV returns the fleet to the normal proximity-streaming rule.
+The seven streamed districts now have a local vehicle traffic fleet of 70 authored instances (10 per district) across 19 types. Only the nearby or remotely selected district's ten-vehicle fleet is simulated and visible at a time; closing remote CCTV returns the fleet to the normal proximity-streaming rule. Every vehicle profile also has a catalogue of 50 distinct paint and finish variants (950 model/paint combinations in total), applied through cached material variants rather than loading 50 duplicate GLBs per type.
 
-The existing player-drivable Naija City sedan is unchanged. District traffic is autonomous scenery and does not replace the player's drivable vehicle or the original Yaba/Ikeja traffic.
+The existing EkoMotion V1 AeroHalo electric sedan remains the default player car and is not replaced. KORA A9 GT is added as a separate enterable premium car in Eko Atlantic. Its project-built GLB keeps the four wheel pivots and both underbody thruster anchors. When the player enters KORA, its arcade performance profile unlocks a 700 km/h top-speed cap, a 4.8-second thruster flight, a normal jump, and a timed aerial barrel roll with plume and boost effects.
 
 The vehicle models are currently low-poly PlayCanvas geometry built from shared cached materials: this is an intentional first traffic implementation, not a claim that the entire fleet has final production vehicle art. Each model has a body and vehicle-specific silhouette/parts (wheel count, cab/glass, cargo bed, roof lights, etc.). Higher-detail, properly licensed GLB models can replace individual types later without changing the traffic roster contract.
 
@@ -15,7 +15,7 @@ The vehicle models are currently low-poly PlayCanvas geometry built from shared 
 | Alimosho | 10 | Saloon, hatchback, SUV, taxi, pickup, Danfo, minibus, keke, motorcycle/Okada, light truck |
 | Lekki | 10 | Two saloons, two SUVs, executive car, hatchback, taxi, minibus, delivery van, keke |
 | Victoria Island | 10 | Two saloons, SUV, executive car, taxi, hatchback, police SUV, Coaster, delivery van, ambulance |
-| Eko Atlantic | 10 | Three saloons, two SUVs, executive car, hatchback, police SUV, service van, pickup |
+| Eko Atlantic | 10 | Two saloons, KORA A9 GT, two SUVs, executive car, hatchback, police SUV, service van, pickup |
 | Ekiti Uplands | 10 | Saloon, station wagon, taxi, pickup, SUV, minibus, keke, motorcycle/Okada, tractor, light truck |
 
 Across the complete authored fleet, 30 of the 50 instances are car-class types (60%); the rest represent passenger transport, logistics, emergency/service, and local/utility transport. This is a deliberate game-population mix, not a claim of measured real-world mode share. Alimosho and Ekiti are intentionally more mixed; Eko Atlantic is most car-heavy.
@@ -34,12 +34,15 @@ The five-district roster is an authored visual/gameplay approximation. Sources c
 - Vehicle roots are children of the matching district streaming root.
 - A district fleet is advanced only when the player is nearby or its remote CCTV district is selected.
 - Low-memory mode keeps the same ten-vehicle district budget instead of simulating all 50 simultaneously.
-- Shared materials are cached by colour to reduce material duplication.
+- Shared materials are cached by colour and finish to reduce material duplication.
+- Each vehicle profile exposes 50 colour/paint finishes; one material variant is assigned to each live traffic instance.
+- KORA A9 GT is streamed as one high-detail project-built GLB in Eko Atlantic, not duplicated across every district.
 - Vehicles are dynamic and are kept out of static batching.
 - This implementation does not yet have detailed road-junction yielding, traffic lights, collision physics between vehicles, boarding, or vehicle damage.
 
 ## Verification
 
-- `npm run test:district-vehicles` checks the five district rosters, all 18 vehicle profiles, total count and car-majority design constraint.
+- `npm run test:district-vehicles` checks all seven district rosters, 19 vehicle profiles, 70 live traffic instances, and 50 paint variants per model.
+- `npm run test:browser` includes the KORA entry, 700 km/h tuning, flight, barrel-roll and jump smoke checks.
 - `npm run test:stage-08m:runtime` checks that the live district fleet activates when remote CCTV streams a district and that its vehicles move.
 - `npm run test:production` checks the production Vite build, district fleet API and ten-vehicle activation for Ekiti and Alimosho.

@@ -5,6 +5,7 @@ on:
     branches:
       - feature/alimosho-5km-game-integration
       - feature/stage-08m-nigerian-street-tech
+      - feature/kora-a9-gt-plus-50-paint-variants-2026-12-18
   pull_request:
     branches:
       - main
@@ -22,7 +23,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'push' || github.head_ref == 'feature/alimosho-5km-game-integration'
+    if: github.event_name == 'push' || github.head_ref == 'feature/alimosho-5km-game-integration' || github.head_ref == 'feature/kora-a9-gt-plus-50-paint-variants-2026-12-18'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the feature release
@@ -53,6 +54,8 @@ jobs:
             echo "LD_LIBRARY_PATH=$ktx_lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
           fi
           "$ktx_bin" --version
+      - name: Verify district vehicle and paint catalog
+        run: npm run test:district-vehicles
       - name: Build the playable game with GitHub Pages base path
         run: npm run build
       - name: Upload Pages artifact

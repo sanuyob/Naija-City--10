@@ -133,6 +133,21 @@ export async function createVehicleSystem({
   let liftPodRoots = [];
   let liftShutters = [];
   let boostPlumes = [];
+  let koraThrusterAnchors = [];
+  let koraThrusterPlumes = [];
+  let koraThrusterCores = [];
+  let koraBoostVisualTimer = 0;
+  let koraJumpVisualTimer = 0;
+  let koraBarrelVisualTimer = 0;
+  let koraEffectClock = 0;
+  const DEFAULT_VEHICLE_PROFILE = Object.freeze({});
+  const KORA_A9_GT_PROFILE = Object.freeze({
+    maxSpeedKmh: 700, accelerationMps2: 42, brakingMps2: 42,
+    flightDurationSeconds: 4.8, flightVerticalImpulseMps: 10.5,
+    flightForwardImpulseMps: 28, jumpVerticalImpulseMps: 8.4,
+    steerFadeKmh: 720, steerFloor: 0.14, maxYawRate: 0.72,
+    yawBase: 0.36, yawSpeedGain: 0.0017
+  });
 
   try {
     const preferredEkoMotionModel = 'ekomotion-v1-aerohalo-rev22.glb';
@@ -319,7 +334,19 @@ export async function createVehicleSystem({
       record.entity.enabled = false;
       activeTrafficRecord = record;
       activeVehicleType = record.type;
-      activeVehicleName = `${record.paint} ${record.type.replace(/-/g, ' ')}`;
+      activeVehicleName = record.type === 'kora-a9-gt' ? 'KORA A9 GT' : `${record.paint} ${record.type.replace(/-/g, ' ')}`;
+      if (record.type === 'kora-a9-gt') {
+        koraThrusterAnchors = ['THRUSTER_FX_L', 'THRUSTER_FX_R'].map(name => trafficVisualClone.findByName(name));
+        koraThrusterPlumes = ['KORA_THRUSTER_PLUME_L', 'KORA_THRUSTER_PLUME_R'].map(name => trafficVisualClone.findByName(name));
+        koraThrusterCores = ['KORA_THRUSTER_CORE_L', 'KORA_THRUSTER_CORE_R'].map(name => trafficVisualClone.findByName(name));
+        if (koraThrusterAnchors.some(node => !node) || koraThrusterPlumes.some(node => !node?.render) || koraThrusterCores.some(node => !node?.render)) {
+          throw new Error('KORA A9 GT is missing one or more underbody thruster effect nodes.');
+        }
+        vehiclePhysics.setVehicleProfile(KORA_A9_GT_PROFILE);
+      } else {
+        koraThrusterAnchors = []; koraThrusterPlumes = []; koraThrusterCores = [];
+        vehiclePhysics.setVehicleProfile(DEFAULT_VEHICLE_PROFILE);
+      }
       vehiclePhysics.setPositionForSmoke(position.map((value, index) => index === 1 ? .94 : value), yaw);
       syncPlayerSedanCollider(true);
       onStatus(`${activeVehicleName} selected · approach the driver side`);
@@ -335,6 +362,9 @@ export async function createVehicleSystem({
       districtTraffic.setPlayerControlled(record, false, position, yaw);
       vehiclePhysics.setTrafficVehicleCollisionEnabled(record, true);
       activeTrafficRecord = null;
+      koraThrusterAnchors = []; koraThrusterPlumes = []; koraThrusterCores = [];
+      koraBoostVisualTimer = 0; koraJumpVisualTimer = 0; koraBarrelVisualTimer = 0; koraEffectClock = 0;
+      vehiclePhysics.setVehicleProfile(DEFAULT_VEHICLE_PROFILE);
       wheelRoots = sedanWheelRoots.slice();
       activeVehicleType = 'saloon';
       activeVehicleName = 'Naija City Sedan';
@@ -354,6 +384,9 @@ export async function createVehicleSystem({
     carVisual.enabled = true;
     wheelRoots = sedanWheelRoots.slice();
     activeTrafficRecord = null;
+    koraThrusterAnchors = []; koraThrusterPlumes = []; koraThrusterCores = [];
+    koraBoostVisualTimer = 0; koraJumpVisualTimer = 0; koraBarrelVisualTimer = 0; koraEffectClock = 0;
+    vehiclePhysics.setVehicleProfile(DEFAULT_VEHICLE_PROFILE);
     activeVehicleType = 'saloon';
     activeVehicleName = 'Naija City Sedan';
     vehiclePhysics.setPositionForSmoke(sedanStartPosition, sedanStartYaw);
@@ -525,6 +558,8 @@ export async function createVehicleSystem({
   const steerRightButton = document.getElementById('drive-right');
   const exitButton = document.getElementById('drive-exit');
   const boostButton = document.getElementById('drive-boost');
+  const jumpButton = document.getElementById('drive-jump');
+  const barrelButton = document.getElementById('drive-barrel');
   accelerator?.addEventListener('pointerdown', onAccelerateDown);
   accelerator?.addEventListener('pointerup', onAccelerateUp);
   accelerator?.addEventListener('pointercancel', onAccelerateUp);
@@ -544,24 +579,76 @@ export async function createVehicleSystem({
   exitButton?.addEventListener('click', exit);
 
   function activateFlightBoost() {
-    if (!occupied || activeTrafficRecord || !modelSource.startsWith('EkoMotion V1')) return false;
+    const isKora = activeTrafficRecord?.type === 'kora-a9-gt';
+    const isEkoMotion = !activeTrafficRecord && modelSource.startsWith('EkoMotion V1');
+    if (!occupied || (!isKora && !isEkoMotion)) return false;
     if (!vehiclePhysics?.activateFlightBoost?.()) return false;
-    boostVisualTimer = 2.65;
     boostVisualClock = 0;
-    onStatus('EkoMotion lift engaged · aerial control active');
-    for (const pod of liftPodRoots) {
-      const p = pod.getPosition();
-      vfxSystem?.emit?.('boost', [p.x, p.y - .16, p.z], 1.15, 'metal');
+    if (isKora) {
+      koraBoostVisualTimer = vehiclePhysics.getFlightState?.().remaining || KORA_A9_GT_PROFILE.flightDurationSeconds;
+      koraEffectClock = 0;
+      onStatus('KORA A9 GT ion thrusters engaged · flight window 4.8 seconds');
+      for (const anchor of koraThrusterAnchors) {
+        const p = anchor.getPosition();
+        vfxSystem?.emit?.('boost', [p.x, p.y - .24, p.z], 1.55, 'metal');
+      }
+    } else {
+      boostVisualTimer = 2.65;
+      onStatus('EkoMotion lift engaged · aerial control active');
+      for (const pod of liftPodRoots) {
+        const p = pod.getPosition();
+        vfxSystem?.emit?.('boost', [p.x, p.y - .16, p.z], 1.15, 'metal');
+      }
     }
     setVehicleUi(true);
     return true;
   }
+  function activateVehicleJump() {
+    if (!occupied || activeTrafficRecord?.type !== 'kora-a9-gt') return false;
+    if (!vehiclePhysics?.activateJump?.()) return false;
+    koraJumpVisualTimer = .72;
+    koraEffectClock = 0;
+    for (const anchor of koraThrusterAnchors) {
+      const p = anchor.getPosition();
+      vfxSystem?.emit?.('boost', [p.x, p.y - .2, p.z], 1.05, 'metal');
+    }
+    onStatus('KORA A9 GT jump impulse · underbody thrusters firing');
+    setVehicleUi(true);
+    return true;
+  }
+  function activateVehicleBarrelRoll() {
+    if (!occupied || activeTrafficRecord?.type !== 'kora-a9-gt') return false;
+    if (!vehiclePhysics?.activateBarrelRoll?.()) {
+      onStatus('Activate KORA flight first to perform a barrel roll.');
+      return false;
+    }
+    koraBarrelVisualTimer = 1.02;
+    koraEffectClock = 0;
+    for (const anchor of koraThrusterAnchors) {
+      const p = anchor.getPosition();
+      vfxSystem?.emit?.('boost', [p.x, p.y - .25, p.z], 1.7, 'metal');
+    }
+    onStatus('KORA A9 GT barrel roll · aerial stabilisers unlocked');
+    setVehicleUi(true);
+    return true;
+  }
   function onBoostDown(event) { event?.preventDefault?.(); activateFlightBoost(); }
+  function onJumpDown(event) { event?.preventDefault?.(); activateVehicleJump(); }
+  function onBarrelDown(event) { event?.preventDefault?.(); activateVehicleBarrelRoll(); }
   boostButton?.addEventListener('pointerdown', onBoostDown);
+  jumpButton?.addEventListener('pointerdown', onJumpDown);
+  barrelButton?.addEventListener('pointerdown', onBarrelDown);
 
   const onKeyDown = event => {
     keys[event.key.toLowerCase()] = true;
-    if (event.code === 'Space' && occupied && !event.repeat) { event.preventDefault(); activateFlightBoost(); }
+    if (event.code === 'Space' && occupied && !event.repeat) {
+      event.preventDefault();
+      if (activeTrafficRecord?.type === 'kora-a9-gt') activateVehicleJump();
+      else activateFlightBoost();
+    }
+    if (event.code === 'KeyB' && occupied && activeTrafficRecord?.type === 'kora-a9-gt' && !event.repeat) {
+      event.preventDefault(); activateVehicleBarrelRoll();
+    }
   };
   const onKeyUp = event => { keys[event.key.toLowerCase()] = false; };
   const onBlur = () => { Object.keys(keys).forEach(key => keys[key] = false); clearInput(); };
@@ -622,6 +709,35 @@ export async function createVehicleSystem({
         }
         boostVisualClock = .18;
       }
+    }
+
+    const isKora = activeTrafficRecord?.type === 'kora-a9-gt' && koraThrusterPlumes.length === 2;
+    if (!isKora) return;
+    const flight = vehiclePhysics?.getFlightState?.() || {};
+    koraBoostVisualTimer = Math.max(0, koraBoostVisualTimer - step);
+    koraJumpVisualTimer = Math.max(0, koraJumpVisualTimer - step);
+    koraBarrelVisualTimer = Math.max(0, koraBarrelVisualTimer - step);
+    const koraActive = Boolean(flight.active || koraBoostVisualTimer > 0 || koraJumpVisualTimer > 0 || koraBarrelVisualTimer > 0);
+    const koraPulse = .74 + .26 * Math.sin((koraBoostVisualTimer + koraJumpVisualTimer + koraBarrelVisualTimer) * 38);
+    koraThrusterPlumes.forEach(plume => {
+      plume.render.enabled = koraActive;
+      if (koraActive) plume.setLocalScale(.16 * koraPulse, (.68 + (flight.active ? .42 : .12)) * koraPulse, .16 * koraPulse);
+    });
+    koraThrusterCores.forEach(core => {
+      core.render.enabled = koraActive;
+      if (koraActive) core.setLocalScale(.12 * koraPulse, .12 * koraPulse, .12 * koraPulse);
+    });
+    if (koraActive) {
+      koraEffectClock -= step;
+      if (koraEffectClock <= 0) {
+        for (const anchor of koraThrusterAnchors) {
+          const p = anchor.getPosition();
+          vfxSystem?.emit?.('boost', [p.x, p.y - .22, p.z], flight.active ? 1.35 : 1.0, 'metal');
+        }
+        koraEffectClock = .12;
+      }
+    } else {
+      koraEffectClock = 0;
     }
   }
 
@@ -773,7 +889,12 @@ export async function createVehicleSystem({
       entryDuration:entryTransition?Number((entryTransition.approachDuration+entryTransition.doorDuration+entryTransition.seatDuration).toFixed(2)):0,
       vehicleControlsMode:window.__NAIJA_RPG_UI__?.getVehicleControlsMode?.()||'two-handed',
       playerCarColliderReady,
-      modelSource,
+      modelSource: activeTrafficRecord?.type === 'kora-a9-gt' ? 'KORA A9 GT Premium GLB' : modelSource,
+      maxSpeedKmh: Number((vehiclePhysics?.getFlightState?.().maxSpeedKmh || 85).toFixed(0)),
+      jumpCooldownRemaining: Number((vehiclePhysics?.getFlightState?.().jumpCooldown || 0).toFixed(2)),
+      barrelRollRemaining: Number((vehiclePhysics?.getFlightState?.().barrelRollRemaining || 0).toFixed(2)),
+      koraThrusterCount: koraThrusterAnchors.length,
+      koraThrusterFxReady: koraThrusterAnchors.length === 2 && koraThrusterPlumes.length === 2 && koraThrusterCores.length === 2,
       modelReady: Boolean((activeTrafficRecord ? trafficVisualClone : carVisual) || wheelRoots.length),
       wheelCount: wheelRoots.length,
       wheelAlignmentMaxError: Number.isFinite(wheelAlignmentMaxError) ? Number(wheelAlignmentMaxError.toFixed(4)) : null,
@@ -790,11 +911,15 @@ export async function createVehicleSystem({
       flightMode: Boolean(vehiclePhysics?.getFlightState?.().active),
       flightTimeRemaining: Number((vehiclePhysics?.getFlightState?.().remaining || 0).toFixed(2)),
       boostCooldownRemaining: Number((vehiclePhysics?.getFlightState?.().cooldown || 0).toFixed(2)),
-      boostReady: Boolean(modelSource.startsWith('EkoMotion V1') && !activeTrafficRecord && (vehiclePhysics?.getFlightState?.().cooldown || 0) <= 0),
-      liftSystemReady: liftPodRoots.length === 4 && liftShutters.length === 8,
+      boostReady: Boolean((activeTrafficRecord?.type === 'kora-a9-gt' || (!activeTrafficRecord && modelSource.startsWith('EkoMotion V1'))) && (vehiclePhysics?.getFlightState?.().cooldown || 0) <= 0),
+      liftSystemReady: activeTrafficRecord?.type === 'kora-a9-gt'
+        ? koraThrusterAnchors.length === 2 && koraThrusterPlumes.length === 2
+        : liftPodRoots.length === 4 && liftShutters.length === 8,
       liftShuttersOpen: Number(boostOpenAmount.toFixed(2)),
-      liftPlumeCount: boostPlumes.length,
-      liftPlumesActive: boostPlumes.length === 4 && boostPlumes.every(plume => plume.render?.enabled),
+      liftPlumeCount: activeTrafficRecord?.type === 'kora-a9-gt' ? koraThrusterPlumes.length : boostPlumes.length,
+      liftPlumesActive: activeTrafficRecord?.type === 'kora-a9-gt'
+        ? koraThrusterPlumes.length === 2 && koraThrusterPlumes.every(plume => plume.render?.enabled)
+        : boostPlumes.length === 4 && boostPlumes.every(plume => plume.render?.enabled),
       physicsSteps: vehiclePhysics?.getStepCount?.() || 0,
       physicsTimeSeconds: Number((vehiclePhysics?.getSimulationTime?.() || 0).toFixed(4)),
       fuelPercent: Number(fuelPercent.toFixed(1)),
@@ -844,6 +969,8 @@ export async function createVehicleSystem({
     steerRightButton?.removeEventListener('lostpointercapture',onSteerRightUp);
     exitButton?.removeEventListener('click', exit);
     boostButton?.removeEventListener('pointerdown', onBoostDown);
+    jumpButton?.removeEventListener('pointerdown', onJumpDown);
+    barrelButton?.removeEventListener('pointerdown', onBarrelDown);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('blur', onBlur);
@@ -867,6 +994,8 @@ export async function createVehicleSystem({
     debugEnter: () => enter(true),
     debugExit: exit,
     debugActivateFlightBoost: activateFlightBoost,
+    debugActivateVehicleJump: activateVehicleJump,
+    debugActivateVehicleBarrelRoll: activateVehicleBarrelRoll,
     debugSetInput: (steering = 0, accelerate = false, brakeInput = false) => {
       accelerateHeld = Boolean(accelerate); brakeHeld = Boolean(brakeInput);
       const input = Math.max(-1,Math.min(1,Number(steering)||0));

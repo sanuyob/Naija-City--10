@@ -21,7 +21,7 @@ try {
   await page.waitForFunction(() => window.__NAIJA_GAME__?.ready && window.__NAIJA_GAME__?.getVehicleState?.()?.modelReady, null, { timeout: 120000 });
   const results = await page.evaluate(async () => {
     const game = window.__NAIJA_GAME__;
-    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup']);
+    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup','kora-a9-gt']);
     const initial = game.getDistrictVehicleTrafficState();
     const targets = Object.entries(initial.byDistrict).flatMap(([district, fleet]) => fleet.vehicles
       .filter(vehicle => carTypes.has(vehicle.type)).map(vehicle => ({ district, ...vehicle })));
@@ -59,6 +59,29 @@ try {
         if (drive.vehicle.trafficVisualWheelSpinRadians > 0.01 && displacement >= 0.1) break;
       }
       game.debugClearVehicleInputForSmoke();
+      let koraAerial = null;
+      if (target.type === 'kora-a9-gt') {
+        koraAerial = await page.evaluate(() => {
+          const game = window.__NAIJA_GAME__;
+          const boostStarted = game.debugActivateVehicleBoostForSmoke();
+          const boostState = game.getVehicleState();
+          game.debugAdvanceVehicleForSmoke(2);
+          const barrelRollStarted = game.debugActivateVehicleBarrelRollForSmoke();
+          const barrelState = game.getVehicleState();
+          const afterFlight = game.debugAdvanceVehicleForSmoke(310).vehicle;
+          const jumpStarted = game.debugActivateVehicleJumpForSmoke();
+          const beforeJump = game.getVehicleState();
+          const afterJump = game.debugAdvanceVehicleForSmoke(8).vehicle;
+          return { boostStarted, boostState, barrelRollStarted, barrelState, afterFlight, jumpStarted, beforeJump, afterJump };
+        });
+        if (!koraAerial.boostStarted || koraAerial.boostState.maxSpeedKmh !== 700 ||
+            koraAerial.boostState.flightTimeRemaining < 4.5 || !koraAerial.boostState.koraThrusterFxReady ||
+            !koraAerial.barrelRollStarted || koraAerial.barrelState.barrelRollRemaining <= 0 ||
+            koraAerial.afterFlight.flightMode || !koraAerial.jumpStarted ||
+            !(koraAerial.afterJump.position[1] > koraAerial.beforeJump.position[1])) {
+          throw new Error('KORA speed, thruster flight, barrel roll or normal jump check failed: ' + JSON.stringify(koraAerial));
+        }
+      }
       if (!(drive.vehicle.trafficVisualWheelSpinRadians > 0.01)) {
         throw new Error(`Visual wheel pivots did not animate on ${target.id} after ${drive.frames} frames: ${JSON.stringify({speedKmh:drive.vehicle.speedKmh,wheelSpin:drive.vehicle.trafficVisualWheelSpinRadians,position:drive.vehicle.position,physics:drive.vehicle.dynamics})}`);
       }
@@ -71,7 +94,7 @@ try {
       if (after.occupied || after.trafficVehicleId || !resumed || resumed.playerControlled) {
         throw new Error(`Player/AI ownership was not restored for ${target.id}: ${JSON.stringify({after,resumed})}`);
       }
-      checked.push({ id: target.id, type: target.type, district: target.district, assetId: candidate.assetId, wheelPivots: candidate.wheelCount, movedMetres: Number(Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]).toFixed(2)), speedKmh: drive.vehicle.speedKmh });
+      checked.push({ id: target.id, type: target.type, district: target.district, assetId: candidate.assetId, wheelPivots: candidate.wheelCount, movedMetres: Number(Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]).toFixed(2)), speedKmh: drive.vehicle.speedKmh, koraAerial: koraAerial ? { topSpeedCap: koraAerial.boostState.maxSpeedKmh, flightSeconds: koraAerial.boostState.flightTimeRemaining, barrelRoll: koraAerial.barrelRollStarted, normalJump: koraAerial.jumpStarted } : null });
     }
     return { result: 'PASS', enterableTrafficCarsChecked: checked.length, districts: [...new Set(checked.map(item => item.district))], vehicleTypes: [...new Set(checked.map(item => item.type))], assetModels: [...new Set(checked.map(item => item.assetId))], checked };
   });

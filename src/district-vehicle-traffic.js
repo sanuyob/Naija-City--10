@@ -29,7 +29,7 @@ export const DISTRICT_VEHICLE_ROSTERS = {
     ['hatchback', 'silver'], ['police-car', 'black'], ['city-bus', 'white'], ['delivery-van', 'silver'], ['ambulance', 'white']
   ],
   ekoAtlantic: [
-    ['saloon', 'white'], ['saloon', 'silver'], ['saloon', 'navy'], ['suv', 'black'], ['suv', 'white'],
+    ['saloon', 'white'], ['saloon', 'silver'], ['kora-a9-gt', 'deep-atlantic'], ['suv', 'black'], ['suv', 'white'],
     ['executive', 'dark'], ['hatchback', 'silver'], ['police-car', 'black'], ['service-van', 'white'], ['pickup', 'silver']
   ],
   ekiti: [
@@ -74,6 +74,7 @@ const DISTRICT_ROUTES = {
 // Grab3D vehicle GLBs are CC0 1.0. Model pivots face local +Z and wheels are
 // separate named nodes, so they can be streamed per district and rotated in-game.
 export const DISTRICT_VEHICLE_ASSETS = {
+  'kora-a9-gt': { id: 'kora-a9-gt', file: 'kora-a9-gt.glb', path: 'assets/vehicles/kora-a9-gt.glb', source: 'project-generated', mobileCompressed: false, wheels: ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'] },
   saloon: { id: '1990s-sedan', file: '1990s-sedan.glb', wheels: ['1990s-sedan_wheel_fl', '1990s-sedan_wheel_fr', '1990s-sedan_wheel_rl', '1990s-sedan_wheel_rr'] },
   hatchback: { id: '1990s-hatchback', file: '1990s-hatchback.glb', wheels: ['1990s-hatchback_wheel_fl', '1990s-hatchback_wheel_fr', '1990s-hatchback_wheel_rl', '1990s-hatchback_wheel_rr'] },
   suv: { id: '1990s-suv', file: '1990s-suv.glb', wheels: ['1990s-suv_wheel_fl', '1990s-suv_wheel_fr', '1990s-suv_wheel_rl', '1990s-suv_wheel_rr'] },
@@ -95,6 +96,7 @@ export const DISTRICT_VEHICLE_ASSETS = {
 };
 
 export const DISTRICT_VEHICLE_PROFILES = {
+  'kora-a9-gt': { width: 2.08, length: 5.17, body: 0.83, cabin: 0.78, speed: 11.8, wheels: 4, car: true, hypercar: true },
   saloon: { width: 1.90, length: 4.67, body: 0.60, cabin: 0.72, speed: 8.5, wheels: 4, car: true },
   hatchback: { width: 1.86, length: 4.06, body: 0.62, cabin: 0.72, speed: 8.0, wheels: 4, car: true },
   suv: { width: 1.95, length: 4.69, body: 0.78, cabin: 0.92, speed: 8.8, wheels: 4, car: true },
@@ -115,11 +117,43 @@ export const DISTRICT_VEHICLE_PROFILES = {
   tractor: { width: 2.38, length: 4.73, body: 1.05, cabin: 1.55, speed: 3.6, wheels: 4, tractor: true }
 };
 
-const PAINT_TINTS = {
+const PAINT_VARIANT_NAMES = Object.freeze([
+  'silver', 'white', 'black', 'dark', 'navy', 'blue', 'yellow', 'green', 'red', 'deep-atlantic',
+  'pearl-white', 'arctic-silver', 'titanium', 'graphite-grey', 'midnight-indigo', 'cobalt-blue', 'electric-blue',
+  'ice-cyan', 'lagoon-turquoise', 'emerald-jade', 'racing-green', 'mint-metallic', 'lime-gold', 'sunburst-yellow',
+  'champagne-gold', 'amber-metallic', 'burnt-orange', 'copper-metallic', 'vermilion-red', 'candy-red',
+  'crimson', 'ruby', 'burgundy', 'rose-gold', 'blush-pink', 'magenta', 'orchid', 'violet', 'amethyst',
+  'royal-purple', 'indigo', 'lavender', 'bronze', 'sandstone', 'desert-beige', 'slate-grey', 'storm-grey',
+  'ice-blue', 'aqua-pearl', 'obsidian-black'
+]);
+const LEGACY_PAINT_TINTS = {
   silver: [0.91, 0.93, 0.95], white: [1, 1, 1], black: [0.25, 0.27, 0.30], dark: [0.40, 0.42, 0.45],
   navy: [0.54, 0.63, 0.83], blue: [0.68, 0.82, 1], yellow: [1, 0.86, 0.48],
-  green: [0.68, 0.92, 0.68], red: [1, 0.66, 0.60]
+  green: [0.68, 0.92, 0.68], red: [1, 0.66, 0.60], 'deep-atlantic': [0.008, 0.055, 0.072]
 };
+function hslToRgb(hue, saturation, lightness) {
+  const h = ((hue % 360) + 360) % 360 / 360;
+  const s = Math.max(0, Math.min(1, saturation));
+  const l = Math.max(0, Math.min(1, lightness));
+  const k = n => (n + h * 12) % 12;
+  const a = s * Math.min(l, 1 - l);
+  return [0, 8, 4].map(n => {
+    const value = l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return Number(value.toFixed(4));
+  });
+}
+const PAINT_TINTS = Object.freeze(Object.fromEntries(PAINT_VARIANT_NAMES.map((name, index) => {
+  const saturation = 0.48 + (index % 4) * 0.115;
+  const lightness = 0.33 + (index % 5) * 0.075;
+  return [name, LEGACY_PAINT_TINTS[name] || hslToRgb(index * 137.507764, saturation, lightness)];
+})));
+const PAINT_FINISHES = Object.freeze(Object.fromEntries(PAINT_VARIANT_NAMES.map((name, index) => [name, {
+  metalness: [0.32, 0.48, 0.64, 0.78, 0.9][index % 5],
+  shininess: [38, 52, 68, 86, 104][index % 5]
+}])));
+export const VEHICLE_PAINT_VARIANTS = Object.freeze(Object.fromEntries(
+  Object.keys(DISTRICT_VEHICLE_PROFILES).map(type => [type, PAINT_VARIANT_NAMES])
+));
 
 function makeRoute(route) {
   const dx = route.end[0] - route.start[0];
@@ -143,7 +177,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
 
   function loadAsset(descriptor) {
     if (assets.has(descriptor.id)) return assets.get(descriptor.id);
-    const url = new URL(`assets/vehicles/grab3d/${descriptor.file}`, new URL(BASE, window.location.origin)).href;
+    const assetPath = descriptor.path || `assets/vehicles/grab3d/${descriptor.file}`;
+    const url = new URL(assetPath, new URL(BASE, window.location.origin)).href;
     const promise = new Promise((resolve, reject) => {
       const asset = new pc.Asset(`district-vehicle-${descriptor.id}`, 'container', { url });
       app.assets.add(asset);
@@ -162,12 +197,17 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     for (const component of modelRoot.findComponents('render') || []) {
       for (const meshInstance of component.meshInstances || []) {
         const baseMaterial = meshInstance.material;
-        if (!baseMaterial || !paintPattern.test(baseMaterial.name || '')) continue;
+        if (!baseMaterial) continue;
+        const isKoraBody = descriptor.id === 'kora-a9-gt' && /KORA A9 GT.*metallic/i.test(baseMaterial.name || '');
+        if (!paintPattern.test(baseMaterial.name || '') && !isKoraBody) continue;
         const key = `${descriptor.id}|${paintName}|${baseMaterial.name}`;
         let variant = materialVariants.get(key);
         if (!variant) {
           variant = baseMaterial.clone();
+          const finish = PAINT_FINISHES[paintName] || { metalness: 0.62, shininess: 58 };
           variant.diffuse = new pc.Color(tint[0], tint[1], tint[2]);
+          variant.metalness = finish.metalness;
+          variant.shininess = finish.shininess;
           variant.update();
           materialVariants.set(key, variant);
         }
@@ -175,6 +215,48 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       }
     }
   }
+
+function attachKoraThrusterEffects(modelRoot) {
+  const plumeMaterial = new pc.StandardMaterial();
+  plumeMaterial.name = 'KORA A9 GT ion-thruster plume';
+  plumeMaterial.diffuse = new pc.Color(0.03, 0.52, 0.88);
+  plumeMaterial.emissive = new pc.Color(0.08, 0.76, 1.0);
+  plumeMaterial.opacity = 0.82;
+  plumeMaterial.blendType = pc.BLEND_ADDITIVE;
+  plumeMaterial.useLighting = false;
+  plumeMaterial.depthWrite = false;
+  plumeMaterial.cull = pc.CULLFACE_NONE;
+  plumeMaterial.update();
+
+  const coreMaterial = new pc.StandardMaterial();
+  coreMaterial.name = 'KORA A9 GT ion-thruster core';
+  coreMaterial.diffuse = new pc.Color(0.28, 0.84, 1.0);
+  coreMaterial.emissive = new pc.Color(0.35, 0.9, 1.0);
+  coreMaterial.useLighting = false;
+  coreMaterial.update();
+
+  for (const side of ['L', 'R']) {
+    const anchorName = `THRUSTER_FX_${side}`;
+    const anchor = modelRoot.findByName(anchorName);
+    if (!anchor) throw new Error(`KORA A9 GT GLB is missing its ${anchorName} effect anchor.`);
+    anchor.setLocalPosition(side === 'L' ? -0.62 : 0.62, 0.12, -1.92);
+
+    const plume = new pc.Entity(`KORA_THRUSTER_PLUME_${side}`);
+    plume.addComponent('render', { type: 'cone', material: plumeMaterial });
+    plume.setLocalPosition(0, -0.34, 0);
+    plume.setLocalEulerAngles(180, 0, 0);
+    plume.setLocalScale(0.18, 0.78, 0.18);
+    plume.render.enabled = false;
+    anchor.addChild(plume);
+
+    const core = new pc.Entity(`KORA_THRUSTER_CORE_${side}`);
+    core.addComponent('render', { type: 'sphere', material: coreMaterial });
+    core.setLocalPosition(0, -0.035, 0);
+    core.setLocalScale(0.16, 0.16, 0.16);
+    core.render.enabled = false;
+    anchor.addChild(core);
+  }
+}
 
   async function attachVehicleModel(record) {
     const descriptor = DISTRICT_VEHICLE_ASSETS[record.type];
@@ -187,6 +269,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     modelRoot.setLocalEulerAngles(0, 0, 0);
     modelRoot.setLocalScale(1, 1, 1);
     tintModel(modelRoot, descriptor, record.paint);
+    if (record.type === 'kora-a9-gt') attachKoraThrusterEffects(modelRoot);
     const wheelNodes = descriptor.wheels.map(name => modelRoot.findByName(name)).filter(Boolean);
     if (wheelNodes.length !== descriptor.wheels.length) {
       modelRoot.destroy();
@@ -252,7 +335,12 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     const root = new pc.Entity(`district-traffic-${district}`);
     districtParent.addChild(root);
     const records = [];
-    entries.forEach(([type, paintName], index) => {
+    const districtIndex = Object.keys(DISTRICT_VEHICLE_ROSTERS).indexOf(district);
+    entries.forEach(([type, requestedPaint], index) => {
+      const typeSeed = [...type].reduce((sum, character) => sum + character.charCodeAt(0), 0);
+      const paintIndex = (index * 17 + districtIndex * 11 + typeSeed) % PAINT_VARIANT_NAMES.length;
+      const usesCustomPaint = DISTRICT_VEHICLE_PROFILES[type].car && !['taxi', 'police-car'].includes(type);
+      const paintName = type === 'kora-a9-gt' ? 'deep-atlantic' : usesCustomPaint ? PAINT_VARIANT_NAMES[paintIndex] : requestedPaint;
       const routeIndex = index % routes.length;
       const route = routes[routeIndex];
       const direction = Math.floor(index / routes.length) % 2 === 0 ? 1 : -1;
