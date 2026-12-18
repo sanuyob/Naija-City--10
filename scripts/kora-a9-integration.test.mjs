@@ -47,6 +47,8 @@ assert.match(vehicle, /forwardImpulse:\s*22,\s*verticalImpulse:\s*14,\s*duration
 assert.match(vehicle, /activateJump\?\.\(4\.2\)/, 'KORA normal jump must call the jump impulse');
 assert.match(vehicle, /activateBarrelRoll\?\.\(1\)/, 'KORA barrel-jump action must trigger a roll');
 assert.match(vehicle, /koraUnderbodyPlumes\.length\s*===\s*4/, 'Four underside thruster VFX anchors must be made');
+assert.match(vehicle, /koraVfxActive:/, 'Runtime KORA telemetry must confirm all six thruster plumes are active');
+assert.match(vehicle, /barrelRollActive:/, 'KORA flight telemetry must expose barrel-roll state');
 assert.match(vehicle, /THRUSTER_NOZZLE_L', 'THRUSTER_NOZZLE_R/, 'Rear thrust VFX must attach to the visible mesh nozzles');
 assert.match(vehicle, /\[-\.50, \.28, -\.82\]/, 'Underbody thruster plumes must sit above the road surface');
 assert.match(vehicle, /barrelRollActive:/, 'KORA flight telemetry must expose the barrel-roll state');
