@@ -10,15 +10,18 @@ Traffic uses the existing licensed Grab3D GLB assets, instantiated from shared d
 
 ## Current per-district roster
 
-| District | Fleet | Representative mix |
+| District | Traffic records | Representative mix |
 |---|---:|---|
-| Alimosho | 10 | Saloon, hatchback, SUV, taxi, pickup, Danfo, minibus, keke, motorcycle/Okada, light truck |
-| Lekki | 10 | Two saloons, two SUVs, executive car, hatchback, taxi, minibus, delivery van, keke |
-| Victoria Island | 10 | Two saloons, SUV, executive car, taxi, hatchback, police SUV, Coaster, delivery van, ambulance |
-| Eko Atlantic | 10 | Three saloons, two SUVs, executive car, hatchback, police SUV, service van, pickup |
-| Ekiti Uplands | 10 | Saloon, station wagon, taxi, pickup, SUV, minibus, keke, motorcycle/Okada, tractor, light truck |
+| Yaba | 113 | Saloon, hatchback, taxi, Danfo, keke, Okada, SUV, pickup, delivery van, minibus |
+| Ikeja | 113 | Saloon, SUV, hatchback, taxi, minibus, keke, Okada, pickup, delivery van, city bus |
+| Alimosho | 122 | Saloon, hatchback, SUV, taxi, pickup, Danfo, minibus, keke, Okada, light truck |
+| Lekki | 81 | Saloons, SUVs, executive car, hatchback, taxi, minibus, delivery van, keke |
+| Victoria Island | 159 | Saloons, SUV, executive car, taxi, hatchback, police car, city bus, delivery van, ambulance |
+| Eko Atlantic | 125 | Saloons, SUVs, executive car, hatchback, police car, service van, pickup |
+| Ekiti Uplands | 187 | Saloon, station wagon, taxi, pickup, SUV, minibus, keke, Okada, tractor, light truck |
+| **Total** | **900** | **50 instances for each of 18 vehicle types** |
 
-Across the complete authored fleet, 30 of the 50 instances are car-class types (60%); the rest represent passenger transport, logistics, emergency/service, and local/utility transport. This is a deliberate game-population mix, not a claim of measured real-world mode share. Alimosho and Ekiti are intentionally more mixed; Eko Atlantic is most car-heavy.
+The expanded design contains 400 car-class instances (44.4%) and 500 passenger, emergency, logistics or utility instances (55.6%). This is an equal-per-archetype clone rule, not a measured real-world traffic share. The counts differ by district because each added copy stays within districts where that type originally appeared.
 
 ## Evidence used to guide the mix
 
