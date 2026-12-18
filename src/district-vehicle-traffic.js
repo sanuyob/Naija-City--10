@@ -87,11 +87,33 @@ export const DISTRICT_VEHICLE_PROFILES = {
   tractor: { width: 2.38, length: 4.73, body: 1.05, cabin: 1.55, speed: 3.6, wheels: 4, tractor: true }
 };
 
-const PAINT_TINTS = {
+function hslToRgb(hue, saturation, lightness) {
+  const k = n => (n + hue / 30) % 12;
+  const a = saturation * Math.min(lightness, 1 - lightness);
+  const f = n => lightness - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0), f(8), f(4)];
+}
+
+const SIGNATURE_PAINTS = {
   silver: [0.91, 0.93, 0.95], white: [1, 1, 1], black: [0.25, 0.27, 0.30], dark: [0.40, 0.42, 0.45],
   navy: [0.54, 0.63, 0.83], blue: [0.68, 0.82, 1], yellow: [1, 0.86, 0.48],
   green: [0.68, 0.92, 0.68], red: [1, 0.66, 0.60]
 };
+const SPECTRUM_PAINTS = Object.fromEntries(Array.from({ length: 41 }, (_, index) => {
+  const hue = (index * 360 / 41 + 7) % 360;
+  const lightness = [0.38, 0.44, 0.50, 0.56, 0.62][index % 5];
+  const name = 'custom-' + String(index + 1).padStart(2, '0');
+  return [name, hslToRgb(hue, .82, lightness)];
+}));
+const PAINT_TINTS = Object.freeze({ ...SIGNATURE_PAINTS, ...SPECTRUM_PAINTS });
+
+// Every road-vehicle model, including the separately driven KORA, has a
+// 50-finish catalogue. Geometry is shared and paint materials are cloned
+// lazily, rather than loading 50 duplicate meshes for every model on mobile.
+export const VEHICLE_PAINT_VARIANTS = Object.freeze(Object.keys(PAINT_TINTS));
+export const VEHICLE_PAINT_CATALOG = Object.freeze(Object.fromEntries(
+  [...Object.keys(DISTRICT_VEHICLE_PROFILES), 'kora-a9-gt'].map(type => [type, VEHICLE_PAINT_VARIANTS])
+));
 
 function hslToRgb(h, s, l) {
   const c = (1 - Math.abs(2 * l - 1)) * s;
@@ -164,7 +186,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
   function tintModel(modelRoot, descriptor, paintName) {
     const tint = PAINT_TINTS[paintName];
     if (!tint) return;
-    const paintPattern = /(body_pbr|paint_)/i;
+    const paintPattern = /(body_pbr|paint_|kora a9 gt \| deep atlantic titanium metallic)/i;
     for (const component of modelRoot.findComponents('render') || []) {
       for (const meshInstance of component.meshInstances || []) {
         const baseMaterial = meshInstance.material;
@@ -494,6 +516,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       activeAssetState: activeFleets.length === 0 ? 'idle' : activeFleets.every(fleet => fleet.assetState === 'ready') ? 'ready' :
         activeFleets.some(fleet => fleet.assetState === 'error' || fleet.assetState === 'partial') ? 'partial' :
           activeFleets.some(fleet => fleet.assetState === 'loading') ? 'loading' : 'idle',
+      paintVariantsPerModel: VEHICLE_PAINT_VARIANTS.length,
+      paintVariantModels: Object.keys(VEHICLE_PAINT_CATALOG).length,
       mobileBudget: lowMemoryDevice ? 'low-memory: one nearby district fleet; lazy GLB loading' : 'one nearby district fleet; lazy GLB loading'
     };
   }
