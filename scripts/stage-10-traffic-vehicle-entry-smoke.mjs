@@ -39,8 +39,12 @@ try {
       for (const currentTarget of targets) {
         if (checkedTypes.has(currentTarget.type)) continue;
         const target = { district, ...currentTarget };
+      // Re-read the entity position before each entry; the traffic loop may have advanced since the previous vehicle test.
+      const liveTarget = game.getDistrictVehicleTrafficState().byDistrict[district].vehicles.find(vehicle => vehicle.id === target.id);
+      if (!liveTarget?.modelReady || liveTarget.lowDetailProxy) throw new Error(`Selected detailed vehicle disappeared before entry: ${target.id}`);
+      Object.assign(target, liveTarget);
       // Place the test player at the selected vehicle's current live position. A fixed side offset can land closer to another moving car in dense traffic.
-      const approach = [currentTarget.position[0], 0.12, currentTarget.position[2]];
+      const approach = [target.position[0], 0.12, target.position[2]];
       game.debugSetPlayerForSmoke(approach, 90);
       const candidate = game.debugFindNearbyTrafficCarForSmoke(approach);
       if (!candidate || candidate.id !== target.id) throw new Error(`Selection failed for ${target.id}: ${JSON.stringify(candidate)}`);
