@@ -14,7 +14,7 @@ const paintsByType = new Map();
 const districtCounts = {};
 let total = 0;
 for (const [district, roster] of Object.entries(DISTRICT_VEHICLE_ROSTERS)) {
-  assert.ok(roster.length >= 135 && roster.length <= 136, `${district} should receive its balanced share of the 950-vehicle city fleet`);
+  assert.ok(roster.length >= 142 && roster.length <= 143, `${district} should receive its balanced share of the 1,000-vehicle city fleet`);
   districtCounts[district] = roster.length;
   for (const [type, paint] of roster) {
     assert.ok(DISTRICT_VEHICLE_PROFILES[type], `${district} references unknown vehicle type ${type}`);
@@ -27,8 +27,8 @@ for (const [district, roster] of Object.entries(DISTRICT_VEHICLE_ROSTERS)) {
     paintsByType.get(type).add(paint);
   }
 }
-assert.equal(types.size, 19, 'all eighteen existing traffic classes plus KORA A9 GT must be retained');
-assert.equal(total, 950, 'nineteen vehicle classes must have fifty city-wide instances each');
+assert.equal(types.size, 20, 'all eighteen existing traffic classes plus EkoMotion and KORA must be retained');
+assert.equal(total, 1000, 'twenty vehicle classes must have fifty city-wide instances each');
 for (const type of types) {
   assert.equal(typeCounts.get(type), 50, `${type} must have exactly fifty road vehicles`);
   assert.equal(paintsByType.get(type).size, 50, `${type} must have fifty distinctive paint variants`);
@@ -38,14 +38,17 @@ for (const type of types) {
     assert.ok(Array.isArray(color) && color.length === 3 && color.every(Number.isFinite), `${type} paint ${paint} must have valid RGB values`);
   }
 }
-assert.equal(Object.values(districtCounts).reduce((sum, count) => sum + count, 0), 950);
-assert.ok(Object.values(districtCounts).every(count => count >= 135 && count <= 136));
+assert.equal(Object.values(districtCounts).reduce((sum, count) => sum + count, 0), 1000);
+assert.ok(Object.values(districtCounts).every(count => count >= 142 && count <= 143));
 assert.ok(types.has('saloon') && types.has('suv') && types.has('hatchback') && types.has('taxi'));
 assert.ok(types.has('danfo') && types.has('minibus') && types.has('city-bus'));
 assert.ok(!types.has('coaster'), 'Coaster roster entry was replaced by a model that matches the actual city-bus asset');
 assert.ok(types.has('keke') && types.has('okada') && types.has('tractor'));
 assert.ok(types.has('pickup') && types.has('light-truck') && types.has('delivery-van'));
 assert.ok(types.has('ambulance') && types.has('police-car'));
+assert.ok(types.has('ekomotion-ev'), 'The original EkoMotion V1 must remain a distinct 50-instance traffic type');
+assert.equal(DISTRICT_VEHICLE_PROFILES['ekomotion-ev'].wheels, 4);
+assert.ok(DISTRICT_VEHICLE_PROFILES['ekomotion-ev'].electric && DISTRICT_VEHICLE_PROFILES['ekomotion-ev'].car);
 assert.ok(types.has('kora-a9-gt'), 'KORA A9 GT must be part of the 50-instance city fleet');
 assert.equal(DISTRICT_VEHICLE_PROFILES['kora-a9-gt'].maxSpeedKmh, 700);
 assert.equal(DISTRICT_VEHICLE_PROFILES['kora-a9-gt'].wheels, 4);
@@ -84,6 +87,10 @@ for (const type of types) {
     assert.ok(bodyPaint, 'KORA metallic body material is missing');
     assert.ok(bodyPaint.pbrMetallicRoughness?.baseColorFactor?.[2] > 0, 'KORA teal base colour is missing');
     assert.ok(bodyPaint.extensions?.KHR_materials_clearcoat?.clearcoatFactor > 0, 'KORA clearcoat is missing');
+  } else if (type === 'ekomotion-ev') {
+    for (const wheelName of ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR']) assert.ok(wheelNodeNames.includes(wheelName), `EkoMotion wheel pivot missing: ${wheelName}`);
+    assert.ok(gltf.materials.some(material => material.name === 'Paint'), 'EkoMotion body paint material is missing');
+    assert.ok(gltf.materials.some(material => material.name === 'Paint_Accent'), 'EkoMotion accent paint material is missing');
   } else {
     assert.ok(gltf.extensionsUsed?.includes('KHR_texture_basisu'), `${type} GLB should use mobile GPU-compressed Basis textures`);
     assert.ok(gltf.images?.length > 0 && gltf.images.every(image => image.mimeType === 'image/ktx2'), `${type} GLB texture payloads should be KTX2`);
@@ -95,7 +102,7 @@ for (const type of types) {
 assert.ok(DISTRICT_VEHICLE_ROSTERS.ekoAtlantic.filter(([type]) => DISTRICT_VEHICLE_PROFILES[type].car).length >= 7);
 assert.ok(DISTRICT_VEHICLE_ROSTERS.ekiti.some(([type]) => type === 'tractor'));
 assert.ok(DISTRICT_VEHICLE_ROSTERS.alimosho.some(([type]) => type === 'danfo'));
-assert.equal(new Set([...types].map(type => DISTRICT_VEHICLE_ASSETS[type].file)).size, 17, 'the traffic roster should use 16 original GLBs plus KORA A9 GT');
+assert.equal(new Set([...types].map(type => DISTRICT_VEHICLE_ASSETS[type].file)).size, 18, 'the traffic roster should use 16 legacy GLBs plus EkoMotion and KORA');
 assert.equal(VEHICLE_PAINT_VARIANTS.length, 50, 'the runtime must expose fifty distinct paint finishes');
 assert.deepEqual(Object.keys(VEHICLE_PAINT_CATALOG).sort(), [...types].sort(), 'every vehicle class must have a fifty-finish catalog');
 const trafficSource = readFileSync(resolve('src/district-vehicle-traffic.js'), 'utf8');
