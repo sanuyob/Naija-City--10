@@ -870,7 +870,7 @@ export async function createVehicleSystem({
         airRoll: steering,
         maxSpeedKmh: koraSelected && !activeTrafficRecord ? 700 : 84.96,
         speedLimitKmh: koraSelected && !activeTrafficRecord ? (koraFlightActive ? 700 : 320) : 84.96,
-        accelerationMps2: koraSelected && !activeTrafficRecord ? (koraFlightActive ? 58 : 22) : 10.5
+        accelerationMps2: koraSelected && !activeTrafficRecord ? (koraFlightActive ? 64 : 22) : 10.5
       });
       consumeBreakableImpactEvents();
       const speed = vehiclePhysics.getSpeedKmh();
