@@ -24,8 +24,12 @@ assert.ok(glb.length > 10 * 1024 * 1024, 'KORA should be the full premium model,
 const jsonLength = glb.readUInt32LE(12);
 const gltf = JSON.parse(glb.subarray(20, 20 + jsonLength).toString('utf8').trim());
 const nodes = new Set(gltf.nodes.map(node => node.name).filter(Boolean));
-for (const name of ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR', 'THRUSTER_FX_L', 'THRUSTER_FX_R']) {
-  assert.ok(nodes.has(name), `KORA GLB is missing required node: ${name}`);
+for (const name of ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR', 'THRUSTER_NOZZLE_L', 'THRUSTER_NOZZLE_R']) {
+  assert.ok(nodes.has(name), `KORA GLB is missing required wheel or physical nozzle node: ${name}`);
+}
+for (const name of ['THRUSTER_NOZZLE_L', 'THRUSTER_NOZZLE_R']) {
+  const nozzle = gltf.nodes.find(node => node.name === name);
+  assert.ok(Number.isInteger(nozzle?.mesh), `KORA thruster nozzle ${name} must be a real mesh node, not an empty FX locator`);
 }
 assert.ok(gltf.meshes.length >= 150, 'Premium KORA mesh detail appears to be missing');
 const bodyPaint = gltf.materials.find(material => /deep Atlantic titanium/i.test(material.name || ''));
@@ -43,6 +47,9 @@ assert.match(vehicle, /forwardImpulse:\s*22,\s*verticalImpulse:\s*14,\s*duration
 assert.match(vehicle, /activateJump\?\.\(4\.2\)/, 'KORA normal jump must call the jump impulse');
 assert.match(vehicle, /activateBarrelRoll\?\.\(1\)/, 'KORA barrel-jump action must trigger a roll');
 assert.match(vehicle, /koraUnderbodyPlumes\.length\s*===\s*4/, 'Four underside thruster VFX anchors must be made');
+assert.match(vehicle, /THRUSTER_NOZZLE_L', 'THRUSTER_NOZZLE_R/, 'Rear thrust VFX must attach to the visible mesh nozzles');
+assert.match(vehicle, /\[-\.50, \.28, -\.82\]/, 'Underbody thruster plumes must sit above the road surface');
+assert.match(vehicle, /barrelRollActive:/, 'KORA flight telemetry must expose the barrel-roll state');
 assert.match(vehicle, /switchPlayerVehicle/, 'KORA must be switchable without deleting the existing electric sedan');
 assert.match(vehicle, /baseModelSource/, 'The original EkoMotion sedan must remain recoverable after switching back');
 for (const id of ['drive-jump', 'drive-boost', 'drive-barrel', 'drive-swap']) {
@@ -77,7 +84,7 @@ console.log(JSON.stringify({
   koraMeshes: gltf.meshes.length,
   koraNodes: gltf.nodes.length,
   koraMaterials: gltf.materials.length,
-  koraThrusterAnchors: ['THRUSTER_FX_L', 'THRUSTER_FX_R'],
+  koraThrusterAnchors: ['THRUSTER_NOZZLE_L', 'THRUSTER_NOZZLE_R'],
   koraWheels: 4,
   koraTopSpeedKmh: 700,
   koraShortFlightSeconds: 3.2,
