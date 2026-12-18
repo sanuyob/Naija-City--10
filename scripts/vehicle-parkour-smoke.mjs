@@ -263,7 +263,7 @@ try {
 
   // The 700 km/h limit belongs to the active lift-thruster window, not normal road driving.
   // Use an open collision-free stretch of the physics ground plane for the speed run.
-  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0, .94, -2000], 180));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([90, .94, -120], 180));
   const koraSpeedBoostBox = await page.locator('#drive-boost').boundingBox();
   if (!koraSpeedBoostBox) throw new Error('KORA thrust control is not visible for the high-speed run');
   await page.touchscreen.tap(koraSpeedBoostBox.x + koraSpeedBoostBox.width / 2, koraSpeedBoostBox.y + koraSpeedBoostBox.height / 2);
@@ -281,7 +281,7 @@ try {
   }
 
   // Without the lift, keep the same car in its 320 km/h road-speed mode.
-  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0, .94, -2000], 180));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([90, .94, -120], 180));
   await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0, true, false));
   const koraRoadRun = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(240));
   await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0, false, false));
