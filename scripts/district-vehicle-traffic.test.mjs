@@ -6,20 +6,29 @@ import { resolve } from 'node:path';
 const districts = Object.keys(DISTRICT_VEHICLE_ROSTERS);
 assert.deepEqual(districts.sort(), ['yaba', 'ikeja', 'alimosho', 'ekoAtlantic', 'ekiti', 'lekki', 'victoriaIsland'].sort());
 const types = new Set();
+const countByType = new Map();
+const paintsByType = new Map();
 let total = 0;
 let carCount = 0;
 for (const [district, roster] of Object.entries(DISTRICT_VEHICLE_ROSTERS)) {
-  assert.equal(roster.length, 10, `${district} should have ten representative traffic vehicles`);
+  assert.ok(roster.length > 0, `${district} should receive its streamed traffic fleet`);
   for (const [type, paint] of roster) {
     assert.ok(DISTRICT_VEHICLE_PROFILES[type], `${district} references unknown vehicle type ${type}`);
     assert.ok(DISTRICT_VEHICLE_PROFILES[type].speed > 0, `${type} needs a positive cruising speed`);
     assert.ok(typeof paint === 'string' && paint.length > 0, `${type} needs a paint variant`);
     types.add(type);
+    countByType.set(type, (countByType.get(type) || 0) + 1);
+    if (!paintsByType.has(type)) paintsByType.set(type, new Set());
+    paintsByType.get(type).add(paint);
     total++;
     if (DISTRICT_VEHICLE_PROFILES[type].car) carCount++;
   }
 }
-assert.equal(total, 70);
+assert.equal(total, types.size * 50, 'Each vehicle archetype should have exactly 50 city-wide copies');
+for (const type of types) {
+  assert.equal(countByType.get(type), 50, `${type} should have 50 cloned traffic instances`);
+  assert.equal(paintsByType.get(type).size, 50, `${type} should have 50 distinctive paint finishes`);
+}
 assert.ok(types.has('saloon') && types.has('suv') && types.has('hatchback') && types.has('taxi'));
 assert.ok(types.has('danfo') && types.has('minibus') && types.has('city-bus'));
 assert.ok(!types.has('coaster'), 'Coaster roster entry was replaced by a model that matches the actual city-bus asset');
@@ -47,8 +56,8 @@ for (const type of types) {
   assert.match(readFileSync(licensePath, 'utf8'), /CC0 1\.0 Universal/, `${descriptor.id} must retain CC0 provenance`);
 }
 assert.ok(DISTRICT_VEHICLE_ROSTERS.ekoAtlantic.filter(([type]) => DISTRICT_VEHICLE_PROFILES[type].car).length >= 7);
-assert.equal(DISTRICT_VEHICLE_ROSTERS.yaba.length, 10, 'Yaba start district has its own imported vehicle fleet');
-assert.equal(DISTRICT_VEHICLE_ROSTERS.ikeja.length, 10, 'Ikeja electronics district has its own imported vehicle fleet');
+assert.ok(DISTRICT_VEHICLE_ROSTERS.yaba.length >= 10, 'Yaba start district has its own imported vehicle fleet');
+assert.ok(DISTRICT_VEHICLE_ROSTERS.ikeja.length >= 10, 'Ikeja electronics district has its own imported vehicle fleet');
 assert.ok(DISTRICT_VEHICLE_ROSTERS.ekiti.some(([type]) => type === 'tractor'));
 assert.ok(DISTRICT_VEHICLE_ROSTERS.alimosho.some(([type]) => type === 'danfo'));
 const uniqueGlbFiles = new Set([...types].map(type => DISTRICT_VEHICLE_ASSETS[type].file));
