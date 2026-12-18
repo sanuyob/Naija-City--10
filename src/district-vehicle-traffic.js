@@ -116,27 +116,9 @@ export const VEHICLE_PAINT_CATALOG = Object.freeze(Object.fromEntries(
   [...Object.keys(DISTRICT_VEHICLE_PROFILES), 'kora-a9-gt'].map(type => [type, VEHICLE_PAINT_VARIANTS])
 ));
 
-function hslToRgb(h, s, l) {
-  const c = (1 - Math.abs(2 * l - 1)) * s;
-  const x = c * (1 - Math.abs((h / 60) % 2 - 1));
-  const m = l - c / 2;
-  let rgb;
-  if (h < 60) rgb = [c, x, 0];
-  else if (h < 120) rgb = [x, c, 0];
-  else if (h < 180) rgb = [0, c, x];
-  else if (h < 240) rgb = [0, x, c];
-  else if (h < 300) rgb = [x, 0, c];
-  else rgb = [c, 0, x];
-  return rgb.map(value => Number((value + m).toFixed(4)));
-}
-
-const FLEET_PAINT_NAMES = Array.from({ length: 50 }, (_, index) => `fleet-paint-${String(index + 1).padStart(2, '0')}`);
-FLEET_PAINT_NAMES.forEach((name, index) => {
-  const hue = (index * 137.508) % 360;
-  const saturation = .64 + (index % 4) * .055;
-  const lightness = .36 + (index % 5) * .045;
-  PAINT_TINTS[name] = hslToRgb(hue, Math.min(.86, saturation), Math.min(.62, lightness));
-});
+// Reuse the existing fifty-colour paint catalogue; its signature colours and
+// 41 generated spectrum finishes are frozen after construction.
+const FLEET_PAINT_NAMES = VEHICLE_PAINT_VARIANTS;
 
 // Every existing traffic model gets exactly fifty separate game vehicles.
 // Distribute each type across all seven districts and rotate through fifty
@@ -145,8 +127,8 @@ const FLEET_DISTRICTS = Object.keys(DISTRICT_VEHICLE_ROSTERS);
 Object.keys(DISTRICT_VEHICLE_PROFILES).forEach((type, typeIndex) => {
   for (let variant = 0; variant < 50; variant++) {
     const districtIndex = (variant * 5 + typeIndex * 3) % FLEET_DISTRICTS.length;
-    const paintIndex = (variant * 17 + typeIndex * 11) % FLEET_PAINT_NAMES.length;
-    DISTRICT_VEHICLE_ROSTERS[FLEET_DISTRICTS[districtIndex]].push([type, FLEET_PAINT_NAMES[paintIndex]]);
+    const paintIndex = (variant * 17 + typeIndex * 11) % VEHICLE_PAINT_VARIANTS.length;
+    DISTRICT_VEHICLE_ROSTERS[FLEET_DISTRICTS[districtIndex]].push([type, VEHICLE_PAINT_VARIANTS[paintIndex]]);
   }
 });
 
