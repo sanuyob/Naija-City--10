@@ -5,13 +5,14 @@ on:
     branches:
       - feature/alimosho-5km-game-integration
       - feature/stage-08m-nigerian-street-tech
+      - feature/kora-a9-gt-gameplay-vehicles-2026-12-18
   pull_request:
     branches:
       - main
     types: [opened, synchronize, reopened]
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -22,7 +23,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'push' || github.head_ref == 'feature/alimosho-5km-game-integration'
+    if: github.event_name == 'push' || github.head_ref == 'feature/kora-a9-gt-gameplay-vehicles-2026-12-18'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the feature release
@@ -34,8 +35,24 @@ jobs:
           cache: npm
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Stage KORA A9 GT player GLB from the validated model branch
+        shell: bash
+        run: |
+          git fetch origin feature/kora-a9-gt-premium-model-2026-12-17 --depth=1
+          mkdir -p public/assets/vehicles
+          git show FETCH_HEAD:ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb > public/assets/vehicles/kora-a9-gt.glb
+          test "$(stat -c%s public/assets/vehicles/kora-a9-gt.glb)" -gt 10000000
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/vehicles/kora-a9-gt.glb
+          if ! git diff --cached --quiet; then
+            git commit -m "Stage KORA A9 GT player vehicle GLB"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Validate 900-vehicle roster, unique liveries and KORA model
+        run: npm run test:district-vehicles
       - name: Install Khronos KTX-Software 4.4.2
         shell: bash
         run: |
