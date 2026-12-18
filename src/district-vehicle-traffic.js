@@ -63,7 +63,8 @@ export const DISTRICT_VEHICLE_ASSETS = {
   pickup: { id: '1990s-pickup-truck', file: '1990s-pickup-truck.glb', wheels: ['1990s-pickup-truck_wheel_fl', '1990s-pickup-truck_wheel_fr', '1990s-pickup-truck_wheel_rl', '1990s-pickup-truck_wheel_rr'] },
   keke: { id: 'tuk-tuk', file: 'tuk-tuk.glb', wheels: ['tuk-tuk_wheel_f', 'tuk-tuk_wheel_rl', 'tuk-tuk_wheel_rr'] },
   okada: { id: 'motorcycle', file: 'motorcycle.glb', wheels: ['motorcycle_wheel_front', 'motorcycle_wheel_rear'] },
-  tractor: { id: 'tractor', file: 'tractor.glb', wheels: ['tractor_wheel_fl', 'tractor_wheel_fr', 'tractor_wheel_rl', 'tractor_wheel_rr'] }
+  tractor: { id: 'tractor', file: 'tractor.glb', wheels: ['tractor_wheel_fl', 'tractor_wheel_fr', 'tractor_wheel_rl', 'tractor_wheel_rr'] },
+  'kora-a9-gt': { id: 'kora-a9-gt', file: 'kora-a9-gt.glb', folder: 'root', wheels: ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'] }
 };
 
 export const DISTRICT_VEHICLE_PROFILES = {
@@ -84,7 +85,8 @@ export const DISTRICT_VEHICLE_PROFILES = {
   pickup: { width: 2.03, length: 5.32, body: 0.80, cabin: 0.90, speed: 7.4, wheels: 4, pickup: true, car: true },
   keke: { width: 1.46, length: 2.76, body: 0.82, cabin: 1.20, speed: 5.2, wheels: 3, tricycle: true },
   okada: { width: 0.80, length: 2.11, body: 0.56, cabin: 0.48, speed: 7.0, wheels: 2, motorcycle: true },
-  tractor: { width: 2.38, length: 4.73, body: 1.05, cabin: 1.55, speed: 3.6, wheels: 4, tractor: true }
+  tractor: { width: 2.38, length: 4.73, body: 1.05, cabin: 1.55, speed: 3.6, wheels: 4, tractor: true },
+  'kora-a9-gt': { width: 2.08, length: 5.17, body: 0.83, cabin: 0.92, speed: 12.5, wheels: 4, car: true, electric: true, maxSpeedKmh: 700 }
 };
 
 function hslToRgb(hue, saturation, lightness) {
@@ -113,7 +115,7 @@ const PAINT_TINTS = Object.freeze({ ...SIGNATURE_PAINTS, ...SPECTRUM_PAINTS });
 export const VEHICLE_PAINT_VARIANTS = Object.freeze(Object.keys(PAINT_TINTS));
 export const VEHICLE_PAINT_COLORS = PAINT_TINTS;
 export const VEHICLE_PAINT_CATALOG = Object.freeze(Object.fromEntries(
-  [...Object.keys(DISTRICT_VEHICLE_PROFILES), 'kora-a9-gt'].map(type => [type, VEHICLE_PAINT_VARIANTS])
+  Object.keys(DISTRICT_VEHICLE_PROFILES).map(type => [type, VEHICLE_PAINT_VARIANTS])
 ));
 
 // Reuse the existing fifty-colour paint catalogue; its signature colours and
@@ -154,7 +156,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
 
   function loadAsset(descriptor) {
     if (assets.has(descriptor.id)) return assets.get(descriptor.id);
-    const url = new URL(`assets/vehicles/grab3d/${descriptor.file}`, new URL(BASE, window.location.origin)).href;
+    const folder = descriptor.folder === 'root' ? 'assets/vehicles/' : 'assets/vehicles/grab3d/';
+    const url = new URL(`${folder}${descriptor.file}`, new URL(BASE, window.location.origin)).href;
     const promise = new Promise((resolve, reject) => {
       const asset = new pc.Asset(`district-vehicle-${descriptor.id}`, 'container', { url });
       app.assets.add(asset);

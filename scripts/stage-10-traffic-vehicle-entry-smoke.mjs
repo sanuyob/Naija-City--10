@@ -21,21 +21,32 @@ try {
   await page.waitForFunction(() => window.__NAIJA_GAME__?.ready && window.__NAIJA_GAME__?.getVehicleState?.()?.modelReady, null, { timeout: 120000 });
   const results = await page.evaluate(async () => {
     const game = window.__NAIJA_GAME__;
-    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup']);
+    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup','kora-a9-gt']);
     const initial = game.getDistrictVehicleTrafficState();
+    const targetByType = new Map();
+    for (const [district, fleet] of Object.entries(initial.byDistrict)) {
+      for (const vehicle of fleet.vehicles) {
+        if (carTypes.has(vehicle.type) && !targetByType.has(vehicle.type)) targetByType.set(vehicle.type, { district, ...vehicle });
+      }
+    }
+    if (targetByType.size !== carTypes.size) {
+      throw new Error(`Expected one citywide traffic sample for all ${carTypes.size} car classes; found ${[...targetByType.keys()].join(', ')}`);
+    }
     const testedTypes = new Set();
     const checked = [];
 
-    for (const [district, startingFleet] of Object.entries(initial.byDistrict)) {
-      if (testedTypes.size === carTypes.size) break;
-      const seed = startingFleet.vehicles[0];
-      game.debugSetPlayerForSmoke([seed.position[0], 0.12, seed.position[2]], 90);
-      game.debugUpdateDistrictTrafficForSmoke(seed.position);
+    for (const target of targetByType.values()) {
+      const district = target.district;
+      const approach = [target.position[0], 0.12, target.position[2]];
+      game.debugSetPlayerForSmoke(approach, 90);
+      game.debugUpdateDistrictTrafficForSmoke(approach);
       const assetState = await game.debugEnsureDistrictTrafficAssetsForSmoke(district);
-      if (assetState.state !== 'ready') throw new Error(`Traffic GLB assets did not become ready in ${district}: ${JSON.stringify(assetState)}`);
+      if (assetState.state !== 'ready') throw new Error(`Traffic GLB assets did not become ready near ${target.id}: ${JSON.stringify(assetState)}`);
 
       const liveFleet = game.getDistrictVehicleTrafficState().byDistrict[district];
-      const targets = liveFleet.vehicles.filter(vehicle => vehicle.modelReady && carTypes.has(vehicle.type) && !testedTypes.has(vehicle.type));
+      const currentTarget = liveFleet.vehicles.find(vehicle => vehicle.id === target.id);
+      if (!currentTarget?.modelReady) throw new Error(`Target vehicle was not selected for streaming: ${JSON.stringify({target,assetState})}`);
+      const targets = [currentTarget];
       for (const target of targets) {
         if (testedTypes.has(target.type)) continue;
         const currentTarget = game.getDistrictVehicleTrafficState().byDistrict[district].vehicles.find(vehicle => vehicle.id === target.id);

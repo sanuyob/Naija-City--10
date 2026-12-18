@@ -64,6 +64,8 @@ jobs:
           test -s "${RUNNER_TEMP}/kora-a9-gt/KORA_A9_GT.glb"
           cp "${RUNNER_TEMP}/kora-a9-gt/KORA_A9_GT.glb" public/assets/vehicles/kora-a9-gt.glb
           node scripts/kora-a9-gt-integration.test.mjs
+      - name: Verify 50 clones and distinct paint for every vehicle model
+        run: node scripts/district-vehicle-traffic.test.mjs
       - name: Build the playable game with GitHub Pages base path
         run: npm run build
       - name: Upload Pages artifact

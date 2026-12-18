@@ -41,14 +41,14 @@ try {
       const fleet = trafficState.byDistrict[district];
       const rendered = fleet.vehicles.filter(vehicle => vehicle.modelReady);
       if (rendered.length !== expectedModelBudget) throw new Error(`Expected ${expectedModelBudget} rendered GLBs in ${district}; got ${rendered.length}`);
-      const incomplete = rendered.filter(vehicle => !vehicle.assetId || vehicle.meshInstanceCount < 1 || vehicle.wheelCount !== ({saloon:4,hatchback:4,suv:4,executive:4,taxi:4,'station-wagon':4,'police-car':4,ambulance:4,'light-truck':4,'city-bus':4,danfo:4,minibus:4,'delivery-van':4,'service-van':4,pickup:4,keke:3,okada:2,tractor:4}[vehicle.type]));
+      const incomplete = rendered.filter(vehicle => !vehicle.assetId || vehicle.meshInstanceCount < 1 || vehicle.wheelCount !== ({saloon:4,hatchback:4,suv:4,executive:4,taxi:4,'station-wagon':4,'police-car':4,ambulance:4,'light-truck':4,'city-bus':4,danfo:4,minibus:4,'delivery-van':4,'service-van':4,pickup:4,keke:3,okada:2,tractor:4,'kora-a9-gt':4}[vehicle.type]));
       if (incomplete.length) throw new Error(`Missing GLB mesh or wheel pivots in ${district}: ${JSON.stringify(incomplete)}`);
       reports.push({
         district,
         vehicles: fleet.count,
         loadedModels: fleet.modelsReady,
         renderedBudget: expectedModelBudget,
-        uniqueModels: [...new Set(fleet.vehicles.map(vehicle => vehicle.assetId))],
+        uniqueModels: [...new Set(rendered.map(vehicle => vehicle.assetId))],
         totalMeshInstances: rendered.reduce((sum, vehicle) => sum + vehicle.meshInstanceCount, 0),
         wheelPivotsVerified: rendered.reduce((sum, vehicle) => sum + vehicle.wheelCount, 0)
       });
