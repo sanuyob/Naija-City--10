@@ -49,6 +49,31 @@ for (const material of gltf.materials || []) {
   normalizeTextureInfo(material.occlusionTexture);
   normalizeTextureInfo(material.emissiveTexture);
 }
+const nodes = new Map((gltf.nodes || []).map(node => [node.name, node]));
+for (const name of ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR']) {
+  if (!nodes.has(name)) throw new Error('KORA model is missing wheel pivot ' + name);
+}
+for (const name of ['THRUSTER_NOZZLE_L', 'THRUSTER_NOZZLE_R']) {
+  if (!Number.isInteger(nodes.get(name)?.mesh)) {
+    throw new Error('KORA model is missing its physical thruster nozzle mesh ' + name);
+  }
+}
+function verifyTextureCoordinates(value, path = 'gltf') {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => verifyTextureCoordinates(item, path + '[' + index + ']'));
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, item] of Object.entries(value)) {
+      if (key === 'texCoord' && (!Number.isInteger(item) || item < 0)) {
+        throw new Error('Invalid texture coordinate index at ' + path + '.' + key);
+      }
+      verifyTextureCoordinates(item, path + '.' + key);
+    }
+  }
+}
+verifyTextureCoordinates(gltf);
+
 if (normalized === 0) {
   console.log(JSON.stringify({ result: 'PASS', patchedTextureCoordinateFields: 0, file: filePath }));
 } else {
