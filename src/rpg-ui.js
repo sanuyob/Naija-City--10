@@ -117,7 +117,12 @@ export function mountRPGInterface() {
         <button id="drive-accelerate" type="button" aria-label="Accelerate">↑<small>ACCELERATE</small></button>
         <button id="drive-brake" type="button" aria-label="Brake or reverse">↓<small>BRAKE / REVERSE</small></button>
       </div>
-      <button id="drive-boost" type="button" aria-label="Activate EkoMotion lift boost">✦<small id="drive-boost-label">BOOST READY</small></button>
+      <div class="drive-aerial" aria-label="KORA thruster and stunt controls">
+        <button id="drive-jump" type="button" aria-label="KORA normal jump">↑<small>JUMP</small></button>
+        <button id="drive-boost" type="button" aria-label="Activate vehicle thruster flight">✦<small id="drive-boost-label">LIFT</small></button>
+        <button id="drive-barrel" type="button" aria-label="KORA barrel jump">↻<small>BARREL</small></button>
+      </div>
+      <button id="drive-swap" type="button" aria-label="Switch between the KORA A9 GT and EkoMotion sedan">SWAP<small id="drive-swap-label">KORA A9 GT</small></button>
     </section>
     <div class="loadout-tools" aria-label="Loadout controls">
       <button type="button" data-loadout="gadgets" aria-expanded="false">◈ <span>GADGETS</span></button>
@@ -829,14 +834,33 @@ export function mountRPGInterface() {
     if (fuel) fuel.textContent = 'FUEL ' + Math.round(state.fuelPercent ?? 100) + '%';
     const boost = root.querySelector('#drive-boost');
     const boostLabel = root.querySelector('#drive-boost-label');
+    const kora = state.vehicleType === 'kora';
     if (boostLabel) {
       boostLabel.textContent = state.flightMode
         ? 'LIFT ' + Number(state.flightTimeRemaining || 0).toFixed(1) + 's'
         : Number(state.boostCooldownRemaining || 0) > 0
           ? 'RECHARGE ' + Number(state.boostCooldownRemaining).toFixed(1) + 's'
-          : state.boostReady ? 'BOOST READY' : 'LIFT LOCKED';
+          : state.boostReady ? (kora ? 'THRUST READY' : 'BOOST READY') : 'LIFT LOCKED';
     }
     if (boost) boost.classList.toggle('flight-active', Boolean(state.flightMode));
+    const jump = root.querySelector('#drive-jump');
+    if (jump) {
+      jump.disabled = !kora || !state.normalJumpReady;
+      jump.classList.toggle('flight-active', Boolean(kora && state.normalJumpReady));
+    }
+    const barrel = root.querySelector('#drive-barrel');
+    if (barrel) {
+      barrel.disabled = !kora;
+      barrel.classList.toggle('flight-active', Boolean(state.barrelRollReady));
+    }
+    const swap = root.querySelector('#drive-swap');
+    const swapLabel = root.querySelector('#drive-swap-label');
+    if (swap) {
+      swap.hidden = !state.koraAvailable || Boolean(state.trafficVehicleId);
+      swap.disabled = Boolean(state.trafficVehicleId);
+    }
+    if (swapLabel) swapLabel.textContent = state.koraSelected ? 'EKO MOTION' : 'KORA A9 GT';
+    if (swap) swap.setAttribute('aria-label', state.koraSelected ? 'Switch back to EkoMotion sedan' : 'Switch to KORA A9 GT');
   }
   function setCameraMode(mode) {
     const firstPerson = mode === 'first-person';
