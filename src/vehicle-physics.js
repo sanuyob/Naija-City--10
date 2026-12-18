@@ -100,6 +100,9 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   let flightMode = false;
   let flightTimeRemaining = 0;
   let boostCooldownRemaining = 0;
+  let jumpCooldownRemaining = 0;
+  let barrelRollRemaining = 0;
+  let barrelRollDirection = 1;
   vehicle.setCoordinateSystem(0, 1, 2);
   world.addAction(vehicle);
 
@@ -414,7 +417,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     world.updateSingleAabb(chassis.body);
   }
 
-  function activateFlightBoost() {
+  function activateFlightBoost(options = {}) {
     if (flightMode || boostCooldownRemaining > 0) return false;
     const q = chassis.body.getWorldTransform().getRotation();
     const fx0 = -2 * (q.x() * q.z() + q.w() * q.y());
@@ -422,7 +425,11 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     const length = Math.hypot(fx0, fz0) || 1;
     const fx = fx0 / length, fz = fz0 / length;
     const mass = 820;
-    const impulse = vector(fx * mass * 4.6, mass * 5.6, fz * mass * 4.6);
+    const forwardImpulse = Math.max(0, Number(options.forwardImpulse) || 4.6);
+    const verticalImpulse = Math.max(0, Number(options.verticalImpulse) || 5.6);
+    const duration = Math.max(0.5, Math.min(5, Number(options.duration) || 2.65));
+    const cooldown = Math.max(1, Math.min(12, Number(options.cooldown) || 5.5));
+    const impulse = vector(fx * mass * forwardImpulse, mass * verticalImpulse, fz * mass * forwardImpulse);
     chassis.body.applyCentralImpulse(impulse);
     chassis.body.setAngularFactor(flightAngularFactor);
     steeringTorqueVector.setValue(2.1, 0, 0);
@@ -430,14 +437,38 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     chassis.body.activate(true);
     world.setGravity(flightGravity);
     flightMode = true;
-    flightTimeRemaining = 2.65;
-    boostCooldownRemaining = 5.5;
+    flightTimeRemaining = duration;
+    boostCooldownRemaining = cooldown;
+    barrelRollRemaining = 0;
+    return true;
+  }
+
+  function activateJump(verticalImpulse = 3.8) {
+    if (flightMode || jumpCooldownRemaining > 0) return false;
+    const velocity = chassis.body.getLinearVelocity();
+    const position = chassis.body.getWorldTransform().getOrigin();
+    if (velocity.y() > .85 || position.y() > 1.65) return false;
+    const impulse = vector(0, 820 * Math.max(2.0, Math.min(6.0, Number(verticalImpulse) || 3.8)), 0);
+    chassis.body.applyCentralImpulse(impulse);
+    chassis.body.activate(true);
+    jumpCooldownRemaining = .48;
+    return true;
+  }
+
+  function activateBarrelRoll(direction = 1) {
+    if (!flightMode || barrelRollRemaining > 0) return false;
+    barrelRollDirection = Number(direction) < 0 ? -1 : 1;
+    barrelRollRemaining = 1.22;
+    const angular = chassis.body.getAngularVelocity();
+    steeringTorqueVector.setValue(angular.x(), angular.y(), barrelRollDirection * 5.15);
+    chassis.body.setAngularVelocity(steeringTorqueVector);
+    chassis.body.activate(true);
     return true;
   }
 
   function cancelFlight() {
     if (!flightMode) return false;
-    flightMode = false; flightTimeRemaining = 0;
+    flightMode = false; flightTimeRemaining = 0; barrelRollRemaining = 0;
     world.setGravity(normalGravity);
     restoreUpright();
     return true;
@@ -474,10 +505,12 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     const h=Math.max(0,Math.min(.05,Number(dt)||0));
     if(!h)return;
     boostCooldownRemaining = Math.max(0, boostCooldownRemaining - h);
+    jumpCooldownRemaining = Math.max(0, jumpCooldownRemaining - h);
     if (flightMode) {
       flightTimeRemaining = Math.max(0, flightTimeRemaining - h);
       if (flightTimeRemaining <= 0) {
         flightMode = false;
+        barrelRollRemaining = 0;
         world.setGravity(normalGravity);
         restoreUpright();
       }
@@ -501,7 +534,11 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       controlledSpeedMps=approach(controlledSpeedMps,0,20*h);
     } else if(accelerating&&!braking) {
       if(controlledSpeedMps<-.4) controlledSpeedMps=approach(controlledSpeedMps,0,14*h);
-      else controlledSpeedMps=Math.min(23.6,controlledSpeedMps+10.5*h);
+      else {
+        const maxSpeedMps = Math.max(8, (Number(controls.maxSpeedKmh) || 84.96) / 3.6);
+        const acceleration = Math.max(1, Math.min(65, Number(controls.accelerationMps2) || 10.5));
+        controlledSpeedMps = Math.min(maxSpeedMps, controlledSpeedMps + acceleration*h);
+      }
     } else if(braking) {
       if(controlledSpeedMps>.3) controlledSpeedMps=Math.max(0,controlledSpeedMps-22*h);
       else controlledSpeedMps=Math.max(-5.5,controlledSpeedMps-5.0*h);
@@ -513,7 +550,11 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     // The Bullet rigid body still resolves chassis impacts against city proxies.
     const speedSign=controlledSpeedMps<-.05?-1:1;
     // Keep low-speed parking turns responsive while capping high-speed yaw.
-    const yawRate=-steeringInput*Math.min(1.25,.84+Math.abs(controlledSpeedMps)*.055)*speedSign;
+    const koraSpeedProfile = Number(controls.maxSpeedKmh) >= 600;
+    const highSpeedControl = koraSpeedProfile
+      ? Math.max(.20, 1 - (Math.abs(controlledSpeedMps) / Math.max(1, (Number(controls.maxSpeedKmh)||700)/3.6)) * .80)
+      : 1;
+    const yawRate=-steeringInput*Math.min(1.25,.84+Math.abs(controlledSpeedMps)*.055)*speedSign*highSpeedControl;
     // setAngularVelocity expects radians/second. Multiplying this by chassis
     // mass (820 kg) was the source of the violent spin/tumble on throttle.
     if (flightMode) {
@@ -521,7 +562,13 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       const pitchInput = Math.max(-1, Math.min(1, Number(controls.airPitch) || 0));
       const rollInput = Math.max(-1, Math.min(1, Number(controls.airRoll) || 0));
       const pitchRate = Math.max(-5.2, Math.min(5.2, angular.x() + pitchInput * 3.2 * h)) * Math.exp(-.10 * h);
-      const rollRate = Math.max(-5.2, Math.min(5.2, angular.z() + rollInput * 3.2 * h)) * Math.exp(-.10 * h);
+      let rollRate;
+      if (barrelRollRemaining > 0) {
+        barrelRollRemaining = Math.max(0, barrelRollRemaining - h);
+        rollRate = barrelRollRemaining > 0 ? barrelRollDirection * 5.15 : 0;
+      } else {
+        rollRate = Math.max(-5.2, Math.min(5.2, angular.z() + rollInput * 3.2 * h)) * Math.exp(-1.8 * h);
+      }
       steeringTorqueVector.setValue(pitchRate, yawRate, rollRate);
     } else {
       steeringTorqueVector.setValue(0,yawRate,0);
@@ -533,7 +580,10 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     chassis.body.activate(true);
 
     const speedKmh=Math.abs(controlledSpeedMps*3.6);
-    const steerAngle=-steeringInput*.64*Math.max(.48,1-speedKmh/155);
+    const steerAuthority = koraSpeedProfile
+      ? Math.max(.12, 1 - speedKmh / 780)
+      : Math.max(.48, 1 - speedKmh / 155);
+    const steerAngle=-steeringInput*.64*steerAuthority;
     vehicle.setSteeringValue(steerAngle,0);
     vehicle.setSteeringValue(steerAngle,1);
     vehicle.applyEngineForce(0,2);
@@ -600,8 +650,13 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     getBreakableState,
     setPositionForSmoke,
     activateFlightBoost,
+    activateJump,
+    activateBarrelRoll,
     cancelFlight,
-    getFlightState: () => ({ active: flightMode, remaining: flightTimeRemaining, cooldown: boostCooldownRemaining }),
+    getFlightState: () => ({
+      active: flightMode, remaining: flightTimeRemaining, cooldown: boostCooldownRemaining,
+      jumpCooldown: jumpCooldownRemaining, barrelRollActive: barrelRollRemaining > 0
+    }),
     getWheelPositions: () => {
       const positions = [];
       for (let i = 0; i < 4; i++) {
