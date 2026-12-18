@@ -9,6 +9,14 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1800,
     minify: 'terser',
-    terserOptions: { compress: { passes: 12, pure_getters: true, toplevel: true, drop_console: true }, mangle: { toplevel: true } }
+    terserOptions: { compress: { passes: 12, pure_getters: true, toplevel: true, drop_console: true }, mangle: { toplevel: true } },
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/node_modules/playcanvas/')) return 'playcanvas-runtime';
+          if (id.includes('/node_modules/meshoptimizer/')) return 'meshoptimizer-runtime';
+        }
+      }
+    }
   }
 });
