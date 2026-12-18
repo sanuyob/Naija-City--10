@@ -571,10 +571,18 @@ export async function createVehicleSystem({
       const nextPoint=travelled<firstLength?state.sideWaypoint:state.doorPosition;
       const faceYaw=Math.atan2(-(nextPoint[0]-position[0]),-(nextPoint[2]-position[2]))*180/Math.PI;
       playerController.setPosition?.(position,faceYaw);
-      if(t>=1){state.phase='door';state.elapsed=0;state.activeAnimation='Ara_DoorOpen';
+      if(t>=1){
         playerController.setPosition?.(state.doorPosition,state.approachYaw);
-        playerController.playAnimation?.('Ara_DoorOpen',state.doorDuration);
-        if(driverDoor && !activeTrafficRecord){driverDoorTarget=74.48;driverDoorCloseDelay=0;}}
+        if(activeDriveModel==='kora' && !driverDoor){
+          state.phase='seat';state.elapsed=0;state.activeAnimation='Ara_EnterVehicle';
+          syncPlayerSedanCollider(false);
+          playerController.playAnimation?.('Ara_EnterVehicle',state.seatDuration);
+        }else{
+          state.phase='door';state.elapsed=0;state.activeAnimation='Ara_DoorOpen';
+          playerController.playAnimation?.('Ara_DoorOpen',state.doorDuration);
+          if(driverDoor && !activeTrafficRecord){driverDoorTarget=74.48;driverDoorCloseDelay=0;}
+        }
+      }
       return true;
     }
     if(state.phase==='door'){
@@ -681,7 +689,7 @@ export async function createVehicleSystem({
   steerRightButton?.addEventListener('lostpointercapture',onSteerRightUp);
   exitButton?.addEventListener('click', exit);
   
-  function onSwitchDown(event) { event?.preventDefault?.(); switchDriveModel(); }
+  function onSwitchDown(event) { event?.preventDefault?.(); void switchDriveModel(); }
   switchButton?.addEventListener('click', onSwitchDown);
 
   function activateFlightBoost() {
@@ -783,6 +791,12 @@ export async function createVehicleSystem({
     const active = boostVisualTimer > 0;
     const isKora = activeDriveModel === 'kora';
     const pulse = .72 + .28 * Math.sin((3.35 - boostVisualTimer) * 31);
+    if (isKora) {
+      for (let index = 0; index < koraThrusterRings.length; index++) {
+        const ring = koraThrusterRings[index], base = koraThrusterRingBase[index];
+        if (ring && base) ring.setLocalEulerAngles(base.x, base.y, base.z + (active ? (3.35 - boostVisualTimer) * 520 : 0));
+      }
+    }
     for (const plume of boostPlumes) {
       plume.render.enabled = active;
       if (active) plume.setLocalScale((isKora ? .19 : .12) * pulse, (isKora ? .86 : .52) * pulse, (isKora ? .19 : .12) * pulse);
