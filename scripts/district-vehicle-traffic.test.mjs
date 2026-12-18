@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { DISTRICT_VEHICLE_ASSETS, DISTRICT_VEHICLE_PROFILES, DISTRICT_VEHICLE_ROSTERS } from '../src/district-vehicle-traffic.js';
+import { DISTRICT_VEHICLE_ASSETS, DISTRICT_VEHICLE_PROFILES, DISTRICT_VEHICLE_ROSTERS, VEHICLE_PAINT_TINTS } from '../src/district-vehicle-traffic.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -25,6 +25,9 @@ for (const [district, roster] of Object.entries(DISTRICT_VEHICLE_ROSTERS)) {
   }
 }
 assert.equal(total, types.size * 50, 'Each vehicle archetype should have exactly 50 city-wide copies');
+const paletteColors = Object.entries(VEHICLE_PAINT_TINTS).slice(0, 50).map(([name, rgb]) => rgb.map(value => Number(value.toFixed(4))).join(','));
+assert.equal(paletteColors.length, 50, 'The fleet needs 50 named paint tints');
+assert.equal(new Set(paletteColors).size, 50, 'All 50 paint variants must use different RGB colours, not just different labels');
 for (const type of types) {
   assert.equal(countByType.get(type), 50, `${type} should have 50 cloned traffic instances`);
   assert.equal(paintsByType.get(type).size, 50, `${type} should have 50 distinctive paint finishes`);
