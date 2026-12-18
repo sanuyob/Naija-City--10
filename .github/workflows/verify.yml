@@ -18,6 +18,7 @@ on:
       - feature/naija-city-stage-08h-ikeja-prop-realism
       - feature/stage-08j-yaba-ikeja-gidi-arterials
       - feature/alimosho-5km-game-integration
+      - feature/kora-a9-700kmh-fleet-2026-12-18
   pull_request:
     branches:
       - main
