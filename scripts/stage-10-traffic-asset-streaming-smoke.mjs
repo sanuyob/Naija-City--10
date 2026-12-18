@@ -37,12 +37,16 @@ try {
         throw new Error(`Expected exactly one active district fleet while streaming ${district}; got ${trafficState.activeDistrictCount}`);
       }
       const fleet = trafficState.byDistrict[district];
-      const incomplete = fleet.vehicles.filter(vehicle => !vehicle.modelReady || !vehicle.assetId || vehicle.meshInstanceCount < 1 || vehicle.wheelCount !== ({saloon:4,hatchback:4,suv:4,executive:4,taxi:4,'station-wagon':4,'police-car':4,ambulance:4,'light-truck':4,'city-bus':4,danfo:4,minibus:4,'delivery-van':4,'service-van':4,pickup:4,keke:3,okada:2,tractor:4}[vehicle.type]));
-      if (incomplete.length) throw new Error(`Missing GLB mesh or wheel pivots in ${district}: ${JSON.stringify(incomplete)}`);
+      const expectedWheels = {saloon:4,hatchback:4,suv:4,executive:4,taxi:4,'station-wagon':4,'police-car':4,ambulance:4,'light-truck':4,'city-bus':4,danfo:4,minibus:4,'delivery-van':4,'service-van':4,pickup:4,keke:3,okada:2,tractor:4};
+      const incomplete = fleet.vehicles.filter(vehicle => !vehicle.modelReady || !vehicle.assetId || vehicle.meshInstanceCount < 1 ||
+        (vehicle.lowDetailProxy ? vehicle.wheelCount !== 0 || vehicle.meshInstanceCount < 2 || !vehicle.assetId.startsWith('low-detail-') : vehicle.wheelCount !== expectedWheels[vehicle.type]));
+      if (incomplete.length || fleet.modelsReady !== fleet.count) throw new Error(`Missing visible GLB/proxy models in ${district}: ${JSON.stringify({incomplete,modelsReady:fleet.modelsReady,count:fleet.count})}`);
       reports.push({
         district,
         vehicles: fleet.count,
         loadedModels: fleet.modelsReady,
+        detailedModels: fleet.detailedModelsReady,
+        proxyModels: fleet.proxyModelsReady,
         uniqueModels: [...new Set(fleet.vehicles.map(vehicle => vehicle.assetId))],
         totalMeshInstances: fleet.vehicles.reduce((sum, vehicle) => sum + vehicle.meshInstanceCount, 0),
         wheelPivotsVerified: fleet.vehicles.reduce((sum, vehicle) => sum + vehicle.wheelCount, 0)
