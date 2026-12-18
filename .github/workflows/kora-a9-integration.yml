@@ -32,5 +32,8 @@ jobs:
           git add public/assets/vehicles/kora-a9-gt.glb
           if ! git diff --cached --quiet; then
             git commit -m "feat: add KORA A9 GT premium vehicle model"
+            # Rebase the asset commit in case gameplay work was pushed while it ran.
+            git fetch origin feature/kora-a9-700kmh-fleet-2026-12-18
+            git rebase origin/feature/kora-a9-700kmh-fleet-2026-12-18
             git push origin HEAD:feature/kora-a9-700kmh-fleet-2026-12-18
           fi
