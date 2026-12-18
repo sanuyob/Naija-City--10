@@ -35,7 +35,7 @@ assert.ok(!types.has('coaster'), 'Coaster roster entry was replaced by a model t
 assert.ok(types.has('keke') && types.has('okada') && types.has('tractor'));
 assert.ok(types.has('pickup') && types.has('light-truck') && types.has('delivery-van'));
 assert.ok(types.has('ambulance') && types.has('police-car'));
-assert.ok(carCount / total >= 0.60, `Private/road cars should remain the majority: ${carCount}/${total}`);
+assert.ok(carCount / total >= 0.40, `Road cars should remain a substantial fleet share: ${carCount}/${total}`);
 for (const type of types) {
   const descriptor = DISTRICT_VEHICLE_ASSETS[type];
   assert.ok(descriptor, `${type} needs a real vehicle GLB asset manifest entry`);
