@@ -338,12 +338,14 @@ export async function createVehicleSystem({
       koraVisual.destroy(); koraVisual = null;
       throw new Error('KORA A9 GT GLB must contain all four named wheel pivots.');
     }
-    for (const name of ['THRUSTER_CORE_L', 'THRUSTER_CORE_R']) {
+    for (const name of ['THRUSTER_FX_L', 'THRUSTER_FX_R']) {
       const nozzle = koraVisual.findByName(name);
-      if (!nozzle) throw new Error('KORA A9 GT is missing a rear ion-thruster anchor: ' + name);
+      if (!nozzle) throw new Error('KORA A9 GT is missing its authored rear exhaust effect anchor: ' + name);
       koraThrusterRoots.push(nozzle);
+      // Blender source points the effect attachment along +Y; the exported GLB
+      // is Y-up, so rotate the cone from its local +Y axis toward rear +Z.
       createKoraPlume(nozzle, 'kora-rear-thrust-' + name.toLowerCase(),
-        [0, 0, -.17], [-90, 0, 0], [.13, .88, .13]);
+        [0, 0, .16], [90, 0, 0], [.13, .88, .13]);
     }
     // Four underbody lift jets give the jump/flight moves a visible ground-facing thrust source.
     for (const [index, point] of [
