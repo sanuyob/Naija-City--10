@@ -18,24 +18,11 @@ export const CAR_FLEET_TYPES = [
 ];
 export const CAR_PAINT_VARIANTS = Array.from({ length: 50 }, (_, index) => `paint-${String(index + 1).padStart(2, '0')}`);
 
-function hslToRgb(h, s, l) {
-  const hue = ((h % 360) + 360) % 360 / 360;
-  const chroma = (1 - Math.abs(2 * l - 1)) * s;
-  const x = chroma * (1 - Math.abs((hue * 6) % 2 - 1));
-  const m = l - chroma / 2;
-  const sector = Math.floor(hue * 6);
-  const rgb = sector === 0 ? [chroma, x, 0] : sector === 1 ? [x, chroma, 0] :
-    sector === 2 ? [0, chroma, x] : sector === 3 ? [0, x, chroma] :
-    sector === 4 ? [x, 0, chroma] : [chroma, 0, x];
-  return rgb.map(value => Number((value + m).toFixed(4)));
-}
+const GENERATED_PAINT_TINTS = Object.fromEntries(CAR_PAINT_VARIANTS.map((name, index) => [
+  name,
+  [((index * 37) % 63 + 25) / 100, ((index * 53 + 19) % 63 + 25) / 100, ((index * 79 + 41) % 63 + 25) / 100]
+]));
 
-const GENERATED_PAINT_TINTS = Object.fromEntries(CAR_PAINT_VARIANTS.map((name, index) => {
-  const hue = (index * 137.508) % 360;
-  const saturation = 0.58 + (index % 4) * 0.075;
-  const lightness = [0.30, 0.39, 0.47, 0.55, 0.63][index % 5];
-  return [name, hslToRgb(hue, saturation, lightness)];
-}));
 
 export const DISTRICT_VEHICLE_ROSTERS = Object.fromEntries(
   Object.entries(DISTRICT_NON_CAR_ROSTERS).map(([district, nonCars], districtIndex) => {
@@ -138,7 +125,6 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
   const maxDetailedModels = lowMemoryDevice ? 18 : 28;
   const maxDetailedPerCarType = lowMemoryDevice ? 2 : 3;
   const proxyMaterials = new Map();
-  let proxyGlassMaterial = null;
     function getProxyMaterial(paintName) {
       const tint = PAINT_TINTS[paintName] || [0.42, 0.46, 0.49];
       const key = paintName || 'default';
@@ -152,16 +138,6 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       return material;
     }
   
-    function getTrafficProxyGlass() {
-      if (proxyGlassMaterial) return proxyGlassMaterial;
-      proxyGlassMaterial = new pc.StandardMaterial();
-      proxyGlassMaterial.diffuse = new pc.Color(0.018, 0.055, 0.072);
-      proxyGlassMaterial.metalness = 0.22;
-      proxyGlassMaterial.shininess = 80;
-      proxyGlassMaterial.update();
-      return proxyGlassMaterial;
-    }
-  
     function createTrafficProxy(record) {
       const profile = DISTRICT_VEHICLE_PROFILES[record.type];
       if (!profile) return null;
@@ -171,14 +147,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       body.setLocalPosition(0, Math.max(0.22, profile.body * 0.42), 0);
       body.setLocalScale(profile.width * 0.88, Math.max(0.34, profile.body * 0.58), profile.length * 0.9);
       proxy.addChild(body);
-      if (profile.car && !profile.truck && !profile.pickup) {
-        const cabin = new pc.Entity(`traffic-proxy-glasshouse-${record.id}`);
-        cabin.addComponent('render', { type: 'box', material: getTrafficProxyGlass() });
-        cabin.setLocalPosition(0, profile.body * 0.88 + profile.cabin * 0.18, -profile.length * 0.035);
-        cabin.setLocalScale(profile.width * 0.70, Math.max(0.24, profile.cabin * 0.42), profile.length * 0.42);
-        proxy.addChild(cabin);
-      }
-      record.entity.addChild(proxy);
+      record.entity.addChild(proxy);      record.entity.addChild(proxy);
       return proxy;
     }
 let destroyed = false;
@@ -508,7 +477,6 @@ let destroyed = false;
     for (const fleet of Object.values(fleets)) fleet.root.destroy();
     for (const material of materialVariants.values()) material.destroy?.();
     for (const material of proxyMaterials.values()) material.destroy?.();
-    proxyGlassMaterial?.destroy?.();
     for (const promise of assets.values()) {
       promise.then(asset => {
         asset.unload?.();
