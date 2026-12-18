@@ -54,6 +54,8 @@ jobs:
         run: npm run build
       - name: Enforce production JavaScript bundle budgets
         run: npm run analyze:bundle
+      - name: Verify mobile traffic, KORA abilities and vehicle entry before publishing
+        run: npm run test:traffic-vehicle-entry
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
