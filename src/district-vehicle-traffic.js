@@ -22,15 +22,18 @@ const BASE_DISTRICT_VEHICLE_ROSTERS = {
   ],
   lekki: [
     ['saloon', 'white'], ['saloon', 'silver'], ['suv', 'black'], ['suv', 'blue'], ['executive', 'navy'],
-    ['hatchback', 'silver'], ['taxi', 'dark'], ['minibus', 'white'], ['delivery-van', 'white'], ['keke', 'green']
+    ['hatchback', 'silver'], ['taxi', 'dark'], ['minibus', 'white'], ['delivery-van', 'white'], ['keke', 'green'],
+    ['ekomotion-ev', 'pearl-blue']
   ],
   victoriaIsland: [
     ['saloon', 'black'], ['saloon', 'silver'], ['suv', 'white'], ['executive', 'navy'], ['taxi', 'yellow'],
-    ['hatchback', 'silver'], ['police-car', 'black'], ['city-bus', 'white'], ['delivery-van', 'silver'], ['ambulance', 'white']
+    ['hatchback', 'silver'], ['police-car', 'black'], ['city-bus', 'white'], ['delivery-van', 'silver'], ['ambulance', 'white'],
+    ['ekomotion-ev', 'pearl-white'], ['kora-a9-gt', 'titanium']
   ],
   ekoAtlantic: [
     ['saloon', 'white'], ['saloon', 'silver'], ['saloon', 'navy'], ['suv', 'black'], ['suv', 'white'],
-    ['executive', 'dark'], ['hatchback', 'silver'], ['police-car', 'black'], ['service-van', 'white'], ['pickup', 'silver']
+    ['executive', 'dark'], ['hatchback', 'silver'], ['police-car', 'black'], ['service-van', 'white'], ['pickup', 'silver'],
+    ['kora-a9-gt', 'teal']
   ],
   ekiti: [
     ['saloon', 'silver'], ['station-wagon', 'green'], ['taxi', 'yellow'], ['pickup', 'white'], ['suv', 'blue'],
@@ -91,7 +94,17 @@ export const DISTRICT_VEHICLE_ASSETS = {
   pickup: { id: '1990s-pickup-truck', file: '1990s-pickup-truck.glb', wheels: ['1990s-pickup-truck_wheel_fl', '1990s-pickup-truck_wheel_fr', '1990s-pickup-truck_wheel_rl', '1990s-pickup-truck_wheel_rr'] },
   keke: { id: 'tuk-tuk', file: 'tuk-tuk.glb', wheels: ['tuk-tuk_wheel_f', 'tuk-tuk_wheel_rl', 'tuk-tuk_wheel_rr'] },
   okada: { id: 'motorcycle', file: 'motorcycle.glb', wheels: ['motorcycle_wheel_front', 'motorcycle_wheel_rear'] },
-  tractor: { id: 'tractor', file: 'tractor.glb', wheels: ['tractor_wheel_fl', 'tractor_wheel_fr', 'tractor_wheel_rl', 'tractor_wheel_rr'] }
+  tractor: { id: 'tractor', file: 'tractor.glb', wheels: ['tractor_wheel_fl', 'tractor_wheel_fr', 'tractor_wheel_rl', 'tractor_wheel_rr'] },
+  'ekomotion-ev': {
+    id: 'ekomotion-v1-aerohalo', url: 'assets/vehicles/ekomotion-v1-aerohalo-rev22.glb',
+    wheels: ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR'],
+    paintPattern: 'body|paint|car'
+  },
+  'kora-a9-gt': {
+    id: 'kora-a9-gt-premium', url: 'assets/vehicles/kora-a9-gt.glb',
+    wheels: ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'],
+    paintPattern: 'titanium|body|paint'
+  }
 };
 
 export const DISTRICT_VEHICLE_PROFILES = {
@@ -112,7 +125,9 @@ export const DISTRICT_VEHICLE_PROFILES = {
   pickup: { width: 2.03, length: 5.32, body: 0.80, cabin: 0.90, speed: 7.4, wheels: 4, pickup: true, car: true },
   keke: { width: 1.46, length: 2.76, body: 0.82, cabin: 1.20, speed: 5.2, wheels: 3, tricycle: true },
   okada: { width: 0.80, length: 2.11, body: 0.56, cabin: 0.48, speed: 7.0, wheels: 2, motorcycle: true },
-  tractor: { width: 2.38, length: 4.73, body: 1.05, cabin: 1.55, speed: 3.6, wheels: 4, tractor: true }
+  tractor: { width: 2.38, length: 4.73, body: 1.05, cabin: 1.55, speed: 3.6, wheels: 4, tractor: true },
+  'ekomotion-ev': { width: 2.02, length: 5.04, body: .78, cabin: .82, speed: 12.0, wheels: 4, car: true, electric: true },
+  'kora-a9-gt': { width: 2.08, length: 5.17, body: .82, cabin: .82, speed: 15.0, wheels: 4, car: true, electric: true, hypercar: true }
 };
 
 export const VEHICLE_PAINT_TINTS = {
@@ -177,7 +192,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
 
   function loadAsset(descriptor) {
     if (assets.has(descriptor.id)) return assets.get(descriptor.id);
-    const url = new URL(`assets/vehicles/grab3d/${descriptor.file}`, new URL(BASE, window.location.origin)).href;
+    const assetLocation = descriptor.url || `assets/vehicles/grab3d/${descriptor.file}`;
+    const url = new URL(assetLocation, new URL(BASE, window.location.origin)).href;
     const promise = new Promise((resolve, reject) => {
       const asset = new pc.Asset(`district-vehicle-${descriptor.id}`, 'container', { url });
       app.assets.add(asset);
@@ -192,7 +208,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
   function tintModel(modelRoot, descriptor, paintName) {
     const tint = PAINT_TINTS[paintName];
     if (!tint) return;
-    const paintPattern = /(body_pbr|paint_)/i;
+    const paintPattern = new RegExp(descriptor.paintPattern || '(body_pbr|paint_)', 'i');
     for (const component of modelRoot.findComponents('render') || []) {
       for (const meshInstance of component.meshInstances || []) {
         const baseMaterial = meshInstance.material;
