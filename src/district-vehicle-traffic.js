@@ -111,6 +111,7 @@ const PAINT_TINTS = Object.freeze({ ...SIGNATURE_PAINTS, ...SPECTRUM_PAINTS });
 // 50-finish catalogue. Geometry is shared and paint materials are cloned
 // lazily, rather than loading 50 duplicate meshes for every model on mobile.
 export const VEHICLE_PAINT_VARIANTS = Object.freeze(Object.keys(PAINT_TINTS));
+export const VEHICLE_PAINT_COLORS = PAINT_TINTS;
 export const VEHICLE_PAINT_CATALOG = Object.freeze(Object.fromEntries(
   [...Object.keys(DISTRICT_VEHICLE_PROFILES), 'kora-a9-gt'].map(type => [type, VEHICLE_PAINT_VARIANTS])
 ));
@@ -148,6 +149,16 @@ Object.keys(DISTRICT_VEHICLE_PROFILES).forEach((type, typeIndex) => {
     DISTRICT_VEHICLE_ROSTERS[FLEET_DISTRICTS[districtIndex]].push([type, FLEET_PAINT_NAMES[paintIndex]]);
   }
 });
+
+const SIGNATURE_PAINT_TYPES = new Set(['taxi', 'danfo', 'keke', 'okada', 'police-car', 'ambulance', 'tractor', 'city-bus']);
+
+function chooseTrafficPaint(type, requestedPaint, district, index) {
+  if (SIGNATURE_PAINT_TYPES.has(type)) return requestedPaint;
+  const districtIndex = Object.keys(DISTRICT_VEHICLE_ROSTERS).indexOf(district);
+  const typeHash = Array.from(type).reduce((sum, character) => sum + character.charCodeAt(0), 0);
+  const variantIndex = (districtIndex * 7 + index * 11 + typeHash) % VEHICLE_PAINT_VARIANTS.length;
+  return VEHICLE_PAINT_VARIANTS[variantIndex];
+}
 
 function makeRoute(route) {
   const dx = route.end[0] - route.start[0];
@@ -317,7 +328,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     const root = new pc.Entity(`district-traffic-${district}`);
     districtParent.addChild(root);
     const records = [];
-    entries.forEach(([type, paintName], index) => {
+    entries.forEach(([type, requestedPaint], index) => {
+      const paintName = chooseTrafficPaint(type, requestedPaint, district, index);
       const routeIndex = index % routes.length;
       const route = routes[routeIndex];
       const direction = Math.floor(index / routes.length) % 2 === 0 ? 1 : -1;
