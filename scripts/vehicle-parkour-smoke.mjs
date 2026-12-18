@@ -250,6 +250,7 @@ try {
   const koraSelected = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
   if (!switchedToKora || koraSelected.playerVehicle !== 'kora' ||
       koraSelected.maxSpeedKmh < 699 || koraSelected.maxSpeedKmh > 701 ||
+      koraSelected.speedLimitKmh !== 320 ||
       !koraSelected.modelReady || koraSelected.wheelCount !== 4 ||
       !koraSelected.koraThrusterReady || koraSelected.koraThrusterCount !== 6) {
     throw new Error('KORA A9 GT must load as a separate 700 km/h six-thruster player car: ' + JSON.stringify(koraSelected));
@@ -272,13 +273,14 @@ try {
   const koraBoostAdvance = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(4));
   const koraFlight = koraBoostAdvance.vehicle || await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
   if (!koraBoostStarted || !koraFlight.flightMode || koraFlight.flightTimeRemaining < 4 ||
+      koraFlight.speedLimitKmh !== 700 ||
       !koraFlight.koraThrusterActive || koraFlight.koraThrusterCount !== 6) {
     throw new Error('KORA six-point thruster system must sustain short-duration flight: ' + JSON.stringify(koraFlight));
   }
 
   await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(300));
   const koraFlightEnd = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
-  if (koraFlightEnd.flightMode || koraFlightEnd.flightTimeRemaining !== 0) {
+  if (koraFlightEnd.flightMode || koraFlightEnd.flightTimeRemaining !== 0 || koraFlightEnd.speedLimitKmh !== 320) {
     throw new Error('KORA powered flight must end after its four-second burst: ' + JSON.stringify(koraFlightEnd));
   }
   await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0,.94,-20],180));
