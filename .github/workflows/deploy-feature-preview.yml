@@ -110,7 +110,9 @@ jobs:
         run: |
           asset_url="${SMOKE_BASE_URL%/}/assets/vehicles/kora-a9-gt.glb"
           curl --fail --location --silent --show-error "$asset_url" --output "${RUNNER_TEMP}/KORA_A9_GT.glb"
-          node scripts/kora-a9-gt-integration.test.mjs "${RUNNER_TEMP}/KORA_A9_GT.glb"
+          mkdir -p public/assets/vehicles
+          cp "${RUNNER_TEMP}/KORA_A9_GT.glb" public/assets/vehicles/kora-a9-gt.glb
+          node scripts/kora-a9-gt-integration.test.mjs public/assets/vehicles/kora-a9-gt.glb
       - name: Run browser runtime and live-site checks after publication
         env:
           SMOKE_BASE_URL: ${{ needs.deploy.outputs.page_url }}
