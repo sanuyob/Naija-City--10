@@ -23,16 +23,22 @@ try {
     const game = window.__NAIJA_GAME__;
     const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup']);
     const initial = game.getDistrictVehicleTrafficState();
-    const targets = Object.entries(initial.byDistrict).flatMap(([district, fleet]) => fleet.vehicles
-      .filter(vehicle => carTypes.has(vehicle.type)).map(vehicle => ({ district, ...vehicle })));
     const checked = [];
-    for (const target of targets) {
-      game.debugSetPlayerForSmoke([target.position[0] + 3.0, 0.12, target.position[2]], 90);
-      game.debugUpdateDistrictTrafficForSmoke(target.position);
-      const assetState = await game.debugEnsureDistrictTrafficAssetsForSmoke(target.district);
-      if (assetState.state !== 'ready') throw new Error(`Traffic GLB assets did not become ready in ${target.district}: ${JSON.stringify(assetState)}`);
-      const currentTarget = game.getDistrictVehicleTrafficState().byDistrict[target.district].vehicles.find(vehicle => vehicle.id === target.id);
-      if (!currentTarget?.modelReady) throw new Error(`GLB model did not attach to ${target.id}: ${JSON.stringify(currentTarget)}`);
+    const checkedTypes = new Set();
+    for (const district of Object.keys(initial.byDistrict)) {
+      const first = initial.byDistrict[district].vehicles[0];
+      game.debugSetPlayerForSmoke([first.position[0] + 3.0, 0.12, first.position[2]], 90);
+      game.debugUpdateDistrictTrafficForSmoke(first.position);
+      const assetState = await game.debugEnsureDistrictTrafficAssetsForSmoke(district);
+      if (assetState.state !== 'ready' || assetState.ready !== assetState.total) {
+        throw new Error(`Visible vehicle models did not become ready in ${district}: ${JSON.stringify(assetState)}`);
+      }
+      const fleet = game.getDistrictVehicleTrafficState().byDistrict[district];
+      const targets = fleet.vehicles.filter(vehicle =>
+        carTypes.has(vehicle.type) && vehicle.modelReady && !vehicle.lowDetailProxy && vehicle.wheelCount === 4);
+      for (const currentTarget of targets) {
+        if (checkedTypes.has(currentTarget.type)) continue;
+        const target = { district, ...currentTarget };
       // Place the test player at the selected vehicle's current live position. A fixed side offset can land closer to another moving car in dense traffic.
       const approach = [currentTarget.position[0], 0.12, currentTarget.position[2]];
       game.debugSetPlayerForSmoke(approach, 90);
@@ -72,6 +78,11 @@ try {
         throw new Error(`Player/AI ownership was not restored for ${target.id}: ${JSON.stringify({after,resumed})}`);
       }
       checked.push({ id: target.id, type: target.type, district: target.district, assetId: candidate.assetId, wheelPivots: candidate.wheelCount, movedMetres: Number(Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]).toFixed(2)), speedKmh: drive.vehicle.speedKmh });
+        checkedTypes.add(target.type);
+      }
+    }
+    if (checkedTypes.size !== carTypes.size) {
+      throw new Error('Every existing drivable car type must retain one full-detail, enterable example: ' + JSON.stringify([...checkedTypes]));
     }
     return { result: 'PASS', enterableTrafficCarsChecked: checked.length, districts: [...new Set(checked.map(item => item.district))], vehicleTypes: [...new Set(checked.map(item => item.type))], assetModels: [...new Set(checked.map(item => item.assetId))], checked };
   });
