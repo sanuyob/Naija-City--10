@@ -2,7 +2,7 @@
 
 ## Implementation
 
-The seven streamed districts have a local vehicle traffic fleet. The expanded roster creates exactly 50 city-wide instances for each of the 18 existing vehicle types: 900 traffic records, distributed among the districts where each type originally appeared. Every instance receives one of 50 deterministic, distinct paint variants for its type. Only one nearby or remotely selected district is simulated at a time. For device performance, only a bounded subset of detailed GLB scene graphs is instantiated (10 on low-memory devices, 24 on stronger devices); the remaining records retain their own position, route, speed and livery identity without all loading full mesh copies at once.
+The seven streamed districts have a local vehicle traffic fleet. The expanded roster creates exactly 50 city-wide instances for each of the 18 existing vehicle types: 900 traffic records, distributed among the districts where each type originally appeared. Every instance receives one of 50 deterministic, distinct paint variants for its type. Only one nearby or remotely selected district is simulated at a time. For device performance, only a bounded subset of detailed GLB scene graphs is instantiated (10 on low-memory devices, 24 on stronger devices); every remaining clone is still visibly drawn as a lightweight two-part painted-body/glass-cabin proxy, so all 900 are represented without loading 900 full-detail mesh copies at once.
 
 The original EkoMotion V1 AeroHalo player sedan remains available and is not overwritten. KORA A9 GT / KORA Mobility is an additional selectable player vehicle with its own GLB, four wheel pivots, rear/underbody thruster visuals, 700 km/h hyper-thruster mode, short flight, normal jump and barrel-roll move. The existing traffic roster still includes all original road-vehicle types.
 
@@ -37,7 +37,7 @@ The seven-district roster is an authored visual/gameplay approximation. The 50-p
 - Vehicle roots are children of the matching district streaming root.
 - A district fleet is advanced only when the player is nearby or its remote CCTV district is selected.
 - All 900 traffic records keep independent route and paint identities, while only the closest selected district is advanced.
-- Detailed GLB visuals are capped at 10 on low-memory devices and 24 on stronger devices per active district; full meshes for all 900 are not loaded at once.
+- Detailed GLB visuals are capped at 10 on low-memory devices and 24 on stronger devices per active district; the rest use visible low-detail painted silhouettes, not invisible records.
 - Fifty paint materials are cached per vehicle type to reduce material duplication.
 - Vehicles are dynamic and are kept out of static batching.
 - This implementation does not yet have detailed road-junction yielding, traffic lights, collision physics between vehicles, boarding, or vehicle damage.
