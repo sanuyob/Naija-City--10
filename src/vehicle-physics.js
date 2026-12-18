@@ -518,6 +518,11 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     jumpCooldownRemaining = Math.max(0, jumpCooldownRemaining - h);
     if (flightMode) {
       flightTimeRemaining = Math.max(0, flightTimeRemaining - h);
+      // Preserve the real forward momentum imparted by the thrusters. Without
+      // this projection the normal ground-speed controller overwrites the
+      // impulse on the next frame and the car only gets vertical lift.
+      const flightVelocity = chassis.body.getLinearVelocity();
+      controlledSpeedMps = Math.hypot(flightVelocity.x(), flightVelocity.z());
       if (flightTimeRemaining <= 0) {
         flightMode = false;
         barrelRollRemaining = 0;
@@ -600,7 +605,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     vehicle.applyEngineForce(0,3);
     const parkBrake=0; // Longitudinal braking is already applied through controlledSpeedMps; avoid stacking Bullet wheel torque.
     for(let i=0;i<4;i++)vehicle.setBrake(parkBrake,i);
-    world.stepSimulation(h,4,1/60);
+    world.stepSimulation(h,koraSpeedProfile?16:4,koraSpeedProfile?1/120:1/60);
     processBreakableContacts();
     simulationSteps++;
     simulationTimeSeconds += h;
