@@ -89,14 +89,17 @@ jobs:
           test -s ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb
           test -s ev-explainer/outputs/kora-a9-gt/geometry_report.json
           grep -q '"status": "PASS"' ev-explainer/outputs/kora-a9-gt/geometry_report.json
-          echo "KORA A9 GT .blend, GLB and round-trip report are ready."
+          mkdir -p public/assets/vehicles
+          cp ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb public/assets/vehicles/KORA_A9_GT.glb
+          test -s public/assets/vehicles/KORA_A9_GT.glb
+          echo "KORA A9 GT .blend, GLB, round-trip report and game asset are ready."
       - name: Commit model outputs and downloaded CC0 PBR maps
         if: success()
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ev-explainer/assets/pbr ev-explainer/outputs/kora-a9-gt
+          git add ev-explainer/assets/pbr ev-explainer/outputs/kora-a9-gt public/assets/vehicles/KORA_A9_GT.glb
           if ! git diff --cached --quiet; then
             git commit -m "build: add KORA A9 GT premium Blender asset and CC0 PBR maps"
             git push origin HEAD:feature/kora-a9-gt-premium-model-2026-12-17
