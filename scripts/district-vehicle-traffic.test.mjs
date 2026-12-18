@@ -69,6 +69,7 @@ assert.equal(uniqueGlbFiles.size, 16, 'the traffic roster uses the 16 downloaded
 const trafficSource = readFileSync(resolve('src/district-vehicle-traffic.js'), 'utf8');
 assert.ok(trafficSource.includes('maxRenderedModelsPerDistrict = lowMemoryDevice ? 12 : 24'),
   'traffic rendering must remain capped for mobile memory budgets');
-assert.ok(trafficSource.includes('FLEET_PAINT_NAMES = Array.from({ length: 50 }'),
-  'the runtime must generate a fifty-colour paint palette');
+assert.equal(VEHICLE_PAINT_VARIANTS.length, 50, 'the runtime must expose fifty distinct paint finishes');
+assert.ok(trafficSource.includes('VEHICLE_PAINT_VARIANTS[paintIndex]'),
+  'fleet vehicle records must use the fifty-colour paint catalogue');
 console.log(JSON.stringify({ result: 'PASS', districts: districts.length, vehicles: total, uniqueTypes: types.size, uniqueGlbFiles: uniqueGlbFiles.size, paintsPerType: 50, byDistrict: Object.fromEntries(Object.entries(DISTRICT_VEHICLE_ROSTERS).map(([key, items]) => [key, items.map(([type]) => type)])) }, null, 2));
