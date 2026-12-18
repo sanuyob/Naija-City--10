@@ -59,7 +59,7 @@ Naija City is a Nigerian-inspired open-world FPS/RPG prototype built with PlayCa
 ## Controls
 - Desktop: WASD / arrows drive Ara, Shift sprint, Space jump, C crouch, E interact, Escape pause, drag scene to orbit.
 - Mobile landscape: the left joystick is a pressure-sensitive movement/steering stick. Drag up/down to move forward/reverse along Ara's facing direction; drag left/right to turn in place or while moving. The third-person chase camera recentres behind her after a turn; first-person uses an eye-level view. A manual right-side drag controls camera orbit.
-- Near the parked Naija City sedan, tap INTERACT to enter. Inside, the left stick steers, hold GAS to accelerate, hold BRAKE to slow down or reverse, drag the right side to orbit the car camera, and tap EXIT to get out.
+- Near the parked EkoMotion V1 sedan, tap INTERACT to enter. Inside, the left stick steers, hold GAS to accelerate, hold BRAKE to slow down or reverse, and use EXIT to leave. Tap SWITCH to select KORA A9 GT without replacing EkoMotion. In KORA, hold HYPER 700 while accelerating for the 700 km/h game speed limit; FLIGHT gives a short thruster flight, JUMP gives a normal hop and BARREL triggers an aerial roll. Desktop shortcuts while driving KORA: Shift + accelerate for hyper-thruster, Space for flight, J for jump and R for barrel roll.
 - Tap the pause control to open menus. Quick slots currently provide selection feedback but do not contain persistent items.
 
 
@@ -69,7 +69,7 @@ Naija City is a Nigerian-inspired open-world FPS/RPG prototype built with PlayCa
 - Route actions temporarily release matching traversal/building collision proxies, move Ara through an authored action, then restore collisions at the landing point.
 - This is a wide contextual parkour network, not unrestricted free-climbing on every arbitrary wall face. The wall-run routes are authored lateral transitions along the building edge.
 
-## Stage 10 — enterable Ara 3D Gen sports car
+## Stage 10 — enterable electric sedan and selectable KORA hypercar
 - Downloaded the modern sports-car body through Ara 3D Gen's vehicle builder and exported its separate driver-side vehicle prop with the driving/boarding/alighting action set.
 - Built a phone-oriented GLB from that export: about 3.72 MB and 47,799 triangles, retaining the named chassis, four wheel joints, steering wheel, two doors and two windows. The exported character animation payload was removed; Bullet drives the wheels and a small local door animation handles the visible entry/exit cue.
 - The game aligns all four rendered wheel joints to the Bullet raycast-wheel transforms and checks the maximum positional difference in the vehicle smoke test.
@@ -77,13 +77,13 @@ Naija City is a Nigerian-inspired open-world FPS/RPG prototype built with PlayCa
 - Entering disables Ara's on-foot controller/body, enables the driving HUD and chase camera, and starts engine audio. Exiting restores the player controller/body and on-foot camera. Driver door and window animate open/closed on entry and exit; a full visible character boarding/alighting animation is still future work.
 - Vehicle telemetry includes speed, estimated fuel and engine temperature. Fuel/temperature are stylized gameplay variables, not a thermochemical engine simulation or calibrated real-world vehicle model.
 - Procedural Web Audio provides engine tone, skid and impact feedback; pooled VFX add exhaust, skid and collision particles.
-- The original Blender-made Naija City sedan remains available as the load fallback. Physical Android tuning, collision damage, gear ratios, drivetrain layouts, deformable bodywork and a high-fidelity tire/suspension model remain future work.
+- The EkoMotion V1 AeroHalo electric sedan remains a selectable player car with its original lift pod system. KORA A9 GT / KORA Mobility is an additional selectable premium GLB player vehicle (about 21 MB and 610,918 triangles), with named wheel pivots and rear thruster anchors. Its HUD controls add a 700 km/h hyper-thruster cap, a roughly 3.35-second flight burst, a short normal jump, a powered barrel-roll jump and six cyan-blue thrust plumes (two rear and four underbody). Switching between the cars changes the visual wheel rig while retaining the shared Bullet chassis; it does not overwrite EkoMotion.
 
 ## Stage 10B — original ATL Sandbox hatchback prototype
 - Created a second, original compact hatchback in Blender 5.2.2 LTS inside the ATL Sandbox. The exported GLB is about 1.14 MB, with 117 nodes, 109 mesh nodes and 14 materials.
 - The model has a teal metallic body, glasshouse, mirrors, lights, grille, dashboard, seats, steering wheel, four separately grouped wheels and named driver/passenger door hinge objects.
 - Its Blender generator is preserved at scripts/vehicles/generate-compact-hatchback.py, and the GLB is staged at public/assets/vehicles/naija-city-compact-hatchback.glb.
-- This hatchback is an asset prototype only; it is not yet wired as a second drivable car. It will need its own pivot alignment, wheel physics setup, entry/exit handling and mobile render optimisation before it enters gameplay.
+- This hatchback remains an asset prototype; it is not one of the two selectable player cars.
 
 ## UX polish
 - Grouped left/right thumb zones and responsive sizing for landscape phone aspect ratios.
@@ -100,7 +100,8 @@ Naija City is a Nigerian-inspired open-world FPS/RPG prototype built with PlayCa
 - Inventory, missions and quick slots are UI foundations; no persistent inventory or save system is implemented.
 
 ## Architecture
-- src/vehicle-system.js / src/vehicle-physics.js: Ara vehicle loading, enter/exit handoff, vehicle controls, Bullet chassis/raycast wheels, telemetry, engine audio and vehicle VFX.
+- src/vehicle-system.js / src/vehicle-physics.js: EkoMotion and KORA player-car switching, enter/exit handoff, Bullet chassis/raycast wheels, 700 km/h hyper-thruster, jump/flight/barrel moves, telemetry and vehicle VFX.
+- src/district-vehicle-traffic.js: 900 city traffic records (50 per each of 18 types), fifty color/livery variants per type, full GLB models plus low-detail visible proxies on mobile.
 - scripts/vehicles/generate-compact-hatchback.py: repeatable Blender source for the separate ATL Sandbox compact hatchback prototype.
 - `src/third-person-controller.js`: locomotion, sprint/stamina, jump, crouch, touch/keyboard input and camera.
 - `src/game.js`: PlayCanvas scene, traffic, contextual interaction, the Yaba starter area and connected Ikeja district.
