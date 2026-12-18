@@ -17,7 +17,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages-preview
+  group: github-pages-preview-${{ github.ref_name }}
   # New commits replace stale previews; only the newest release is published.
   cancel-in-progress: true
 
@@ -36,6 +36,7 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Stage KORA A9 GT player GLB from the validated model branch
+        if: github.event_name == 'push'
         shell: bash
         run: |
           git fetch origin feature/kora-a9-gt-premium-model-2026-12-17 --depth=1
