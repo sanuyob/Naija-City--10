@@ -117,50 +117,7 @@ const PAINT_TINTS = {
   green: [0.68, 0.92, 0.68], red: [1, 0.66, 0.60], ...GENERATED_PAINT_TINTS
 };
 
-  function getProxyMaterial(paintName) {
-    const tint = PAINT_TINTS[paintName] || [0.42, 0.46, 0.49];
-    const key = paintName || 'default';
-    if (proxyMaterials.has(key)) return proxyMaterials.get(key);
-    const material = new pc.StandardMaterial();
-    material.diffuse = new pc.Color(tint[0], tint[1], tint[2]);
-    material.metalness = 0.42;
-    material.shininess = 52;
-    material.update();
-    proxyMaterials.set(key, material);
-    return material;
-  }
-
-  function getTrafficProxyGlass() {
-    if (proxyGlassMaterial) return proxyGlassMaterial;
-    proxyGlassMaterial = new pc.StandardMaterial();
-    proxyGlassMaterial.diffuse = new pc.Color(0.018, 0.055, 0.072);
-    proxyGlassMaterial.metalness = 0.22;
-    proxyGlassMaterial.shininess = 80;
-    proxyGlassMaterial.update();
-    return proxyGlassMaterial;
-  }
-
-  function createTrafficProxy(record) {
-    const profile = DISTRICT_VEHICLE_PROFILES[record.type];
-    if (!profile) return null;
-    const proxy = new pc.Entity(`traffic-proxy-${record.id}`);
-    const body = new pc.Entity(`traffic-proxy-body-${record.id}`);
-    body.addComponent('render', { type: 'box', material: getProxyMaterial(record.paint) });
-    body.setLocalPosition(0, Math.max(0.22, profile.body * 0.42), 0);
-    body.setLocalScale(profile.width * 0.88, Math.max(0.34, profile.body * 0.58), profile.length * 0.9);
-    proxy.addChild(body);
-    if (profile.car && !profile.truck && !profile.pickup) {
-      const cabin = new pc.Entity(`traffic-proxy-glasshouse-${record.id}`);
-      cabin.addComponent('render', { type: 'box', material: getTrafficProxyGlass() });
-      cabin.setLocalPosition(0, profile.body * 0.88 + profile.cabin * 0.18, -profile.length * 0.035);
-      cabin.setLocalScale(profile.width * 0.70, Math.max(0.24, profile.cabin * 0.42), profile.length * 0.42);
-      proxy.addChild(cabin);
-    }
-    record.entity.addChild(proxy);
-    return proxy;
-  }
-
-function makeRoute(route) {
+  function makeRoute(route) {
   const dx = route.end[0] - route.start[0];
   const dz = route.end[1] - route.start[1];
   const length = Math.hypot(dx, dz);
@@ -180,7 +137,49 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
   const maxDetailedPerCarType = lowMemoryDevice ? 2 : 3;
   const proxyMaterials = new Map();
   let proxyGlassMaterial = null;
-  let destroyed = false;
+    function getProxyMaterial(paintName) {
+      const tint = PAINT_TINTS[paintName] || [0.42, 0.46, 0.49];
+      const key = paintName || 'default';
+      if (proxyMaterials.has(key)) return proxyMaterials.get(key);
+      const material = new pc.StandardMaterial();
+      material.diffuse = new pc.Color(tint[0], tint[1], tint[2]);
+      material.metalness = 0.42;
+      material.shininess = 52;
+      material.update();
+      proxyMaterials.set(key, material);
+      return material;
+    }
+  
+    function getTrafficProxyGlass() {
+      if (proxyGlassMaterial) return proxyGlassMaterial;
+      proxyGlassMaterial = new pc.StandardMaterial();
+      proxyGlassMaterial.diffuse = new pc.Color(0.018, 0.055, 0.072);
+      proxyGlassMaterial.metalness = 0.22;
+      proxyGlassMaterial.shininess = 80;
+      proxyGlassMaterial.update();
+      return proxyGlassMaterial;
+    }
+  
+    function createTrafficProxy(record) {
+      const profile = DISTRICT_VEHICLE_PROFILES[record.type];
+      if (!profile) return null;
+      const proxy = new pc.Entity(`traffic-proxy-${record.id}`);
+      const body = new pc.Entity(`traffic-proxy-body-${record.id}`);
+      body.addComponent('render', { type: 'box', material: getProxyMaterial(record.paint) });
+      body.setLocalPosition(0, Math.max(0.22, profile.body * 0.42), 0);
+      body.setLocalScale(profile.width * 0.88, Math.max(0.34, profile.body * 0.58), profile.length * 0.9);
+      proxy.addChild(body);
+      if (profile.car && !profile.truck && !profile.pickup) {
+        const cabin = new pc.Entity(`traffic-proxy-glasshouse-${record.id}`);
+        cabin.addComponent('render', { type: 'box', material: getTrafficProxyGlass() });
+        cabin.setLocalPosition(0, profile.body * 0.88 + profile.cabin * 0.18, -profile.length * 0.035);
+        cabin.setLocalScale(profile.width * 0.70, Math.max(0.24, profile.cabin * 0.42), profile.length * 0.42);
+        proxy.addChild(cabin);
+      }
+      record.entity.addChild(proxy);
+      return proxy;
+    }
+let destroyed = false;
 
   function loadAsset(descriptor) {
     if (assets.has(descriptor.id)) return assets.get(descriptor.id);

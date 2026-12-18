@@ -93,8 +93,8 @@ jobs:
           test -s ev-explainer/outputs/kora-a9-gt/geometry_report.json
           grep -q '"status": "PASS"' ev-explainer/outputs/kora-a9-gt/geometry_report.json
           mkdir -p public/assets/vehicles
-          cp ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb public/assets/vehicles/KORA_A9_GT.glb
-          test -s public/assets/vehicles/KORA_A9_GT.glb
+          cp ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb public/assets/vehicles/kora-a9-gt.glb
+          test -s public/assets/vehicles/kora-a9-gt.glb
           echo "KORA A9 GT .blend, GLB, round-trip report and game asset are ready."
       - name: Commit model outputs and downloaded CC0 PBR maps
         if: success()
