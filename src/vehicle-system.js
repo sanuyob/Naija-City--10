@@ -285,6 +285,17 @@ export async function createVehicleSystem({
   sedanWheelRoots = wheelRoots.slice();
   const sedanStartPosition = vehiclePhysics.getPosition();
   const sedanStartYaw = vehiclePhysics.getYaw();
+  function restoreSelectedVehicleMetadata() {
+    if (activeVehicleProfile === 'kora') {
+      activeVehicleType = 'hypercar';
+      activeVehicleName = 'KORA A9 GT';
+      modelSource = 'KORA A9 GT · KORA Mobility · 700 km/h ion-thruster model';
+    } else {
+      activeVehicleType = baseVehicle.vehicleType;
+      activeVehicleName = baseVehicle.vehicleName;
+      modelSource = baseVehicle.modelSource;
+    }
+  }
   syncPlayerSedanCollider(true);
   onStatus('Naija City sedan is ready · walk to the driver door and tap INTERACT');
 
@@ -441,6 +452,7 @@ export async function createVehicleSystem({
       trafficVisualWheelBaseEuler = clonedWheels.map(wheel => wheel.getLocalEulerAngles().clone());
       trafficVisualWheelSpinRadians = 0;
       wheelRoots = sedanWheelRoots.slice();
+      vehiclePhysics.setWheelRoots(wheelRoots);
       carVisual.enabled = false;
       record.entity.enabled = false;
       activeTrafficRecord = record;
@@ -462,8 +474,8 @@ export async function createVehicleSystem({
       vehiclePhysics.setTrafficVehicleCollisionEnabled(record, true);
       activeTrafficRecord = null;
       wheelRoots = sedanWheelRoots.slice();
-      activeVehicleType = 'saloon';
-      activeVehicleName = 'Naija City Sedan';
+      vehiclePhysics.setWheelRoots(wheelRoots);
+      restoreSelectedVehicleMetadata();
       console.warn('Could not prepare district traffic vehicle:', error);
       return false;
     }
@@ -479,9 +491,9 @@ export async function createVehicleSystem({
     trafficVisualWheelSpinRadians = 0;
     carVisual.enabled = true;
     wheelRoots = sedanWheelRoots.slice();
+    vehiclePhysics.setWheelRoots(wheelRoots);
     activeTrafficRecord = null;
-    activeVehicleType = 'saloon';
-    activeVehicleName = 'Naija City Sedan';
+    restoreSelectedVehicleMetadata();
     vehiclePhysics.setPositionForSmoke(sedanStartPosition, sedanStartYaw);
     districtTraffic?.setPlayerControlled?.(record, false, position, yaw);
     vehiclePhysics.setTrafficVehicleCollisionEnabled(record, true);
