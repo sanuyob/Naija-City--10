@@ -261,14 +261,33 @@ try {
     if (!await page.locator('#' + id).isVisible()) throw new Error('KORA mobile control is missing: #' + id);
   }
 
-  // Use an open collision-free stretch of the physics ground plane for a
-  // deterministic high-speed run, keeping the city districts untouched.
+  // The 700 km/h limit belongs to the active lift-thruster window, not normal road driving.
+  // Use an open collision-free stretch of the physics ground plane for the speed run.
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0, .94, -2000], 180));
+  const koraSpeedBoostBox = await page.locator('#drive-boost').boundingBox();
+  if (!koraSpeedBoostBox) throw new Error('KORA thrust control is not visible for the high-speed run');
+  await page.touchscreen.tap(koraSpeedBoostBox.x + koraSpeedBoostBox.width / 2, koraSpeedBoostBox.y + koraSpeedBoostBox.height / 2);
+  const koraBoostStart = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (!koraBoostStart.flightMode || koraBoostStart.speedLimitKmh !== 700) {
+    throw new Error('KORA must unlock its 700 km/h limit only while the underbody thrusters are firing: ' + JSON.stringify(koraBoostStart));
+  }
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0, true, false));
+  const koraSpeedRun = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(60, null, 0.05));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0, false, false));
+  if (koraSpeedRun.vehicle?.speedKmh < 690 || koraSpeedRun.vehicle?.speedKmh > 700.5 ||
+      !koraSpeedRun.vehicle?.flightMode || koraSpeedRun.vehicle?.speedLimitKmh !== 700 ||
+      !koraSpeedRun.vehicle?.koraThrusterPlumesActive) {
+    throw new Error('KORA did not reach and hold its 700 km/h boosted speed band with visible thruster VFX: ' + JSON.stringify(koraSpeedRun.vehicle));
+  }
+
+  // Without the lift, keep the same car in its 320 km/h road-speed mode.
   await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0, .94, -2000], 180));
   await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0, true, false));
-  const koraSpeedRun = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(240));
+  const koraRoadRun = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(240));
   await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0, false, false));
-  if (koraSpeedRun.vehicle?.speedKmh < 690 || koraSpeedRun.vehicle?.speedKmh > 700.5) {
-    throw new Error('KORA did not reach and respect its 700 km/h limit: ' + JSON.stringify(koraSpeedRun.vehicle));
+  if (koraRoadRun.vehicle?.speedKmh > 320.5 || koraRoadRun.vehicle?.speedKmh < 300 ||
+      koraRoadRun.vehicle?.speedLimitKmh !== 320) {
+    throw new Error('KORA normal driving should stay within its 320 km/h road limit: ' + JSON.stringify(koraRoadRun.vehicle));
   }
 
   // Put the chassis back at a stationary ground contact, then tap the actual
