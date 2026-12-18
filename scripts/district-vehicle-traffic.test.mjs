@@ -71,7 +71,7 @@ assert.equal(koraBytes.toString('utf8', 0, 4), 'glTF', 'KORA player car must be 
 const koraJsonLength = koraBytes.readUInt32LE(12);
 const koraGltf = JSON.parse(koraBytes.subarray(20, 20 + koraJsonLength).toString('utf8').trim());
 const koraNodes = new Set(koraGltf.nodes.map(node => node.name));
-for (const nodeName of ['KORA_A9_GT_BODY','wheel_FL','wheel_FR','wheel_RL','wheel_RR','THRUSTER_CORE_L','THRUSTER_CORE_R']) {
+for (const nodeName of ['KORA_A9_GT_BODY','wheel_FL','wheel_FR','wheel_RL','wheel_RR','THRUSTER_FX_L','THRUSTER_FX_R']) {
   assert.ok(koraNodes.has(nodeName), `KORA A9 GT GLB is missing gameplay node ${nodeName}`);
 }
 assert.ok(koraGltf.materials.some(material => material.name?.includes('deep Atlantic titanium metallic') &&
