@@ -27,6 +27,20 @@ def inspect_glb_paint(path):
             break
     if document is None: raise ValueError("GLB JSON chunk not found")
     materials=document.get("materials",[])
+    invalid_texcoords=[]
+    def check_texcoords(value,location="$"):
+        if isinstance(value,dict):
+            for key,item in value.items():
+                if key=="texCoord" and isinstance(item,(int,float)) and item<0:
+                    invalid_texcoords.append(location+".texCoord")
+                else:
+                    check_texcoords(item,location+"."+key)
+        elif isinstance(value,list):
+            for index,item in enumerate(value):
+                check_texcoords(item,f"{location}[{index}]")
+    check_texcoords(document)
+    if invalid_texcoords:
+        raise ValueError("GLB contains invalid negative texture-coordinate indices: "+", ".join(invalid_texcoords))
     paint=next((m for m in materials if m.get("name")=="KORA A9 GT | deep Atlantic titanium metallic"),None)
     if paint is None: raise ValueError("KORA paint material missing from GLB")
     pbr=paint.get("pbrMetallicRoughness",{})
