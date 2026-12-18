@@ -244,6 +244,87 @@ try {
   if (!recharged.boostReady || recharged.boostCooldownRemaining > .1) {
     throw new Error('EkoMotion boost cooldown did not recover: ' + JSON.stringify(recharged));
   }
+
+  // The KORA is an additional player model, not a replacement for EkoMotion.
+  // Switch while stopped, validate the 700 km/h cap in the live physics update,
+  // then exercise its ground jump, short thruster flight and barrel roll.
+  const switchedToKora = await page.evaluate(() => window.__NAIJA_GAME__.debugSwapKoraForSmoke());
+  if (!switchedToKora) throw new Error('Could not switch from EkoMotion to KORA A9 GT');
+  const koraReady = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (!koraReady.koraSelected || !koraReady.koraThrusterSystemReady ||
+      koraReady.maxSpeedKmh !== 700 || koraReady.koraRearThrusterPlumeCount !== 2 ||
+      koraReady.koraUnderbodyPlumeCount !== 4 || koraReady.wheelCount !== 4 ||
+      !koraReady.modelSource.includes('KORA A9 GT')) {
+    throw new Error('KORA model, thruster anchors, wheel pivots or 700 km/h profile are not ready: ' + JSON.stringify(koraReady));
+  }
+  for (const id of ['drive-jump', 'drive-boost', 'drive-barrel', 'drive-swap']) {
+    if (!await page.locator('#' + id).isVisible()) throw new Error('KORA mobile control is missing: #' + id);
+  }
+
+  // Use an open collision-free stretch of the physics ground plane for a
+  // deterministic high-speed run, keeping the city districts untouched.
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0, .94, -2000], 180));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0, true, false));
+  const koraSpeedRun = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(240));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0, false, false));
+  if (koraSpeedRun.vehicle?.speedKmh < 690 || koraSpeedRun.vehicle?.speedKmh > 700.5) {
+    throw new Error('KORA did not reach and respect its 700 km/h limit: ' + JSON.stringify(koraSpeedRun.vehicle));
+  }
+
+  // Put the chassis back at a stationary ground contact, then tap the actual
+  // touch controls rather than calling the special-move methods directly.
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0, .94, -20], 180));
+  const jumpButtonBox = await page.locator('#drive-jump').boundingBox();
+  if (!jumpButtonBox) throw new Error('KORA normal-jump touch control is not available');
+  await page.touchscreen.tap(jumpButtonBox.x + jumpButtonBox.width / 2, jumpButtonBox.y + jumpButtonBox.height / 2);
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(5));
+  const koraJump = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (koraJump.flightMode || koraJump.normalJumpReady || koraJump.position[1] < 1.05 ||
+      !koraJump.koraThrusterPlumesActive) {
+    throw new Error('KORA normal jump did not fire its underbody thrusters: ' + JSON.stringify(koraJump));
+  }
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(80));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0, .94, -20], 180));
+
+  const koraBoostBox = await page.locator('#drive-boost').boundingBox();
+  if (!koraBoostBox) throw new Error('KORA thruster flight touch control is not available');
+  await page.touchscreen.tap(koraBoostBox.x + koraBoostBox.width / 2, koraBoostBox.y + koraBoostBox.height / 2);
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(2));
+  const koraFlight = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (!koraFlight.flightMode || koraFlight.flightTimeRemaining < 3 ||
+      !koraFlight.koraThrusterPlumesActive ||
+      Math.hypot(koraFlight.dynamics.velocity[0], koraFlight.dynamics.velocity[2]) < 15) {
+    throw new Error('KORA underbody thrusters did not create a short forward flight with VFX: ' + JSON.stringify(koraFlight));
+  }
+
+  const barrelButtonBox = await page.locator('#drive-barrel').boundingBox();
+  if (!barrelButtonBox) throw new Error('KORA barrel-jump touch control is not available');
+  await page.touchscreen.tap(barrelButtonBox.x + barrelButtonBox.width / 2, barrelButtonBox.y + barrelButtonBox.height / 2);
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(3));
+  const koraBarrel = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (!koraBarrel.flightMode || !koraBarrel.barrelRollActive ||
+      Math.abs(koraBarrel.dynamics.angularVelocity[2]) < 3 ||
+      !koraBarrel.koraThrusterPlumesActive) {
+    throw new Error('KORA barrel-jump action did not roll while its thrusters were active: ' + JSON.stringify(koraBarrel));
+  }
+
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0, false, false));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(220));
+  const koraFlightEnd = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (koraFlightEnd.flightMode || koraFlightEnd.flightTimeRemaining !== 0 ||
+      koraFlightEnd.barrelRollActive || !koraFlightEnd.koraSelected) {
+    throw new Error('KORA short flight should end and leave EkoMotion available: ' + JSON.stringify(koraFlightEnd));
+  }
+
+  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0, .94, -20], 180));
+  const switchedBack = await page.evaluate(() => window.__NAIJA_GAME__.debugSwapKoraForSmoke());
+  const restoredEko = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
+  if (!switchedBack || restoredEko.koraSelected ||
+      !String(restoredEko.modelSource).startsWith('EkoMotion V1') ||
+      !restoredEko.liftSystemReady || restoredEko.maxSpeedKmh !== 84.96) {
+    throw new Error('Switching back must restore the original EkoMotion sedan and lift system: ' + JSON.stringify(restoredEko));
+  }
+
   const exited = await page.evaluate(() => window.__NAIJA_GAME__.debugExitVehicleForSmoke());
   await page.waitForFunction(() => {
     const car=window.__NAIJA_GAME__?.getVehicleState?.();
