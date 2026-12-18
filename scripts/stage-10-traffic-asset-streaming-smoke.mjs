@@ -29,7 +29,8 @@ try {
       game.debugSetPlayerForSmoke([first.position[0] + 2.5, 0.12, first.position[2]], 90);
       game.debugUpdateDistrictTrafficForSmoke(first.position);
       const loaded = await game.debugEnsureDistrictTrafficAssetsForSmoke(district);
-      if (loaded.state !== 'ready' || loaded.ready !== loaded.total) {
+      const expectedPool = Math.min(loaded.total, loaded.poolLimit || loaded.total);
+      if (loaded.state !== 'ready' || loaded.ready !== expectedPool || loaded.ready <= 0) {
         throw new Error(`Traffic model stream failed in ${district}: ${JSON.stringify(loaded)}`);
       }
       const trafficState = game.getDistrictVehicleTrafficState();
@@ -37,21 +38,27 @@ try {
         throw new Error(`Expected exactly one active district fleet while streaming ${district}; got ${trafficState.activeDistrictCount}`);
       }
       const fleet = trafficState.byDistrict[district];
-      const incomplete = fleet.vehicles.filter(vehicle => !vehicle.modelReady || !vehicle.assetId || vehicle.meshInstanceCount < 1 || vehicle.wheelCount !== ({saloon:4,hatchback:4,suv:4,executive:4,taxi:4,'station-wagon':4,'police-car':4,ambulance:4,'light-truck':4,'city-bus':4,danfo:4,minibus:4,'delivery-van':4,'service-van':4,pickup:4,keke:3,okada:2,tractor:4}[vehicle.type]));
-      if (incomplete.length) throw new Error(`Missing GLB mesh or wheel pivots in ${district}: ${JSON.stringify(incomplete)}`);
+      const loadedVehicles = fleet.vehicles.filter(vehicle => vehicle.modelReady);
+      const incomplete = loadedVehicles.filter(vehicle => !vehicle.assetId || vehicle.meshInstanceCount < 1 || vehicle.wheelCount !== ({saloon:4,hatchback:4,suv:4,executive:4,taxi:4,'station-wagon':4,'police-car':4,ambulance:4,'light-truck':4,'city-bus':4,danfo:4,minibus:4,'delivery-van':4,'service-van':4,pickup:4,keke:3,okada:2,tractor:4}[vehicle.type]));
+      if (loadedVehicles.length !== loaded.ready || incomplete.length) {
+        throw new Error(`Missing GLB mesh or wheel pivots in streamed pool for ${district}: ${JSON.stringify({loaded: loadedVehicles.length, expected: loaded.ready, incomplete})}`);
+      }
       reports.push({
         district,
         vehicles: fleet.count,
         loadedModels: fleet.modelsReady,
-        uniqueModels: [...new Set(fleet.vehicles.map(vehicle => vehicle.assetId))],
-        totalMeshInstances: fleet.vehicles.reduce((sum, vehicle) => sum + vehicle.meshInstanceCount, 0),
-        wheelPivotsVerified: fleet.vehicles.reduce((sum, vehicle) => sum + vehicle.wheelCount, 0)
+        modelPoolLimit: loaded.poolLimit,
+        uniqueModels: [...new Set(loadedVehicles.map(vehicle => vehicle.assetId))],
+        totalMeshInstances: loadedVehicles.reduce((sum, vehicle) => sum + vehicle.meshInstanceCount, 0),
+        wheelPivotsVerified: loadedVehicles.reduce((sum, vehicle) => sum + vehicle.wheelCount, 0)
       });
     }
     return {
       result: 'PASS',
       streamedDistricts: reports.length,
       trafficVehiclesVerified: reports.reduce((sum, report) => sum + report.vehicles, 0),
+      detailedModelsVerified: reports.reduce((sum, report) => sum + report.loadedModels, 0),
+      modelPoolLimits: [...new Set(reports.map(report => report.modelPoolLimit))],
       distinctAssetModels: [...new Set(reports.flatMap(report => report.uniqueModels))].length,
       reports
     };
