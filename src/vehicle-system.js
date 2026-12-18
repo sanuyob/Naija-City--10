@@ -981,7 +981,7 @@ export async function createVehicleSystem({
       koraAvailable: koraLoadState !== 'error',
       koraLoadState,
       maxSpeedKmh: Number(vehiclePhysics?.getTuningState?.().maxSpeedKmh || 85),
-      canSwitchDriveModel: Boolean(koraVisual && !activeTrafficRecord && Math.abs(speedKmh) <= 5 && !vehiclePhysics?.getFlightState?.().active),
+      canSwitchDriveModel: Boolean(koraLoadState !== 'error' && !activeTrafficRecord && Math.abs(speedKmh) <= 5 && !vehiclePhysics?.getFlightState?.().active),
       normalJumpReady: activeDriveModel === 'kora' && (vehiclePhysics?.getFlightState?.().jumpCooldown || 0) <= 0,
       normalJumpCooldown: Number((vehiclePhysics?.getFlightState?.().jumpCooldown || 0).toFixed(2)),
       flightMode: Boolean(vehiclePhysics?.getFlightState?.().active),
