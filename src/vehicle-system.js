@@ -299,14 +299,13 @@ export async function createVehicleSystem({
         koraPlumeMaterial.useLighting = false;
         koraPlumeMaterial.update();
         for (const anchor of koraThrusterAnchors) {
-          const local = anchor.getLocalPosition();
           const plume = new pc.Entity('kora-a9-gt-underbody-thrust');
           plume.addComponent('render', { type: 'cone', material: koraPlumeMaterial });
-          plume.setLocalPosition(local.x, local.y - .36, local.z);
+          plume.setLocalPosition(0, -.36, 0);
           plume.setLocalEulerAngles(180, 0, 0);
           plume.setLocalScale(.18, .82, .18);
           plume.render.enabled = false;
-          koraVisual.addChild(plume);
+          anchor.addChild(plume);
           koraThrusterPlumes.push(plume);
         }
         koraVisual.enabled = false;
