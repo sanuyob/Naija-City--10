@@ -823,16 +823,23 @@ export function mountRPGInterface() {
     const temp = root.querySelector('#vehicle-temp');
     if (name) name.textContent = String(state.vehicleName || 'Naija City Sedan').toUpperCase();
     const fuel = root.querySelector('#vehicle-fuel');
+    const isKora = state.playerVehicle === 'kora' || state.vehicleName === 'KORA A9 GT';
     if (speed) speed.textContent = Math.round(Math.abs(state.speedKmh || 0)) + ' km/h';
     if (temp) {
-      const temperature = Math.round(state.engineTempC || 77);
-      temp.textContent = 'ENGINE ' + temperature + '°C';
-      temp.dataset.state = temperature > 108 ? 'hot' : temperature > 98 ? 'warm' : 'normal';
+      if (isKora) {
+        temp.textContent = state.flightMode
+          ? 'THRUST ' + Number(state.flightTimeRemaining || 0).toFixed(1) + 's · 700 KM/H'
+          : 'ROAD 320 · BOOST 700 KM/H';
+        temp.dataset.state = state.flightMode ? 'hot' : 'normal';
+      } else {
+        const temperature = Math.round(state.engineTempC || 77);
+        temp.textContent = 'ENGINE ' + temperature + '°C';
+        temp.dataset.state = temperature > 108 ? 'hot' : temperature > 98 ? 'warm' : 'normal';
+      }
     }
     if (fuel) fuel.textContent = 'FUEL ' + Math.round(state.fuelPercent ?? 100) + '%';
     const boost = root.querySelector('#drive-boost');
     const boostLabel = root.querySelector('#drive-boost-label');
-    const isKora = state.playerVehicle === 'kora' || state.vehicleName === 'KORA A9 GT';
     if (boostLabel) {
       boostLabel.textContent = state.flightMode
         ? 'FLIGHT ' + Number(state.flightTimeRemaining || 0).toFixed(1) + 's'
