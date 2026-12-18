@@ -17,8 +17,9 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages-preview
-  # New commits replace stale previews; only the newest release is published.
+  # Keep each feature branch's preview build alive when another game branch
+  # receives a commit; only superseded builds from this same branch are cancelled.
+  group: github-pages-preview-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
