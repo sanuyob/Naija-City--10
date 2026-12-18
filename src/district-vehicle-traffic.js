@@ -359,7 +359,20 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       const enabled = district === selectedFleet;
       fleet.root.enabled = enabled;
       fleet.active = enabled;
-      if (!enabled) continue;
+      if (!enabled) {
+        // Release distant district mesh instances as the player travels. Keep
+        // only a currently borrowed vehicle model until the player exits it.
+        if (!fleet.assetPromise && fleet.modelsReady > 0) {
+          for (const record of fleet.records) {
+            if (record.modelReady && !record.playerControlled) releaseVehicleModel(record);
+          }
+          fleet.modelsReady = fleet.records.filter(record => record.modelReady).length;
+          fleet.assetState = fleet.modelsReady > 0 ? 'partial' : 'idle';
+          fleet.lastStreamCenter = null;
+          fleet.lastStreamAt = -Infinity;
+        }
+        continue;
+      }
       active.push(district);
       const streamMoved = !fleet.lastStreamCenter ||
         Math.hypot(p[0] - fleet.lastStreamCenter[0], p[2] - fleet.lastStreamCenter[1]) >= streamRecenterDistance;
@@ -512,7 +525,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
           activeFleets.some(fleet => fleet.assetState === 'loading') ? 'loading' : 'idle',
       paintVariantsPerModel: VEHICLE_PAINT_VARIANTS.length,
       paintVariantModels: Object.keys(VEHICLE_PAINT_CATALOG).length,
-      mobileBudget: lowMemoryDevice ? 'low-memory: one nearby district fleet; lazy GLB loading' : 'one nearby district fleet; lazy GLB loading'
+      mobileBudget: lowMemoryDevice ? 'one district active; maximum 12 nearby GLB models' : 'one district active; maximum 24 nearby GLB models'
     };
   }
 
