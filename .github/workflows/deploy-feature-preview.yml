@@ -5,6 +5,7 @@ on:
     branches:
       - feature/alimosho-5km-game-integration
       - feature/stage-08m-nigerian-street-tech
+      - feature/kora-a9-700kmh-fleet-2026-12-18
   pull_request:
     branches:
       - main
@@ -95,4 +96,4 @@ jobs:
           SMOKE_BASE_URL: ${{ needs.deploy.outputs.page_url }}
         run: npm run test:browser
 
-# Publish the Alimosho release first; runtime checks happen after the site is live.
+# Publish the selected Naija City feature release; runtime checks follow deployment.

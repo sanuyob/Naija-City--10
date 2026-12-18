@@ -543,6 +543,9 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     if(Math.abs(actualForwardSpeed)<Math.abs(controlledSpeedMps)+1.5 || Math.abs(controlledSpeedMps)<.25) {
       controlledSpeedMps=actualForwardSpeed;
     }
+    // Enforce the speed limit every frame, including thruster and collision impulses.
+    const speedLimitMps = Math.max(8, (Number(controls.maxSpeedKmh) || 84.96) / 3.6);
+    controlledSpeedMps = Math.max(-speedLimitMps, Math.min(speedLimitMps, controlledSpeedMps));
     const accelerating=Boolean(controls.accelerate),braking=Boolean(controls.brake);
     const steeringInput=Math.max(-1,Math.min(1,Number(controls.steering)||0));
     if(controls.enabled===false) {
@@ -550,9 +553,8 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     } else if(accelerating&&!braking) {
       if(controlledSpeedMps<-.4) controlledSpeedMps=approach(controlledSpeedMps,0,14*h);
       else {
-        const maxSpeedMps = Math.max(8, (Number(controls.maxSpeedKmh) || 84.96) / 3.6);
         const acceleration = Math.max(1, Math.min(65, Number(controls.accelerationMps2) || 10.5));
-        controlledSpeedMps = Math.min(maxSpeedMps, controlledSpeedMps + acceleration*h);
+        controlledSpeedMps = Math.min(speedLimitMps, controlledSpeedMps + acceleration*h);
       }
     } else if(braking) {
       if(controlledSpeedMps>.3) controlledSpeedMps=Math.max(0,controlledSpeedMps-22*h);
@@ -616,7 +618,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     const postLength=Math.hypot(postForwardX,postForwardZ)||1;
     const postVelocity=chassis.body.getLinearVelocity();
     const postSpeed=postVelocity.x()*postForwardX/postLength+postVelocity.z()*postForwardZ/postLength;
-    controlledSpeedMps=postSpeed;
+    controlledSpeedMps = Math.max(-speedLimitMps, Math.min(speedLimitMps, postSpeed));
     syncPlayer();
   }
 

@@ -1,45 +1,25 @@
-# Naija City — District Vehicle Roster
+# Naija City — Vehicle Roster and Traffic Variants
 
-## Implementation
+## Player vehicles
 
-The five streamed Stage 08L districts now have a local vehicle traffic fleet. The current game scene defines 50 lightweight procedural vehicle models (10 per district), across 18 types. Only the nearby or remotely selected district's ten-vehicle fleet is simulated and visible at a time; closing remote CCTV returns the fleet to the normal proximity-streaming rule.
+The original EkoMotion V1 AeroHalo electric sedan remains the default player vehicle, with its existing four-pod lift system and short aerial boost. The KORA A9 GT by KORA Mobility is a second, selectable player car; it is loaded only when requested and does not replace EkoMotion.
 
-The existing player-drivable Naija City sedan is unchanged. District traffic is autonomous scenery and does not replace the player's drivable vehicle or the original Yaba/Ikeja traffic.
+KORA uses its own GLB (`public/assets/vehicles/kora-a9-gt.glb`), four wheel pivots, two named rear thruster anchors and four underbody lift-effect anchors. Its game speed profile is capped at 700 km/h. The underbody thrusters power a normal jump and a short flight burst; the flight state also supports a barrel roll. The touch UI exposes vehicle-swap, jump, flight/boost and barrel-roll controls while driving. The original EkoMotion lift controls remain intact.
 
-The vehicle models are currently low-poly PlayCanvas geometry built from shared cached materials: this is an intentional first traffic implementation, not a claim that the entire fleet has final production vehicle art. Each model has a body and vehicle-specific silhouette/parts (wheel count, cab/glass, cargo bed, roof lights, etc.). Higher-detail, properly licensed GLB models can replace individual types later without changing the traffic roster contract.
+## City traffic fleet
 
-## Current per-district roster
+The city traffic roster contains 18 existing vehicle archetypes and exactly 50 city-wide instances of each archetype: 900 traffic records in total. Each archetype receives 50 distinct paint names and material tints. This preserves the existing model types and traffic roles while giving each copy a different finish. The 18 archetypes use 16 source GLB assets because a few profiles share a compatible source model.
 
-| District | Fleet | Representative mix |
-|---|---:|---|
-| Alimosho | 10 | Saloon, hatchback, SUV, taxi, pickup, Danfo, minibus, keke, motorcycle/Okada, light truck |
-| Lekki | 10 | Two saloons, two SUVs, executive car, hatchback, taxi, minibus, delivery van, keke |
-| Victoria Island | 10 | Two saloons, SUV, executive car, taxi, hatchback, police SUV, Coaster, delivery van, ambulance |
-| Eko Atlantic | 10 | Three saloons, two SUVs, executive car, hatchback, police SUV, service van, pickup |
-| Ekiti Uplands | 10 | Saloon, station wagon, taxi, pickup, SUV, minibus, keke, motorcycle/Okada, tractor, light truck |
+The 50 instances are distributed across the districts where each type already existed. They are not 50 clones per district. The player can encounter the expanded fleets in Yaba, Ikeja, Alimosho, Lekki, Victoria Island, Eko Atlantic and Ekiti.
 
-Across the complete authored fleet, 30 of the 50 instances are car-class types (60%); the rest represent passenger transport, logistics, emergency/service, and local/utility transport. This is a deliberate game-population mix, not a claim of measured real-world mode share. Alimosho and Ekiti are intentionally more mixed; Eko Atlantic is most car-heavy.
+## Performance policy
 
-## Evidence used to guide the mix
+All 900 traffic records retain their own positions, routes, paint assignments and AI state. Only one nearby or remotely selected district fleet is active at a time. Detailed GLB meshes are streamed around the player and released when vehicles move outside the active visual pool: 18 resident detailed models in low-memory mode and 36 on higher-memory devices. The remaining traffic records remain lightweight and can receive their detailed model as they enter the nearby pool.
 
-- **Lekki / the Lagos coastal corridor:** the Lagos Bus Reform Project report's Lekki–Epe classified counts list private car/SUV/pickup, minibus, taxi, HOV/Coaster, Danfo/light truck, tricycle, motorcycle and trucks. Its reported average was 75% private cars, 11% Danfo/light truck, 4% motorcycles, 3% trucks, 2% tricycles, 2% minibuses, and 1% each taxi and HOV/Coaster. The report itself is dated May 2017; the percentages are historical context, not a 2026 count. Source: https://www.lamata-ng.com/wp-content/uploads/2025/04/Final-LBR-Project-Report.pdf
-- **Alimosho freight / market roads:** a 2025 Alimosho market-women study reports the most favoured small-freight modes as keke (40.3%) and commercial minibus/pickup truck (34.9%), then motorcycle (18.1%), private car (4.7%), and other means (1.3%). This is a survey of small-goods distribution by market traders, not general passenger traffic, so it guides the market-side mix rather than the entire district. Source: https://rsisinternational.org/journals/ijriss/articles/analysis-of-the-intra-urban-challenges-of-small-freight-distribution-among-market-women-in-alimosho-local-government-area-of-lagos-state-nigeria/
-- **Ekiti:** Ekiti State's Digest of Transport Statistics (2020) records newly purchased vehicles as 49.39% saloon cars, 24.47% station wagons, 15.22% minibuses, 8.46% pickups, and 2.46% lorries. It separately records 3,192 newly registered motorcycles, 67.42% used commercially. A 2025 peri-urban Ado-Ekiti study describes informal reliance on motorcycle taxis, tricycles, and minibuses; its percentages are a small local survey and should not be treated as a statewide count. Sources: https://www.ekitistate.gov.ng/wp-content/uploads/TRANSPORT-STATISTICS-new-2020-1.pdf and https://www.onlinescientificsresearch.com/articles/development-at-the-urban-fringes-analysing-intraurban--mobility-in-periurban-communities-of-adoekiti-nigeria.pdf
-- **Eko Atlantic:** a current area/transport guide describes light internal traffic, private cars and ride-hailing as the primary access modes, and no public bus/BRT service into the city. That supports a more private-car-heavy roster with service vehicles rather than Danfo routes inside the district. Source: https://cwlagos.com/area-guides/eko-atlantic
-
-The five-district roster is an authored visual/gameplay approximation. Sources cover different geographies, years and populations; their percentages are not combined into a statistical model.
-
-## Runtime and performance policy
-
-- Vehicle roots are children of the matching district streaming root.
-- A district fleet is advanced only when the player is nearby or its remote CCTV district is selected.
-- Low-memory mode keeps the same ten-vehicle district budget instead of simulating all 50 simultaneously.
-- Shared materials are cached by colour to reduce material duplication.
-- Vehicles are dynamic and are kept out of static batching.
-- This implementation does not yet have detailed road-junction yielding, traffic lights, collision physics between vehicles, boarding, or vehicle damage.
+This means the game does not try to render 900 full-detail vehicles simultaneously, which would be especially costly on mobile devices. Material variants are cached by finish to avoid creating a new material for every frame or every update.
 
 ## Verification
 
-- `npm run test:district-vehicles` checks the five district rosters, all 18 vehicle profiles, total count and car-majority design constraint.
-- `npm run test:stage-08m:runtime` checks that the live district fleet activates when remote CCTV streams a district and that its vehicles move.
-- `npm run test:production` checks the production Vite build, district fleet API and ten-vehicle activation for Ekiti and Alimosho.
+- `npm run test:district-vehicles` verifies all 18 archetypes have exactly 50 records and 50 distinct paint names, checks source GLBs, wheel pivots and CC0 license files.
+- `npm run test:browser` includes district model-pool streaming checks and a mobile-touch smoke test for EkoMotion and KORA model switching, KORA's 700 km/h profile, normal jump, short flight, barrel roll and underbody/rear thruster VFX.
+- The deployment workflow builds the playable Vite bundle, publishes it through GitHub Pages and runs the browser smoke checks after publication.
