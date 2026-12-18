@@ -863,12 +863,14 @@ export async function createVehicleSystem({
       throttle = accelerate && !braking ? 1 : 0;
       brake = Boolean(braking);
       const wasSpeed = previousSpeed;
+      const koraFlightActive = Boolean(koraSelected && !activeTrafficRecord && vehiclePhysics?.getFlightState?.().active);
       vehiclePhysics.step(step, {
         enabled: true, accelerate: throttle > 0, brake, steering,
         airPitch: accelerate && !braking ? 1 : braking ? -1 : 0,
         airRoll: steering,
         maxSpeedKmh: koraSelected && !activeTrafficRecord ? 700 : 84.96,
-        accelerationMps2: koraSelected && !activeTrafficRecord ? 58 : 10.5
+        speedLimitKmh: koraSelected && !activeTrafficRecord ? (koraFlightActive ? 700 : 320) : 84.96,
+        accelerationMps2: koraSelected && !activeTrafficRecord ? (koraFlightActive ? 58 : 22) : 10.5
       });
       consumeBreakableImpactEvents();
       const speed = vehiclePhysics.getSpeedKmh();
@@ -955,6 +957,7 @@ export async function createVehicleSystem({
                      position[1] - renderedWheelPositions[index][1],
                      position[2] - renderedWheelPositions[index][2])))
       : null;
+    const flightState = vehiclePhysics?.getFlightState?.() || {};
     return {
       stage: '10-vehicle',
       occupied,
@@ -987,11 +990,12 @@ export async function createVehicleSystem({
         driverDoorTarget: Number(driverDoorTarget.toFixed(1))
       },
       speedKmh: Number(speedKmh.toFixed(1)),
-      flightMode: Boolean(vehiclePhysics?.getFlightState?.().active),
-      flightTimeRemaining: Number((vehiclePhysics?.getFlightState?.().remaining || 0).toFixed(2)),
-      boostCooldownRemaining: Number((vehiclePhysics?.getFlightState?.().cooldown || 0).toFixed(2)),
-      boostReady: Boolean((modelSource.startsWith('EkoMotion V1') || koraSelected) && !activeTrafficRecord && (vehiclePhysics?.getFlightState?.().cooldown || 0) <= 0),
+      flightMode: Boolean(flightState.active),
+      flightTimeRemaining: Number((flightState.remaining || 0).toFixed(2)),
+      boostCooldownRemaining: Number((flightState.cooldown || 0).toFixed(2)),
+      boostReady: Boolean((modelSource.startsWith('EkoMotion V1') || koraSelected) && !activeTrafficRecord && (flightState.cooldown || 0) <= 0),
       maxSpeedKmh: koraSelected && !activeTrafficRecord ? 700 : 84.96,
+      speedLimitKmh: koraSelected && !activeTrafficRecord ? (flightState.active ? 700 : 320) : 84.96,
       koraAvailable,
       koraLoaded: Boolean(koraVisual),
       koraSelected,
