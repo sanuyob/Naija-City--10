@@ -106,7 +106,9 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   let barrelRollRemaining = 0;
   let barrelRollDirection = 1;
   let maxSpeedMps = 23.6;
+  let boostMaxSpeedMps = 23.6;
   let accelerationMps2 = 10.5;
+  let boostAccelerationMps2 = 10.5;
   let brakingMps2 = 22;
   const chassisMassKg = 820;
   vehicle.setCoordinateSystem(0, 1, 2);
@@ -423,12 +425,23 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     world.updateSingleAabb(chassis.body);
   }
 
-  function setPerformance({ maxSpeedKmh = 85, accelerationMps2: acceleration = 10.5, brakingMps2: braking = 22 } = {}) {
+  function setPerformance({
+    maxSpeedKmh = 85, boostMaxSpeedKmh = maxSpeedKmh,
+    accelerationMps2: acceleration = 10.5, boostAccelerationMps2: boostAcceleration = acceleration,
+    brakingMps2: braking = 22
+  } = {}) {
     maxSpeedMps = Math.max(5, Math.min(250, Number(maxSpeedKmh) / 3.6 || 85 / 3.6));
+    boostMaxSpeedMps = Math.max(maxSpeedMps, Math.min(250, Number(boostMaxSpeedKmh) / 3.6 || maxSpeedMps));
     accelerationMps2 = Math.max(1, Math.min(80, Number(acceleration) || 10.5));
+    boostAccelerationMps2 = Math.max(1, Math.min(80, Number(boostAcceleration) || accelerationMps2));
     brakingMps2 = Math.max(1, Math.min(50, Number(braking) || 22));
-    controlledSpeedMps = Math.max(-5.5, Math.min(maxSpeedMps, controlledSpeedMps));
-    return { maxSpeedKmh: maxSpeedMps * 3.6, accelerationMps2, brakingMps2 };
+    const activeLimit = flightMode ? boostMaxSpeedMps : maxSpeedMps;
+    controlledSpeedMps = Math.max(-5.5, Math.min(activeLimit, controlledSpeedMps));
+    return {
+      maxSpeedKmh: maxSpeedMps * 3.6,
+      boostMaxSpeedKmh: boostMaxSpeedMps * 3.6,
+      accelerationMps2, boostAccelerationMps2, brakingMps2
+    };
   }
 
   function activateFlightBoost({
@@ -541,6 +554,8 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       }
     }
     barrelRollRemaining = Math.max(0, barrelRollRemaining - h);
+    const activeSpeedLimitMps = flightMode ? boostMaxSpeedMps : maxSpeedMps;
+    const activeAccelerationMps2 = flightMode ? boostAccelerationMps2 : accelerationMps2;
     const transform=chassis.body.getWorldTransform();
     const rotation=transform.getRotation();
     const forwardX=-2*(rotation.x()*rotation.z()+rotation.w()*rotation.y());
@@ -560,12 +575,19 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       controlledSpeedMps=approach(controlledSpeedMps,0,20*h);
     } else if(accelerating&&!braking) {
       if(controlledSpeedMps<-.4) controlledSpeedMps=approach(controlledSpeedMps,0,14*h);
-      else controlledSpeedMps=Math.min(maxSpeedMps,controlledSpeedMps+accelerationMps2*h);
+      else if (!flightMode && controlledSpeedMps > maxSpeedMps) {
+        controlledSpeedMps = Math.max(maxSpeedMps, controlledSpeedMps - brakingMps2*h);
+      } else {
+        controlledSpeedMps = Math.min(activeSpeedLimitMps, controlledSpeedMps + activeAccelerationMps2*h);
+      }
     } else if(braking) {
       if(controlledSpeedMps>.3) controlledSpeedMps=Math.max(0,controlledSpeedMps-brakingMps2*h);
       else controlledSpeedMps=Math.max(-5.5,controlledSpeedMps-5.0*h);
     } else {
       controlledSpeedMps=approach(controlledSpeedMps,0,(.7+Math.abs(controlledSpeedMps)*.10)*h);
+      if (!flightMode && controlledSpeedMps > maxSpeedMps) {
+        controlledSpeedMps = Math.max(maxSpeedMps, controlledSpeedMps - brakingMps2*h);
+      }
     }
 
     // Vehicle dynamics: v = v + a*dt, yaw-rate follows steering and speed.
@@ -617,6 +639,11 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     const postVelocity=chassis.body.getLinearVelocity();
     const postSpeed=postVelocity.x()*postForwardX/postLength+postVelocity.z()*postForwardZ/postLength;
     controlledSpeedMps=postSpeed;
+    if (!flightMode && controlledSpeedMps > maxSpeedMps) {
+      controlledSpeedMps = Math.max(maxSpeedMps, controlledSpeedMps - brakingMps2*h);
+    } else if (flightMode) {
+      controlledSpeedMps = Math.min(boostMaxSpeedMps, controlledSpeedMps);
+    }
     syncPlayer();
   }
 
@@ -668,7 +695,11 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     activateJump,
     activateBarrelRoll,
     setPerformance,
-    getPerformance: () => ({ maxSpeedKmh: Number((maxSpeedMps * 3.6).toFixed(1)), accelerationMps2, brakingMps2 }),
+    getPerformance: () => ({
+      maxSpeedKmh: Number((maxSpeedMps * 3.6).toFixed(1)),
+      boostMaxSpeedKmh: Number((boostMaxSpeedMps * 3.6).toFixed(1)),
+      accelerationMps2, boostAccelerationMps2, brakingMps2
+    }),
     cancelFlight,
     getFlightState: () => ({
       active: flightMode, remaining: flightTimeRemaining, cooldown: boostCooldownRemaining,
