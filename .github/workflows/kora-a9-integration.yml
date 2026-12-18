@@ -12,7 +12,7 @@ jobs:
   stage-model:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout game feature branch
+      - name: Check out the game feature branch
         uses: actions/checkout@v4
         with:
           ref: feature/kora-a9-700kmh-fleet-2026-12-18
@@ -21,19 +21,44 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin feature/kora-a9-gt-premium-model-2026-12-17:refs/remotes/origin/kora-art
-          git pull --rebase origin feature/kora-a9-700kmh-fleet-2026-12-18
-          mkdir -p public/assets/vehicles
-          git show refs/remotes/origin/kora-art:ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb > public/assets/vehicles/kora-a9-gt.glb
-          test "$(head -c 4 public/assets/vehicles/kora-a9-gt.glb)" = "glTF"
-          test "$(stat -c%s public/assets/vehicles/kora-a9-gt.glb)" -gt 1000000
+          branch="feature/kora-a9-700kmh-fleet-2026-12-18"
+          model="public/assets/vehicles/kora-a9-gt.glb"
+          git fetch origin feature/kora-a9-gt-premium-model-2026-12-17
+          mkdir -p "$(dirname "$model")"
+          git show FETCH_HEAD:ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb > "$model"
+          test "$(head -c 4 "$model")" = "glTF"
+          test "$(stat -c%s "$model")" -gt 1000000
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/assets/vehicles/kora-a9-gt.glb
-          if ! git diff --cached --quiet; then
-            git commit -m "feat: add KORA A9 GT premium vehicle model"
-            # Rebase the asset commit in case gameplay work was pushed while it ran.
-            git fetch origin feature/kora-a9-700kmh-fleet-2026-12-18
-            git rebase origin/feature/kora-a9-700kmh-fleet-2026-12-18
-            git push origin HEAD:feature/kora-a9-700kmh-fleet-2026-12-18
+          git fetch origin "$branch"
+
+          # Another build may have staged the same asset while this job ran.
+          if git cat-file -e "origin/$branch:$model" 2>/dev/null; then
+            git show "origin/$branch:$model" > "${RUNNER_TEMP}/kora-remote.glb"
+            if cmp -s "$model" "${RUNNER_TEMP}/kora-remote.glb"; then
+              echo "The validated KORA GLB is already present on the game branch."
+              exit 0
+            fi
           fi
+
+          git add "$model"
+          if git diff --cached --quiet; then
+            echo "KORA model is already up to date."
+            exit 0
+          fi
+          git commit -m "feat: add KORA A9 GT premium vehicle model"
+
+          # Rebase against the latest branch tip before pushing to avoid races.
+          for attempt in 1 2 3; do
+            git fetch origin "$branch"
+            git rebase "origin/$branch"
+            if git push origin "HEAD:$branch"; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Could not push the KORA model after three attempts."
+              exit 1
+            fi
+            sleep 2
+          done
