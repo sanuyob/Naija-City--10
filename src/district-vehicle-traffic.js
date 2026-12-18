@@ -115,11 +115,48 @@ export const DISTRICT_VEHICLE_PROFILES = {
   tractor: { width: 2.38, length: 4.73, body: 1.05, cabin: 1.55, speed: 3.6, wheels: 4, tractor: true }
 };
 
+function hslToRgb(h, s, l) {
+  const hue = ((h % 360) + 360) % 360 / 360;
+  const channel = n => {
+    const k = (n + hue * 12) % 12;
+    const a = s * Math.min(l, 1 - l);
+    return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  };
+  return [channel(0), channel(8), channel(4)].map(value => Number(value.toFixed(4)));
+}
+
+export const VEHICLE_CLONES_PER_MODEL = 50;
+export const VEHICLE_PAINT_VARIANTS = Object.freeze(Array.from({ length: VEHICLE_CLONES_PER_MODEL }, (_, index) => {
+  const rgb = hslToRgb((index * 137.50776405 + 18) % 360, .68 + (index % 3) * .055, .34 + (index % 4) * .065);
+  return Object.freeze({
+    id: 'clone-paint-' + String(index + 1).padStart(2, '0'),
+    index,
+    rgb: Object.freeze(rgb)
+  });
+}));
+
 const PAINT_TINTS = {
   silver: [0.91, 0.93, 0.95], white: [1, 1, 1], black: [0.25, 0.27, 0.30], dark: [0.40, 0.42, 0.45],
   navy: [0.54, 0.63, 0.83], blue: [0.68, 0.82, 1], yellow: [1, 0.86, 0.48],
-  green: [0.68, 0.92, 0.68], red: [1, 0.66, 0.60]
+  green: [0.68, 0.92, 0.68], red: [1, 0.66, 0.60],
+  ...Object.fromEntries(VEHICLE_PAINT_VARIANTS.map(variant => [variant.id, variant.rgb]))
 };
+
+export const VEHICLE_CLONE_CATALOG = Object.freeze(Object.fromEntries(
+  Object.keys(DISTRICT_VEHICLE_PROFILES).map(type => [type, Object.freeze(
+    Array.from({ length: VEHICLE_CLONES_PER_MODEL }, (_, index) => {
+      const paint = VEHICLE_PAINT_VARIANTS[index];
+      return Object.freeze({
+        id: type + '-clone-' + String(index + 1).padStart(2, '0'),
+        type,
+        index,
+        assetId: DISTRICT_VEHICLE_ASSETS[type].id,
+        paintId: paint.id,
+        paintColor: paint.rgb
+      });
+    })
+  )])
+));
 
 function makeRoute(route) {
   const dx = route.end[0] - route.start[0];
@@ -243,6 +280,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     return fleet.assetPromise;
   }
 
+  const cloneCursors = new Map();
   for (const [district, entries] of Object.entries(DISTRICT_VEHICLE_ROSTERS)) {
     const districtParent = districtRoots[district];
     const spec = districtSpecs[district];
@@ -255,6 +293,9 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     entries.forEach(([type, paintName], index) => {
       const routeIndex = index % routes.length;
       const route = routes[routeIndex];
+      const cloneIndex = cloneCursors.get(type) || 0;
+      const cloneVariant = VEHICLE_CLONE_CATALOG[type][cloneIndex % VEHICLE_CLONES_PER_MODEL];
+      cloneCursors.set(type, cloneIndex + 1);
       const direction = Math.floor(index / routes.length) % 2 === 0 ? 1 : -1;
       const progress = ((Math.floor(index / routes.length) + 0.5) / Math.ceil(entries.length / routes.length)) * route.length;
       const name = `traffic-${district}-${type}-${index + 1}`;
@@ -270,7 +311,9 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       const yaw = Math.atan2(route.ux * direction, route.uz * direction) * 180 / Math.PI;
       entity.setEulerAngles(0, yaw, 0);
       const record = {
-        id: `${district}-${type}-${index + 1}`, district, type, paintName, paint: paintName,
+        id: `${district}-${type}-${index + 1}`, district, type,
+        paintName: cloneVariant.paintId, paint: cloneVariant.paintId,
+        cloneId: cloneVariant.id, cloneIndex: cloneVariant.index, basePaintHint: paintName,
         entity, route, progress, direction,
         speed: DISTRICT_VEHICLE_PROFILES[type].speed * (0.88 + (index % 4) * 0.055),
         currentSpeed: DISTRICT_VEHICLE_PROFILES[type].speed * 0.9, lastAcceleration: 0, lights: null, updates: 0, playerControlled: false, modelReady: false, modelRoot: null,
@@ -426,7 +469,8 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
         modelsReady: fleet.modelsReady, modelTotal: fleet.records.length,
         types: fleet.records.reduce((out, vehicle) => { out[vehicle.type] = (out[vehicle.type] || 0) + 1; return out; }, {}),
         vehicles: fleet.records.map(vehicle => ({
-          id: vehicle.id, type: vehicle.type, paint: vehicle.paint, assetId: vehicle.assetId,
+          id: vehicle.id, type: vehicle.type, paint: vehicle.paint, cloneId: vehicle.cloneId,
+          cloneIndex: vehicle.cloneIndex, assetId: vehicle.assetId,
           modelReady: vehicle.modelReady, wheelCount: vehicle.wheelNodes?.length || 0, meshInstanceCount: vehicle.meshInstanceCount || 0, wheelSpinRadians: vehicle.wheelSpinRadians || 0,
           modelError: vehicle.modelError, playerControlled: vehicle.playerControlled,
           position: vehicle.entity.getPosition().toArray(), updates: vehicle.updates
@@ -438,6 +482,9 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     const activeFleets = Object.values(fleets).filter(fleet => fleet.active);
     return {
       totalVehicles: all.length,
+      clonePoolSize: Object.keys(VEHICLE_CLONE_CATALOG).length * VEHICLE_CLONES_PER_MODEL,
+      clonesPerModel: VEHICLE_CLONES_PER_MODEL,
+      clonePoolByType: Object.fromEntries(Object.entries(VEHICLE_CLONE_CATALOG).map(([type, variants]) => [type, variants.length])),
       activeVehicles: all.filter(item => fleets[item.district]?.active).length,
       modelReadyVehicles: all.filter(item => item.modelReady).length,
       carCount, carShare: all.length ? Number((carCount / all.length).toFixed(3)) : 0,
@@ -447,7 +494,9 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       activeAssetState: activeFleets.length === 0 ? 'idle' : activeFleets.every(fleet => fleet.assetState === 'ready') ? 'ready' :
         activeFleets.some(fleet => fleet.assetState === 'error' || fleet.assetState === 'partial') ? 'partial' :
           activeFleets.some(fleet => fleet.assetState === 'loading') ? 'loading' : 'idle',
-      mobileBudget: lowMemoryDevice ? 'low-memory: one nearby district fleet; lazy GLB loading' : 'one nearby district fleet; lazy GLB loading'
+      mobileBudget: lowMemoryDevice
+        ? '900 colour variants pooled across 18 models; one nearby district fleet; lazy GLB loading'
+        : '900 colour variants pooled across 18 models; one nearby district fleet; lazy GLB loading'
     };
   }
 
@@ -473,6 +522,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     setEnvironment(next = {}) { if (next.night !== undefined) environment.night = +next.night || 0; if (next.rain !== undefined) environment.rain = +next.rain || 0; if (Array.isArray(next.obstacles)) environment.obstacles = next.obstacles; if (Array.isArray(next.emergency)) environment.emergency = next.emergency; },
     getLightStats: () => { let withLights = 0, headOn = 0; for (const v of all) if (v.lights) { withLights++; if (v.lights.lenses.headL.render.meshInstances[0].material.name === 'VL_HeadOn') headOn++; } return { vehicles: all.length, withLights, headOn }; },
     update, getNearbyActivity, getNearestEnterableVehicle, setPlayerControlled, getState,
+    getCloneCatalog: () => VEHICLE_CLONE_CATALOG,
     ensureDistrictAssets, getDistrictState: district => getState().byDistrict[district] || null,
     destroy
   };
