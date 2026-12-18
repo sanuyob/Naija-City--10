@@ -544,16 +544,20 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       controlledSpeedMps=actualForwardSpeed;
     }
     // Enforce the speed limit every frame, including thruster and collision impulses.
-    const speedLimitMps = Math.max(8, (Number(controls.maxSpeedKmh) || 84.96) / 3.6);
-    controlledSpeedMps = Math.max(-speedLimitMps, Math.min(speedLimitMps, controlledSpeedMps));
+    const absoluteSpeedLimitMps = Math.max(8, (Number(controls.maxSpeedKmh) || 84.96) / 3.6);
+    const speedLimitMps = Math.max(8, (Number(controls.speedLimitKmh) || Number(controls.maxSpeedKmh) || 84.96) / 3.6);
+    controlledSpeedMps = Math.max(-absoluteSpeedLimitMps, Math.min(absoluteSpeedLimitMps, controlledSpeedMps));
     const accelerating=Boolean(controls.accelerate),braking=Boolean(controls.brake);
     const steeringInput=Math.max(-1,Math.min(1,Number(controls.steering)||0));
     if(controls.enabled===false) {
       controlledSpeedMps=approach(controlledSpeedMps,0,20*h);
     } else if(accelerating&&!braking) {
-      if(controlledSpeedMps<-.4) controlledSpeedMps=approach(controlledSpeedMps,0,14*h);
-      else {
-        const acceleration = Math.max(1, Math.min(65, Number(controls.accelerationMps2) || 10.5));
+      const acceleration = Math.max(1, Math.min(65, Number(controls.accelerationMps2) || 10.5));
+      if (Math.abs(controlledSpeedMps) > speedLimitMps) {
+        controlledSpeedMps = approach(controlledSpeedMps, Math.sign(controlledSpeedMps) * speedLimitMps, 18*h);
+      } else if(controlledSpeedMps<-.4) {
+        controlledSpeedMps=approach(controlledSpeedMps,0,14*h);
+      } else {
         controlledSpeedMps = Math.min(speedLimitMps, controlledSpeedMps + acceleration*h);
       }
     } else if(braking) {
