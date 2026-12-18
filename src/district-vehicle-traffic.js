@@ -96,12 +96,12 @@ export const DISTRICT_VEHICLE_ASSETS = {
   okada: { id: 'motorcycle', file: 'motorcycle.glb', wheels: ['motorcycle_wheel_front', 'motorcycle_wheel_rear'] },
   tractor: { id: 'tractor', file: 'tractor.glb', wheels: ['tractor_wheel_fl', 'tractor_wheel_fr', 'tractor_wheel_rl', 'tractor_wheel_rr'] },
   'ekomotion-ev': {
-    id: 'ekomotion-v1-aerohalo', url: 'assets/vehicles/ekomotion-v1-aerohalo-rev22.glb',
+    id: 'ekomotion-v1-aerohalo', file: 'ekomotion-v1-aerohalo-rev22.glb', url: 'assets/vehicles/ekomotion-v1-aerohalo-rev22.glb',
     wheels: ['Wheel_FL', 'Wheel_FR', 'Wheel_RL', 'Wheel_RR'],
     paintPattern: 'body|paint|car'
   },
   'kora-a9-gt': {
-    id: 'kora-a9-gt-premium', url: 'assets/vehicles/kora-a9-gt.glb',
+    id: 'kora-a9-gt-premium', file: 'kora-a9-gt.glb', url: 'assets/vehicles/kora-a9-gt.glb',
     wheels: ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'],
     paintPattern: 'titanium|body|paint'
   }
