@@ -4,7 +4,7 @@ import { attachVehicleLights } from './vehicle-lights.js';
 
 const BASE = import.meta.env?.BASE_URL || '/';
 
-export const DISTRICT_VEHICLE_ROSTERS = {
+const BASE_DISTRICT_VEHICLE_ROSTERS = {
   // These are the two districts where the player currently starts and spends
   // time. Imported vehicles must be present here too, not only in the five
   // remote district slices.
@@ -71,6 +71,47 @@ const DISTRICT_ROUTES = {
   ]
 };
 
+export const VEHICLE_INSTANCES_PER_TYPE = 50;
+export const VEHICLE_PAINT_VARIANT_COUNT = 50;
+
+function paintVariantName(index) {
+  return `paint-${String(index + 1).padStart(2, '0')}`;
+}
+
+function createExpandedVehicleRosters(baseRosters) {
+  const expanded = Object.fromEntries(Object.keys(baseRosters).map(district => [district, []]));
+  const homes = new Map();
+  const baseCounts = new Map();
+  const counts = new Map();
+
+  for (const [district, entries] of Object.entries(baseRosters)) {
+    for (const [type] of entries) {
+      if (!homes.has(type)) homes.set(type, []);
+      if (!homes.get(type).includes(district)) homes.get(type).push(district);
+      const count = counts.get(type) || 0;
+      expanded[district].push([type, paintVariantName(count)]);
+      counts.set(type, count + 1);
+      baseCounts.set(type, (baseCounts.get(type) || 0) + 1);
+    }
+  }
+
+  // Every authored vehicle archetype has exactly fifty city-wide instances.
+  // Copies are distributed only among districts where that vehicle already belongs.
+  for (const [type, districts] of homes) {
+    let count = counts.get(type) || 0;
+    const originalCount = baseCounts.get(type) || 0;
+    while (count < VEHICLE_INSTANCES_PER_TYPE) {
+      const district = districts[(count - originalCount) % districts.length];
+      expanded[district].push([type, paintVariantName(count)]);
+      count++;
+    }
+    counts.set(type, count);
+  }
+  return expanded;
+}
+
+export const DISTRICT_VEHICLE_ROSTERS = createExpandedVehicleRosters(BASE_DISTRICT_VEHICLE_ROSTERS);
+
 // Grab3D vehicle GLBs are CC0 1.0. Model pivots face local +Z and wheels are
 // separate named nodes, so they can be streamed per district and rotated in-game.
 export const DISTRICT_VEHICLE_ASSETS = {
@@ -115,11 +156,28 @@ export const DISTRICT_VEHICLE_PROFILES = {
   tractor: { width: 2.38, length: 4.73, body: 1.05, cabin: 1.55, speed: 3.6, wheels: 4, tractor: true }
 };
 
-const PAINT_TINTS = {
-  silver: [0.91, 0.93, 0.95], white: [1, 1, 1], black: [0.25, 0.27, 0.30], dark: [0.40, 0.42, 0.45],
-  navy: [0.54, 0.63, 0.83], blue: [0.68, 0.82, 1], yellow: [1, 0.86, 0.48],
-  green: [0.68, 0.92, 0.68], red: [1, 0.66, 0.60]
-};
+function hslToRgb(hue, saturation, lightness) {
+  const c = (1 - Math.abs(2 * lightness - 1)) * saturation;
+  const x = c * (1 - Math.abs((hue / 60) % 2 - 1));
+  const m = lightness - c / 2;
+  const rgb = hue < 60 ? [c, x, 0] : hue < 120 ? [x, c, 0] : hue < 180 ? [0, c, x]
+    : hue < 240 ? [0, x, c] : hue < 300 ? [x, 0, c] : [c, 0, x];
+  return rgb.map(value => Number((value + m).toFixed(4)));
+}
+
+const PAINT_VARIANTS = Array.from({ length: VEHICLE_PAINT_VARIANT_COUNT }, (_, index) => {
+  const number = index + 1;
+  const hue = (index * 137.508 + 11) % 360;
+  const saturation = .68 + (index % 3) * .055;
+  const lightness = .39 + (index % 5) * .035;
+  return {
+    name: paintVariantName(index),
+    label: `Livery ${String(number).padStart(2, '0')}`,
+    color: hslToRgb(hue, saturation, lightness)
+  };
+});
+const PAINT_TINTS = Object.fromEntries(PAINT_VARIANTS.map(paint => [paint.name, paint.color]));
+const PAINT_LABELS = Object.fromEntries(PAINT_VARIANTS.map(paint => [paint.name, paint.label]));
 
 function makeRoute(route) {
   const dx = route.end[0] - route.start[0];
@@ -186,7 +244,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     modelRoot.setLocalPosition(0, 0, 0);
     modelRoot.setLocalEulerAngles(0, 0, 0);
     modelRoot.setLocalScale(1, 1, 1);
-    tintModel(modelRoot, descriptor, record.paint);
+    tintModel(modelRoot, descriptor, record.paintName || record.paint);
     const wheelNodes = descriptor.wheels.map(name => modelRoot.findByName(name)).filter(Boolean);
     if (wheelNodes.length !== descriptor.wheels.length) {
       modelRoot.destroy();
@@ -221,10 +279,12 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     fleet.assetState = 'loading';
     fleet.assetPromise = (async () => {
       const results = [];
-      // Load/instantiate one vehicle at a time. KTX2 transcoding and scene-node
-      // creation can spike on low-memory phones; yielding between vehicles
-      // keeps the city interactive while its nearest district streams in.
-      for (const record of fleet.records) {
+      // The full 900-vehicle pool is simulated as lightweight traffic records.
+      // Only a bounded number of GLB scene graphs are instantiated per district.
+      // This keeps KTX2 texture memory and draw calls under control on phones.
+      const modelBudget = lowMemoryDevice ? 10 : 24;
+      const modelCandidates = fleet.records.slice(0, modelBudget);
+      for (const record of modelCandidates) {
         try {
           await attachVehicleModel(record);
           results.push({ id: record.id, ready: true });
@@ -237,8 +297,10 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       }
       const ready = results.filter(result => result.ready).length;
       fleet.modelsReady = ready;
-      fleet.assetState = ready === fleet.records.length ? 'ready' : (ready > 0 ? 'partial' : 'error');
-      return { state: fleet.assetState, ready, total: fleet.records.length, errors: results.filter(result => !result.ready) };
+      fleet.modelBudget = modelBudget;
+      fleet.assetState = ready === modelCandidates.length && modelCandidates.length === fleet.records.length
+        ? 'ready' : (ready > 0 ? 'partial' : 'error');
+      return { state: fleet.assetState, ready, total: fleet.records.length, modelBudget, errors: results.filter(result => !result.ready) };
     })();
     return fleet.assetPromise;
   }
@@ -270,7 +332,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       const yaw = Math.atan2(route.ux * direction, route.uz * direction) * 180 / Math.PI;
       entity.setEulerAngles(0, yaw, 0);
       const record = {
-        id: `${district}-${type}-${index + 1}`, district, type, paintName, paint: paintName,
+        id: `${district}-${type}-${index + 1}`, district, type, paintName, paint: PAINT_LABELS[paintName] || paintName, paintVariant: paintName,
         entity, route, progress, direction,
         speed: DISTRICT_VEHICLE_PROFILES[type].speed * (0.88 + (index % 4) * 0.055),
         currentSpeed: DISTRICT_VEHICLE_PROFILES[type].speed * 0.9, lastAcceleration: 0, lights: null, updates: 0, playerControlled: false, modelReady: false, modelRoot: null,
@@ -447,7 +509,10 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       activeAssetState: activeFleets.length === 0 ? 'idle' : activeFleets.every(fleet => fleet.assetState === 'ready') ? 'ready' :
         activeFleets.some(fleet => fleet.assetState === 'error' || fleet.assetState === 'partial') ? 'partial' :
           activeFleets.some(fleet => fleet.assetState === 'loading') ? 'loading' : 'idle',
-      mobileBudget: lowMemoryDevice ? 'low-memory: one nearby district fleet; lazy GLB loading' : 'one nearby district fleet; lazy GLB loading'
+      vehicleInstancesPerType: VEHICLE_INSTANCES_PER_TYPE,
+      paintVariantsPerType: VEHICLE_PAINT_VARIANT_COUNT,
+      visibleModelBudgetPerDistrict: lowMemoryDevice ? 10 : 24,
+      mobileBudget: lowMemoryDevice ? 'low-memory: 10 detailed vehicle models; 900 logical fleet instances; one active district' : '24 detailed vehicle models; 900 logical fleet instances; one active district'
     };
   }
 
