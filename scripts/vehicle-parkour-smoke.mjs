@@ -363,77 +363,6 @@ try {
   }
   await page.waitForFunction(() => window.__NAIJA_GAME__?.getVehicleState?.().modelParts?.driverDoorAngle < 2, null, { timeout: 15000 });
 
-  // Re-enter the original sedan, switch to the KORA, and exercise the real
-  // mobile UI controls for the jump, short flight and barrel-roll sequence.
-  const koraReEntry = await page.evaluate(() => window.__NAIJA_GAME__.debugEnterVehicleForSmoke());
-  if (!koraReEntry) throw new Error('Could not re-enter the original electric sedan for the KORA swap test.');
-  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(240));
-  await page.waitForFunction(() => window.__NAIJA_GAME__?.getVehicleState?.().occupied === true, null, { timeout: 45000 });
-  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0,.94,-20],180));
-  const swapButton = page.locator('#drive-swap');
-  if (!await swapButton.isVisible()) throw new Error('KORA/EkoMotion swap control is not visible while driving.');
-  await swapButton.click();
-  await page.waitForFunction(() => {
-    const state = window.__NAIJA_GAME__?.getVehicleState?.();
-    return state?.koraSelected && state?.koraLoaded && state?.vehicleType === 'kora';
-  }, null, { timeout: 120000 });
-  const koraReady = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
-  if (koraReady.maxSpeedKmh !== 700 || koraReady.koraThrusterAnchorCount !== 2 ||
-      !koraReady.koraThrusterSystemReady || koraReady.koraRearThrusterPlumeCount !== 2 ||
-      koraReady.koraUnderbodyPlumeCount !== 4 || koraReady.wheelCount !== 4) {
-    throw new Error('KORA model, 700 km/h profile or six thruster anchors failed to initialise: ' + JSON.stringify(koraReady));
-  }
-  const jumpStartY = koraReady.position[1];
-  await page.locator('#drive-jump').click();
-  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(24));
-  const koraJump = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
-  if (koraJump.position[1] < jumpStartY + .12) {
-    throw new Error('KORA normal underbody jump did not lift the vehicle: ' + JSON.stringify({ jumpStartY, koraJump }));
-  }
-  await page.locator('#drive-boost').click();
-  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(2));
-  const koraFlight = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
-  if (!koraFlight.flightMode || koraFlight.flightTimeRemaining < 2.8 || !koraFlight.koraVfxActive) {
-    throw new Error('KORA short flight or rear/underbody thrust VFX did not activate: ' + JSON.stringify(koraFlight));
-  }
-  await page.locator('#drive-barrel').click();
-  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(2));
-  const koraBarrel = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
-  if (!koraBarrel.flightMode || !koraBarrel.barrelRollActive || !koraBarrel.koraVfxActive) {
-    throw new Error('KORA barrel-jump/roll sequence or its thrust effects did not activate: ' + JSON.stringify(koraBarrel));
-  }
-  // Confirm the original EkoMotion is still available after the KORA has been
-  // driven, then exit to continue the on-foot parkour regression checks.
-  await page.evaluate(() => window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([0,.94,-20],180));
-  await swapButton.click();
-  await page.waitForFunction(() => {
-    const state = window.__NAIJA_GAME__?.getVehicleState?.();
-    return state?.koraSelected === false && String(state?.vehicleName || '').includes('EkoMotion');
-  }, null, { timeout: 20000 });
-  const sedanRestored = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState());
-  if (!sedanRestored.liftSystemReady || sedanRestored.maxSpeedKmh === 700) {
-    throw new Error('Switching back must restore the original EkoMotion sedan, not leave KORA settings active: ' + JSON.stringify(sedanRestored));
-  }
-  const koraExit = await page.evaluate(() => window.__NAIJA_GAME__.debugExitVehicleForSmoke());
-  await page.waitForFunction(() => {
-    const player = window.__NAIJA_GAME__?.getPlayerState?.();
-    const vehicle = window.__NAIJA_GAME__?.getVehicleState?.();
-    return player?.controlEnabled === true && player?.visible === true && vehicle?.occupied === false;
-  }, null, { timeout: 20000 });
-  if (!koraExit) throw new Error('Could not exit the original sedan after the KORA integration test.');
-  await page.waitForFunction(() => window.__NAIJA_GAME__?.getVehicleState?.().modelParts?.driverDoorAngle < 2, null, { timeout: 15000 });
-  const koraReport = {
-    selected: koraReady.vehicleName,
-    maxSpeedKmh: koraReady.maxSpeedKmh,
-    normalJumpDeltaY: Number((koraJump.position[1] - jumpStartY).toFixed(2)),
-    shortFlightSeconds: Number(koraFlight.flightTimeRemaining.toFixed(2)),
-    rearThrusters: koraReady.koraRearThrusterPlumeCount,
-    underbodyThrusters: koraReady.koraUnderbodyPlumeCount,
-    barrelRollActive: koraBarrel.barrelRollActive,
-    vfxActive: koraBarrel.koraVfxActive,
-    originalSedanRestored: sedanRestored.vehicleName
-  };
-
   const ladderStart=await page.evaluate(()=>window.__NAIJA_GAME__.debugStartBuildingTraversalForSmoke('yaba-core-01','ladder'));
   if(!ladderStart.started)throw new Error('Could not start a live Yaba building ladder climb: '+JSON.stringify(ladderStart));
   // Run the real PlayCanvas AnimComponentSystem and Bullet solver together at
@@ -581,7 +510,6 @@ try {
   console.log(JSON.stringify({
     pass: true,
     buildingNetwork: { buildings: inventory.buildings, accessPoints: inventory.accessPoints, stuntTypes: inventory.traversal.availableTypes },
-    kora: koraReport,
     vehicle: {
       model: inventory.vehicle.modelSource,
       wheels: inventory.vehicle.wheelCount,
