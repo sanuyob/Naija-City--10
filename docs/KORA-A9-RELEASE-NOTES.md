@@ -15,7 +15,7 @@ KORA uses the premium GLB from the validated Blender build. Its four wheel pivot
 
 ## City traffic
 
-The 18 existing vehicle archetypes each have 50 city-wide copies, giving 900 traffic records. Each archetype uses 50 distinct paint finishes. These are distributed across the districts where that vehicle type already appears.
+The 18 existing vehicle archetypes plus EkoMotion V1 and KORA A9 GT are 20 distinct vehicle types. Each has 50 city-wide copies, giving 1,000 traffic records. Every type uses 50 distinct paint finishes. The two electric sedans use their own full GLBs and four-wheel pivots, and copies are distributed across the districts where each type appears.
 
 Only a nearby streamed visual pool is instantiated at once: 18 detailed models on low-memory devices and 36 on standard devices. Distant model meshes unload and are streamed back when they enter the nearby pool.
 
