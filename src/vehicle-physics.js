@@ -577,6 +577,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     chassis.body.setLinearVelocity(driveForceVector);
     chassis.body.activate(true);
 
+    controlledSpeedMps = Math.max(-5.5, Math.min(maxSpeedKmh / 3.6, controlledSpeedMps));
     const speedKmh=Math.abs(controlledSpeedMps*3.6);
     const steerAngle=-steeringInput*.64*Math.max(.48,1-speedKmh/155);
     vehicle.setSteeringValue(steerAngle,0);
@@ -596,7 +597,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     const postLength=Math.hypot(postForwardX,postForwardZ)||1;
     const postVelocity=chassis.body.getLinearVelocity();
     const postSpeed=postVelocity.x()*postForwardX/postLength+postVelocity.z()*postForwardZ/postLength;
-    controlledSpeedMps=postSpeed;
+    controlledSpeedMps = Math.max(-5.5, Math.min(maxSpeedKmh / 3.6, postSpeed));
     syncPlayer();
   }
 
@@ -628,6 +629,12 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   return {
     step,
     syncTraffic,
+    setWheelRoots: roots => {
+      if (!Array.isArray(roots) || roots.length !== 4 || roots.some(root => !root)) return false;
+      wheelRoots = roots.slice();
+      syncPlayer();
+      return true;
+    },
     setTrafficVehicleCollisionEnabled,
     syncPlayer,
     getSpeedKmh: () => controlledSpeedMps*3.6,
