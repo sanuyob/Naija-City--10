@@ -253,13 +253,6 @@ let destroyed = false;
     return true;
   }
 
-  function yieldToRenderFrame() {
-    return new Promise(resolve => {
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => resolve());
-      else setTimeout(resolve, 0);
-    });
-  }
-
   function queueVehicleModel(record) {
     if (!record) return Promise.resolve(false);
     if (record.modelReady) return Promise.resolve(true);
@@ -324,25 +317,6 @@ let destroyed = false;
     fleet.assetState = loading ? 'loading' : fleet.modelsReady > 0 ? 'partial' : 'idle';
   }
 
-  async function ensureFleetAssets(fleet) {
-    if (fleet.assetPromise) return fleet.assetPromise;
-    fleet.assetState = 'loading';
-    fleet.assetPromise = (async () => {
-      const results = [];
-      for (const record of fleet.records) {
-        const ready = await queueVehicleModel(record);
-        results.push({ id: record.id, ready, ...(record.modelError ? { error: record.modelError } : {}) });
-        await yieldToRenderFrame();
-        if (destroyed) break;
-      }
-      const ready = results.filter(result => result.ready).length;
-      fleet.modelsReady = fleet.records.filter(record => record.modelReady).length;
-      fleet.assetState = ready === fleet.records.length ? 'ready' : (ready > 0 ? 'partial' : 'error');
-      return { state: fleet.assetState, ready, total: fleet.records.length, errors: results.filter(result => !result.ready) };
-    })();
-    return fleet.assetPromise;
-  }
-
   for (const [district, entries] of Object.entries(DISTRICT_VEHICLE_ROSTERS)) {
     const districtParent = districtRoots[district];
     const spec = districtSpecs[district];
@@ -380,7 +354,7 @@ let destroyed = false;
       record.proxyRoot = createTrafficProxy(record);
       records.push(record); all.push(record);
     });
-    fleets[district] = { root, records, center: spec.center.slice(), active: false, assetState: 'idle', assetPromise: null, modelsReady: 0 };
+    fleets[district] = { root, records, center: spec.center.slice(), active: false, assetState: 'idle', modelsReady: 0 };
   }
 
   function update(dt, playerPosition = [0, 0, 0], remoteDistrictKey = null) {
@@ -529,12 +503,6 @@ let destroyed = false;
     };
   }
 
-  function ensureDistrictAssets(district) {
-    const fleet = fleets[district];
-    if (!fleet) return Promise.reject(new Error(`Unknown vehicle district: ${district}`));
-    return ensureFleetAssets(fleet);
-  }
-
   function destroy() {
     destroyed = true;
     for (const fleet of Object.values(fleets)) fleet.root.destroy();
@@ -551,7 +519,6 @@ let destroyed = false;
 
   return {
     update, getNearbyActivity, getNearestEnterableVehicle, setPlayerControlled, getState,
-    ensureDistrictAssets,
     ensureVehicleModel: recordOrId => {
       const record = typeof recordOrId === 'string' ? all.find(item => item.id === recordOrId) : recordOrId;
       return queueVehicleModel(record);

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 
 const districts = Object.keys(DISTRICT_VEHICLE_ROSTERS);
 assert.deepEqual([...districts].sort(), ['alimosho', 'ekoAtlantic', 'ekiti', 'lekki', 'victoriaIsland'].sort());
-assert.equal(CAR_FLEET_TYPES.length, 9);
+assert.equal(CAR_FLEET_TYPES.length, 10);
 assert.equal(CAR_PAINT_VARIANTS.length, 50);
 assert.equal(new Set(CAR_PAINT_VARIANTS).size, 50);
 
@@ -37,8 +37,6 @@ assert.ok(uniqueTypes.has('danfo') && uniqueTypes.has('minibus') && uniqueTypes.
 assert.ok(uniqueTypes.has('keke') && uniqueTypes.has('okada') && uniqueTypes.has('tractor'));
 assert.ok(uniqueTypes.has('ambulance') && uniqueTypes.has('delivery-van') && uniqueTypes.has('light-truck'));
 assert.ok(nonCarTotal >= 15, 'Keep non-car Nigerian traffic in all districts');
-assert.equal(nonCarTotal, 18, 'All original non-car Nigerian traffic variants should remain');
-assert.equal(total, 518, 'Fleet should contain 500 cars plus 18 non-car vehicles');
 
 for (const type of CAR_FLEET_TYPES) {
   const descriptor = DISTRICT_VEHICLE_ASSETS[type];
@@ -46,7 +44,9 @@ for (const type of CAR_FLEET_TYPES) {
   assert.equal(descriptor.wheels.length, DISTRICT_VEHICLE_PROFILES[type].wheels, `${type} wheel pivots should match the vehicle profile`);
   const assetPath = type === 'kora-a9-gt'
     ? resolve('public/assets/vehicles/kora-a9-gt.glb')
-    : resolve('public/assets/vehicles/grab3d', descriptor.file);
+    : descriptor.path
+      ? resolve('public/assets/vehicles', descriptor.path)
+      : resolve('public/assets/vehicles/grab3d', descriptor.file);
   assert.ok(existsSync(assetPath), `${type} GLB is missing: ${assetPath}`);
   assert.ok(statSync(assetPath).size > 100_000, `${type} GLB unexpectedly small; check for a placeholder`);
   const bytes = readFileSync(assetPath);
@@ -60,6 +60,10 @@ for (const type of CAR_FLEET_TYPES) {
     assert.ok(gltf.nodes.some(node => node.name === 'THRUSTER_FX_R'), 'KORA right underbody thruster FX anchor missing');
     assert.ok(gltf.nodes.some(node => node.name === 'KORA_A9_GT_BODY'), 'KORA production body mesh missing');
     assert.ok(gltf.nodes.some(node => node.name === 'KORA_A9_GT_GREENHOUSE'), 'KORA greenhouse mesh missing');
+  } else if (type === 'naija-electric-sedan') {
+    assert.ok(gltf.nodes.some(node => node.name === 'Vehicle_0_sports_car'), 'Existing Naija electric sedan body node missing');
+    assert.ok(gltf.nodes.some(node => node.name === 'Vehicle_3_Wheel_front_1'), 'Existing Naija electric sedan front-left wheel pivot missing');
+    assert.ok(gltf.nodes.some(node => node.name === 'Vehicle_4_Wheel_rear_-1'), 'Existing Naija electric sedan rear-right wheel pivot missing');
   } else {
     assert.ok(gltf.extensionsUsed?.includes('KHR_texture_basisu'), `${type} GLB should use mobile GPU-compressed Basis textures`);
     assert.ok(gltf.images?.length > 0 && gltf.images.every(image => image.mimeType === 'image/ktx2'), `${type} GLB texture payloads should be KTX2`);

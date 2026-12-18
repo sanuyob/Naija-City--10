@@ -833,7 +833,6 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     gameApi.debugUpdateDistrictTrafficForSmoke=(position)=>districtVehicleTraffic.update(1/60,position||playerController.getState().position,null);
     gameApi.debugUpdateFoliageForSmoke=(position,districtKey=null)=>{remoteDistrictKey=districtKey;const p=position||playerController.getState().position;stage08L.update(p,districtKey);stage08N.update(p,districtKey);return stage08P.update(p,districtKey);};
     gameApi.debugTalkNpcForSmoke=async(id,district='ekiti')=>{remoteDistrictKey=district;const position=playerController.getState().position;stage08L.update(position,remoteDistrictKey);stage08N.update(position,remoteDistrictKey);stage08P.update(position,remoteDistrictKey);districtNpcSystem.setActiveDistrict(district);const state=await districtNpcSystem.whenReady();return {result:districtNpcSystem.interact(id),npc:state.characters.find(actor=>actor.id===id)||null,activeDistrict:state.activeDistrict,activeCount:state.activeCount};};
-    gameApi.debugEnsureDistrictTrafficAssetsForSmoke=(district)=>districtVehicleTraffic.ensureDistrictAssets(district);
     gameApi.debugEnsureTrafficVehicleForSmoke=(vehicleId)=>districtVehicleTraffic.ensureVehicleModel(vehicleId);
     gameApi.debugKoraAbilityForSmoke=(action)=>vehicleSystem?.debugKoraAbility?.(action)||false;
     gameApi.debugSetKoraBoostForSmoke=(active)=>vehicleSystem?.debugSetKoraBoost?.(active)||null;
