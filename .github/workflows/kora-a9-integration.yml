@@ -26,6 +26,7 @@ jobs:
           git fetch origin feature/kora-a9-gt-premium-model-2026-12-17
           mkdir -p "$(dirname "$model")"
           git show FETCH_HEAD:ev-explainer/outputs/kora-a9-gt/KORA_A9_GT.glb > "$model"
+          node scripts/kora-a9-glb-compatibility.mjs "$model"
           test "$(head -c 4 "$model")" = "glTF"
           test "$(stat -c%s "$model")" -gt 1000000
 
