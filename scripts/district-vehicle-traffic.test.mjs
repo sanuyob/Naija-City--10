@@ -60,15 +60,15 @@ for (const type of types) {
   assert.match(readFileSync(licensePath, 'utf8'), /CC0 1\.0 Universal/, `${descriptor.id} must retain CC0 provenance`);
 }
 assert.ok(DISTRICT_VEHICLE_ROSTERS.ekoAtlantic.filter(([type]) => DISTRICT_VEHICLE_PROFILES[type].car).length >= 7);
-assert.equal(DISTRICT_VEHICLE_ROSTERS.yaba.length, 10, 'Yaba start district has its own imported vehicle fleet');
-assert.equal(DISTRICT_VEHICLE_ROSTERS.ikeja.length, 10, 'Ikeja electronics district has its own imported vehicle fleet');
+assert.ok(DISTRICT_VEHICLE_ROSTERS.yaba.length >= 128 && DISTRICT_VEHICLE_ROSTERS.yaba.length <= 129, 'Yaba receives its share of the 900-vehicle fleet');
+assert.ok(DISTRICT_VEHICLE_ROSTERS.ikeja.length >= 128 && DISTRICT_VEHICLE_ROSTERS.ikeja.length <= 129, 'Ikeja receives its share of the 900-vehicle fleet');
 assert.ok(DISTRICT_VEHICLE_ROSTERS.ekiti.some(([type]) => type === 'tractor'));
 assert.ok(DISTRICT_VEHICLE_ROSTERS.alimosho.some(([type]) => type === 'danfo'));
 const uniqueGlbFiles = new Set([...types].map(type => DISTRICT_VEHICLE_ASSETS[type].file));
 assert.equal(uniqueGlbFiles.size, 16, 'the traffic roster uses the 16 downloaded GLB files without claiming extra models');
 const trafficSource = readFileSync(resolve('src/district-vehicle-traffic.js'), 'utf8');
-assert.match(trafficSource, /maxRenderedModelsPerDistrict = lowMemoryDevice \\? 12 : 24/,
+assert.ok(trafficSource.includes('maxRenderedModelsPerDistrict = lowMemoryDevice ? 12 : 24'),
   'traffic rendering must remain capped for mobile memory budgets');
-assert.match(trafficSource, /FLEET_PAINT_NAMES = Array.from\\(\\{ length: 50 \\}/,
+assert.ok(trafficSource.includes('FLEET_PAINT_NAMES = Array.from({ length: 50 }'),
   'the runtime must generate a fifty-colour paint palette');
 console.log(JSON.stringify({ result: 'PASS', districts: districts.length, vehicles: total, uniqueTypes: types.size, uniqueGlbFiles: uniqueGlbFiles.size, paintsPerType: 50, byDistrict: Object.fromEntries(Object.entries(DISTRICT_VEHICLE_ROSTERS).map(([key, items]) => [key, items.map(([type]) => type)])) }, null, 2));
