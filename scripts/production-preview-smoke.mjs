@@ -31,10 +31,10 @@ try {
   if (!camera?.ok) throw new Error('Production build could not open Ekiti CCTV');
   await page.waitForFunction(() => {
     const fleet = window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.();
-    return fleet?.totalVehicles === 70 && fleet.byDistrict?.ekiti?.active === true;
+    return fleet?.totalVehicles === 900 && fleet.byDistrict?.ekiti?.count === 187 && fleet.byDistrict?.ekiti?.active === true;
   }, null, { timeout: 15000 });
   const ekitiTraffic = await page.evaluate(() => window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.());
-  if (ekitiTraffic.activeVehicles !== 10 || ekitiTraffic.byDistrict.ekiti.count !== 10) throw new Error('Ekiti district fleet did not stream ten vehicles: ' + JSON.stringify(ekitiTraffic));
+  if (ekitiTraffic.activeVehicles !== 187 || ekitiTraffic.byDistrict.ekiti.count !== 187) throw new Error('Ekiti district fleet did not stream 187 vehicles: ' + JSON.stringify(ekitiTraffic));
   await page.waitForFunction(() => {
     const state = window.__NAIJA_GAME__?.getNpcPopulationState?.();
     return state?.activeDistrict === 'ekiti' && state.characters?.some(actor => actor.id === 'ekiti-farm-hand' && actor.loaded && actor.visible);
@@ -53,7 +53,7 @@ try {
   if (!cleanerCamera?.ok) throw new Error('Production build could not activate Alimosho for cleaner outfit verification.');
   await page.waitForFunction(() => window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.()?.byDistrict?.alimosho?.active === true, null, { timeout: 15000 });
   const alimoshoTraffic = await page.evaluate(() => window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.());
-  if (alimoshoTraffic.activeVehicles !== 10 || alimoshoTraffic.byDistrict.alimosho.count !== 10) throw new Error('Alimosho district fleet did not stream ten vehicles: ' + JSON.stringify(alimoshoTraffic));
+  if (alimoshoTraffic.activeVehicles !== 122 || alimoshoTraffic.byDistrict.alimosho.count !== 122) throw new Error('Alimosho district fleet did not stream 122 vehicles: ' + JSON.stringify(alimoshoTraffic));
   try {
     await page.waitForFunction(() => {
       const cleaner = window.__NAIJA_NPC_SYSTEM__?.getState?.()?.characters?.find(actor => actor.id === 'alimosho-street-cleaner');
