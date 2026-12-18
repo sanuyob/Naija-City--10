@@ -378,7 +378,7 @@ assert.match(game,/createAudioSystem/,'The live game must mount its player audio
 assert.ok(game.includes('audioSystem.play(sound,meta.surface||\'asphalt\')'),'Player movement and action feedback must call the audio system');
 assert.match(audio,/procedural-web-audio/,'The audio layer must expose its procedural Web Audio mode');
 assert.match(audio,/played: \{ \.\.\.played \}/,'The audio layer must expose effect-event counters for QA');
-assert.match(physics,/stepSimulation\(h,4,1\/60\)/,'Bullet vehicle world must use fixed 60 Hz substeps');
+assert.match(physics,/stepSimulation\(h,koraSpeedProfile\?16:4,koraSpeedProfile\?1\/120:1\/60\)/,'Bullet vehicle physics must use 60 Hz normally and 120 Hz substeps for KORA high-speed flight');
 assert.match(css,/touch-action:\s*none/);
 assert.match(vite,/chunkSizeWarningLimit:\s*1800/);
 assert.ok(pkg.dependencies?.playcanvas);
