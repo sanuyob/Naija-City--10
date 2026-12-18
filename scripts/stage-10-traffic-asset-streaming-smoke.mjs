@@ -29,7 +29,8 @@ try {
       game.debugSetPlayerForSmoke([first.position[0] + 2.5, 0.12, first.position[2]], 90);
       game.debugUpdateDistrictTrafficForSmoke(first.position);
       const loaded = await game.debugEnsureDistrictTrafficAssetsForSmoke(district);
-      const expectedModelBudget = Math.min(24, loaded.total);
+      const expectedPerDistrictBudget = initial.mobileBudget.includes('maximum 12') ? 12 : 24;
+      const expectedModelBudget = Math.min(expectedPerDistrictBudget, loaded.total);
       if (loaded.state !== 'ready' || loaded.ready !== expectedModelBudget) {
         throw new Error(`Traffic model stream failed in ${district}: ${JSON.stringify({ ...loaded, expectedModelBudget })}`);
       }
