@@ -6,27 +6,40 @@ import { resolve } from 'node:path';
 const districts = Object.keys(DISTRICT_VEHICLE_ROSTERS);
 assert.deepEqual(districts.sort(), ['yaba', 'ikeja', 'alimosho', 'ekoAtlantic', 'ekiti', 'lekki', 'victoriaIsland'].sort());
 const types = new Set();
+const typeCounts = new Map();
+const paintsByType = new Map();
+const districtCounts = {};
 let total = 0;
-let carCount = 0;
 for (const [district, roster] of Object.entries(DISTRICT_VEHICLE_ROSTERS)) {
-  assert.equal(roster.length, 10, `${district} should have ten representative traffic vehicles`);
+  assert.ok(roster.length === 128 || roster.length === 129, `${district} should receive a balanced share of the 900-vehicle city fleet`);
+  districtCounts[district] = roster.length;
   for (const [type, paint] of roster) {
     assert.ok(DISTRICT_VEHICLE_PROFILES[type], `${district} references unknown vehicle type ${type}`);
     assert.ok(DISTRICT_VEHICLE_PROFILES[type].speed > 0, `${type} needs a positive cruising speed`);
     assert.ok(typeof paint === 'string' && paint.length > 0, `${type} needs a paint variant`);
     types.add(type);
     total++;
-    if (DISTRICT_VEHICLE_PROFILES[type].car) carCount++;
+    typeCounts.set(type, (typeCounts.get(type) || 0) + 1);
+    if (!paintsByType.has(type)) paintsByType.set(type, new Set());
+    paintsByType.get(type).add(paint);
   }
 }
-assert.equal(total, 70);
+assert.equal(types.size, 18, 'all eighteen existing vehicle classes must be retained');
+assert.equal(total, 900, 'every existing vehicle class must have fifty instances');
+for (const type of types) {
+  assert.equal(typeCounts.get(type), 50, `${type} must have exactly fifty vehicles`);
+  assert.equal(paintsByType.get(type).size, 50, `${type} must have fifty distinctive paint variants`);
+}
+assert.equal(Object.values(districtCounts).reduce((sum, count) => sum + count, 0), 900);
+assert.ok(Object.values(districtCounts).every(count => count >= 128 && count <= 129));
 assert.ok(types.has('saloon') && types.has('suv') && types.has('hatchback') && types.has('taxi'));
 assert.ok(types.has('danfo') && types.has('minibus') && types.has('city-bus'));
 assert.ok(!types.has('coaster'), 'Coaster roster entry was replaced by a model that matches the actual city-bus asset');
 assert.ok(types.has('keke') && types.has('okada') && types.has('tractor'));
 assert.ok(types.has('pickup') && types.has('light-truck') && types.has('delivery-van'));
 assert.ok(types.has('ambulance') && types.has('police-car'));
-assert.ok(carCount / total >= 0.60, `Private/road cars should remain the majority: ${carCount}/${total}`);
+// Every class receives equal representation; taxis, buses, emergency vehicles,
+ // motorcycles, tricycles and utility vehicles are intentionally not filtered.
 for (const type of types) {
   const descriptor = DISTRICT_VEHICLE_ASSETS[type];
   assert.ok(descriptor, `${type} needs a real vehicle GLB asset manifest entry`);
@@ -53,4 +66,9 @@ assert.ok(DISTRICT_VEHICLE_ROSTERS.ekiti.some(([type]) => type === 'tractor'));
 assert.ok(DISTRICT_VEHICLE_ROSTERS.alimosho.some(([type]) => type === 'danfo'));
 const uniqueGlbFiles = new Set([...types].map(type => DISTRICT_VEHICLE_ASSETS[type].file));
 assert.equal(uniqueGlbFiles.size, 16, 'the traffic roster uses the 16 downloaded GLB files without claiming extra models');
-console.log(JSON.stringify({ result: 'PASS', districts: districts.length, vehicles: total, uniqueTypes: types.size, uniqueGlbFiles: uniqueGlbFiles.size, carCount, carShare: `${(carCount / total * 100).toFixed(1)}%`, byDistrict: Object.fromEntries(Object.entries(DISTRICT_VEHICLE_ROSTERS).map(([key, items]) => [key, items.map(([type]) => type)])) }, null, 2));
+const trafficSource = readFileSync(resolve('src/district-vehicle-traffic.js'), 'utf8');
+assert.match(trafficSource, /maxRenderedModelsPerDistrict = lowMemoryDevice \\? 12 : 24/,
+  'traffic rendering must remain capped for mobile memory budgets');
+assert.match(trafficSource, /FLEET_PAINT_NAMES = Array.from\\(\\{ length: 50 \\}/,
+  'the runtime must generate a fifty-colour paint palette');
+console.log(JSON.stringify({ result: 'PASS', districts: districts.length, vehicles: total, uniqueTypes: types.size, uniqueGlbFiles: uniqueGlbFiles.size, paintsPerType: 50, byDistrict: Object.fromEntries(Object.entries(DISTRICT_VEHICLE_ROSTERS).map(([key, items]) => [key, items.map(([type]) => type)])) }, null, 2));
