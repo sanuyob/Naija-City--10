@@ -4,7 +4,7 @@ import { attachVehicleLights } from './vehicle-lights.js';
 
 const BASE = import.meta.env?.BASE_URL || '/';
 
-export const DISTRICT_VEHICLE_ROSTERS = {
+const BASE_DISTRICT_VEHICLE_ROSTERS = {
   // These are the two districts where the player currently starts and spends
   // time. Imported vehicles must be present here too, not only in the five
   // remote district slices.
@@ -116,10 +116,42 @@ export const DISTRICT_VEHICLE_PROFILES = {
 };
 
 const PAINT_TINTS = {
-  silver: [0.91, 0.93, 0.95], white: [1, 1, 1], black: [0.25, 0.27, 0.30], dark: [0.40, 0.42, 0.45],
-  navy: [0.54, 0.63, 0.83], blue: [0.68, 0.82, 1], yellow: [1, 0.86, 0.48],
-  green: [0.68, 0.92, 0.68], red: [1, 0.66, 0.60]
+  silver:[.91,.93,.95], white:[1,1,1], black:[.25,.27,.30], dark:[.40,.42,.45],
+  navy:[.24,.31,.52], blue:[.18,.40,.82], yellow:[1,.76,.08], green:[.12,.48,.24], red:[.78,.06,.08],
+  pearl:[.94,.90,.78], 'pearl-white':[.97,.95,.88], 'pearl-blue':[.58,.78,.92],
+  graphite:[.30,.33,.37], gunmetal:[.25,.29,.34], titanium:[.52,.56,.60],
+  champagne:[.76,.64,.42], 'rose-gold':[.78,.40,.34], copper:[.65,.29,.16], bronze:[.48,.28,.12],
+  crimson:[.56,.015,.045], scarlet:[.92,.035,.025], burgundy:[.30,.025,.10], coral:[.98,.27,.20],
+  orange:[.98,.28,.035], amber:[.95,.49,.04], lemon:[.92,.90,.08], lime:[.42,.72,.05],
+  emerald:[.015,.42,.25], forest:[.035,.22,.12], mint:[.32,.79,.61], teal:[.015,.45,.46],
+  turquoise:[.02,.68,.68], cyan:[.02,.66,.84], 'ice-blue':[.55,.82,.98], cobalt:[.04,.20,.64],
+  sapphire:[.06,.18,.48], indigo:[.18,.15,.48], violet:[.39,.18,.70], purple:[.39,.055,.62],
+  magenta:[.78,.02,.48], fuchsia:[.95,.015,.58], 'hot-pink':[.98,.12,.48], blush:[.88,.48,.52],
+  sand:[.68,.58,.40], beige:[.78,.69,.53], mocha:[.36,.21,.14], chocolate:[.24,.11,.065],
+  cream:[.94,.84,.64], 'satin-black':[.10,.12,.15], slate:[.35,.40,.48], olive:[.36,.38,.10]
 };
+
+export const VEHICLE_VARIANTS_PER_TYPE = 50;
+const PAINT_VARIANT_NAMES = Object.keys(PAINT_TINTS);
+
+function expandVehicleRosters(baseRosters) {
+  const expanded = Object.fromEntries(Object.keys(baseRosters).map(district => [district, []]));
+  for (const type of Object.keys(DISTRICT_VEHICLE_PROFILES)) {
+    const eligibleDistricts = Object.keys(baseRosters)
+      .filter(district => baseRosters[district].some(([entryType]) => entryType === type));
+    if (!eligibleDistricts.length) continue;
+    for (let variant = 0; variant < VEHICLE_VARIANTS_PER_TYPE; variant++) {
+      const district = eligibleDistricts[variant % eligibleDistricts.length];
+      expanded[district].push([type, PAINT_VARIANT_NAMES[variant]]);
+    }
+  }
+  return expanded;
+}
+
+// Exactly 50 city-wide copies per vehicle archetype. Copies share the original
+// licensed GLB and receive a unique material tint; district streaming controls
+// how many detailed models are resident at once on mobile devices.
+export const DISTRICT_VEHICLE_ROSTERS = expandVehicleRosters(BASE_DISTRICT_VEHICLE_ROSTERS);
 
 function makeRoute(route) {
   const dx = route.end[0] - route.start[0];
