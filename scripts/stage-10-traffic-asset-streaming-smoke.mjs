@@ -37,21 +37,31 @@ try {
         throw new Error(`Expected exactly one active district fleet while streaming ${district}; got ${trafficState.activeDistrictCount}`);
       }
       const fleet = trafficState.byDistrict[district];
-      const incomplete = fleet.vehicles.filter(vehicle => !vehicle.modelReady || !vehicle.assetId || vehicle.meshInstanceCount < 1 || vehicle.wheelCount !== ({saloon:4,hatchback:4,suv:4,executive:4,taxi:4,'station-wagon':4,'police-car':4,ambulance:4,'light-truck':4,'city-bus':4,danfo:4,minibus:4,'delivery-van':4,'service-van':4,pickup:4,keke:3,okada:2,tractor:4}[vehicle.type]));
+      const expectedWheels = {saloon:4,hatchback:4,suv:4,executive:4,taxi:4,'station-wagon':4,'police-car':4,ambulance:4,'light-truck':4,'city-bus':4,danfo:4,minibus:4,'delivery-van':4,'service-van':4,pickup:4,keke:3,okada:2,tractor:4,'kora-a9-gt':4};
+      const loadedModels = fleet.vehicles.filter(vehicle => vehicle.modelReady);
+      if (loadedModels.length !== fleet.modelsReady || loadedModels.length !== fleet.streamedVehicleCount) {
+        throw new Error(`Streamed model count mismatch in ${district}: ${JSON.stringify({loaded:loadedModels.length,reported:fleet.modelsReady,streamed:fleet.streamedVehicleCount})}`);
+      }
+      if (fleet.streamedVehicleCount > 50 || fleet.streamedVehicleCount < 1) {
+        throw new Error(`Active district exceeded its 50-model streaming budget in ${district}: ${fleet.streamedVehicleCount}`);
+      }
+      const incomplete = loadedModels.filter(vehicle => !vehicle.assetId || vehicle.meshInstanceCount < 1 || vehicle.wheelCount !== expectedWheels[vehicle.type]);
       if (incomplete.length) throw new Error(`Missing GLB mesh or wheel pivots in ${district}: ${JSON.stringify(incomplete)}`);
       reports.push({
         district,
-        vehicles: fleet.count,
+        registryVehicles: fleet.count,
+        streamedModels: loadedModels.length,
         loadedModels: fleet.modelsReady,
-        uniqueModels: [...new Set(fleet.vehicles.map(vehicle => vehicle.assetId))],
-        totalMeshInstances: fleet.vehicles.reduce((sum, vehicle) => sum + vehicle.meshInstanceCount, 0),
-        wheelPivotsVerified: fleet.vehicles.reduce((sum, vehicle) => sum + vehicle.wheelCount, 0)
+        uniqueModels: [...new Set(loadedModels.map(vehicle => vehicle.assetId))],
+        totalMeshInstances: loadedModels.reduce((sum, vehicle) => sum + vehicle.meshInstanceCount, 0),
+        wheelPivotsVerified: loadedModels.reduce((sum, vehicle) => sum + vehicle.wheelCount, 0)
       });
     }
     return {
       result: 'PASS',
       streamedDistricts: reports.length,
-      trafficVehiclesVerified: reports.reduce((sum, report) => sum + report.vehicles, 0),
+      citywideVehiclesRegistered: reports.reduce((sum, report) => sum + report.registryVehicles, 0),
+      streamedModelsInstantiated: reports.reduce((sum, report) => sum + report.streamedModels, 0),
       distinctAssetModels: [...new Set(reports.flatMap(report => report.uniqueModels))].length,
       reports
     };

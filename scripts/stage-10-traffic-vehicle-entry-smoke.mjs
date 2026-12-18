@@ -21,10 +21,24 @@ try {
   await page.waitForFunction(() => window.__NAIJA_GAME__?.ready && window.__NAIJA_GAME__?.getVehicleState?.()?.modelReady, null, { timeout: 120000 });
   const results = await page.evaluate(async () => {
     const game = window.__NAIJA_GAME__;
-    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup']);
+    const carTypes = new Set(['saloon','hatchback','suv','taxi','executive','station-wagon','police-car','pickup','kora-a9-gt']);
     const initial = game.getDistrictVehicleTrafficState();
-    const targets = Object.entries(initial.byDistrict).flatMap(([district, fleet]) => fleet.vehicles
-      .filter(vehicle => carTypes.has(vehicle.type)).map(vehicle => ({ district, ...vehicle })));
+    const targetByType = new Map();
+    for (const [district, fleet] of Object.entries(initial.byDistrict)) {
+      const first = fleet.vehicles[0];
+      game.debugSetPlayerForSmoke([first.position[0] + 2.5, 0.12, first.position[2]], 90);
+      game.debugUpdateDistrictTrafficForSmoke(first.position);
+      const loaded = await game.debugEnsureDistrictTrafficAssetsForSmoke(district);
+      if (loaded.state !== 'ready') throw new Error(`Unable to stream district traffic models in ${district}: ${JSON.stringify(loaded)}`);
+      const readyFleet = game.getDistrictVehicleTrafficState().byDistrict[district];
+      for (const vehicle of readyFleet.vehicles) {
+        if (vehicle.modelReady && carTypes.has(vehicle.type) && !targetByType.has(vehicle.type)) {
+          targetByType.set(vehicle.type, { district, ...vehicle });
+        }
+      }
+    }
+    const targets = [...targetByType.values()];
+    if (!targets.length) throw new Error('No enterable traffic vehicle models were streamed.');
     const checked = [];
     for (const target of targets) {
       game.debugSetPlayerForSmoke([target.position[0] + 3.0, 0.12, target.position[2]], 90);
@@ -73,6 +87,7 @@ try {
       }
       checked.push({ id: target.id, type: target.type, district: target.district, assetId: candidate.assetId, wheelPivots: candidate.wheelCount, movedMetres: Number(Math.hypot(drive.vehicle.position[0] - driving.position[0], drive.vehicle.position[2] - driving.position[2]).toFixed(2)), speedKmh: drive.vehicle.speedKmh });
     }
+    if (!checked.some(item => item.type === 'kora-a9-gt')) throw new Error('KORA A9 GT was not verified as enterable traffic.');
     return { result: 'PASS', enterableTrafficCarsChecked: checked.length, districts: [...new Set(checked.map(item => item.district))], vehicleTypes: [...new Set(checked.map(item => item.type))], assetModels: [...new Set(checked.map(item => item.assetId))], checked };
   });
   if (errors.length) throw new Error('Browser errors: ' + errors.join('; '));

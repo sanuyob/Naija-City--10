@@ -55,6 +55,8 @@ jobs:
           "$ktx_bin" --version
       - name: Build the playable game with GitHub Pages base path
         run: npm run build
+      - name: Verify 50-per-model city roster and all vehicle GLBs
+        run: node scripts/district-vehicle-traffic.test.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:

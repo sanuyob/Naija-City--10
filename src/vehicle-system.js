@@ -128,6 +128,7 @@ export async function createVehicleSystem({
   let cameraInitialized = false;
   let uiClock = 0;
   let boostVisualTimer = 0;
+  let boostVisualDuration = 0;
   let boostVisualClock = 0;
   let boostOpenAmount = 0;
   let liftPodRoots = [];
@@ -696,16 +697,17 @@ export async function createVehicleSystem({
     const isEkoMotion = modelSource.startsWith('EkoMotion V1');
     if (!occupied || activeTrafficRecord || (!isKora && !isEkoMotion)) return false;
     const profile = isKora ? {
-      forwardImpulseFactor: 6.8,
-      verticalImpulseFactor: 7.2,
-      pitchRate: 2.35,
-      rollRate: 3.45,
-      durationSeconds: 3.35,
-      cooldownSeconds: 4.2,
-      gravityY: -2.55
+      forwardImpulseFactor: 9.2,
+      verticalImpulseFactor: 10.2,
+      pitchRate: 1.2,
+      rollRate: 4.6,
+      durationSeconds: 4.8,
+      cooldownSeconds: 5.2,
+      gravityY: -2.45
     } : undefined;
     if (!vehiclePhysics?.activateFlightBoost?.(profile)) return false;
-    boostVisualTimer = isKora ? 3.35 : 2.65;
+    boostVisualDuration = isKora ? 4.8 : 2.65;
+    boostVisualTimer = boostVisualDuration;
     boostVisualClock = 0;
     onStatus(isKora
       ? 'KORA A9 GT barrel jump · underbody ion thrust active'
@@ -714,6 +716,7 @@ export async function createVehicleSystem({
     for (const anchor of anchors) {
       const p = anchor.getPosition();
       vfxSystem?.emit?.('boost', [p.x, p.y - .16, p.z], isKora ? 1.45 : 1.15, 'metal');
+      if (isKora) vfxSystem?.emit?.('spark', [p.x, p.y - .10, p.z], .55, 'metal');
     }
     setVehicleUi(true);
     return true;
@@ -722,11 +725,13 @@ export async function createVehicleSystem({
   function activateNormalJump() {
     if (!occupied || activeDriveModel !== 'kora' || activeTrafficRecord) return false;
     if (!vehiclePhysics?.activateNormalJump?.()) return false;
+    boostVisualDuration = .72;
     boostVisualTimer = Math.max(boostVisualTimer, .72);
     boostVisualClock = 0;
     for (const anchor of koraThrusterAnchors) {
       const p = anchor.getPosition();
       vfxSystem?.emit?.('boost', [p.x, p.y - .16, p.z], 1.25, 'metal');
+      vfxSystem?.emit?.('spark', [p.x, p.y - .10, p.z], .55, 'metal');
     }
     onStatus('KORA A9 GT vertical hop · stabilisers active');
     setVehicleUi(true);
@@ -789,11 +794,12 @@ export async function createVehicleSystem({
     }
     const active = boostVisualTimer > 0;
     const isKora = activeDriveModel === 'kora';
-    const pulse = .72 + .28 * Math.sin((3.35 - boostVisualTimer) * 31);
+    const effectElapsed = Math.max(0, boostVisualDuration - boostVisualTimer);
+    const pulse = .72 + .28 * Math.sin(effectElapsed * 31);
     if (isKora) {
       for (let index = 0; index < koraThrusterRings.length; index++) {
         const ring = koraThrusterRings[index], base = koraThrusterRingBase[index];
-        if (ring && base) ring.setLocalEulerAngles(base.x, base.y, base.z + (active ? (3.35 - boostVisualTimer) * 520 : 0));
+        if (ring && base) ring.setLocalEulerAngles(base.x, base.y, base.z + (active ? effectElapsed * 520 : 0));
       }
     }
     for (const plume of boostPlumes) {
@@ -808,6 +814,7 @@ export async function createVehicleSystem({
         for (const pod of thrusters) {
           const p = pod.getPosition();
           vfxSystem?.emit?.('boost', [p.x, p.y - .18, p.z], isKora ? 1.18 : .78, 'metal');
+          if (isKora) vfxSystem?.emit?.('spark', [p.x, p.y - .10, p.z], .55, 'metal');
         }
         boostVisualClock = isKora ? .085 : .18;
       }
