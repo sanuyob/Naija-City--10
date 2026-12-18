@@ -76,6 +76,15 @@ export async function createVehicleSystem({
   let modelSource = 'procedural-fallback';
   let carAsset = null;
   let carVisual = null;
+  let baseModelSource = 'procedural-fallback';
+  let baseVehicleName = 'Naija City Sedan';
+  let activePlayerVehicle = 'base';
+  let koraAsset = null;
+  let koraVisual = null;
+  let koraWheelRoots = [];
+  let koraThrusterVisuals = [];
+  let koraLoadPromise = null;
+  let switchingVehicle = false;
   let wheelRoots = [];
   let sedanWheelRoots = [];
   let districtTraffic = null;
@@ -133,6 +142,9 @@ export async function createVehicleSystem({
   let liftPodRoots = [];
   let liftShutters = [];
   let boostPlumes = [];
+  let boostVisualDuration = 2.65;
+  let koraThrusterVfxClock = 0;
+  let barrelRollVfxClock = 0;
 
   try {
     const preferredEkoMotionModel = 'ekomotion-v1-aerohalo-rev22.glb';
@@ -245,9 +257,12 @@ export async function createVehicleSystem({
     wheelRoots = makeFallbackCar(app, car);
   }
 
+  baseModelSource = modelSource;
+  baseVehicleName = activeVehicleName;
   const startPosition = { x: 0, y: .94, z: 5.5 };
   const colliders = [...buildingColliders, ...streetColliders];
-  vehiclePhysics = await createVehiclePhysics(car, traffic, wheelRoots, {
+  const physicsWheelRoots = wheelRoots;
+  vehiclePhysics = await createVehiclePhysics(car, traffic, physicsWheelRoots, {
     position: startPosition,
     yaw: 180,
     colliders
@@ -275,6 +290,142 @@ export async function createVehicleSystem({
 
   function setVehicleUi(active) {
     window.__NAIJA_RPG_UI__?.setVehicleMode?.(active, getState());
+  }
+
+  function makeKoraThrusterMaterial() {
+    const material = new pc.StandardMaterial();
+    material.diffuse = new pc.Color(.02, .32, .52);
+    material.emissive = new pc.Color(.03, .62, 1);
+    material.opacity = .9;
+    material.blendType = pc.BLEND_ADDITIVE;
+    material.depthWrite = false;
+    material.useLighting = false;
+    material.update();
+    return material;
+  }
+
+  async function ensureKoraVehicle() {
+    if (koraVisual) return true;
+    if (koraLoadPromise) return koraLoadPromise;
+    koraLoadPromise = (async () => {
+      const url = assetUrl('kora-a9-gt.glb');
+      if (!await isGlbAvailable(url)) throw new Error('KORA A9 GT model is not present in this published build yet.');
+      koraAsset = await waitForAsset(app, 'kora-a9-gt-premium', url);
+      const visual = koraAsset.resource.instantiateRenderEntity();
+      visual.name = 'kora-a9-gt-player-visual';
+      visual.setLocalPosition(0, -.94, 0);
+      // The KORA GLB faces +Z; the Bullet player chassis faces -Z.
+      visual.setLocalEulerAngles(0, 180, 0);
+      const aliases = [['wheel_FR'], ['wheel_FL'], ['wheel_RR'], ['wheel_RL']];
+      const wheels = aliases.map(names => names.map(name => visual.findByName(name)).find(Boolean) || null);
+      if (wheels.length !== 4 || wheels.some(wheel => !wheel)) {
+        visual.destroy();
+        throw new Error('KORA A9 GT is missing one or more named wheel pivots.');
+      }
+      car.addChild(visual);
+      visual.enabled = false;
+      koraVisual = visual;
+      koraWheelRoots = wheels;
+
+      const material = makeKoraThrusterMaterial();
+      for (const [suffix, x] of [['L', -.51], ['R', .51]]) {
+        const anchor = visual.findByName('THRUSTER_FX_' + suffix);
+        if (!anchor) throw new Error('KORA A9 GT is missing THRUSTER_FX_' + suffix + '.');
+        // The exported empty anchors retain their names; define their runtime
+        // exhaust points against the documented Blender coordinates.
+        anchor.setLocalPosition(x, .56, -2.59);
+        const plume = new pc.Entity('kora-a9-gt-ion-plume-' + suffix);
+        plume.addComponent('render', { type: 'cone', material });
+        plume.setLocalPosition(0, -.52, 0);
+        plume.setLocalEulerAngles(180, 0, 0);
+        plume.setLocalScale(.22, 1.18, .22);
+        plume.render.enabled = false;
+        anchor.addChild(plume);
+        const glow = new pc.Entity('kora-a9-gt-ion-glow-' + suffix);
+        glow.addComponent('render', { type: 'sphere', material });
+        glow.setLocalPosition(0, -.06, 0);
+        glow.setLocalScale(.26, .26, .26);
+        glow.render.enabled = false;
+        anchor.addChild(glow);
+        koraThrusterVisuals.push({ anchor, plume, glow, baseScale: .22 });
+      }
+      if (koraThrusterVisuals.length !== 2) throw new Error('KORA A9 GT twin thruster anchors did not initialise.');
+      return true;
+    })().catch(error => {
+      koraLoadPromise = null;
+      koraAsset?.unload?.();
+      koraAsset = null;
+      throw error;
+    });
+    return koraLoadPromise;
+  }
+
+  async function switchPlayerVehicle() {
+    if (!occupied || activeTrafficRecord || entering || switchingVehicle) return false;
+    switchingVehicle = true;
+    try {
+      if (activePlayerVehicle === 'kora') {
+        if (!carVisual) throw new Error('The original electric sedan is unavailable.');
+        koraVisual.enabled = false;
+        carVisual.enabled = true;
+        activePlayerVehicle = 'base';
+        modelSource = baseModelSource;
+        activeVehicleName = baseVehicleName;
+        physicsWheelRoots.splice(0, physicsWheelRoots.length, ...sedanWheelRoots);
+        driverDoor = carVisual.findByName('Door_FR') || carVisual.findByName('Vehicle_9_Door_left') || null;
+        driverWindow = carVisual.findByName('Window_FR') || carVisual.findByName('Vehicle_10_Window_left') || null;
+        passengerDoor = carVisual.findByName('Door_FL') || carVisual.findByName('Vehicle_7_Door_right') || null;
+        passengerWindow = carVisual.findByName('Window_FL') || carVisual.findByName('Vehicle_8_Window_right') || null;
+        steeringWheel = carVisual.findByName('SteeringWheel') || carVisual.findByName('Vehicle_6_Steering_wheel') || null;
+        vehiclePhysics.setPerformance({ maxSpeedKmh: 85, accelerationMps2: 10.5, brakingMps2: 22 });
+        onStatus('EkoMotion V1 restored · KORA A9 GT remains in your garage');
+      } else {
+        onStatus('Loading KORA A9 GT · premium vehicle…');
+        await ensureKoraVehicle();
+        carVisual.enabled = false;
+        koraVisual.enabled = true;
+        activePlayerVehicle = 'kora';
+        modelSource = 'KORA A9 GT · KORA Mobility';
+        activeVehicleName = 'KORA A9 GT';
+        physicsWheelRoots.splice(0, physicsWheelRoots.length, ...koraWheelRoots);
+        driverDoor = null; driverWindow = null; passengerDoor = null; passengerWindow = null; steeringWheel = null;
+        vehiclePhysics.setPerformance({ maxSpeedKmh: 700, accelerationMps2: 36, brakingMps2: 34 });
+        boostVisualTimer = 0;
+        onStatus('KORA A9 GT selected · 700 km/h overdrive · twin ion thrusters online');
+      }
+      wheelRoots = physicsWheelRoots;
+      sedanWheelRoots = physicsWheelRoots.slice();
+      previousSpeed = vehiclePhysics.getSpeedKmh();
+      setVehicleUi(true);
+      return true;
+    } catch (error) {
+      onStatus('KORA A9 GT could not load: ' + String(error?.message || error));
+      console.warn('KORA A9 GT switch failed:', error);
+      return false;
+    } finally {
+      switchingVehicle = false;
+    }
+  }
+
+  function activateVehicleJump() {
+    if (!occupied || activeTrafficRecord || activePlayerVehicle !== 'kora') return false;
+    if (!vehiclePhysics?.activateJump?.({ verticalImpulseMps: 7.6 })) return false;
+    onStatus('KORA underbody jump engaged · prepare for an aerial roll');
+    for (const item of koraThrusterVisuals) {
+      const p = item.anchor.getPosition();
+      vfxSystem?.emit?.('boost', [p.x, p.y - .2, p.z], 1.2, 'metal');
+    }
+    return true;
+  }
+
+  function activateBarrelRoll(direction = 1) {
+    if (!occupied || activeTrafficRecord || activePlayerVehicle !== 'kora') return false;
+    if (!vehiclePhysics?.activateBarrelRoll?.(direction)) {
+      onStatus('Barrel roll needs the KORA to be airborne · use JUMP or THRUST first');
+      return false;
+    }
+    onStatus('KORA barrel roll engaged · stabilisers active');
+    return true;
   }
 
   function clearInput() {
