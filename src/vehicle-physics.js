@@ -30,6 +30,7 @@ export async function loadAmmo() {
 
 export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], options = {}) {
   const Ammo = await loadAmmo();
+  const app = options.app || car?.app || null;
   const owned = [];
   const own = value => { owned.push(value); return value; };
   const vector = (x, y, z) => own(new Ammo.btVector3(x, y, z));
@@ -143,8 +144,12 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   const breakableBodies = new Map();
   const breakageEvents = [];
   const breakableContactSamples = [];
+  const debrisBodies = [];
+  const maxDebrisBodies = 36;
+  let debrisMaterial = null;
   let nextBreakableIndex = 10001;
   let destroyedBreakableCount = 0;
+  let pulseCount = 0;
   const addEnvironmentBox = (position, halfExtents, rotationY = 0, ownerId = 'initial', meta = null) => {
     const allocationStart = owned.length;
     const shape = own(new Ammo.btBoxShape(vector(
@@ -160,6 +165,8 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       record.breakableId = String(meta.id || meta.breakableKind || ('breakable-' + index));
       record.breakableKind = String(meta.breakableKind || 'roadside-prop');
       record.visualEntity = meta.visualEntity;
+      record.position = position.slice(0, 3);
+      record.halfExtents = halfExtents.slice(0, 3).map(value => Math.max(.04, Math.abs(value)));
       record.body.setUserIndex?.(index);
       if (typeof record.body.getUserIndex === 'function') breakableBodies.set(index, record);
     }
@@ -283,23 +290,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     }
     for (const [record, contact] of contactsByProp) {
       if (record.removed) continue;
-      let fallback = [0, 0, 0];
-      try {
-        const p = record.visualEntity?.getPosition?.();
-        if (p) fallback = [p.x, p.y, p.z];
-      } catch {}
-      const event = {
-        id: record.breakableId,
-        kind: record.breakableKind,
-        position: (contact.position || fallback).map(value => Number(value) || 0),
-        impulse: Number(contact.impulse.toFixed(2)),
-        threshold: BREAKABLE_PROP_IMPACT_THRESHOLD,
-        oneShot: true
-      };
-      if (!removeEnvironmentRecord(record, true)) continue;
-      destroyedBreakableCount++;
-      breakageEvents.push(event);
-      if (breakageEvents.length > 16) breakageEvents.shift();
+      destroyBreakableRecord(record, contact, 'vehicle-impact');
     }
   }
 
@@ -312,11 +303,185 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
       registered: breakableBodies.size + destroyedBreakableCount,
       active: breakableBodies.size,
       destroyed: destroyedBreakableCount,
+      debrisActive: debrisBodies.length,
+      pulseCount,
       impactThreshold: BREAKABLE_PROP_IMPACT_THRESHOLD,
       eventCount: breakageEvents.length,
       lastContactSamples: breakableContactSamples.slice(-8),
-      mode: 'one-shot-bullet-manifold-impulse'
+      mode: 'bullet-prop-breakage-with-bounded-dynamic-debris'
     };
+  }
+
+  function ensureDebrisMaterial() {
+    if (debrisMaterial || !app) return debrisMaterial;
+    debrisMaterial = new pc.StandardMaterial();
+    debrisMaterial.name = 'Naija City | pulse-fracture debris';
+    debrisMaterial.diffuse = new pc.Color(.095, .16, .19);
+    debrisMaterial.metalness = .52;
+    debrisMaterial.shininess = 42;
+    debrisMaterial.emissive = new pc.Color(.015, .12, .16);
+    debrisMaterial.update();
+    return debrisMaterial;
+  }
+
+  function releaseOwnedResources(resources = []) {
+    for (let i = resources.length - 1; i >= 0; i--) {
+      const resource = resources[i];
+      const index = owned.lastIndexOf(resource);
+      if (index >= 0) owned.splice(index, 1);
+      try { Ammo.destroy(resource); } catch {}
+    }
+  }
+
+  function removeDebris(record) {
+    if (!record || record.removed) return false;
+    record.removed = true;
+    try { world.removeRigidBody(record.body); } catch {}
+    try { record.visual?.destroy?.(); } catch {}
+    releaseOwnedResources(record.resources);
+    const index = debrisBodies.indexOf(record);
+    if (index >= 0) debrisBodies.splice(index, 1);
+    return true;
+  }
+
+  function spawnBreakableDebris(record, position, pulseDirection = null, requestedCount = 6) {
+    if (!app) return 0;
+    const material = ensureDebrisMaterial();
+    if (!material) return 0;
+    const extents = record.halfExtents || [.18, .28, .18];
+    const base = Array.isArray(position) ? position : record.position || [0, .3, 0];
+    const direction = Array.isArray(pulseDirection) ? pulseDirection : [0, .1, 0];
+    const dirLength = Math.hypot(direction[0], direction[1], direction[2]) || 1;
+    const dx = direction[0] / dirLength, dy = direction[1] / dirLength, dz = direction[2] / dirLength;
+    const seed = (String(record.breakableId || '').split('').reduce((sum, char) => sum + char.charCodeAt(0), 0) % 97) / 97;
+    const count = Math.max(4, Math.min(10, Math.floor(Number(requestedCount) || 6)));
+    for (let i = 0; i < count; i++) {
+      while (debrisBodies.length >= maxDebrisBodies) removeDebris(debrisBodies[0]);
+      const angle = (i / count) * Math.PI * 2 + seed;
+      const maxPiece = Math.min(.24, Math.max(.12, Math.max(...extents) * .14));
+      const hx = Math.max(.035, Math.min(maxPiece, extents[0] * (.26 + (i % 3) * .08)));
+      const hy = Math.max(.035, Math.min(maxPiece, extents[1] * (.18 + ((i + 1) % 3) * .07)));
+      const hz = Math.max(.035, Math.min(maxPiece, extents[2] * (.25 + ((i + 2) % 3) * .07)));
+      const pos = [base[0] + Math.cos(angle) * extents[0] * .36,
+        Math.max(.12, base[1] + (i % 3) * .075),
+        base[2] + Math.sin(angle) * extents[2] * .36];
+      const allocationStart = owned.length;
+      const shape = own(new Ammo.btBoxShape(vector(hx, hy, hz)));
+      shape.setMargin?.(.006);
+      const start = own(new Ammo.btTransform());
+      start.setIdentity();
+      start.setOrigin(vector(pos[0], pos[1], pos[2]));
+      const half = angle * .5;
+      const rotation = own(new Ammo.btQuaternion(0, Math.sin(half), 0, Math.cos(half)));
+      start.setRotation(rotation);
+      const motionState = own(new Ammo.btDefaultMotionState(start));
+      const inertia = vector(0, 0, 0);
+      const mass = .28 + (i % 4) * .08;
+      shape.calculateLocalInertia(mass, inertia);
+      const info = own(new Ammo.btRigidBodyConstructionInfo(mass, motionState, shape, inertia));
+      const body = own(new Ammo.btRigidBody(info));
+      body.setFriction(.66); body.setRestitution(.2); body.setDamping(.12, .2);
+      body.setActivationState?.(4); body.activate(true);
+      world.addRigidBody(body);
+      const visual = new pc.Entity('pulse-debris-' + debrisBodies.length);
+      visual.addComponent('render', { type: 'box', material });
+      visual.setLocalScale(hx * 2, hy * 2, hz * 2);
+      visual.setPosition(...pos);
+      app.root.addChild(visual);
+      const radialX = Math.cos(angle), radialZ = Math.sin(angle);
+      const impulse = vector(radialX * .42 + dx * .34, .56 + Math.abs(dy) * .16, radialZ * .42 + dz * .34);
+      body.applyCentralImpulse(impulse);
+      const spin = vector(Math.sin(angle) * .8, .6 + (i % 2) * .35, Math.cos(angle) * .75);
+      body.setAngularVelocity(spin);
+      Ammo.destroy(impulse); Ammo.destroy(spin);
+      owned.splice(owned.indexOf(impulse), 1); owned.splice(owned.indexOf(spin), 1);
+      debrisBodies.push({ body, visual, size:[hx*2,hy*2,hz*2], age: 0, lifetime: 3.1, resources: owned.slice(allocationStart), removed: false });
+    }
+    return count;
+  }
+
+  function updateBreakableDebris(dt) {
+    for (const record of [...debrisBodies]) {
+      record.age += dt;
+      if (record.age >= record.lifetime) { removeDebris(record); continue; }
+      const transform = record.body.getWorldTransform();
+      const pos = transform.getOrigin(), q = transform.getRotation();
+      record.visual.setPosition(pos.x(), pos.y(), pos.z());
+      record.visual.setRotation(new pc.Quat(q.x(), q.y(), q.z(), q.w()));
+      const fade = Math.max(.06, 1 - record.age / record.lifetime);
+      record.visual.setLocalScale(record.size[0] * fade, record.size[1] * fade, record.size[2] * fade);
+    }
+  }
+
+  function destroyBreakableRecord(record, contact = {}, source = 'vehicle-impact', pulseDirection = null) {
+    if (!record || record.removed) return null;
+    let fallback = record.position?.slice() || [0, 0, 0];
+    try {
+      const p = record.visualEntity?.getPosition?.();
+      if (p) fallback = [p.x, p.y, p.z];
+    } catch {}
+    const eventPosition = (contact.position || fallback).map(value => Number(value) || 0);
+    if (!removeEnvironmentRecord(record, true)) return null;
+    const debrisCount = spawnBreakableDebris(record, eventPosition, pulseDirection);
+    destroyedBreakableCount++;
+    const event = {
+      id: record.breakableId, kind: record.breakableKind, position: eventPosition,
+      impulse: Number((Number(contact.impulse) || 0).toFixed(2)),
+      threshold: BREAKABLE_PROP_IMPACT_THRESHOLD, oneShot: true, source, debrisCount
+    };
+    breakageEvents.push(event);
+    if (breakageEvents.length > 16) breakageEvents.shift();
+    return event;
+  }
+
+  function pulseBreakableProp(origin, direction, maxDistance = 26) {
+    if (!Array.isArray(origin) || !Array.isArray(direction) ||
+        [...origin.slice(0, 3), ...direction.slice(0, 3)].length !== 6 ||
+        ![...origin.slice(0, 3), ...direction.slice(0, 3)].every(Number.isFinite)) {
+      return { hit: false, reason: 'invalid-aim' };
+    }
+    if (!Ammo.ClosestRayResultCallback || typeof world.rayTest !== 'function') return { hit: false, reason: 'raycast-unavailable' };
+    const length = Math.hypot(direction[0], direction[1], direction[2]);
+    if (length < .0001) return { hit: false, reason: 'invalid-direction' };
+    const d = direction.slice(0, 3).map(value => value / length);
+    const distance = Math.max(4, Math.min(32, Number(maxDistance) || 26));
+    const start = own(new Ammo.btVector3(origin[0], origin[1], origin[2]));
+    const end = own(new Ammo.btVector3(origin[0] + d[0] * distance, origin[1] + d[1] * distance, origin[2] + d[2] * distance));
+    const callback = own(new Ammo.ClosestRayResultCallback(start, end));
+    try {
+      world.rayTest(start, end, callback);
+      if (!callback.hasHit()) return { hit: false, reason: 'no-hit' };
+      const body = callback.get_m_collisionObject?.();
+      const index = body?.getUserIndex?.() || 0;
+      const record = breakableBodies.get(index);
+      if (!record || record.removed) return { hit: false, reason: 'not-breakable' };
+      const point = callback.get_m_hitPointWorld?.();
+      const event = destroyBreakableRecord(record, { position: point ? [point.x(), point.y(), point.z()] : record.position, impulse: 0 }, 'nova-pulse', d);
+      if (!event) return { hit: false, reason: 'already-destroyed' };
+      pulseCount++;
+      return { hit: true, event, debrisCount: event.debrisCount };
+    } finally {
+      releaseOwnedResources([callback, end, start]);
+    }
+  }
+
+  function spawnPulseDebris(position, direction, halfExtents = [1.04, .48, 1.72]) {
+    if (!Array.isArray(position) || !Array.isArray(direction) ||
+        ![...position.slice(0,3),...direction.slice(0,3)].every(Number.isFinite)) return 0;
+    const synthetic = { breakableId:'pulse-car-fragments-' + (pulseCount + debrisBodies.length),
+      halfExtents:halfExtents.slice(0,3), position:position.slice(0,3) };
+    return spawnBreakableDebris(synthetic, position, direction, 8);
+  }
+
+  function pulseBreakablePropById(id, direction = [0, 0.15, 1]) {
+    const record = [...breakableBodies.values()].find(item => item.breakableId === id && !item.removed);
+    if (!record) return { hit: false, reason: 'breakable-object-not-registered' };
+    const position = record.visualEntity?.getPosition?.();
+    const point = position ? [position.x, position.y, position.z] : record.position;
+    const event = destroyBreakableRecord(record, { position: point, impulse: 0 }, 'nova-pulse', direction);
+    if (!event) return { hit: false, reason: 'already-destroyed' };
+    pulseCount++;
+    return { hit: true, event, debrisCount: event.debrisCount };
   }
 
   const trafficBodies = traffic.map(item => {
@@ -629,6 +794,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     for(let i=0;i<4;i++)vehicle.setBrake(parkBrake,i);
     world.stepSimulation(h,4,1/60);
     processBreakableContacts();
+    updateBreakableDebris(h);
     simulationSteps++;
     simulationTimeSeconds += h;
     const postTransform=chassis.body.getWorldTransform();
@@ -657,6 +823,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
   }
 
   function cleanup() {
+    for (const debris of [...debrisBodies]) removeDebris(debris);
     try { world.removeAction(vehicle); } catch {}
     for (const record of trafficBodies) {
       try { world.removeRigidBody(record.body); } catch {}
@@ -664,6 +831,7 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     try { world.removeRigidBody(chassis.body); } catch {}
     try { world.removeRigidBody(ground.body); } catch {}
     for (const record of environmentBodies) { try { world.removeRigidBody(record.body); } catch {} }
+    try { debrisMaterial?.destroy?.(); } catch {}
     // Destroy in reverse allocation order after detaching everything from Bullet.
     for (let i = owned.length - 1; i >= 0; i--) {
       try { Ammo.destroy(owned[i]); } catch {}
@@ -690,6 +858,9 @@ export async function createVehiclePhysics(car, traffic = [], wheelRoots = [], o
     removeStaticColliders,
     consumeBreakableEvents,
     getBreakableState,
+    pulseBreakableProp,
+    pulseBreakablePropById,
+    spawnPulseDebris,
     setPositionForSmoke,
     activateFlightBoost,
     activateJump,

@@ -62,7 +62,7 @@ export function mountRPGInterface() {
         <button id="jump-button" aria-label="Jump, vault or climb">↑<small>JUMP · CLIMB</small></button>
         <button id="sprint-button" aria-label="Toggle sprint" aria-pressed="false">»<small>SPRINT</small></button>
         <button id="crouch-button" aria-label="Crouch, or slide while sprinting" aria-pressed="false">↓<small>CROUCH · SLIDE</small></button>
-        <button id="interact-button" aria-label="Interact">◎<small>INTERACT</small></button>
+        <button id="interact-button" aria-label="Interact">◎<small>INTERACT</small></button>\n        <button id="pulse-button" aria-label="Fire Nova Pulse">◈<small>NOVA PULSE</small></button>
       </div>
     </div>
     <section class="drone-controls" id="drone-controls" aria-label="Scout drone controls" hidden>
@@ -222,7 +222,7 @@ export function mountRPGInterface() {
   const requirePlayerCharacter = message => {
     characterRequired = true;
     root.classList.add('character-required');
-    root.querySelectorAll('#jump-button,#sprint-button,#crouch-button,#interact-button').forEach(button => { button.disabled = true; });
+    root.querySelectorAll('#jump-button,#sprint-button,#crouch-button,#interact-button,#pulse-button').forEach(button => { button.disabled = true; });
     root.querySelector('#move-joystick')?.setAttribute('aria-disabled', 'true');
     open('character');
     const status = root.querySelector('#player-character-status');
@@ -232,7 +232,7 @@ export function mountRPGInterface() {
   const setPlayerCharacterReady = () => {
     characterRequired = false;
     root.classList.remove('character-required');
-    root.querySelectorAll('#jump-button,#sprint-button,#crouch-button,#interact-button').forEach(button => { button.disabled = false; });
+    root.querySelectorAll('#jump-button,#sprint-button,#crouch-button,#interact-button,#pulse-button').forEach(button => { button.disabled = false; });
     root.querySelector('#move-joystick')?.removeAttribute('aria-disabled');
     return true;
   };

@@ -626,3 +626,34 @@
  #drive-roll{left:calc(50% + 14px)}
  #drive-switch{right:calc(12px + var(--safe-right,0px));top:calc(54px + var(--safe-top,0px));min-height:34px;min-width:66px;font-size:15px}
 }
+
+#rpg-interface #pulse-button{right:calc(190px + var(--safe-right,0px));bottom:calc(96px + var(--safe-bottom,0px));border:2px solid rgba(91,220,255,.82);background:rgba(6,56,82,.88);color:#a9f2ff;box-shadow:0 0 15px rgba(25,184,255,.24)}
+#rpg-interface #pulse-button:active{background:rgba(12,115,148,.94);border-color:#e0fbff}
+#rpg-interface.in-vehicle #pulse-button{display:none}
+@media(max-height:430px){#rpg-interface #pulse-button{right:calc(164px + var(--safe-right,0px));bottom:calc(78px + var(--safe-bottom,0px));width:48px;height:48px;font-size:15px}}
+
+/* Blender-authored Naija City opening film and lightweight animated fallback. */
+.city-intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:#03090d;color:#f5f3eb;isolation:isolate}
+.city-intro-backdrop{position:absolute;inset:-12%;background:radial-gradient(ellipse at 50% 46%,#153d4a 0%,#081b25 36%,#03090d 78%);animation:city-intro-drift 9s ease-in-out infinite alternate}
+.city-intro-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .65s ease}
+.city-intro:not(.city-intro-no-film) .city-intro-film{opacity:.58}
+.city-intro-vignette{position:absolute;inset:0;background:linear-gradient(90deg,#02070bd9,#02070b33 54%,#02070bd9),linear-gradient(0deg,#02070b99,transparent 45%,#02070b66);pointer-events:none}
+.city-intro-copy{position:relative;z-index:2;display:grid;justify-items:center;text-align:center;padding:24px 20px;animation:city-intro-rise 1.1s cubic-bezier(.2,.75,.2,1) both}
+.city-intro-kicker{color:#7edff0;font:700 10px/1.5 ui-monospace,monospace;letter-spacing:.32em;animation:city-intro-fade 1.2s .15s both}
+.city-intro-mark{display:grid;place-items:center;width:76px;height:76px;margin:22px 0 10px;border:1px solid #d2b579;border-radius:21px;color:#e8cb93;font:800 42px/1 system-ui,sans-serif;box-shadow:0 0 40px #22c9ef35;transform:rotate(-8deg);animation:city-intro-mark-in 1s .2s cubic-bezier(.2,.8,.2,1) both}
+.city-intro h1{margin:0;color:#f5f3eb;font:900 clamp(42px,9vw,84px)/.94 system-ui,sans-serif;letter-spacing:.11em;text-shadow:0 5px 32px #000}
+.city-intro h1 span{color:#d5b778}
+.city-intro p{margin:16px 0 0;color:#cbd5d5;font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.35em}
+.city-intro-rule{width:min(280px,65vw);height:1px;margin:24px 0;background:#ffffff30;overflow:hidden}
+.city-intro-rule i{display:block;width:42%;height:100%;background:#4ed9ef;box-shadow:0 0 12px #4ed9ef;animation:city-intro-scan 2.4s ease-in-out infinite}
+.city-intro-enter{min-width:190px;min-height:48px;padding:0 24px;border:1px solid #d4b879;background:#122a32e8;color:#fff;font:800 11px/1 ui-monospace,monospace;letter-spacing:.16em;touch-action:manipulation}
+.city-intro-enter span{margin-left:14px;color:#7edff0}
+.city-intro-enter:active{background:#1d4650}
+.city-intro-skip{margin-top:18px;color:#91a9ae;font:700 8px/1.4 ui-monospace,monospace;letter-spacing:.14em}
+.city-intro-exit{opacity:0;transition:opacity .55s ease;pointer-events:none}
+@keyframes city-intro-rise{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes city-intro-mark-in{from{opacity:0;transform:translateY(18px) rotate(-24deg) scale(.7)}to{opacity:1;transform:translateY(0) rotate(-8deg) scale(1)}}
+@keyframes city-intro-fade{from{opacity:0;letter-spacing:.7em}to{opacity:1;letter-spacing:.32em}}
+@keyframes city-intro-scan{0%{transform:translateX(-110%)}55%,100%{transform:translateX(240%)}}
+@keyframes city-intro-drift{from{transform:scale(1) translate3d(-1%,0,0)}to{transform:scale(1.08) translate3d(1%,-1%,0)}}
+@media(prefers-reduced-motion:reduce){.city-intro-backdrop,.city-intro-copy,.city-intro-mark,.city-intro-kicker,.city-intro-rule i{animation:none}.city-intro-exit{transition:none}}
