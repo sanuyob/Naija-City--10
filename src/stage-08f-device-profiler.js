@@ -8,17 +8,20 @@ import * as pc from 'playcanvas';
 export function createStage08FDeviceProfiler({ app, canvas, device, stage08E }) {
   const startedAt = performance.now();
   const samples = [];
-  // Retain up to five minutes at 60 Hz for a repeatable mobile drive test.
-  // A circular buffer avoids Array.shift() copying thousands of samples every frame.
+  // Retain up to thirty minutes at 10 Hz for a repeatable mobile drive test.
+  // Sampling less often avoids allocating a profile record on every rendered frame.
+  const sampleIntervalMs = 100;
   const maxSamples = 18000;
   let sampleCursor = 0;
   let sampleCount = 0;
   let firstBuildingMs = null;
   let lastLoadedCount = 0;
-  let frameCounter = 0;
+  let lastSampleAt = -Infinity;
 
   function sample() {
     const now = performance.now();
+    if (now - lastSampleAt < sampleIntervalMs) return;
+    lastSampleAt = now;
     const frameMs = Number(app.stats?.frameTime) || 0;
     if (frameMs > 0 && Number.isFinite(frameMs)) {
       const stats = app.stats || {};
@@ -33,7 +36,6 @@ export function createStage08FDeviceProfiler({ app, canvas, device, stage08E }) 
       sampleCursor = (sampleCursor + 1) % maxSamples;
       sampleCount = Math.min(sampleCount + 1, maxSamples);
     }
-    frameCounter++;
     const stage = stage08E?.getState?.();
     const loaded = Number(stage?.loadedBuildings) || 0;
     if (loaded > 0 && firstBuildingMs === null) firstBuildingMs = Math.round(now - startedAt);
@@ -177,7 +179,7 @@ export function createStage08FDeviceProfiler({ app, canvas, device, stage08E }) 
       sampleCount = 0;
       firstBuildingMs = null;
       lastLoadedCount = 0;
-      frameCounter = 0;
+      lastSampleAt = -Infinity;
     },
     destroy() { app.off('frameend', sample); },
     get sampleCount() { return sampleCount; }

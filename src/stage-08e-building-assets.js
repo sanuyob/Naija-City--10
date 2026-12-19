@@ -181,6 +181,9 @@ export function createStage08EBuildings({app,lowMemoryDevice=false,lowDataMode=f
     }
     const now=performance.now();
     if(activeLoads>=maxConcurrent||now<nextProgressiveLoadAt) return;
+    // Pace candidate discovery even when no building qualifies. Otherwise an
+    // empty neighbourhood scan can repeat across every rendered frame.
+    nextProgressiveLoadAt=now+progressiveLoadIntervalMs;
     const distanceFromSpawn=Math.hypot(position[0],position[2]);
     const activeLoadRadius=distanceFromSpawn<10?35:Math.min(progressiveLoadRadius,Math.max(55,distanceFromSpawn+45));
     const candidates=entries
@@ -191,7 +194,7 @@ export function createStage08EBuildings({app,lowMemoryDevice=false,lowDataMode=f
     state.lastCandidateCount=candidates.length;
     state.activeDistricts=[...new Set(candidates.map(item=>item.district).filter(Boolean))];
     const scheduled=candidates.slice(0,Math.min(maxConcurrent-activeLoads,lowMemoryDevice?1:2));
-    if(scheduled.length){nextProgressiveLoadAt=now+progressiveLoadIntervalMs;for(const item of scheduled)void loadOne(item);}
+    if(scheduled.length)for(const item of scheduled)void loadOne(item);
   }
 
   return {initialize:async()=>{await initialize();state.ready=true;state.collisionProxyCount=entries.length;state.collisionMode='persistent static rotated-box Bullet proxies';state.collisionRadius=collisionRadius;return state;},preloadArea,update,resolveMovement,getCollisionProxies,getState:()=>({...state,streaming:'35m startup preload + distance-prioritized progressive loading; '+progressiveLoadRadius+'m background radius, hero asset at '+heroActivationRadius+'m, '+progressiveLoadIntervalMs+'ms pacing, 300m visual eviction',cachedAssets:loaded.size,sharedMaterialCount:sharedMaterials.size,masterAsset:masterAssetId})};
