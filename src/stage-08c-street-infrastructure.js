@@ -161,8 +161,8 @@ export function createStage08CStreetInfrastructure({ app, box, material }) {
     }
   }
 
-  const solidName = /(?:main-road-kerb|distributor-kerb|cross-street-kerb|utility-pole|streetlight-pole|road-sign-post|bus-shelter-post|bus-stop-pole|park-bench-seat|park-bench-back|park-bin-body|park-planter-edge|roadside-stall-support|roadside-stall-leg|roadside-litter-bin|pedestrian-bollard)/;
-  const breakableName = /(?:roadside-litter-bin|pedestrian-bollard)$/;
+  const solidName = /(?:main-road-kerb|distributor-kerb|cross-street-kerb|utility-pole|streetlight-pole|road-sign-post|bus-shelter-post|bus-shelter-side-panel|bus-shelter-bench|bus-stop-pole|bus-stop-sign|park-bench-seat|park-bench-back|park-bin-body|park-bin-lid|park-planter-edge|park-planter-fill|roadside-stall-counter|roadside-stall-support|roadside-stall-canopy|roadside-stall-leg|roadside-litter-bin|pedestrian-bollard)/;
+  const breakableName = /(?:bus-shelter-post|bus-shelter-side-panel|bus-shelter-bench|bus-stop-pole|bus-stop-sign|park-bench-seat|park-bench-back|park-bin-body|park-bin-lid|park-planter-edge|park-planter-fill|roadside-stall-counter|roadside-stall-support|roadside-stall-canopy|roadside-stall-leg|roadside-litter-bin|pedestrian-bollard)$/;
   const collisionProxies = (app.root.findByTag('stage08c-street-detail') || [])
     .filter(entity => solidName.test(entity.name))
     .map(entity => {

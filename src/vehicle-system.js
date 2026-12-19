@@ -266,7 +266,8 @@ export async function createVehicleSystem({
   vehiclePhysics = await createVehiclePhysics(car, traffic, physicsWheelRoots, {
     position: startPosition,
     yaw: 180,
-    colliders
+    colliders,
+    app
   });
   // Player and vehicle physics currently use separate Bullet worlds. Mirror
   // the sedan chassis into the player world so Ara cannot walk through it.
@@ -871,6 +872,14 @@ export async function createVehicleSystem({
     }
   }
 
+  function spawnPulseDebris(position, direction) {
+    return vehiclePhysics?.spawnPulseDebris?.(position, direction) || 0;
+  }
+
+  function pulseBreakablePropById(id, direction) {
+    return vehiclePhysics?.pulseBreakablePropById?.(id, direction) || { hit: false, reason: 'vehicle-physics-unavailable' };
+  }
+
   function consumeBreakableImpactEvents() {
     const events = vehiclePhysics?.consumeBreakableEvents?.() || [];
     if (!events.length) return events;
@@ -1128,6 +1137,8 @@ export async function createVehicleSystem({
     setDistrictTrafficSystem: system => { districtTraffic = system || null; return Boolean(districtTraffic); },
     addStaticColliders: (items, ownerId) => vehiclePhysics?.addStaticColliders?.(items, ownerId) || 0,
     removeStaticColliders: ownerId => vehiclePhysics?.removeStaticColliders?.(ownerId) || 0,
+    pulseBreakablePropById,
+    spawnPulseDebris,
     debugSetPositionForSmoke: (position, yaw) => vehiclePhysics?.setPositionForSmoke?.(position, yaw) || false,
     getState,
     debugEnter: () => enter(true),

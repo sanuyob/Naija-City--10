@@ -1190,7 +1190,7 @@ export async function loadHeroCharacter(app, {
       renderMeshCount: renderMeshInstances.length, skinnedMeshCount, visualGroundOffset, visualScale, rawVisualHeight,
       morphNames: Array.from(morphNames).sort(),
       setFaceExpression, getRigSnapshot, getRenderMeshSnapshot, getVisualBounds, getFootPositions, getLimbPositions, getSoleMarkerInfo, applyHipsWorldOffset, getFacingDirection, forwardAxisCorrectionDegrees, createInstance: createAnimatedInstance,
-      setProceduralPose, applyLimbIK, getFootSoleNormal, getRagdollPose, getRagdollBones: ragdollBoneNodes, applyRagdollPose, applyBlendedRagdollPose, hasAnimation: name => clipNames.includes(name),
+      setProceduralPose, applyLimbIK, getFootSoleNormal, getHandBones: () => ({ left: leftHandBone, right: rightHandBone }), getRagdollPose, getRagdollBones: ragdollBoneNodes, applyRagdollPose, applyBlendedRagdollPose, hasAnimation: name => clipNames.includes(name),
       proceduralPoseNames: [], semanticBoneCount: 0
     };
   } catch (error) {
