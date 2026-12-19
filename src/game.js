@@ -846,14 +846,25 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     perf.elapsed=0;perf.samples=0;perf.frameTotal=0;perf.framePeak=0;perf.cpuTotal=0;perf.drawTotal=0;
   }
   app.on('frameend',samplePerformance);
+  let renderDiagnosticsElapsed=Infinity;
   app.on('frameend',()=>{
+    const current=window.__NAIJA_RENDER_DIAGNOSTICS__;
+    if(current){
+      current.drawCallCount=stats.drawCallCount;
+      current.primitiveCount=stats.primitiveCount??null;
+      current.frameTime=stats.frameTime;
+      current.gpuMemoryBytes=stats.vramTotalBytes;
+    }
+    renderDiagnosticsElapsed+=Number(stats.frameTime)||16.67;
+    if(renderDiagnosticsElapsed<1000)return;
+    renderDiagnosticsElapsed=0;
     const rect=canvas.getBoundingClientRect(),cameraPos=camera.getPosition(),forward=camera.forward;
     const renderComponents=app.root.findComponents('render');
     const meshInstances=renderComponents.reduce((sum,component)=>sum+(component.meshInstances?.length||0),0);
     window.__NAIJA_RENDER_DIAGNOSTICS__={viewport:{width:window.innerWidth,height:window.innerHeight},canvas:{left:rect.left,top:rect.top,width:rect.width,height:rect.height,bufferWidth:canvas.width,bufferHeight:canvas.height},camera:{position:[cameraPos.x,cameraPos.y,cameraPos.z],forward:[forward.x,forward.y,forward.z],fov:camera.camera.fov,farClip:camera.camera.farClip},scene:{rootEntities:app.root.children.length,renderComponents:renderComponents.length,meshInstances,exposure:app.scene.exposure,toneMapping:camera.camera.toneMapping,knownBounds:{min:[-6200,-9,-2200],max:[700,54,3000]},},drawCallCount:stats.drawCallCount,primitiveCount:stats.primitiveCount??null,frameTime:stats.frameTime,gpuMemoryBytes:stats.vramTotalBytes};
   });
   const profileExport=document.getElementById('profile-export');
-  perfToggle?.addEventListener('click',()=>{const show=perfPanel.hidden;perfPanel.hidden=!show;perfToggle.setAttribute('aria-expanded',String(show));if(profileExport)profileExport.hidden=!show;});
+  perfToggle?.addEventListener('click',()=>{const show=perfPanel.hidden;perfPanel.hidden=!show;perfToggle.setAttribute('aria-expanded',String(show));if(profileExport)profileExport.hidden=!show;if(show)renderDiagnosticsElapsed=1000;});
   profileExport?.addEventListener('click',()=>stage08FProfiler.download());
   const districtVisitPoints={
     yaba:[0,0.12,-40],

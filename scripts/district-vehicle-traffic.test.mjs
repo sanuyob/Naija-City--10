@@ -1,10 +1,38 @@
 import assert from 'node:assert/strict';
 import {
   DISTRICT_VEHICLE_ASSETS, DISTRICT_VEHICLE_PROFILES, DISTRICT_VEHICLE_ROSTERS,
-  VEHICLE_PAINT_CATALOG, VEHICLE_PAINT_COLORS, VEHICLE_PAINT_VARIANTS
+  VEHICLE_PAINT_CATALOG, VEHICLE_PAINT_COLORS, VEHICLE_PAINT_VARIANTS,
+  refreshTrafficFollowing
 } from '../src/district-vehicle-traffic.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+
+const testRoute = { length: 100 };
+const forwardLane = [
+  { id: 'f1', route: testRoute, direction: 1, progress: 80, speed: 8, currentSpeed: 7 },
+  { id: 'f2', route: testRoute, direction: 1, progress: 10, speed: 9, currentSpeed: 8 },
+  { id: 'f3', route: testRoute, direction: 1, progress: 40, speed: 10, currentSpeed: 9 }
+];
+const reverseLane = [
+  { id: 'r1', route: testRoute, direction: -1, progress: 80, speed: 8, currentSpeed: 7 },
+  { id: 'r2', route: testRoute, direction: -1, progress: 10, speed: 9, currentSpeed: 8 },
+  { id: 'r3', route: testRoute, direction: -1, progress: 40, speed: 10, currentSpeed: 9 }
+];
+assert.equal(refreshTrafficFollowing([forwardLane, reverseLane]), 2);
+const byId = records => Object.fromEntries(records.map(record => [record.id, record]));
+const forward = byId(forwardLane), reverse = byId(reverseLane);
+assert.equal(forward.f1.followingGap, 30, 'forward traffic should see the next vehicle, including wraparound');
+assert.equal(forward.f2.followingGap, 30, 'forward traffic should follow increasing route progress');
+assert.equal(forward.f3.followingGap, 40, 'forward traffic should use the closest next vehicle');
+assert.equal(reverse.r1.followingGap, 40, 'reverse traffic should follow decreasing route progress');
+assert.equal(reverse.r2.followingGap, 30, 'reverse traffic should wrap to the last vehicle');
+assert.equal(reverse.r3.followingGap, 30, 'reverse traffic should use the closest previous vehicle');
+assert.equal(forward.f1.followingSpeed, 8, 'forward traffic should track its next vehicle speed');
+assert.equal(reverse.r1.followingSpeed, 9, 'reverse traffic should track its next vehicle speed');
+const singleVehicle = [{ id: 'solo', route: testRoute, direction: 1, progress: 25, speed: 6, currentSpeed: 5 }];
+refreshTrafficFollowing([singleVehicle]);
+assert.equal(singleVehicle[0].followingGap, Infinity, 'a lone vehicle should have an unrestricted lane ahead');
+assert.equal(singleVehicle[0].followingSpeed, 6, 'a lone vehicle should retain its own cruise speed as fallback');
 
 const districts = Object.keys(DISTRICT_VEHICLE_ROSTERS);
 assert.deepEqual(districts.sort(), ['yaba', 'ikeja', 'alimosho', 'ekoAtlantic', 'ekiti', 'lekki', 'victoriaIsland'].sort());

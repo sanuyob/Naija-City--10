@@ -145,6 +145,34 @@ function makeRoute(route) {
   return { ...route, length, ux, uz, px, pz };
 }
 
+/** Precompute each vehicle's next same-lane neighbour in O(n log n), not O(n²). */
+export function refreshTrafficFollowing(laneGroups = []) {
+  let updatedLanes = 0;
+  for (const group of laneGroups) {
+    if (!Array.isArray(group) || group.length === 0) continue;
+    group.sort((a, b) => a.progress - b.progress);
+    updatedLanes++;
+    const direction = group[0].direction < 0 ? -1 : 1;
+    const routeLength = Number(group[0].route?.length) || 0;
+    const count = group.length;
+    for (let index = 0; index < count; index++) {
+      const vehicle = group[index];
+      if (count === 1 || routeLength <= 0) {
+        vehicle.followingGap = Infinity;
+        vehicle.followingSpeed = vehicle.speed;
+        continue;
+      }
+      const aheadIndex = direction > 0 ? (index + 1) % count : (index + count - 1) % count;
+      const ahead = group[aheadIndex];
+      let gap = (ahead.progress - vehicle.progress) * direction;
+      if (gap < 0) gap += routeLength;
+      vehicle.followingGap = gap;
+      vehicle.followingSpeed = Number.isFinite(ahead.currentSpeed) ? ahead.currentSpeed : ahead.speed;
+    }
+  }
+  return updatedLanes;
+}
+
 export function createDistrictVehicleTraffic({ app, districtRoots = {}, districtSpecs = {}, lowMemoryDevice = false } = {}) {
   if (!app || !app.root) throw new Error('District vehicle traffic requires a PlayCanvas app.');
   const fleets = {};
@@ -307,6 +335,7 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
     const root = new pc.Entity(`district-traffic-${district}`);
     districtParent.addChild(root);
     const records = [];
+    const laneGroups = new Map();
     entries.forEach(([type, paintName], index) => {
       const routeIndex = index % routes.length;
       const route = routes[routeIndex];
@@ -332,8 +361,12 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
         assetId: null, wheelNodeNames: [], wheelNodes: [], wheelBaseEuler: [], wheelSpinRadians: 0, modelError: null
       };
       records.push(record); all.push(record);
+      let directionGroups = laneGroups.get(route);
+      if (!directionGroups) { directionGroups = new Map(); laneGroups.set(route, directionGroups); }
+      if (!directionGroups.has(direction)) directionGroups.set(direction, []);
+      directionGroups.get(direction).push(record);
     });
-    fleets[district] = { root, records, center: spec.center.slice(), active: false, assetState: 'idle',
+    fleets[district] = { root, records, laneGroups, center: spec.center.slice(), active: false, assetState: 'idle',
       assetPromise: null, modelsReady: 0, lastStreamCenter: null, lastStreamAt: -Infinity };
   }
 
@@ -375,19 +408,16 @@ export function createDistrictVehicleTraffic({ app, districtRoots = {}, district
       const streamExpired = environment.time - fleet.lastStreamAt >= streamRefreshSeconds;
       if (fleet.assetState === 'idle' || streamMoved || streamExpired) void ensureFleetAssets(fleet, p);
       if (step <= 0) continue;
+      for (const directionGroups of fleet.laneGroups.values()) {
+        refreshTrafficFollowing(directionGroups.values());
+      }
       for (const vehicle of fleet.records) {
         if (vehicle.playerControlled) continue;
         const route = vehicle.route;
         const pos = vehicle.entity.getPosition();
         const fx = route.ux * vehicle.direction, fz = route.uz * vehicle.direction;
-        let gapAhead = Infinity, aheadSpeed = vehicle.speed;
-        for (const other of fleet.records) {
-          if (other === vehicle || other.route !== route || other.direction !== vehicle.direction) continue;
-          let delta = (other.progress - vehicle.progress) * vehicle.direction;
-          if (delta < 0) delta += route.length;
-          if (delta < gapAhead) { gapAhead = delta; aheadSpeed = other.currentSpeed; }
-        }
-        gapAhead -= 4.5; // roughly one vehicle length
+        const gapAhead = (vehicle.followingGap ?? Infinity) - 4.5; // roughly one vehicle length
+        const aheadSpeed = vehicle.followingSpeed ?? vehicle.speed;
         let pedestrianGap = Infinity;
         for (const o of environment.obstacles) {
           const dx = o[0] - pos.x, dz = o[1] - pos.z, along = dx * fx + dz * fz, lateral = Math.abs(dx * fz - dz * fx);

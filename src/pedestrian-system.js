@@ -257,6 +257,7 @@ export function createPedestrianSystem({ app, physics, colliders = [], heroChara
 
     const player = playerState?.position || [0,0,0];
     const playerBody = { position: player, radius: .34, height: 1.8 };
+    const peerBodies = [playerBody, ...actors.map(actor => actor.motion)];
 
     for (const actor of actors) {
       if (actor.combatHeld) continue;
@@ -272,7 +273,7 @@ export function createPedestrianSystem({ app, physics, colliders = [], heroChara
       actor.behaviour.tick({ actor, player, playerState, senses, distance, dt: h });
       stats.behaviourTicks++;
       const oldX = p[0], oldZ = p[2];
-      solver.step(actor.motion, actor.desired, h, [playerBody, ...actors.filter(other => other !== actor).map(other => other.motion)]);
+      solver.step(actor.motion, actor.desired, h, peerBodies);
       actor.root.setPosition(...p);
 
       const vx = actor.motion.velocity[0];

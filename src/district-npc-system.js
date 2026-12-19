@@ -454,7 +454,7 @@ export function createDistrictNpcSystem({
     stats.updates++;
     const active = groups.get(stats.activeDistrict) || [];
     const peers = active.filter(actor => actor.loaded && actor.root?.enabled).map(actor => actor.motion);
-    for (const actor of active) updateActor(actor, step, playerState, peers.filter(peer => peer !== actor.motion));
+    for (const actor of active) updateActor(actor, step, playerState, peers);
     return getState();
   }
 
