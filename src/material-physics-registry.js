@@ -104,7 +104,8 @@ export function validateMaterialPhysicsProfiles(profiles = MATERIAL_PHYSICS_PROF
   return true;
 }
 
-validateMaterialPhysicsProfiles();
+// Validate eagerly in development; production data is also covered by the registry tests.
+if (import.meta.env?.DEV) validateMaterialPhysicsProfiles();
 
 export function getMaterialPhysicsProfile(family) {
   const key = FAMILY_ALIASES[String(family || '').toLowerCase()] || String(family || '').toLowerCase();
