@@ -12,11 +12,12 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages-preview
+  group: main-pages-preview
   cancel-in-progress: true
 
 jobs:
   build:
+    if: contains(github.event.head_commit.message, 'publish Alimosho feature release') == false
     runs-on: ubuntu-latest
     steps:
       - name: Check out the verified main release branch
