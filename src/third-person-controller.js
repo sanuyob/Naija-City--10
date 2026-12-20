@@ -92,8 +92,6 @@ export function createThirdPersonController(app, camera, canvas, {
   let jumpBuffer = 0;
   let coyote = 0;
   let footstepClock = 0;
-  let lastFootstepCycle = null;
-  let lastFootstepProgress = null;
   let footstepContacts = 0;
   let footPlacementHits = 0;
   const footLockState={
@@ -408,8 +406,7 @@ export function createThirdPersonController(app, camera, canvas, {
     actionTimer = 0;
     actionClip = '';
     crouchButton?.setAttribute('aria-pressed', String(next));
-    lastFootstepCycle = null;
-    lastFootstepProgress = null;
+    footstepClock = 0;
     transitionHeroClip(next ? (moving ? heroDefaults.crouchWalk : heroDefaults.crouch) : (moving ? 'Hero01_Walk' : 'Hero01_Idle'), .08);
     return true;
   }
@@ -1239,38 +1236,28 @@ export function createThirdPersonController(app, camera, canvas, {
     }
 
     if(moving&&grounded&&!traversalMotion){
-      const layer = heroVisual?.anim?.baseLayer;
-      const gaitClip = Math.hypot(velocity.x,velocity.z) >= 2.55 ? 'Run' : 'Walk';
-      const loopState = ['Locomotion',heroDefaults.walk, heroDefaults.run, heroDefaults.crouchWalk].includes(layer?.activeState);
-      const progress = loopState ? getLocomotionClipProgress(gaitClip) : null;
-      if (Number.isFinite(progress)) {
-        const cycle = Math.floor(progress * 2);
-        if (lastFootstepProgress !== null && progress + 0.25 < lastFootstepProgress) lastFootstepCycle = -1;
-        if (lastFootstepCycle === null) lastFootstepCycle = cycle;
-        else if (cycle !== lastFootstepCycle) {
-          const feet = activeHeroCharacter?.getFootPositions?.();
-          const foot = cycle % 2 === 0 ? feet?.left : feet?.right;
-          const footPosition = foot || [p.x, p.y + .02, p.z];
-          const surfaceHit = physics?.raycast?.([footPosition[0], footPosition[1] + .22, footPosition[2]], [footPosition[0], footPosition[1] - .42, footPosition[2]]);
-          onEffect?.('dust', footPosition, { surface: surfaceHit?.surface || 'asphalt' });
-          footstepContacts++;
-          lastFootstepCycle = cycle;
-        }
-        lastFootstepProgress = progress;
-      } else {
-        footstepClock += step;
-        const stepInterval = running ? .31 : .46;
-        if (footstepClock >= stepInterval) {
-          footstepClock -= stepInterval;
-          const surfaceHit = physics?.raycast?.([p.x, p.y + .28, p.z], [p.x, p.y - .35, p.z]);
-          onEffect?.('dust', [p.x, p.y + .02, p.z], { surface: surfaceHit?.surface || 'asphalt' });
-          footstepContacts++;
-        }
+      const stepInterval = running ? .31 : .46;
+      const emitFootstep = () => {
+        const side = footstepContacts % 2 === 0 ? 'left' : 'right';
+        const feet = activeHeroCharacter?.getFootPositions?.();
+        const foot = feet?.[side];
+        const footPosition = foot || [p.x, p.y + .02, p.z];
+        const surfaceHit = physics?.raycast?.([footPosition[0], footPosition[1] + .22, footPosition[2]], [footPosition[0], footPosition[1] - .42, footPosition[2]]);
+        onEffect?.('dust', footPosition, { surface: surfaceHit?.surface || 'asphalt' });
+        footstepContacts++;
+      };
+      // Keep contact effects deterministic from grounded movement cadence.
+      // Blend-tree child clip clocks can pause or restart on some browser/GPU
+      // combinations even while the character is moving, so they must not be
+      // the sole source of footstep events. The animated left/right foot bones
+      // still provide the effect positions and alternate on every contact.
+      footstepClock += step;
+      if (footstepClock >= stepInterval) {
+        footstepClock -= stepInterval;
+        emitFootstep();
       }
     } else {
       footstepClock = 0;
-      lastFootstepCycle = null;
-      lastFootstepProgress = null;
     }
     const yaw = cameraYaw;
     if (cameraMode === 'first-person') {
@@ -1413,8 +1400,6 @@ export function createThirdPersonController(app, camera, canvas, {
     jumpStartTimer = 0;
     coyote = .14;
     footstepClock = 0;
-    lastFootstepCycle = null;
-    lastFootstepProgress = null;
     input.jumpQueued = false;
     if(!controlEnabled)resetCameraAfterVehicle();
     return true;

@@ -18,7 +18,7 @@ try{
   try {
    await page.waitForFunction(()=>{
     const player=window.__NAIJA_GAME__?.getPlayerState?.();
-    return player?.grounded&&player?.moving&&player?.footPlacementHits>0&&player?.footstepContacts>0;
+    return player?.grounded&&player?.moving&&player?.footPlacementHits>0&&player?.footstepContacts>=2;
    },null,{timeout:40000,polling:100});
   } catch(error) {
    const diagnostic=await page.evaluate(()=>({player:window.__NAIJA_GAME__?.getPlayerState?.(),animation:window.__NAIJA_GAME__?.getHeroAnimationState?.(),paused:window.__NAIJA_RPG_PAUSED__}));
@@ -42,7 +42,7 @@ try{
  for(const key of ['step','vault','climb','ledgeHang','ledgePullUp','wallRun','drop','landing'])if(!state.defaults?.[key])throw Error('No player action binding for '+key+': '+JSON.stringify(state.defaults));
  if(state.hero01Role!=='city-npc'||state.physics?.player?.mode!=='ammo-bullet-capsule'||state.physics?.player?.capsuleHeight!==1.8||state.traversal?.enabled===false)throw Error('Existing NPC, 1.8m Bullet capsule or traversal system did not survive the character swap: '+JSON.stringify({hero01Role:state.hero01Role,physics:state.physics?.player,traversal:state.traversal?.enabled}));
  if(!Number.isFinite(state.visualScale)||state.visualScale<.87||state.visualScale>.92||state.visualGroundOffset<0||state.visualGroundOffset>.03)throw Error('Gangster visual scale/ground alignment does not match the existing capsule: '+JSON.stringify({visualScale:state.visualScale,visualGroundOffset:state.visualGroundOffset}));
- if((state.player?.footPlacementHits??0)<1||(state.player?.footstepContacts??0)<1)throw Error('Ara foot-contact placement did not run for the Gangster rig during grounded locomotion: '+JSON.stringify(state.player));
+ if((state.player?.footPlacementHits??0)<1||(state.player?.footstepContacts??0)<2)throw Error('Ara grounded locomotion did not register alternating left/right foot contacts for the Gangster rig: '+JSON.stringify(state.player));
  const limbNames=['leftHand','rightHand','leftFoot','rightFoot'];
  if(limbNames.some(name=>!state.limbs?.[name]?.every(Number.isFinite)))throw Error('Male humanoid semantic limb bindings are incomplete: '+JSON.stringify(state.limbs));
  if(errors.length)throw Error('Browser errors: '+errors.join(' | '));
