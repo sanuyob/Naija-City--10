@@ -25,17 +25,32 @@ try {
   await page.locator('#city-intro .city-intro-enter').click().catch(() => {});
 
   const initial = await page.evaluate(async () => {
-    const response = await fetch('/assets/weapons/astra-nova-pulse-caster.glb', { method: 'HEAD', cache: 'no-store' });
+    // The shipped model is intentionally gzip-packed; the runtime decompresses
+    // it before creating the PlayCanvas container asset. Verify the real file,
+    // not the unshipped .glb URL (which Vite would answer with index.html).
+    const response = await fetch('/assets/weapons/astra-nova-pulse-caster.glb.packed', { cache: 'no-store' });
+    const packed = await response.arrayBuffer();
+    const contentType = response.headers.get('content-type') || '';
+    let glbMagic = '';
+    if (response.ok && typeof DecompressionStream === 'function') {
+      const decompressed = await new Response(
+        new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
+      ).arrayBuffer();
+      glbMagic = new TextDecoder().decode(decompressed.slice(0, 4));
+    }
     return {
       pulse: window.__NAIJA_PULSE__.getState(),
       button: Boolean(document.querySelector('#pulse-button')),
       assetStatus: response.status,
-      assetType: response.headers.get('content-type') || '',
+      assetType: contentType,
+      packedBytes: packed.byteLength,
+      glbMagic,
       gameReady: window.__NAIJA_GAME__.ready
     };
   });
-  if (!initial.button || initial.assetStatus !== 200 || !/model\/gltf-binary|octet-stream|binary/i.test(initial.assetType)) {
-    throw new Error('Nova Pulse Caster HUD or Blender GLB asset missing: ' + JSON.stringify(initial));
+  if (!initial.button || initial.assetStatus !== 200 || /text\/html/i.test(initial.assetType) ||
+      initial.packedBytes < 1000 || initial.glbMagic !== 'glTF') {
+    throw new Error('Nova Pulse Caster HUD or packed Blender GLB asset missing/invalid: ' + JSON.stringify(initial));
   }
   if (initial.pulse.targetTypes.length !== 1 || initial.pulse.targetTypes[0] !== 'breakable-object' ||
       !Number.isFinite(initial.pulse.targetCounts.object)) {
