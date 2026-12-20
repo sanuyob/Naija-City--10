@@ -1,5 +1,6 @@
 import { loadAmmo } from './vehicle-physics.js';
 import { createCharacterRagdoll } from './character-ragdoll.js';
+import { getMaterialPhysicsProfile } from './material-physics-registry.js';
 
 /**
  * Bullet-backed player capsule. Visible character geometry is separate from
@@ -26,8 +27,10 @@ export async function createPlayerPhysics({ colliders = [], groundY = 0, gravity
   const world = own(new Ammo.btDiscreteDynamicsWorld(dispatcher, broadphase, solver, worldConfig));
   const gravityVector = vector(0, -gravity, 0);
   world.setGravity(gravityVector);
+  const characterProfile = getMaterialPhysicsProfile('character');
+  const concreteProfile = getMaterialPhysicsProfile('concrete');
 
-  function addStaticBox(position, halfExtents, friction = 0.82, rotationY = 0, rotationX = 0, rotationZ = 0) {
+  function addStaticBox(position, halfExtents, friction = concreteProfile.friction, rotationY = 0, rotationX = 0, rotationZ = 0) {
     const allocationStart = owned.length;
     const shape = own(new Ammo.btBoxShape(vector(
       Math.max(0.04, halfExtents[0]),
@@ -64,7 +67,7 @@ export async function createPlayerPhysics({ colliders = [], groundY = 0, gravity
   }
 
   // One continuous collision floor covers the Yaba/Ikeja prototype bounds.
-  addStaticBox([0, groundY - 0.20, 105], [60, 0.20, 320], 1.0);
+  addStaticBox([0, groundY - 0.20, 105], [60, 0.20, 320], getMaterialPhysicsProfile('asphalt').friction);
   const surfaceDescriptors = [{ id: 'world-ground-asphalt', surface: 'asphalt' }];
 
   const colliderBodies = [];
@@ -92,7 +95,8 @@ export async function createPlayerPhysics({ colliders = [], groundY = 0, gravity
     descriptor.surface = item?.surface || (/grass|park|planter/i.test(descriptor.id) ? 'grass' :
       /metal|rail|ladder|pipe|ac-/i.test(descriptor.id) ? 'metal' :
       /road|asphalt/i.test(descriptor.id) ? 'asphalt' : 'concrete');
-    const staticRecord = addStaticBox(descriptor.position, descriptor.halfExtents, 0.82, descriptor.rotationY, descriptor.rotationX, descriptor.rotationZ);
+    const surfacePhysics = getMaterialPhysicsProfile(descriptor.surface);
+    const staticRecord = addStaticBox(descriptor.position, descriptor.halfExtents, surfacePhysics.friction, descriptor.rotationY, descriptor.rotationX, descriptor.rotationZ);
     staticRecord.body.setUserIndex?.(1000 + surfaceDescriptors.length);
     colliderDescriptors.push(descriptor);
     surfaceDescriptors.push(descriptor);
@@ -106,14 +110,14 @@ export async function createPlayerPhysics({ colliders = [], groundY = 0, gravity
   actorStart.setOrigin(vector(0, groundY + halfHeight, 0));
   const actorMotion = own(new Ammo.btDefaultMotionState(actorStart));
   const inertia = vector(0, 0, 0);
-  const mass = 72;
+  const mass = characterProfile.mass.defaultMassKg;
   capsule.calculateLocalInertia(mass, inertia);
   const bodyInfo = own(new Ammo.btRigidBodyConstructionInfo(mass, actorMotion, capsule, inertia));
   const body = own(new Ammo.btRigidBody(bodyInfo));
   body.setUserIndex(1337);
-  body.setFriction(0.24);
-  body.setRestitution(0);
-  body.setDamping(0.02, 0.04);
+  body.setFriction(characterProfile.friction);
+  body.setRestitution(characterProfile.restitution);
+  body.setDamping(characterProfile.damping.linear, characterProfile.damping.angular);
   body.setAngularFactor(vector(0, 0, 0));
   body.setActivationState(4);
   world.addRigidBody(body, 2, 1);

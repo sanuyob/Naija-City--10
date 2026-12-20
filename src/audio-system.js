@@ -1,3 +1,5 @@
+import { getMaterialPhysicsProfile } from './material-physics-registry.js';
+
 /** Small, original Web Audio effects for mobile-friendly player feedback.
  * Audio is created only after a real user gesture, as required by mobile browsers.
  */
@@ -11,7 +13,7 @@ export function createAudioSystem() {
   let lastFootstepAt = -Infinity;
   const played = { footstep: 0, jump: 0, landing: 0, parkour: 0, vehicleStart: 0, vehicleSkid: 0, vehicleImpact: 0, gearEquip: 0, utilityPing: 0, repairReady: 0 };
   let engineOscillator = null, engineFilter = null, engineGain = null;
-  const playedSurfaces = { asphalt:0, concrete:0, grass:0, metal:0, wet:0 };
+  const playedSurfaces = { asphalt:0, concrete:0, grass:0, metal:0, wet:0, dirt:0, wood:0, plastic:0, glass:0, stone:0 };
   const now = () => context?.currentTime || 0;
 
   function ensureContext() {
@@ -78,17 +80,10 @@ export function createAudioSystem() {
       const time = now();
       if (time - lastFootstepAt < 0.16) return false;
       lastFootstepAt = time;
-      const profiles = {
-        asphalt: { tone: 92, end: 58, noise: 520, gain: .075 },
-        concrete: { tone: 112, end: 66, noise: 720, gain: .085 },
-        grass: { tone: 76, end: 48, noise: 340, gain: .045 },
-        metal: { tone: 155, end: 88, noise: 1250, gain: .09 },
-        wet: { tone: 68, end: 42, noise: 980, gain: .10 }
-      };
-      const profile = profiles[surface] || profiles.asphalt;
+      const profile = getMaterialPhysicsProfile(surface).effects.audio;
       tone({ frequency: profile.tone, endFrequency: profile.end, duration: 0.075, type: 'triangle', gain: 0.12 });
       noise({ duration: 0.055, frequency: profile.noise, endFrequency: profile.noise*.46, gain: profile.gain });
-      playedSurfaces[surface in playedSurfaces ? surface : 'asphalt']++;
+      playedSurfaces[profile.id in playedSurfaces ? profile.id : 'asphalt']++;
     } else if (type === 'jump') {
       tone({ frequency: 170, endFrequency: 430, duration: 0.19, type: 'sine', gain: 0.09 });
       noise({ duration: 0.1, frequency: 1100, endFrequency: 500, gain: 0.035 });

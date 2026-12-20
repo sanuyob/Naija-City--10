@@ -1139,6 +1139,7 @@ export async function createVehicleSystem({
     removeStaticColliders: ownerId => vehiclePhysics?.removeStaticColliders?.(ownerId) || 0,
     pulseBreakablePropById,
     spawnPulseDebris,
+    restoreBreakableProp: id => vehiclePhysics?.restoreBreakableProp?.(id) === true,
     debugSetPositionForSmoke: (position, yaw) => vehiclePhysics?.setPositionForSmoke?.(position, yaw) || false,
     getState,
     debugEnter: () => enter(true),

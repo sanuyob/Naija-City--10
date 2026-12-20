@@ -1,4 +1,5 @@
 import * as pc from 'playcanvas';
+import { getMaterialPhysicsProfile, listMaterialPhysicsFamilies } from './material-physics-registry.js';
 
 /** Fixed-size, reusable event effects for low-end mobile rendering. */
 export function createVfxSystem({ app, poolSize = 24 } = {}) {
@@ -16,6 +17,15 @@ export function createVfxSystem({ app, poolSize = 24 } = {}) {
     skid: [0.18, 0.19, 0.19],
     collision: [0.86, 0.56, 0.20]
   };
+  const surfaceFamilies = Object.freeze(listMaterialPhysicsFamilies());
+  const surfaceColors = new Map(surfaceFamilies.map(family => {
+    const color = getMaterialPhysicsProfile(family).effects.vfx.color;
+    return [family, [
+      parseInt(color.slice(1, 3), 16) / 255,
+      parseInt(color.slice(3, 5), 16) / 255,
+      parseInt(color.slice(5, 7), 16) / 255
+    ]];
+  }));
   const pool = [];
   const stats = { emitted: 0, expired: 0, active: 0, byType: {}, bySurface: {} };
   const maxParticles = Math.max(12, Math.min(24, Math.floor(poolSize) || 24));
@@ -73,10 +83,9 @@ export function createVfxSystem({ app, poolSize = 24 } = {}) {
       particle.rotation[1] = angle * 57.2958;
       particle.rotation[2] = angle * 28.6479;
       particle.phase = angle;
-      const surfaceColors = { asphalt:[.34,.36,.37], concrete:[.58,.55,.46], grass:[.34,.52,.27], metal:[.52,.56,.58], wet:[.46,.62,.68] };
-      const tint = effect === 'dust' ? (surfaceColors[surface] || surfaceColors.asphalt) : colors[effect];
-      particle.material.diffuse = new pc.Color(...tint);
-      particle.material.emissive = new pc.Color(tint[0] * 0.28, tint[1] * 0.28, tint[2] * 0.28);
+      const tint = effect === 'dust' ? surfaceColors.get(surface) || surfaceColors.get('asphalt') : colors[effect];
+      particle.material.diffuse.set(tint[0], tint[1], tint[2]);
+      particle.material.emissive.set(tint[0] * 0.28, tint[1] * 0.28, tint[2] * 0.28);
       particle.material.opacity = 0.58;
       particle.material.update();
       particle.entity.setPosition(...particle.position);
@@ -89,7 +98,7 @@ export function createVfxSystem({ app, poolSize = 24 } = {}) {
     stats.emitted += made;
     stats.byType[effect] = (stats.byType[effect] || 0) + made;
     if (effect === 'dust') stats.bySurface[surface] = (stats.bySurface[surface] || 0) + made;
-    stats.active = pool.reduce((count, particle) => count + Number(particle.active), 0);
+    stats.active += made;
     return made;
   }
 
@@ -130,11 +139,14 @@ export function createVfxSystem({ app, poolSize = 24 } = {}) {
   }
 
   function destroy() {
-    for (const particle of pool) particle.entity.destroy();
+    for (const particle of pool) {
+      particle.entity.destroy();
+      particle.material.destroy();
+    }
   }
 
   return {
     emit, update, destroy,
-    getState: () => ({ ...stats, poolSize: pool.length, peakActiveCapacity: pool.length, mode: 'fixed-pooled-ellipsoid-event-vfx', surfaceProfiles: ['asphalt','concrete','grass','metal','wet'], effects: Object.keys(colors) })
+    getState: () => ({ ...stats, poolSize: pool.length, peakActiveCapacity: pool.length, mode: 'fixed-pooled-ellipsoid-event-vfx', surfaceProfiles: surfaceFamilies, effects: Object.keys(colors) })
   };
 }

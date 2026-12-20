@@ -48,7 +48,8 @@
     "test:day-scan": "node scripts/day-scan.test.mjs",
     "assets:main-player": "node scripts/generate-gangster-player.mjs && node scripts/verify-gangster-asset.mjs",
     "test:weather": "node scripts/weather-quality-save.test.mjs",
-    "test:pulse-caster": "node scripts/pulse-targeting.test.mjs && node scripts/stage-11-pulse-caster-smoke.mjs"
+    "test:pulse-caster": "node scripts/pulse-targeting.test.mjs && node scripts/stage-11-pulse-caster-smoke.mjs",
+    "test:issue-45": "node scripts/material-physics-registry.test.mjs && node scripts/environmental-destructibility.test.mjs && node scripts/static-geometry-physics-budget.test.mjs"
   },
   "dependencies": {
     "playcanvas": "^2.24.0"

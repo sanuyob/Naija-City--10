@@ -1,4 +1,5 @@
 import { interpolateCharacterPose, smoothStep01 } from './character-recovery.js';
+import { getMaterialPhysicsProfile } from './material-physics-registry.js';
 
 const EPSILON = 1e-7;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -60,6 +61,7 @@ export function createCharacterRagdoll({ Ammo, world, rig, initialVelocity = [0,
   }
 
   const resources = [];
+  const materialProfile = getMaterialPhysicsProfile('ragdoll');
   const own = value => { resources.push(value); return value; };
   const vector = v => own(new Ammo.btVector3(v[0], v[1], v[2]));
   const rotation = q => own(new Ammo.btQuaternion(q[0], q[1], q[2], q[3]));
@@ -111,9 +113,9 @@ export function createCharacterRagdoll({ Ammo, world, rig, initialVelocity = [0,
     shapeHandle.calculateLocalInertia(mass, inertia);
     const info = own(new Ammo.btRigidBodyConstructionInfo(mass, motion, shapeHandle, inertia));
     const body = own(new Ammo.btRigidBody(info));
-    body.setFriction(0.82);
-    body.setRestitution(0.015);
-    body.setDamping(0.07, 0.88);
+    body.setFriction(materialProfile.friction);
+    body.setRestitution(materialProfile.restitution);
+    body.setDamping(materialProfile.damping.linear, materialProfile.damping.angular);
     // CCD activates only when a fast-moving body crosses the configured per-step threshold.
     body.setCcdMotionThreshold?.(0.18);
     body.setCcdSweptSphereRadius?.(Math.max(0.025, Math.min(0.11, ccdRadius * 0.65)));

@@ -704,7 +704,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     isOnFoot:()=>!vehicleSystem?.getState?.()?.occupied&&!fieldEquipment?.getDroneState?.()?.active,
     getWaypoint:()=>worldWaypoint,
     onMessage:message=>window.__NAIJA_RPG_UI__?.showToast(message),
-    onEffect:(type,position)=>{vfxSystem.emit(type==='hit-reaction'?'dust':type,position);if(type==='jump'||type==='parkour')audioSystem.play(type,'asphalt');else if(type==='hit-reaction')audioSystem.play('landing','asphalt');},
+    onEffect:(type,position,details={})=>{vfxSystem.emit(type==='hit-reaction'?'dust':type,position,details?.intensity??1,details?.surface??'asphalt');if(type==='jump'||type==='parkour')audioSystem.play(type,'asphalt');else if(type==='hit-reaction')audioSystem.play('landing','asphalt');},
     combatEnabled:new URLSearchParams(window.location.search).get('combat')!=='off'
   });
   window.__NAIJA_ACTION__=actionLayer;
@@ -1018,6 +1018,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
         state.position[2]<Number(target.z??-Infinity)&&(state.dynamics?.measuredWheelContacts||0)>=3&&state.speedKmh>5),vehicle:state};
     };
     gameApi.debugSetVehiclePositionForSmoke=(position,yaw=0)=>vehicleSystem?.debugSetPositionForSmoke?.(position,yaw)||false;
+    gameApi.debugRestoreEnvironmentalPropForSmoke=id=>vehicleSystem?.restoreBreakableProp?.(id)===true;
     gameApi.debugProbeVehicleColliderForSmoke=()=>{
       const vehicle=vehicleSystem?.getState?.()||{};
       const p=vehicle.position||[0,.94,5.5];

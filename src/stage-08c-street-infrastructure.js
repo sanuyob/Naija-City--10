@@ -1,3 +1,5 @@
+import { inferEnvironmentalMaterialFamily } from './material-physics-registry.js';
+
 // Stage 08C: static Nigerian street infrastructure and roadside environment.
 // Keep assets procedural, shared-material and spatially batched. No animated traffic or NPCs here.
 export function createStage08CStreetInfrastructure({ app, box, material }) {
@@ -169,9 +171,12 @@ export function createStage08CStreetInfrastructure({ app, box, material }) {
       const p = entity.getPosition(), size = entity.getLocalScale(), r = entity.getEulerAngles();
       return { id: entity.name + '-' + entity.getGuid(), position: [p.x,p.y,p.z],
         halfExtents: [Math.abs(size.x)/2,Math.abs(size.y)/2,Math.abs(size.z)/2],
+        staticGeometry: true,
         rotationY: r.y, source: 'stage08c-street-infrastructure',
         breakable: breakableName.test(entity.name),
         breakableKind: breakableName.test(entity.name) ? entity.name.replace('stage08c-', '') : null,
+        environmentClass: breakableName.test(entity.name) ? 'street-furniture' : null,
+        materialFamily: inferEnvironmentalMaterialFamily(entity.name),
         visualEntity: breakableName.test(entity.name) ? entity : null };
     });
 
