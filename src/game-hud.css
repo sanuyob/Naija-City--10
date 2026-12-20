@@ -1,0 +1,33 @@
+#rpg-interface .hud-radar{display:block;width:100%;height:100%;object-fit:cover}
+#rpg-interface .minimap .mini-map{height:clamp(58px,17vh,104px)}
+#rpg-interface #camera-view-toggle{right:calc(14px + var(--safe-right,0px) + clamp(100px,15vw,130px));top:calc(90px + var(--safe-top,0px))}
+#rpg-interface .hud-wanted{position:absolute;right:calc(14px + var(--safe-right,0px) + clamp(100px,15vw,130px));top:calc(58px + var(--safe-top,0px));padding:4px 8px;border-radius:8px;background:#000a;color:#ffcf4a;font-size:16px;letter-spacing:2px;pointer-events:none}
+#rpg-interface .hud-wanted.is-escaping{animation:hud-blink .8s steps(2) infinite}
+@keyframes hud-blink{50%{opacity:.35}}
+#rpg-interface .hud-objective{position:absolute;left:50%;top:calc(56px + var(--safe-top,0px));transform:translateX(-50%);display:flex;align-items:center;gap:7px;max-width:44vw;padding:5px 11px;border:1px solid #ffcf4a66;border-radius:999px;background:#07100fc4;color:#fff;font:700 10px/1.3 system-ui,sans-serif;white-space:nowrap;overflow:hidden;pointer-events:none}
+#rpg-interface .hud-objective i{display:inline-block;color:#ffcf4a;font-style:normal}
+#rpg-interface .hud-stance{position:absolute;right:calc(14px + var(--safe-right,0px));top:calc(172px + var(--safe-top,0px));padding:4px 8px;border-radius:8px;background:#07100fb0;color:#fff;font:700 9px/1.3 ui-monospace,monospace;pointer-events:none}
+#rpg-interface .hud-stance small{display:block;color:#8fe7b9;font-size:8px}
+#rpg-interface .hud-fight{position:absolute;inset:0;pointer-events:none}
+#rpg-interface .hud-fight button{position:absolute;display:grid;place-content:center;width:56px;height:56px;padding:0;border:2px solid #ffb4a077;border-radius:50%;background:#2a100cb8;color:#fff;font-size:19px;line-height:1;pointer-events:auto;touch-action:none}
+#rpg-interface .hud-fight small{display:block;margin-top:2px;font:700 7px/1 ui-monospace,monospace}
+#rpg-interface .hud-fight button.is-pressed{background:#c4472fcc}
+#rpg-interface [data-fight=punch]{right:calc(196px + var(--safe-right,0px));bottom:calc(34px + var(--safe-bottom,0px));width:66px;height:66px}
+#rpg-interface [data-fight=block]{right:calc(196px + var(--safe-right,0px));bottom:calc(112px + var(--safe-bottom,0px))}
+#rpg-interface [data-fight=dodge]{right:calc(270px + var(--safe-right,0px));bottom:calc(34px + var(--safe-bottom,0px))}
+#rpg-interface [data-fight=grab]{right:calc(270px + var(--safe-right,0px));bottom:calc(112px + var(--safe-bottom,0px))}
+#rpg-interface:not(.hud-on-foot) .hud-fight,#rpg-interface:not(.hud-on-foot) .hud-stance,#rpg-interface:not(.hud-on-foot) .hud-objective,.hud-hidden .hud-objective,.hud-hidden .hud-wanted,.hud-hidden .hud-stance{display:none}
+@media(max-height:430px){
+  #rpg-interface .hud-stance{top:auto;right:calc(176px + var(--safe-right,0px));bottom:calc(142px + var(--safe-bottom,0px))}
+  #rpg-interface .hud-stance small{display:none}
+  #rpg-interface .hud-fight button{width:46px;height:46px;font-size:16px}
+  #rpg-interface [data-fight=punch]{right:calc(170px + var(--safe-right,0px));bottom:calc(20px + var(--safe-bottom,0px));width:54px;height:54px}
+  #rpg-interface [data-fight=block]{right:calc(170px + var(--safe-right,0px));bottom:calc(86px + var(--safe-bottom,0px))}
+  #rpg-interface [data-fight=dodge]{right:calc(226px + var(--safe-right,0px));bottom:calc(20px + var(--safe-bottom,0px))}
+  #rpg-interface [data-fight=grab]{right:calc(226px + var(--safe-right,0px));bottom:calc(76px + var(--safe-bottom,0px))}
+}
+#rpg-interface .drone-scan-button{position:absolute;left:50%;bottom:calc(92px + var(--safe-bottom,0px));transform:translateX(-50%);padding:10px 18px;border:1px solid #ffb02e;border-radius:6px;background:#1c0b2ee0;color:#ffd48a;font:700 11px ui-monospace,monospace;pointer-events:auto;touch-action:none}
+#rpg-interface .drone-scan-button[hidden]{display:none}
+/* Cameras are found by flying to the real model; the old proximity prompts stay hidden. */
+#rpg-interface #drone-hack-button{display:none}
+#rpg-interface.drone-scanning .drone-readout{visibility:hidden}

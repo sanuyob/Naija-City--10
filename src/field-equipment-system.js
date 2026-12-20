@@ -112,7 +112,8 @@ export function stepScoutDrone(state, deltaSeconds, controls = {}) {
   next.position[0] += (rightX * x + forwardX * y) * speed * scale * dt;
   next.position[2] += (rightZ * x + forwardZ * y) * speed * scale * dt;
   const vertical = Math.max(-1, Math.min(1, Number(controls.vertical) || 0));
-  next.position[1] = Math.max(state.homePosition[1] + 2.8,
+  const floor = Math.min(state.homePosition[1] + 2.8, next.position[1]);
+  next.position[1] = Math.max(floor,
     Math.min(state.homePosition[1] + 18, next.position[1] + vertical * 3.2 * dt));
   const dx = next.position[0] - state.homePosition[0];
   const dz = next.position[2] - state.homePosition[2];
@@ -134,7 +135,8 @@ export function createFieldEquipmentSystem({
   vfxSystem,
   audioSystem,
   lowMemoryDevice = false,
-  onStatus = () => {}
+  onStatus = () => {},
+  camera = null
 } = {}) {
   if (!app || !player || !playerController) {
     throw new Error('Field equipment requires the game app, player entity and player controller.');
@@ -253,6 +255,8 @@ export function createFieldEquipmentSystem({
   let droneCameraSuspended = false;
   let droneBatteryWarned = false;
   let droneObstacleBlocks = 0;
+  let droneChase = null;
+  let droneVelocity = { x: 0, y: 0, vertical: 0 };
   function findRightHandBone(root) {
     const wanted = ['righthand', 'handr', 'righthandindex1', 'mixamorigrighthand'];
     const stack = [...(root.children || [])];
@@ -303,7 +307,7 @@ export function createFieldEquipmentSystem({
     droneCameraSuspended = false;
     droneBatteryWarned = false;
     scoutDrone = {
-      position: [homePosition[0], homePosition[1] + 3.2, homePosition[2]],
+      position: [homePosition[0], homePosition[1] + 1.2, homePosition[2]],
       homePosition,
       headingRadians,
       battery: 100,
@@ -317,8 +321,11 @@ export function createFieldEquipmentSystem({
     droneInput = { x: 0, y: 0 };
     droneVerticalInput = 0;
     dronePanInput = 0;
+    droneVelocity = { x: 0, y: 0, vertical: 0 };
+    // Start the chase camera where the player camera is, so the view glides out to the drone.
+    droneChase = camera ? camera.getPosition().toArray() : null;
     playerController.setControlEnabled(false);
-    applyDroneCameraPose();
+    applyDroneCameraPose(0);
     audioSystem?.play?.('gearEquip');
     return status('SCOUT DRONE · link established. Left stick flies; UP/DOWN changes altitude.');
   }
@@ -361,16 +368,33 @@ export function createFieldEquipmentSystem({
     return Boolean(scoutDrone);
   }
 
-  function applyDroneCameraPose() {
+  /** Third-person chase view: behind and slightly above the drone, eased and kept out of walls. */
+  function applyDroneCameraPose(dt = 0.016) {
     if (!scoutDrone || droneCameraSuspended) return false;
-    const yaw = scoutDrone.headingRadians;
-    const cameraPosition = [scoutDrone.position[0], scoutDrone.position[1] + 0.24, scoutDrone.position[2]];
-    const cameraTarget = [
-      scoutDrone.position[0] - Math.sin(yaw) * 15,
-      scoutDrone.position[1] - 1.7,
-      scoutDrone.position[2] - Math.cos(yaw) * 15
-    ];
-    return playerController.setExternalCameraPose?.(cameraPosition, cameraTarget, 82) === true;
+    const yaw = scoutDrone.headingRadians, p = scoutDrone.position;
+    const forward = [-Math.sin(yaw), -Math.cos(yaw)];
+    const wanted = [p[0] - forward[0] * 3.4, p[1] + 1.25, p[2] - forward[1] * 3.4];
+    const safe = resolveDronePath(p, wanted, playerPhysics?.raycast?.bind(playerPhysics), 0.3).position;
+    const ease = droneChase ? 1 - Math.exp(-5 * dt) : 1;
+    droneChase = droneChase ? droneChase.map((value, i) => value + (safe[i] - value) * ease) : safe.slice();
+    const target = [p[0] + forward[0] * 3, p[1] - 0.15, p[2] + forward[1] * 3];
+    return playerController.setExternalCameraPose?.(droneChase, target, 72) === true;
+  }
+
+  /** Turns the drone (and so the chase camera) toward a world point while it works on it. */
+  function faceDronePoint(point, dt) {
+    if (!scoutDrone || droneCameraSuspended) return false;
+    const wanted = Math.atan2(-(point[0] - scoutDrone.position[0]), -(point[2] - scoutDrone.position[2]));
+    const turn = Math.atan2(Math.sin(wanted - scoutDrone.headingRadians), Math.cos(wanted - scoutDrone.headingRadians));
+    scoutDrone.headingRadians += turn * (1 - Math.exp(-6 * dt));
+    // Rise level with the lens and hold a viewing distance, so the camera head stays in shot.
+    const p = scoutDrone.position, flat = Math.hypot(point[0] - p[0], point[2] - p[2]) || 1;
+    const retreat = flat < 4.5 ? (4.5 - flat) / flat : 0;
+    const wantedPosition = [p[0] - (point[0] - p[0]) * retreat, point[1] + 0.5, p[2] - (point[2] - p[2]) * retreat];
+    const ease = 1 - Math.exp(-2.5 * dt);
+    const nextPosition = p.map((value, i) => value + (wantedPosition[i] - value) * ease);
+    scoutDrone.position = resolveDronePath(p, nextPosition, playerPhysics?.raycast?.bind(playerPhysics)).position;
+    return true;
   }
 
   function setDroneCameraSuspended(suspended = true) {
@@ -556,7 +580,16 @@ export function createFieldEquipmentSystem({
     if (scoutDrone && droneEntity) {
       scoutDrone.headingRadians += dronePanInput * dt * 1.05;
       const previousPosition = scoutDrone.position.slice();
-      const next = stepScoutDrone(scoutDrone, dt, { ...droneInput, vertical: droneVerticalInput });
+      // Thrust builds and bleeds off, so the drone accelerates, drifts and settles into a hover.
+      const response = 1 - Math.exp(-3.4 * dt);
+      droneVelocity.x += (droneInput.x - droneVelocity.x) * response;
+      droneVelocity.y += (droneInput.y - droneVelocity.y) * response;
+      droneVelocity.vertical += (droneVerticalInput - droneVelocity.vertical) * response;
+      const next = stepScoutDrone(scoutDrone, dt, { ...droneVelocity });
+      // Take-off: climb out of the operator's hand to hover height.
+      if (scoutDrone.flightSeconds < 1.2 && next.position[1] < scoutDrone.homePosition[1] + 3.2) {
+        next.position[1] = Math.max(previousPosition[1], scoutDrone.homePosition[1] + 1.2 + 2 * Math.min(1, (scoutDrone.flightSeconds + dt) / 1.1));
+      }
       const resolved = resolveDronePath(previousPosition, next.position, playerPhysics?.raycast?.bind(playerPhysics));
       scoutDrone.position = resolved.position;
       scoutDrone.obstructed = resolved.blocked;
@@ -567,13 +600,15 @@ export function createFieldEquipmentSystem({
       }
       scoutDrone.battery = next.battery;
       scoutDrone.flightSeconds += dt;
-      droneEntity.setPosition(...scoutDrone.position);
+      const hover = Math.sin(scoutDrone.flightSeconds * 5.3) * 0.035;
+      droneEntity.setPosition(scoutDrone.position[0], scoutDrone.position[1] + hover, scoutDrone.position[2]);
       droneEntity.setEulerAngles(0, scoutDrone.headingRadians * 180 / Math.PI, 0);
+      droneEntity.rotateLocal(-droneVelocity.y * 14 + Math.sin(scoutDrone.flightSeconds * 47) * 0.7, 0, -droneVelocity.x * 16);
       droneRotorAngle = (droneRotorAngle + dt * 1480) % 360;
       for (const child of droneEntity.children) {
         if (child.tags?.has?.('scout-drone-rotor')) child.setLocalEulerAngles(0, droneRotorAngle, 0);
       }
-      if (!droneCameraSuspended) applyDroneCameraPose();
+      if (!droneCameraSuspended) applyDroneCameraPose(dt);
       if (scoutDrone.battery <= 20 && !droneBatteryWarned) {
         droneBatteryWarned = true;
         status('SCOUT DRONE · low battery. Return to the operator soon.', false);
@@ -673,5 +708,5 @@ export function createFieldEquipmentSystem({
   }
 
   persist();
-  return { equip, stow, equipSlot, activateSlot, activate, drop, pickupNearest, update, getState, getDroneState, setDroneInput, setDroneVertical, setDronePan, setDroneCameraSuspended, recallScoutDrone, destroy };
+  return { equip, stow, equipSlot, activateSlot, activate, drop, pickupNearest, update, getState, getDroneState, setDroneInput, setDroneVertical, setDronePan, faceDronePoint, setDroneCameraSuspended, recallScoutDrone, destroy };
 }

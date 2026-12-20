@@ -17,13 +17,19 @@ on:
       - feature/naija-city-stage-08g-ikeja-street-life
       - feature/naija-city-stage-08h-ikeja-prop-realism
       - feature/stage-08j-yaba-ikeja-gidi-arterials
+      - feature/alimosho-5km-game-integration
   pull_request:
     branches:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: naija-city-verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
+  actions: read
 
 jobs:
   verify:
@@ -59,6 +65,16 @@ jobs:
             echo "LD_LIBRARY_PATH=$ktx_lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
           fi
           "$ktx_bin" --version
+      - name: Download the validated KORA A9 GT model for browser tests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          mkdir -p public/assets/vehicles
+          gh run download 49957454540 --repo "$GITHUB_REPOSITORY" --name KORA-A9-GT-Premium-Model --dir "${RUNNER_TEMP}/kora-a9-gt"
+          test -s "${RUNNER_TEMP}/kora-a9-gt/KORA_A9_GT.glb"
+          cp "${RUNNER_TEMP}/kora-a9-gt/KORA_A9_GT.glb" public/assets/vehicles/kora-a9-gt.glb
+          node scripts/kora-a9-gt-integration.test.mjs
       - name: Run source and project checks
         run: npm run verify
       - name: Build production bundle

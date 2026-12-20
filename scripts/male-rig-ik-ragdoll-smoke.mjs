@@ -41,7 +41,7 @@ try {
     { timeout: 120000 }
   );
 
-  // Exercise the real animated Ara leg chain and check the end-effector error
+  // Exercise the real animated male leg chain and check the end-effector error
   // before the next animation tick can replace this procedural correction.
   await page.evaluate(() => {
     const game = window.__NAIJA_GAME__;
@@ -59,7 +59,7 @@ try {
     const pose = game.debugGetHeroRagdollPoseForSmoke();
     const hip = pose?.leftThigh?.position;
     const knee = pose?.leftShin?.position;
-    if (!hip || !knee || !ankle) throw new Error('Ara IK test could not read the live left-leg chain');
+    if (!hip || !knee || !ankle) throw new Error('Male IK test could not read the live left-leg chain');
     const distance = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
     const upperLength = distance(hip, knee);
     const lowerLength = distance(knee, ankle);
@@ -79,12 +79,12 @@ try {
       lowerAfter: after.find(bone => bone.name === 'LeftLeg')?.rotation
     };
   });
-  assert(ik.result?.applied, 'Ara left-leg IK did not bind to the live skeleton');
-  assert(ik.result?.reachable, `Ara IK test target was unexpectedly unreachable: ${JSON.stringify(ik.result)}`);
+  assert(ik.result?.applied, 'Male left-leg IK did not bind to the live skeleton');
+  assert(ik.result?.reachable, `Male IK test target was unexpectedly unreachable: ${JSON.stringify(ik.result)}`);
   assert(Number.isFinite(ik.result?.error) && ik.result.error <= 0.01,
-    `Ara IK end-effector error exceeded 1 cm: ${ik.result?.error}`);
-  assert(JSON.stringify(ik.upperBefore) !== JSON.stringify(ik.upperAfter), 'IK did not rotate Ara upper-leg bone');
-  assert(JSON.stringify(ik.lowerBefore) !== JSON.stringify(ik.lowerAfter), 'IK did not rotate Ara lower-leg bone');
+    `Male IK end-effector error exceeded 1 cm: ${ik.result?.error}`);
+  assert(JSON.stringify(ik.upperBefore) !== JSON.stringify(ik.upperAfter), 'IK did not rotate male upper-leg bone');
+  assert(JSON.stringify(ik.lowerBefore) !== JSON.stringify(ik.lowerAfter), 'IK did not rotate male lower-leg bone');
 
   // Lethal damage must create a physics ragdoll, not just a crouch animation.
   const damage = await page.evaluate(() =>
@@ -102,7 +102,7 @@ try {
   assert(started.physics.playerBodyEnabled === false, 'Player capsule was not disabled during ragdoll');
   assert(started.player.controlEnabled === false, 'Player controls were not disabled during ragdoll');
   assert(started.animations.includes('Ara_GetUp_FaceUp') && started.animations.includes('Ara_GetUp_FaceDown'),
-    'Both generated front/back get-up clips must be bound to Ara skeleton');
+    'Both front/back get-up clips must be bound to The Gangster humanoid skeleton');
 
   const handoffRun = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceCharacterSimulationForSmoke(3, 1 / 60));
   const partialHandoff = handoffRun.ragdollTrace.find(item => item.handoffWeight > 0 && item.handoffWeight < 1);
@@ -137,9 +137,9 @@ try {
   assert(recoveryStarted.physics.playerBodyEnabled === true, 'Player capsule was not restored');
   assert(recoveryStarted.player.controlEnabled === false && recoveryStarted.player.downed === false,
     'Player controls should remain locked during the get-up sequence');
-  assert(recoveryStarted.recovery.active && recoveryStarted.recovery.clip.startsWith('Ara_GetUp_'),
+  assert(recoveryStarted.recovery.active && ['Get up (from back)','Get up (from front)'].includes(recoveryStarted.recovery.clip),
     `A front/back get-up animation was not selected: ${JSON.stringify(recoveryStarted.recovery)}`);
-  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceCharacterSimulationForSmoke(110, 1 / 60));
+  await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceCharacterSimulationForSmoke(150, 1 / 60));
   const recovered = await page.evaluate(() => ({
     ragdoll: window.__NAIJA_GAME__.getCharacterSimulationState().ragdoll,
     physics: window.__NAIJA_GAME__.getPhysicsState().player,
@@ -149,7 +149,7 @@ try {
   assert(recovered.ragdoll.active === false, 'Ragdoll unexpectedly restarted during recovery');
   assert(recovered.physics.playerBodyEnabled === true, 'Player capsule was not retained after recovery');
   assert(recovered.player.controlEnabled === true && recovered.player.downed === false,
-    'Player controls/vitals were not restored after the get-up animation');
+    `Player controls/vitals were not restored after the get-up animation: ${JSON.stringify({player:recovered.player,recovery:recovered.recovery,animation:await page.evaluate(()=>window.__NAIJA_GAME__.getHeroAnimationState())})}`);
   assert(recovered.recovery.active === false, 'Get-up state machine did not finish');
 
   const terrain = await page.evaluate(() => window.__NAIJA_GAME__.debugRunUnevenTerrainIKForSmoke());

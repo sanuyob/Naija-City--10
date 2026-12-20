@@ -14,7 +14,7 @@ The Alimosho street cleaner now has a dedicated `sanitation-green` outfit: green
 
 ## Skin and GLB validation
 
-The source models had a Khronos `NODE_SKINNED_MESH_NON_ROOT` warning because the skinned mesh node was nested beneath a transform wrapper. The processing pipeline now moves only the skinned mesh node to an identity scene root and leaves the existing bone hierarchy and animation paths intact. The generated GLBs all pass Khronos validation with **zero errors and zero warnings**. Animation names, the 13-joint skeleton layout, source materials and embedded textures are preserved alongside the new clothing materials.
+The NPC library contains 64 validated source GLB assets, instantiated as 76 authored actor definitions across seven districts. The source models had a Khronos `NODE_SKINNED_MESH_NON_ROOT` warning because the skinned mesh node was nested beneath a transform wrapper. The processing pipeline now moves only the skinned mesh node to an identity scene root and leaves the existing bone hierarchy and animation paths intact. The generated GLBs all pass Khronos validation with **zero errors and zero warnings**. Animation names, the 13-joint skeleton layout, source materials and embedded textures are preserved alongside the new clothing materials.
 
 ## Runtime behaviour
 
@@ -23,7 +23,7 @@ The source models had a Khronos `NODE_SKINNED_MESH_NON_ROOT` warning because the
 - Nearby actors (within 24 m of the player) use detailed per-frame capsule collision and peer separation. Distant actors use coarse 0.25 s route updates without per-frame collision work.
 - Jobs include retail and market service, delivery, security, office work, education, hospitality, port/logistics, construction, farming and cleaning.
 - NPCs are available through the existing interaction registry.
-- The mobile SPAR button starts friendly, non-lethal arcade sparring: a short Hit animation, stun and knockback, then automatic recovery. No health/death or weapon simulation is involved.
+- NPC interactions are conversational and work/task-focused. This playable release is non-combat: no SPAR button, sparring API, sparring state, weapons or attack interactions are exposed.
 - Idle, Walk, work, interaction and Hit clips are resolved from each model's available animations, with safe fallbacks where clips differ between packs.
 
 ## Physics design
@@ -36,7 +36,7 @@ This NPC layer deliberately uses the project's existing kinematic actor solver r
 - `npm run assets:npc:validate` checks the 64 manifest-listed GLBs, rig, outfit meshes, animation clips and zero-warning/zero-error status.
 - `npm run test:npc:assets` runs asset validation plus the 64-character/district/behaviour unit tests.
 - `npm run test:stage-08m:runtime` covers remote CCTV, pedestrian movement/ticks, vehicle movement and district activation. The prior pedestrian assertion regression is fixed; the smoke now confirms both measured movement and advancing actor simulation ticks.
-- `npm run test:production` builds a production preview, checks all 64 GLB URLs, loads the Ekiti farmer and Alimosho cleaner, verifies actual garment render parts, interaction and sparring UI, and checks for browser errors.
+- `npm run test:production` builds a production preview, checks all 64 GLB URLs, loads the Ekiti farmer and Alimosho cleaner, verifies actual garment render parts and resident interaction, asserts that legacy sparring controls/APIs remain absent, and checks for browser errors.
 - `scripts/npc-outfit-visual-smoke.mjs` captures a static PlayCanvas review of the cleaner outfit for manual visual inspection.
 
 ## Physical-device profiling

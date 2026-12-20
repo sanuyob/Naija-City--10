@@ -2,7 +2,7 @@ import * as pc from 'playcanvas';
 
 const DISTRICT_ACTIVITY = {
   alimosho: {
-    axis: 'x', span: [-326, -346], fixed: 454,
+    axis: 'x', span: [-5410, -5290], fixed: -1560,
     people: [
       { role: 'Market trader', outfit: 'Printed blouse and wrapper', shirt: [0.64, 0.22, 0.12], trousers: [0.22, 0.16, 0.12], skin: [0.36, 0.20, 0.13], hair: [0.045, 0.035, 0.03] },
       { role: 'Commuter', outfit: 'Polo shirt and dark trousers', shirt: [0.12, 0.34, 0.48], trousers: [0.12, 0.13, 0.16], skin: [0.48, 0.29, 0.19], hair: [0.04, 0.03, 0.025] }

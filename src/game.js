@@ -20,10 +20,9 @@ import { createStage08MStreetTech } from './stage-08m-street-tech.js';
 import { createStage08PBuildingOverhaul } from './stage-08p-building-overhaul.js';
 import { createCitySurveillanceSystem } from './city-surveillance-system.js';
 import { createDistrictActivitySystem } from './district-activity-system.js';
-import { createDistrictNpcSystem } from './district-npc-system.js';
+import { createDistrictVehicleTraffic } from './district-vehicle-traffic.js';
 import { createCityEconomy } from './city-economy.js';
 import { createCityTrafficAI } from './city-traffic-ai.js';
-import { createDistrictVehicleTraffic } from './district-vehicle-traffic.js';
 import { buildWorldIdentityRecords, createWorldSignage } from './world-identity.js';
 import { createTraversalSystem } from './traversal-system.js';
 import { createCompanionSystem } from './companion-system.js';
@@ -35,6 +34,7 @@ import { createAudioSystem } from './audio-system.js';
 import { createNpcVoiceSystem } from './npc-voice-system.js';
 import { createFieldEquipmentSystem } from './field-equipment-system.js';
 import { createPolicePatrolSystem } from './police-patrol-system.js';
+import { createPulseCasterSystem } from './pulse-caster-system.js';
 import { createVehicleSystem } from './vehicle-system.js';
 import { createWorldInteractionSystem } from './world-interaction-system.js';
 import { hasClearLineOfSight } from './character-perception.js';
@@ -110,14 +110,14 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   };
 
   const camera = new pc.Entity('chase-camera');
-  camera.addComponent('camera',{clearColor:new pc.Color(0.22,0.38,0.54),fov:62,farClip:lowMemoryDevice?520:680});
+  camera.addComponent('camera',{clearColor:new pc.Color(0.22,0.38,0.54),fov:62,farClip:lowMemoryDevice?850:1300});
   camera.addComponent('audiolistener');
   camera.camera.toneMapping = pc.TONEMAP_ACES2;
   camera.setPosition(0,7,13); camera.lookAt(0,0,0); app.root.addChild(camera);
   const sun = new pc.Entity('sun');
   sun.addComponent('light',{type:'directional',color:new pc.Color(1,0.82,0.66),intensity:1.65});
   sun.setEulerAngles(48,28,0); app.root.addChild(sun);
-  const worldLighting=createWorldLighting({app,camera,sun,lowMemoryDevice});
+  const worldLighting=createWorldLighting({app,camera,sun,lowMemoryDevice,daySeconds:new URLSearchParams(window.location.search).get('day')||600,nightSeconds:new URLSearchParams(window.location.search).get('night')||600});
 
   box('ground',[0,-0.35,-18],[46,0.5,154],m.ground);
   const stage08A = createStage08ACityExpansion({ app, box, material, m });
@@ -233,33 +233,31 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   const assetState=await loadSceneAssets(app,{statusLabel:assetStatusLabel});
   window.__NAIJA_RPG_UI__?.updateLoading?.({percent:19,label:'Preparing player and nearby streets…'});
 
-  // Ara 3D Female is bundled from the ready-made Ara 3D Gen Female Executive preset.
-  // It is the only playable character; Hero 01 remains an NPC.
+  // Ara 3D Gen · The Gangster is the main player visual rig. The existing
+  // player capsule, Bullet physics, camera, collision and traversal controllers stay in place.
   let heroCharacter=null;
-  let araLoadError=null;
+  let characterLoadError=null;
   try{
-    window.__NAIJA_RPG_UI__?.updateLoading?.({percent:22,label:'Loading Ara · player character…'});
+    window.__NAIJA_RPG_UI__?.updateLoading?.({percent:22,label:'Loading The Gangster character…'});
     heroCharacter=await loadHeroCharacter(app,{
-      bundledUrl:'assets/hero/Ara_Female_Executive_Animated_Ladder_Mobile.glb.gz',
-      bundledFallbackUrl:'assets/hero/Ara_Female_Executive_Animated_Ladder.glb',
-      characterId:'ara-female',
+      bundledUrl:'assets/hero/The_Gangster.glb',
+      characterId:'male-player',
       statusLabel:assetStatusLabel
     });
   }catch(error){
-    araLoadError=String(error?.message||error);
-    console.error('Ara female player could not load:',error);
-    if(assetStatusLabel){assetStatusLabel.textContent='Ara 3D Female failed to load · '+araLoadError;assetStatusLabel.dataset.state='warning';}
+    characterLoadError=String(error?.message||error);
+    console.error('The Gangster character could not load:',error);
+    if(assetStatusLabel){assetStatusLabel.textContent='The Gangster failed to load · '+characterLoadError;assetStatusLabel.dataset.state='warning';}
   }
-  if(heroCharacter) {window.__NAIJA_RPG_UI__?.setPlayerCharacterReady?.();window.__NAIJA_RPG_UI__?.updateLoading?.({percent:61,label:'Player ready · loading nearby Yaba buildings…'});}
-  else window.__NAIJA_RPG_UI__?.requirePlayerCharacter?.('Ara 3D Female could not load: '+araLoadError);
+  if(heroCharacter) {window.__NAIJA_RPG_UI__?.setPlayerCharacterReady?.();window.__NAIJA_RPG_UI__?.updateLoading?.({percent:61,label:'The Gangster ready · loading nearby Yaba buildings…'});}
+  else window.__NAIJA_RPG_UI__?.requirePlayerCharacter?.('The Gangster could not load: '+characterLoadError);
 
-  // Hero 01 is optional city-NPC content. It is streamed after the player can
-  // enter the world, so its 3.1 MiB animation bundle cannot block first play.
+  // Hero 01 remains an optional city-NPC character, streamed independently.
   let hero01NpcCharacter=null;
   if(assetStatusLabel){
     assetStatusLabel.textContent=heroCharacter
-      ? 'Ara 3D Gen Female Executive · main player ready'
-      : 'Ara 3D Female failed to load · Hero 01 remains an NPC';
+      ? 'The Gangster · Ara 3D Gen · ready'
+      : 'The Gangster failed to load · world NPCs remain separate';
   }
   const stage08E=createStage08EBuildings({app,lowMemoryDevice,lowDataMode,applyShadowPolicy:worldLighting.applyToEntity});
   await stage08E.initialize();
@@ -275,9 +273,29 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   const stage08J=await createStage08JYabaIkejaNetworkAndStreets({app,box,material,lowDataMode,skipOptionalDownloads:skipOptionalStreetDownloads});
   const stage08K=await createStage08KYabaHeritageFrontages({app,box,material,lowMemoryDevice});
   const stage08L=createStage08LDistrictRollout({app,box,material,lowMemoryDevice});
-  const stage08N=createStage08NFoliage({app,districtRoots:stage08L.districtRoots,districtSpecs:stage08L.districts,lowMemoryDevice});
+  // Yaba and Ikeja are playable start districts too. Give them the same
+  // district-root contract used by NPCs, foliage and imported vehicle fleets.
+  const cityDistrictRoots={...stage08L.districtRoots};
+  const cityDistrictSpecs={
+    yaba:{label:'Yaba',center:[0,-5],half:[68,155],description:'Older Lagos mixed-use shopfronts, repair workshops, markets and student streets.'},
+    ikeja:{label:'Ikeja',center:[0,320],half:[110,150],description:'Electronics plazas, offices, transport interchanges and busy service roads.'},
+    ...stage08L.districts,
+    // This populated Alimosho hub is the traffic/NPC/foliage anchor; the
+    // Stage 08R tile centre remains separate for full 5km footprint activation.
+    alimosho:{...stage08L.districts.alimosho,center:[-5000,-1400],boundsCenter:[-3300,390],half:[2500,2500]}
+  };
+  for(const key of ['yaba','ikeja']){
+    if(!cityDistrictRoots[key]){
+      cityDistrictRoots[key]=new pc.Entity('naija-city-district-'+key);
+      app.root.addChild(cityDistrictRoots[key]);
+    }
+  }
+  const { createStage08RAlimoshoExpansion } = await import('./stage-08r-alimosho-expansion.js');
+  const stage08R=createStage08RAlimoshoExpansion({app,applyShadowPolicy:worldLighting.applyToEntity});
+  await stage08R.initialize();
+  const stage08N=createStage08NFoliage({app,districtRoots:cityDistrictRoots,districtSpecs:cityDistrictSpecs,lowMemoryDevice});
   const stage08M=createStage08MStreetTech({app,box,material});
-  const stage08P=createStage08PBuildingOverhaul({app,districtRoots:stage08L.districtRoots,lowMemoryDevice,lowDataMode,applyShadowPolicy:worldLighting.applyToEntity});
+  const stage08P=createStage08PBuildingOverhaul({app,districtRoots:cityDistrictRoots,lowMemoryDevice,lowDataMode,applyShadowPolicy:worldLighting.applyToEntity});
   await stage08P.initialize();
   const startupPreload=await stage08P.preloadArea([0,0,0],startupBuildingRadiusMetres,progress=>{
     window.__NAIJA_RPG_UI__?.updateLoading?.({percent:90+(progress.percent||0)*.08,label:'Streaming licensed Yaba buildings…'});
@@ -472,7 +490,8 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     ...(stage08J.collisionProxies||[]),
     ...stage08KCollisionProxies,
     ...stage08LCollisionProxies,
-    ...(stage08L.groundColliders||[])
+    ...(stage08L.groundColliders||[]),
+    ...(stage08R.groundColliders||[])
   ];
   let playerPhysics=actorPhysics;
   try {
@@ -498,6 +517,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   const playerController=createThirdPersonController(app,camera,canvas,{
     onCameraModeChange:mode=>window.__NAIJA_RPG_UI__?.setCameraMode?.(mode),
     tryTraversal:state=>traversalSystem?.tryContextualTraversal(state)===true,
+    autoTraversal:state=>traversalSystem?.tryAutoTraversal(state)===true,
     onTraversal:()=>window.__NAIJA_RPG_UI__?.showToast('Parkour move started'),
     resolveMovement:(current,proposed)=>{
       // Bullet owns building and solid street-prop collision when available;
@@ -542,7 +562,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     vehicleSystem=await createVehicleSystem({
       app,camera,canvas,traffic,playerController,playerPhysics,
       buildingColliders:buildingProxies,
-      streetColliders:[...(stage08C.collisionProxies||[]),...stage08GCollisionProxies,...(stage08ICollisionProxies),...(stage08I.groundColliders||[]),...(stage08J.collisionProxies||[]),...stage08KCollisionProxies,...stage08LCollisionProxies,...(stage08L.groundColliders||[])],
+      streetColliders:[...(stage08C.collisionProxies||[]),...stage08GCollisionProxies,...(stage08ICollisionProxies),...(stage08I.groundColliders||[]),...(stage08J.collisionProxies||[]),...stage08KCollisionProxies,...stage08LCollisionProxies,...(stage08L.groundColliders||[]),...(stage08R.groundColliders||[]).filter(item=>item.surface==='asphalt')],
       audioSystem,vfxSystem,
       onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message)
     });
@@ -567,7 +587,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   });
   for (const device of stage08M.interactions) interactionSystem.register(device);
 
-  fieldEquipment=createFieldEquipmentSystem({
+  fieldEquipment=createFieldEquipmentSystem({camera,
     app,player:playerController.player,playerController,playerPhysics,vfxSystem,audioSystem,lowMemoryDevice,
     onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
     onDialogue:(dialogue,choose)=>window.__NAIJA_RPG_UI__?.showNpcDialogue?.(dialogue,choose)
@@ -576,10 +596,11 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   window.__NAIJA_RPG_UI__?.refreshEquipmentUI?.(fieldEquipment.getState());
   window.__NAIJA_RPG_UI__?.setDroneState?.(fieldEquipment.getDroneState());
 
-  const realNpcDistricts=['alimosho','lekki','victoriaIsland','ekoAtlantic','ekiti'];
-  const districtActivity=createDistrictActivitySystem({app,districtRoots:stage08L.districtRoots,lowMemoryDevice,realNpcDistricts});
+  const realNpcDistricts=['yaba','ikeja','alimosho','lekki','victoriaIsland','ekoAtlantic','ekiti'];
+  const districtActivity=createDistrictActivitySystem({app,districtRoots:cityDistrictRoots,lowMemoryDevice,realNpcDistricts});
+  const { createDistrictNpcSystem } = await import('./district-npc-system.js');
   const districtNpcSystem=createDistrictNpcSystem({
-    app,districtRoots:stage08L.districtRoots,physics:actorPhysics,lowMemoryDevice,
+    app,districtRoots:cityDistrictRoots,physics:actorPhysics,lowMemoryDevice,
     getPlayerState:()=>playerController.getState(),
     onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
     onDialogue:(dialogue,choose,position)=>window.__NAIJA_RPG_UI__?.showNpcDialogue?.(dialogue,choose,voice=>npcVoiceSystem.speak({...voice,position:voice.position||position}),()=>npcVoiceSystem.stop()),
@@ -587,23 +608,25 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   });
   const unregisterNpcInteractions=districtNpcSystem.registerInteractions(interactionSystem);
   let remoteDistrictKey=null;
-  const worldIdentityRecords=[...buildWorldIdentityRecords({stage08EState:stage08E.getState()}),...(stage08L.mapRecords||[])];
+  const worldIdentityRecords=[...buildWorldIdentityRecords({stage08EState:stage08E.getState()}),...(stage08L.mapRecords||[]),...(stage08R.mapRecords||[])];
+  const worldMapRecords=[...worldIdentityRecords,...(stage08P.mapRecords||[])];
   const worldSignage=createWorldSignage({root:document.getElementById('rpg-interface'),camera,canvas});
   worldSignage.setRecords(worldIdentityRecords);
   worldSignage.update(playerController.getState().position);
-  window.__NAIJA_RPG_UI__?.setWorldMapData?.(worldIdentityRecords);
+  window.__NAIJA_RPG_UI__?.setWorldMapData?.(worldMapRecords);
+  window.__NAIJA_RPG_UI__?.setWorldMapRoads?.(stage08R.mapRoadSegments || []);
   citySurveillance=createCitySurveillanceSystem({
     playerController,
     mapRecords:worldIdentityRecords,
     hasLineOfSight:(from,to)=>hasClearLineOfSight(from,to,navigationColliders,.03),
     onMapRecordsChanged:records=>{
-      window.__NAIJA_RPG_UI__?.setWorldMapData?.(records);
+      window.__NAIJA_RPG_UI__?.setWorldMapData?.([...records,...(stage08P.mapRecords||[])]);
       worldSignage.setRecords(records);
     },
     onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message),
     onFeedChanged:state=>window.__NAIJA_RPG_UI__?.setCctvState?.(state),
     getDroneState:()=>fieldEquipment?.getDroneState?.()||null,
-    onDroneFeedChanged:suspended=>fieldEquipment?.setDroneCameraSuspended?.(suspended),
+    onDroneFeedChanged:suspended=>{fieldEquipment?.setDroneCameraSuspended?.(suspended);window.__NAIJA_RPG_UI__?.setDroneState?.(fieldEquipment?.getDroneState?.());},
     getObservationSnapshot:(camera)=>{
       const npcs=districtNpcSystem.getNearbyActivity(camera.viewPosition,48);
       const vehicles=districtVehicleTraffic.getNearbyActivity(camera.viewPosition,64);
@@ -617,6 +640,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       districtActivity.setActiveDistrict(key);
       districtNpcSystem.setActiveDistrict(key);
       stage08L.update(playerController.getState().position,remoteDistrictKey);
+      stage08R.update(playerController.getState().position);
       stage08N.update(playerController.getState().position,remoteDistrictKey);
       stage08P.update(playerController.getState().position,remoteDistrictKey);
     },
@@ -631,7 +655,6 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   stage08M.setNetworkStatusHandler((district,online)=>citySurveillance.setDistrictOnline(district,online));
   window.__NAIJA_SURVEILLANCE__=citySurveillance;
   window.__NAIJA_NPC_SYSTEM__=districtNpcSystem;
-  window.__NAIJA_NPC_SPAR__=()=>districtNpcSystem.sparNearest(playerController.getState().position);
   window.__NAIJA_NPC_REACT__=action=>districtNpcSystem.reactToPlayerAction(action,playerController.getState().position);
   window.__NAIJA_RPG_UI__?.setCctvState?.(citySurveillance.getState());
   let worldWaypoint=null;
@@ -647,10 +670,19 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   });
   const cityTrafficAI=createCityTrafficAI({traffic,junctionZ});
   const districtVehicleTraffic=createDistrictVehicleTraffic({
-    app, districtRoots:stage08L.districtRoots, districtSpecs:stage08L.districts, lowMemoryDevice
+    app, districtRoots:cityDistrictRoots, districtSpecs:cityDistrictSpecs, lowMemoryDevice
   });
   vehicleSystem?.setDistrictTrafficSystem?.(districtVehicleTraffic);
   policePatrolSystem=createPolicePatrolSystem({app,playerPhysics,lowMemoryDevice,onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message)});
+  const pulseCasterSystem=createPulseCasterSystem({
+    app,camera,heroCharacter,playerController,stage08C,vehicleSystem,
+    districtNpcSystem,pedestrianSystem,companionSystem,policePatrolSystem,districtVehicleTraffic,
+    navigationColliders,vfxSystem,audioSystem,
+    getVehicleState:()=>vehicleSystem?.getState?.(),
+    getDroneState:()=>fieldEquipment?.getDroneState?.(),
+    onStatus:message=>window.__NAIJA_RPG_UI__?.showToast(message)
+  });
+  window.__NAIJA_PULSE__=pulseCasterSystem;
   const stage08FProfiler = createStage08FDeviceProfiler({ app, canvas, device, stage08E });
   window.__NAIJA_STAGE08F_PROFILE__ = stage08FProfiler;
   window.__NAIJA_INTERACT__=()=>playerController.interact();
@@ -664,11 +696,89 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   window.__NAIJA_RPG_UI__?.setCameraMode?.(playerController.getState().cameraMode);
   statusLabel.textContent='Open-world FPS/RPG ready — V switches view / touch joystick';
 
+  const {createActionLayer}=await import('./action-layer.js');
+  const actionLayer=createActionLayer({
+    app,camera,playerController,heroCharacter,buildings:buildingProxies,
+    targetSources:[pedestrianSystem,districtNpcSystem,policePatrolSystem],police:policePatrolSystem,
+    canMove:(from,to)=>hasClearLineOfSight([from[0],from[1]+.9,from[2]],[to[0],to[1]+.9,to[2]],buildingProxies,.2),
+    isOnFoot:()=>!vehicleSystem?.getState?.()?.occupied&&!fieldEquipment?.getDroneState?.()?.active,
+    getWaypoint:()=>worldWaypoint,
+    onMessage:message=>window.__NAIJA_RPG_UI__?.showToast(message),
+    onEffect:(type,position,details={})=>{vfxSystem.emit(type==='hit-reaction'?'dust':type,position,details?.intensity??1,details?.surface??'asphalt');if(type==='jump'||type==='parkour')audioSystem.play(type,'asphalt');else if(type==='hit-reaction')audioSystem.play('landing','asphalt');},
+    combatEnabled:new URLSearchParams(window.location.search).get('combat')!=='off'
+  });
+  window.__NAIJA_ACTION__=actionLayer;
+  const {createDroneScan}=await import('./drone-scan.js');
+  const droneScan=createDroneScan({
+    app,camera,cameras:stage08M.surveillanceCameras,
+    getDroneState:()=>fieldEquipment?.getDroneState?.(),
+    // Aim just short of the camera head so its own mount does not count as an obstruction.
+    hasLineOfSight:(from,to)=>hasClearLineOfSight(from,[to[0]+(from[0]-to[0])*.12,to[1]+(from[1]-to[1])*.12,to[2]+(from[2]-to[2])*.12],buildingProxies,.03),
+    onMessage:message=>window.__NAIJA_RPG_UI__?.showToast(message),
+    onComplete:(record,first)=>{
+      const cleared=first&&actionLayer.combat?.getState().wanted>0;
+      if(cleared)actionLayer.combat.clearWanted();
+      window.__NAIJA_RPG_UI__?.showToast(record.name+' · scanned'+(cleared?' · police trace wiped':' · feed unlocked'));
+      audioSystem.play?.('utilityPing');
+    },
+    faceDrone:(point,dt)=>fieldEquipment.faceDronePoint(point,dt),
+    openFeed:id=>citySurveillance.openCameraFromDrone(id,fieldEquipment.getDroneState())?.ok!==false
+  });
+  window.__NAIJA_DRONE_SCAN__=droneScan;
+
+  // Quality profile, weather, versioned save and traffic environment wiring.
+  const [{createWeatherSystem},{createQualityManager},{createSaveSystem}]=await Promise.all([import('./weather-system.js'),import('./quality-profiles.js'),import('./save-system.js')]);
+  const urlParams=new URLSearchParams(window.location.search);
+  const saveSystem=createSaveSystem({storage:(()=>{try{return window.localStorage;}catch{return null;}})()});
+  const savedGame=urlParams.get('fresh')==='1'?null:saveSystem.load();
+  const weatherSystem=createWeatherSystem({
+    app,camera,worldLighting,audioSystem,foliage:stage08N,
+    initial:urlParams.get('weather')||savedGame?.weather?.condition||'clear',
+    auto:urlParams.get('weather')?false:true,
+    quality:{rainLayers:lowMemoryDevice?1:2,wetRoads:!lowMemoryDevice}
+  });
+  if(savedGame?.weather&&!urlParams.get('weather'))weatherSystem.restore(savedGame.weather);
+  const qualityManager=createQualityManager({
+    storage:(()=>{try{return window.localStorage;}catch{return null;}})(),
+    search:window.location.search,
+    detect:{deviceMemory:Number(navigator.deviceMemory)||0,cores:Number(navigator.hardwareConcurrency)||0,mobile:/Android|iPhone|iPad/i.test(navigator.userAgent),saveData:!!navigator.connection?.saveData},
+    apply:profile=>{
+      weatherSystem.setQuality({rainLayers:profile.rainLayers,wetRoads:profile.wetRoads});
+      worldLighting.setQuality?.(profile);
+      camera.camera.farClip=profile.farClip;
+      device.maxPixelRatio=profile.pixelRatio;
+      if(device.resizeCanvas)device.resizeCanvas(app.graphicsDevice?.canvas?.clientWidth||window.innerWidth,app.graphicsDevice?.canvas?.clientHeight||window.innerHeight);
+    }
+  });
+  if(savedGame?.quality&&!urlParams.get('quality'))qualityManager.set(savedGame.quality,false);
+  if(savedGame?.time?.hours!=null&&!urlParams.get('day')&&!urlParams.get('time'))worldLighting.setTimeHours(savedGame.time.hours);
+  if(savedGame?.player?.position)playerController.setPosition([savedGame.player.position[0],savedGame.player.position[1]+0.2,savedGame.player.position[2]],savedGame.player.yaw||0);
+  let saveClock=0;
+  function writeSave(){
+    const vehicle=vehicleSystem?.getState?.();
+    // Do not overwrite the last safe on-foot checkpoint with the temporary
+    // seat position while the vehicle entry/occupancy transition is active.
+    if(vehicle?.occupied||vehicle?.entering)return saveSystem.load();
+    const ps=playerController.getState();
+    return saveSystem.save({
+      player:{position:ps.position,yaw:ps.facingYaw??ps.yaw??0},time:{hours:worldLighting.getState().timeHours},
+      weather:{condition:weatherSystem.getState().condition,wetness:weatherSystem.getState().wetness,puddles:weatherSystem.getState().puddles},
+      scannedCameras:droneScan.getState().unlocked,
+      discovered:savedGame?.discovered||[],missions:savedGame?.missions,wanted:actionLayer.combat?.getState().wanted||0,quality:qualityManager.get().id
+    });
+  }
+  droneScan.restore(savedGame?.scannedCameras);
+  window.__NAIJA_WEATHER__=weatherSystem;
+  window.__NAIJA_QUALITY__=qualityManager;
+  window.__NAIJA_SAVE__={write:writeSave,load:()=>saveSystem.load(),clear:()=>saveSystem.clear()};
+  window.addEventListener('pagehide',writeSave);
+
   // Stage 06: city traffic continues as lightweight kinematic scenery.
   // The human character is now the only player-controlled actor.
   let hudClock=0;
   app.on('update',dt=>{
     stage08L.update(playerController.getState().position,remoteDistrictKey);
+    stage08R.update(playerController.getState().position);
     stage08N.update(playerController.getState().position,remoteDistrictKey);
     stage08P.update(playerController.getState().position,remoteDistrictKey);
     if(window.__NAIJA_RPG_PAUSED__) return;
@@ -678,17 +788,19 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     cityTrafficAI.update(step,{mainGreen:greenForMain,pedestrians:pedestrianSystem.getState().roster});
     playerController.update(step);
     fieldEquipment?.update(step);
+    pulseCasterSystem.update(step);
     citySurveillance?.update(step);
     districtActivity.update(step);
-    playerController.applyGroundedFootLock?.();
+    playerController.applyGroundedFootLock?.(step);
     traversalSystem.update(step);
     vehicleSystem?.update(step);
     companionSystem.update(step);
     const playerState=playerController.getState();
-    const localDistrict=remoteDistrictKey || Object.entries(stage08L.districts||{}).find(([key,spec])=>
-      Math.abs(playerState.position[0]-spec.center[0])<=spec.half[0] &&
-      Math.abs(playerState.position[2]-spec.center[1])<=spec.half[1]
-    )?.[0] || null;
+    const localDistrict=remoteDistrictKey || Object.entries(cityDistrictSpecs||{}).find(([key,spec])=>{
+      const boundsCenter=spec.boundsCenter||spec.center;
+      return Math.abs(playerState.position[0]-boundsCenter[0])<=spec.half[0] &&
+        Math.abs(playerState.position[2]-boundsCenter[1])<=spec.half[1];
+    })?.[0] || null;
     districtVehicleTraffic.update(step,playerState.position,remoteDistrictKey || localDistrict);
     districtActivity.setActiveDistrict(localDistrict);
     districtNpcSystem.setActiveDistrict(localDistrict);
@@ -699,21 +811,29 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       : playerState;
     pedestrianSystem.update(step,worldActorState);
     policePatrolSystem?.update(step);
+    actionLayer.update(step);
+    droneScan.update(step);
+    {
+      const wState=weatherSystem.update(step);
+      const wl=worldLighting.getState();
+      const pedestrianObstacles=pedestrianSystem.getState().roster.map(a=>[a.position[0],a.position[2]]);
+      if(!vehicleState?.occupied)pedestrianObstacles.push([playerState.position[0],playerState.position[2]]);
+      districtVehicleTraffic.setEnvironment({night:wl.nightFactor,rain:wState.rain,obstacles:pedestrianObstacles});
+      saveClock+=step;if(saveClock>=15){saveClock=0;writeSave();}
+    }
     vfxSystem.update(step);
     stage08E.update(worldActorState.position);
     if(!vehicleState?.occupied)updateRoofAccessVisuals(playerState.position,step);
     hudClock+=step;
     if(hudClock>=0.12){
       hudClock=0;
-      const [district,region]=(()=>{const [x,,z]=worldActorState.position;if(x>=-120&&x<=120&&z>=165&&z<=500)return ['Ikeja','Lagos'];return ['Yaba','Lagos'];})();
-      window.__NAIJA_RPG_UI__?.setDistrictLabel?.(district,region);
+      const districtSpec=cityDistrictSpecs?.[localDistrict];
+      const districtLabel=districtSpec?.label || 'Lagos';
+      const districtRegion=localDistrict==='ekiti'?'Ekiti State':'Lagos';
+      window.__NAIJA_RPG_UI__?.setDistrictLabel?.(districtLabel,districtRegion);
       window.__NAIJA_RPG_UI__?.setVitals(playerState);
       const droneState=fieldEquipment.getDroneState();
       window.__NAIJA_RPG_UI__?.setDroneState?.(droneState);
-      const nearbyCameras=!vehicleState?.occupied && !droneState?.active
-        ? citySurveillance?.getNearbyCameras?.(playerState.position,18)||[]
-        : [];
-      window.__NAIJA_RPG_UI__?.setCctvDiscoveryState?.(nearbyCameras,playerState,droneState);
       window.__NAIJA_RPG_UI__?.setWorldActivity?.({pedestrians:10,companions:companionSystem.getState().activeCount});
       window.__NAIJA_RPG_UI__?.setInteractionPrompt?.(interactionSystem?.findNearest(playerState)||null);
       window.__NAIJA_RPG_UI__?.setWorldMapPlayerPosition?.(worldActorState.position,Math.atan2(camera.forward.x,-camera.forward.z));
@@ -737,16 +857,51 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     perf.elapsed=0;perf.samples=0;perf.frameTotal=0;perf.framePeak=0;perf.cpuTotal=0;perf.drawTotal=0;
   }
   app.on('frameend',samplePerformance);
+  let lastRenderDiagnosticsAt=-Infinity;
   app.on('frameend',()=>{
+    const current=window.__NAIJA_RENDER_DIAGNOSTICS__;
+    if(current){
+      current.drawCallCount=stats.drawCallCount;
+      current.primitiveCount=stats.primitiveCount??null;
+      current.frameTime=stats.frameTime;
+      current.gpuMemoryBytes=stats.vramTotalBytes;
+    }
+    const diagnosticsNow=performance.now();
+    if(diagnosticsNow-lastRenderDiagnosticsAt<1000)return;
+    lastRenderDiagnosticsAt=diagnosticsNow;
     const rect=canvas.getBoundingClientRect(),cameraPos=camera.getPosition(),forward=camera.forward;
     const renderComponents=app.root.findComponents('render');
     const meshInstances=renderComponents.reduce((sum,component)=>sum+(component.meshInstances?.length||0),0);
-    window.__NAIJA_RENDER_DIAGNOSTICS__={viewport:{width:window.innerWidth,height:window.innerHeight},canvas:{left:rect.left,top:rect.top,width:rect.width,height:rect.height,bufferWidth:canvas.width,bufferHeight:canvas.height},camera:{position:[cameraPos.x,cameraPos.y,cameraPos.z],forward:[forward.x,forward.y,forward.z],fov:camera.camera.fov,farClip:camera.camera.farClip},scene:{rootEntities:app.root.children.length,renderComponents:renderComponents.length,meshInstances,exposure:app.scene.exposure,toneMapping:camera.camera.toneMapping,knownBounds:{min:[-620,-9,-200],max:[620,54,790]},},drawCallCount:stats.drawCallCount,primitiveCount:stats.primitiveCount??null,frameTime:stats.frameTime,gpuMemoryBytes:stats.vramTotalBytes};
+    window.__NAIJA_RENDER_DIAGNOSTICS__={viewport:{width:window.innerWidth,height:window.innerHeight},canvas:{left:rect.left,top:rect.top,width:rect.width,height:rect.height,bufferWidth:canvas.width,bufferHeight:canvas.height},camera:{position:[cameraPos.x,cameraPos.y,cameraPos.z],forward:[forward.x,forward.y,forward.z],fov:camera.camera.fov,farClip:camera.camera.farClip},scene:{rootEntities:app.root.children.length,renderComponents:renderComponents.length,meshInstances,exposure:app.scene.exposure,toneMapping:camera.camera.toneMapping,knownBounds:{min:[-6200,-9,-2200],max:[700,54,3000]},},drawCallCount:stats.drawCallCount,primitiveCount:stats.primitiveCount??null,frameTime:stats.frameTime,gpuMemoryBytes:stats.vramTotalBytes};
   });
   const profileExport=document.getElementById('profile-export');
-  perfToggle?.addEventListener('click',()=>{const show=perfPanel.hidden;perfPanel.hidden=!show;perfToggle.setAttribute('aria-expanded',String(show));if(profileExport)profileExport.hidden=!show;});
+  perfToggle?.addEventListener('click',()=>{const show=perfPanel.hidden;perfPanel.hidden=!show;perfToggle.setAttribute('aria-expanded',String(show));if(profileExport)profileExport.hidden=!show;if(show)lastRenderDiagnosticsAt=-Infinity;});
   profileExport?.addEventListener('click',()=>stage08FProfiler.download());
-  const gameApi={ready:true,stage:10,hudStage:7,firstSpawnPosition:firstSpawnPosition.slice(),dataOptimization:{lowMemoryDevice,lowDataMode,startupBuildingRadiusMetres,startupBuildings:startupPreload.total,startupBuildingBytes:startupPreload.bytes,progressiveBuildingRadiusMetres:lowDataMode?85:(lowMemoryDevice?140:180),heroBuildingActivationRadiusMetres:lowDataMode?48:(lowMemoryDevice?65:76),manualDataSaver:manualDataSaver===true,manualDataSaverOverride:dataSaverPreference?.explicit===true,hero01NpcDeferred:true,optionalStreetDownloadsSkipped:skipOptionalStreetDownloads,hero01NpcSkipped:lowDataMode||lowMemoryDevice},rendering:{toneMapping:camera.camera.toneMapping,exposure:app.scene.exposure,worldLighting:worldLighting.getState()},getWorldLightingState:()=>worldLighting.getState(),getNpcVoiceState:()=>npcVoiceSystem.getState(),mainCharacterId:'ara-female',mainCharacterName:'Ara 3D Female',hero01Role:'city-npc',stage08A,stage08B,stage08C,stage08D,stage08E:stage08E.getState(),startupPreload,getStage08EState:()=>stage08E.getState(),resolveBuildingMovement:stage08E.resolveMovement,worldCollision:{buildingProxies:buildingProxies.length,importedBuildingProxies:importedBuildingProxies.length,streetInfrastructureProxies:stage08C.collisionProxies?.length||0,ikejaProxies:stage08GCollisionProxies.length,ikejaDistrictProxies:stage08ICollisionProxies.length,ikejaGroundColliders:stage08I.groundColliders?.filter(collider=>collider.surface==='grass').length||0,yabaIkejaStreetProxies:stage08J.collisionProxies?.length||0,yabaHeritageProxies:stage08KCollisionProxies.length,districtRolloutProxies:stage08LCollisionProxies.length,districtGroundColliders:stage08L.groundColliders?.length||0,totalProxies:playerWorldColliders.length},stage08G,stage08H,stage08I,stage08J,stage08K,stage08L,stage08M,stage08N,stage08P:stage08P.getState(),getStage08PState:()=>stage08P.getState(),buildingStartupPreload:stage08PStartupPreload,getFoliageState:()=>stage08N.getState(),getCityEconomyState:()=>cityEconomy.getState(),getTrafficAIState:()=>cityTrafficAI.getState(),districtVehicleTraffic:true,getDistrictVehicleTrafficState:()=>districtVehicleTraffic.getState(),stage08F:'device-profiling-harness',getStage08FProfile:()=>stage08FProfiler.snapshot(),landscapeOnly:true,mobileCrouch:true,mobileInteract:true,genre:'open-world FPS/RPG',cameraModes:['first-person','third-person'],getCameraMode:()=>playerController.getState().cameraMode,setCameraMode:mode=>playerController.setCameraMode(mode),cameraMode:'third-person',thirdPersonCharacter:true,firstPersonCharacter:true,characterGeometry:heroCharacter?'rigged-glb':'no-visible-player-rig',playerCharacterReady:!!heroCharacter,characterSource:heroCharacter?.source??'ara-female-not-installed',characterForwardCorrection:heroCharacter?.forwardAxisCorrectionDegrees??null,characterVisualGroundOffset:heroCharacter?.visualGroundOffset??0,characterLoadError:araLoadError,heroAnimations:heroCharacter?.clipNames??[],heroFaceMorphs:heroCharacter?.morphNames??[],characterMetadata:heroCharacter?.metadata??null,heroDefaultClips:heroCharacter?.defaultClips??null,traversal:true,traversalObstacles:allTraversalObstacles.length,buildingRoofRoutes:new Set(buildingRouteObstacles.map(route=>route.buildingId)).size,buildingAccessPoints:buildingRouteObstacles.length,getRoofVisualCount:()=>roofVisualCount,getTraversalState:()=>traversalSystem.getState(),getInteractionState:()=>interactionSystem?.getState?.()||null,getWorldIdentityState:()=>({count:worldIdentityRecords.length,enterable:worldIdentityRecords.filter(item=>item.enterable).length,byCategory:worldIdentityRecords.reduce((out,item)=>{out[item.category]=(out[item.category]||0)+1;return out;},{})}),getWorldMapState:()=>window.__NAIJA_RPG_UI__?.getWorldMapState?.()||null,getWaypoint:()=>worldWaypoint?.id||null,getCharacterSimulationState:()=>({vitals:playerController.getVitalsState?.(),facial:playerController.getFacialAnimationState?.(),footLock:playerController.getFootLockState?.(),ragdoll:playerController.getRagdollState?.(),recovery:playerController.getRecoveryState?.(),pedestrians:pedestrianSystem.getState(),interactions:interactionSystem?.getState?.()}),companions:true,companionRoster:companionSystem.getState(),getCompanionState:()=>companionSystem.getState(),pedestrians:true,getPedestrianState:()=>pedestrianSystem.getState(),getHeroNpcState:()=>pedestrianSystem.getState().heroNpc,physics:actorPhysics.getState(),getPhysicsState:()=>({player:playerPhysics.getState(),agents:actorPhysics.getState()}),vfx:true,getVfxState:()=>vfxSystem.getState(),audio:true,getAudioState:()=>audioSystem.getState(),vehicle:true,vehicleName:'Naija City Sedan',getVehicleState:()=>vehicleSystem?.getState?.()||{available:false},fieldEquipment:fieldEquipment.getState(),getFieldEquipmentState:()=>fieldEquipment.getState(),getScoutDroneState:()=>fieldEquipment.getDroneState(),surveillance:true,getSurveillanceState:()=>citySurveillance?.getState?.()||{active:false},getDistrictActivityState:()=>districtActivity.getState(),getNpcPopulationState:()=>districtNpcSystem.getState(),sparNearestNpc:()=>districtNpcSystem.sparNearest(playerController.getState().position),reactToNpcAction:action=>districtNpcSystem.reactToPlayerAction(action,playerController.getState().position),scanSurveillance:()=>citySurveillance?.scanActiveCamera?.()||null,policePatrol:policePatrolSystem?.getState?.()||null,getPolicePatrolState:()=>policePatrolSystem?.getState?.()||null,getHeroRigSnapshot:()=>playerController.getRigSnapshot(),getHeroMeshSnapshot:()=>heroCharacter?.getRenderMeshSnapshot?.()||[],getHeroFootPositions:()=>heroCharacter?.getFootPositions?.()||null,getHeroLimbPositions:()=>heroCharacter?.getLimbPositions?.()||null,getHeroSoleMarkerInfo:()=>heroCharacter?.getSoleMarkerInfo?.()||null,getHeroFootLockState:()=>playerController.getFootLockState?.()||null,getHeroVisualBounds:()=>heroCharacter?.getVisualBounds?.()||null,getGroundProbe:(from,to)=>playerPhysics.raycast?.(from,to)||null,getCameraPosition:()=>camera.getPosition().toArray(),getVisualSettings:()=>({ambientLight:app.scene.ambientLight.toArray(),exposure:app.scene.exposure,toneMapping:pc.tonemapNames[camera.camera.toneMapping],directionalIntensity:sun.light.intensity,directionalColour:sun.light.color.toArray(),clearColour:camera.camera.clearColor.toArray()}),
+  const districtVisitPoints={
+    yaba:[0,0.12,-40],
+    ikeja:[0,0.12,320],
+    alimosho:[-5000,0.12,-1400],
+    lekki:[250,0.12,270],
+    victoriaIsland:[250,0.12,45],
+    ekoAtlantic:[500,0.12,45],
+    ekiti:[-250,0.12,650]
+  };
+  function visitDistrict(key){
+    const position=districtVisitPoints[key];
+    if(!position||!cityDistrictSpecs[key])return false;
+    remoteDistrictKey=null;
+    if(!playerController.setPosition(position,90))return false;
+    stage08L.update(position,key);
+    stage08R.update(position);
+    stage08N.update(position,key);
+    stage08P.update(position,key);
+    districtNpcSystem.setActiveDistrict(key);
+    districtVehicleTraffic.update(1/60,position,key);
+    window.__NAIJA_RPG_UI__?.setWorldMapPlayerPosition?.(position,90);
+    window.__NAIJA_RPG_UI__?.showToast?.('ENTERING '+cityDistrictSpecs[key].label.toUpperCase());
+    return true;
+  }
+  const gameApi={ready:true,stage:10,hudStage:7,firstSpawnPosition:firstSpawnPosition.slice(),visitDistrict,dataOptimization:{lowMemoryDevice,lowDataMode,startupBuildingRadiusMetres,startupBuildings:startupPreload.total,startupBuildingBytes:startupPreload.bytes,progressiveBuildingRadiusMetres:lowDataMode?85:(lowMemoryDevice?140:180),heroBuildingActivationRadiusMetres:lowDataMode?48:(lowMemoryDevice?65:76),manualDataSaver:manualDataSaver===true,manualDataSaverOverride:dataSaverPreference?.explicit===true,hero01NpcDeferred:true,optionalStreetDownloadsSkipped:skipOptionalStreetDownloads,hero01NpcSkipped:lowDataMode||lowMemoryDevice},rendering:{toneMapping:camera.camera.toneMapping,exposure:app.scene.exposure,worldLighting:worldLighting.getState()},getWorldLightingState:()=>worldLighting.getState(),getNpcVoiceState:()=>npcVoiceSystem.getState(),mainCharacterId:'male-player',mainCharacterName:'The Gangster',hero01Role:'city-npc',stage08A,stage08B,stage08C,stage08D,stage08E:stage08E.getState(),startupPreload,getStage08EState:()=>stage08E.getState(),resolveBuildingMovement:stage08E.resolveMovement,worldCollision:{buildingProxies:buildingProxies.length,importedBuildingProxies:importedBuildingProxies.length,streetInfrastructureProxies:stage08C.collisionProxies?.length||0,ikejaProxies:stage08GCollisionProxies.length,ikejaDistrictProxies:stage08ICollisionProxies.length,ikejaGroundColliders:stage08I.groundColliders?.filter(collider=>collider.surface==='grass').length||0,yabaIkejaStreetProxies:stage08J.collisionProxies?.length||0,yabaHeritageProxies:stage08KCollisionProxies.length,districtRolloutProxies:stage08LCollisionProxies.length,districtGroundColliders:stage08L.groundColliders?.length||0,alimoshoRoadGroundColliders:stage08R.groundColliders?.length||0,totalProxies:playerWorldColliders.length},stage08G,stage08H,stage08I,stage08J,stage08K,stage08L,stage08M,stage08N,stage08P:stage08P.getState(),stage08R,getStage08RState:()=>stage08R.getState(),getStage08PState:()=>stage08P.getState(),buildingStartupPreload:stage08PStartupPreload,getFoliageState:()=>stage08N.getState(),getCityEconomyState:()=>cityEconomy.getState(),getTrafficAIState:()=>cityTrafficAI.getState(),districtVehicleTraffic:true,getDistrictVehicleTrafficState:()=>districtVehicleTraffic.getState(),stage08F:'device-profiling-harness',getStage08FProfile:()=>stage08FProfiler.snapshot(),landscapeOnly:true,mobileCrouch:true,mobileInteract:true,genre:'open-world FPS/RPG',cameraModes:['first-person','third-person'],getCameraMode:()=>playerController.getState().cameraMode,setCameraMode:mode=>playerController.setCameraMode(mode),cameraMode:'third-person',thirdPersonCharacter:true,firstPersonCharacter:true,characterGeometry:heroCharacter?'rigged-glb':'no-visible-player-rig',playerCharacterReady:!!heroCharacter,characterSource:heroCharacter?.source??'gangster-not-installed',characterForwardCorrection:heroCharacter?.forwardAxisCorrectionDegrees??null,characterVisualGroundOffset:heroCharacter?.visualGroundOffset??0,characterVisualScale:heroCharacter?.visualScale??1,characterLoadError:characterLoadError,heroAnimations:heroCharacter?.clipNames??[],heroFaceMorphs:heroCharacter?.morphNames??[],characterMetadata:heroCharacter?.metadata??null,heroDefaultClips:heroCharacter?.defaultClips??null,traversal:true,traversalObstacles:allTraversalObstacles.length,buildingRoofRoutes:new Set(buildingRouteObstacles.map(route=>route.buildingId)).size,buildingAccessPoints:buildingRouteObstacles.length,getRoofVisualCount:()=>roofVisualCount,getTraversalState:()=>traversalSystem.getState(),getInteractionState:()=>interactionSystem?.getState?.()||null,getWorldIdentityState:()=>({count:worldIdentityRecords.length,enterable:worldIdentityRecords.filter(item=>item.enterable).length,byCategory:worldIdentityRecords.reduce((out,item)=>{out[item.category]=(out[item.category]||0)+1;return out;},{})}),getWorldMapState:()=>window.__NAIJA_RPG_UI__?.getWorldMapState?.()||null,getWaypoint:()=>worldWaypoint?.id||null,getCharacterSimulationState:()=>({vitals:playerController.getVitalsState?.(),facial:playerController.getFacialAnimationState?.(),footLock:playerController.getFootLockState?.(),ragdoll:playerController.getRagdollState?.(),recovery:playerController.getRecoveryState?.(),pedestrians:pedestrianSystem.getState(),interactions:interactionSystem?.getState?.()}),companions:true,companionRoster:companionSystem.getState(),getCompanionState:()=>companionSystem.getState(),pedestrians:true,getPedestrianState:()=>pedestrianSystem.getState(),getHeroNpcState:()=>pedestrianSystem.getState().heroNpc,physics:actorPhysics.getState(),getPhysicsState:()=>({player:playerPhysics.getState(),agents:actorPhysics.getState()}),vfx:true,getVfxState:()=>vfxSystem.getState(),audio:true,getAudioState:()=>audioSystem.getState(),vehicle:true,vehicleName:'Naija City Sedan',getVehicleState:()=>vehicleSystem?.getState?.()||{available:false},fieldEquipment:fieldEquipment.getState(),getFieldEquipmentState:()=>fieldEquipment.getState(),getScoutDroneState:()=>fieldEquipment.getDroneState(),surveillance:true,getSurveillanceState:()=>citySurveillance?.getState?.()||{active:false},getDistrictActivityState:()=>districtActivity.getState(),getNpcPopulationState:()=>districtNpcSystem.getState(),reactToNpcAction:action=>districtNpcSystem.reactToPlayerAction(action,playerController.getState().position),scanSurveillance:()=>citySurveillance?.scanActiveCamera?.()||null,policePatrol:policePatrolSystem?.getState?.()||null,getPolicePatrolState:()=>policePatrolSystem?.getState?.()||null,pulseCaster:true,getPulseCasterState:()=>pulseCasterSystem.getState(),firePulseCaster:(origin,direction)=>pulseCasterSystem.fire(origin,direction),getHeroRigSnapshot:()=>playerController.getRigSnapshot(),getHeroMeshSnapshot:()=>heroCharacter?.getRenderMeshSnapshot?.()||[],getHeroFootPositions:()=>heroCharacter?.getFootPositions?.()||null,getHeroLimbPositions:()=>heroCharacter?.getLimbPositions?.()||null,getHeroSoleMarkerInfo:()=>heroCharacter?.getSoleMarkerInfo?.()||null,getHeroFootLockState:()=>playerController.getFootLockState?.()||null,getHeroVisualBounds:()=>heroCharacter?.getVisualBounds?.()||null,getGroundProbe:(from,to)=>playerPhysics.raycast?.(from,to)||null,getCameraPosition:()=>camera.getPosition().toArray(),getVisualSettings:()=>({ambientLight:app.scene.ambientLight.toArray(),exposure:app.scene.exposure,toneMapping:pc.tonemapNames[camera.camera.toneMapping],directionalIntensity:sun.light.intensity,directionalColour:sun.light.color.toArray(),clearColour:camera.camera.clearColor.toArray()}),
     surfacePatches:surfacePatches.map(patch=>({id:patch.id,surface:patch.surface,position:patch.position.slice(),halfExtents:patch.halfExtents.slice()})),movement:true,sprint:true,jump:true,proceduralAnimations:!heroCharacter,mobileJoystick:true,cameraOrbit:true,junction:true,traffic:traffic.length,getTrafficPositions:()=>traffic.map(item=>({name:item.entity.name,position:item.entity.getPosition().toArray()})),trafficAI:true,assets:assetState,stats,getPlayerState:()=>playerController.getState(),getHeroAnimationState:()=>playerController.getAnimationState()};
   if(import.meta.env.DEV && new URLSearchParams(window.location.search).has('smoke')) {
     // QA-only scene diagnostics stay out of the production bundle.
@@ -789,11 +944,12 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       const animationSystem=app.systems?.anim;
       for(let i=0;i<5;i++)animationSystem?.onAnimationUpdate?.(1/60);
       const feet=heroCharacter?.getLimbPositions?.()||{};
+      const poseBefore=heroCharacter?.getRagdollPose?.()||{};
       const left=feet.leftAnkle||feet.leftFoot,right=feet.rightAnkle||feet.rightFoot;
       if(!left||!right)return {pass:false,error:'Ara ankle bones unavailable'};
       const owner='smoke-uneven-terrain';
       const colliders=[
-        {id:'smoke-left-incline',position:[left[0],left[1]-.12,left[2]],halfExtents:[.12,.08,.44],rotationZ:14,surface:'concrete'},
+        {id:'smoke-left-incline',position:[left[0],left[1]-.07,left[2]],halfExtents:[.12,.08,.44],rotationZ:8,surface:'concrete'},
         {id:'smoke-right-step',position:[right[0],right[1]-.005,right[2]],halfExtents:[.12,.11,.44],rotationZ:-8,surface:'concrete'}
       ];
       const created=playerPhysics.addStaticColliders(colliders,owner);
@@ -807,7 +963,10 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
         const actual=(heroCharacter?.getLimbPositions?.()||{})[side+'Ankle'];
         const normal=heroCharacter?.getFootSoleNormal?.(side)||null;
         const error=actual&&target?Math.hypot(actual[0]-target.position[0],actual[1]-target.position[1],actual[2]-target.position[2]):Infinity;
-        results[side]={hit:!!hit,surface:hit?.surface||null,groundNormal:hit?.normal||null,target:target?.position||null,ikApplied:!!ik?.applied,reachable:!!ik?.reachable,endEffectorError:error,footNormal:normal,normalAlignment:normal&&hit?.normal?normal[0]*hit.normal[0]+normal[1]*hit.normal[1]+normal[2]*hit.normal[2]:null};
+        const limbPose=side==='left'?{hip:poseBefore.leftThigh?.position,knee:poseBefore.leftShin?.position,ankle:ankle}:{hip:poseBefore.rightThigh?.position,knee:poseBefore.rightShin?.position,ankle};
+        const dist=(a,b)=>a&&b?Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]):null;
+        const upperLength=dist(limbPose.hip,limbPose.knee),lowerLength=dist(limbPose.knee,limbPose.ankle),currentReach=dist(limbPose.hip,limbPose.ankle),targetReach=dist(limbPose.hip,target?.position);
+        results[side]={hit:!!hit,surface:hit?.surface||null,groundNormal:hit?.normal||null,target:target?.position||null,ikApplied:!!ik?.applied,reachable:!!ik?.reachable,endEffectorError:error,footNormal:normal,normalAlignment:normal&&hit?.normal?normal[0]*hit.normal[0]+normal[1]*hit.normal[1]+normal[2]*hit.normal[2]:null,limbPose,upperLength,lowerLength,currentReach,targetReach};
       }
       playerPhysics.removeStaticColliders(owner);
       playerController.setPositionForSmoke(original,originalYaw);
@@ -821,7 +980,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       for(let i=0;i<limit;i++){
         animationSystem?.onAnimationUpdate?.(step);
         playerController.update(step);
-        playerController.applyGroundedFootLock?.();
+        playerController.applyGroundedFootLock?.(step);
         vfxSystem.update(step);
         const ragdoll=playerController.getRagdollState?.();
         if(ragdoll?.active)ragdollTrace.push({frame:i,stepCount:ragdoll.stepCount,phase:ragdoll.phase,handoffWeight:ragdoll.handoffWeight});
@@ -831,12 +990,16 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     };
     gameApi.debugEnterVehicleForSmoke=()=>vehicleSystem?.debugEnter?.()||false;
     gameApi.debugUpdateDistrictTrafficForSmoke=(position)=>districtVehicleTraffic.update(1/60,position||playerController.getState().position,null);
-    gameApi.debugUpdateFoliageForSmoke=(position,districtKey=null)=>{remoteDistrictKey=districtKey;const p=position||playerController.getState().position;stage08L.update(p,districtKey);stage08N.update(p,districtKey);return stage08P.update(p,districtKey);};
-    gameApi.debugTalkNpcForSmoke=async(id,district='ekiti')=>{remoteDistrictKey=district;const position=playerController.getState().position;stage08L.update(position,remoteDistrictKey);stage08N.update(position,remoteDistrictKey);stage08P.update(position,remoteDistrictKey);districtNpcSystem.setActiveDistrict(district);const state=await districtNpcSystem.whenReady();return {result:districtNpcSystem.interact(id),npc:state.characters.find(actor=>actor.id===id)||null,activeDistrict:state.activeDistrict,activeCount:state.activeCount};};
+    gameApi.debugUpdateFoliageForSmoke=(position,districtKey=null)=>{remoteDistrictKey=districtKey;const p=position||playerController.getState().position;stage08L.update(p,districtKey);stage08R.update(p);stage08N.update(p,districtKey);return stage08P.update(p,districtKey);};
+    gameApi.debugTalkNpcForSmoke=async(id,district='ekiti')=>{remoteDistrictKey=district;const position=playerController.getState().position;stage08L.update(position,remoteDistrictKey);stage08R.update(position);stage08N.update(position,remoteDistrictKey);stage08P.update(position,remoteDistrictKey);districtNpcSystem.setActiveDistrict(district);const state=await districtNpcSystem.whenReady();return {result:districtNpcSystem.interact(id),npc:state.characters.find(actor=>actor.id===id)||null,activeDistrict:state.activeDistrict,activeCount:state.activeCount};};
     gameApi.debugEnsureDistrictTrafficAssetsForSmoke=(district)=>districtVehicleTraffic.ensureDistrictAssets(district);
     gameApi.debugFindNearbyTrafficCarForSmoke=(position)=>{const found=districtVehicleTraffic.getNearestEnterableVehicle(position,12);return found?{id:found.id,type:found.type,district:found.district,assetId:found.assetId,wheelCount:found.wheelCount,position:found.position,yaw:found.yaw,distance:found.distance}:null;};
     gameApi.debugEnterNearestTrafficCarForSmoke=()=>vehicleSystem?.toggle?.(playerController.getState())||false;
     gameApi.debugExitVehicleForSmoke=()=>vehicleSystem?.debugExit?.()||false;
+    gameApi.debugActivateVehicleBoostForSmoke=()=>vehicleSystem?.debugActivateFlightBoost?.()||false;
+    gameApi.debugSwitchVehicleForSmoke=()=>vehicleSystem?.debugSwitchVehicle?.()||false;
+    gameApi.debugActivateVehicleJumpForSmoke=()=>vehicleSystem?.debugActivateJump?.()||false;
+    gameApi.debugActivateVehicleBarrelRollForSmoke=()=>vehicleSystem?.debugActivateBarrelRoll?.()||false;
     gameApi.debugSetVehicleInputForSmoke=(steering=0,accelerate=false,brake=false)=>vehicleSystem?.debugSetInput?.(steering,accelerate,brake)||null;
     gameApi.debugAdvanceVehicleForSmoke=(maxFrames=300,target=null,dt=1/60)=>{
       const limit=Math.max(1,Math.min(1200,Math.floor(Number(maxFrames)||300)));
@@ -855,6 +1018,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
         state.position[2]<Number(target.z??-Infinity)&&(state.dynamics?.measuredWheelContacts||0)>=3&&state.speedKmh>5),vehicle:state};
     };
     gameApi.debugSetVehiclePositionForSmoke=(position,yaw=0)=>vehicleSystem?.debugSetPositionForSmoke?.(position,yaw)||false;
+    gameApi.debugRestoreEnvironmentalPropForSmoke=id=>vehicleSystem?.restoreBreakableProp?.(id)===true;
     gameApi.debugProbeVehicleColliderForSmoke=()=>{
       const vehicle=vehicleSystem?.getState?.()||{};
       const p=vehicle.position||[0,.94,5.5];
@@ -932,7 +1096,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
         // Step PlayCanvas's actual AnimComponentSystem alongside Bullet, then
         // pin the active shoe marker before collecting this 60 Hz sample.
         animationSystem?.onAnimationUpdate?.(step);
-        const footLock=playerController.applyGroundedFootLock?.()||null;
+        const footLock=playerController.applyGroundedFootLock?.(step)||null;
         vfxSystem.update(step);
         {
           const player=playerController.getState();
@@ -957,7 +1121,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       for(let i=0;i<count;i++){
         playerController.update(step);
         animationSystem.onAnimationUpdate(step);
-        const footLock=playerController.applyGroundedFootLock?.()||null;
+        const footLock=playerController.applyGroundedFootLock?.(step)||null;
         const player=playerController.getState();
         const limbs=heroCharacter?.getLimbPositions?.()||null;
         const ground=playerPhysics.raycast?.([player.position[0],player.position[1]+.7,player.position[2]],
@@ -966,7 +1130,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
         trace.push({time:Number(((i+1)*step).toFixed(5)),dt:step,position:player.position,
           grounded:player.grounded,groundY:ground?.point?.[1]??null,horizontalSpeed:player.horizontalSpeed,
           running:player.running,moving:player.moving,facingYaw:player.facingYaw,clip:animation.activeClip||'',activeState:animation.activeState||'',
-          activeStateProgress:animation.activeStateProgress??null,activeStateCurrentTime:animation.activeStateCurrentTime??null,activeStateDuration:animation.activeStateDuration??null,locomotionPlaybackRates:animation.locomotionPlaybackRates||null,
+          activeStateProgress:animation.activeStateProgress??null,locomotionClipProgress:animation.locomotionClipProgress??null,activeStateCurrentTime:animation.activeStateCurrentTime??null,activeStateDuration:animation.activeStateDuration??null,locomotionPlaybackRates:animation.locomotionPlaybackRates||null,
           footLock,footLockState:playerController.getFootLockState?.()||null,limbs});
       }
       app.render?.();
@@ -1036,6 +1200,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
     gameApi.debugTraverseTypeForSmoke=type=>{
       const obstacle=traversalObstacles.find(item=>item.type===type);if(!obstacle)return {started:false,type};
       const center=obstacle.entity.getPosition(),offset=type==="wall-run"?-.7:0;
+      // At yaw 0 the controller faces -Z, toward this obstacle from the +Z approach point.
       playerController.setPositionForSmoke([center.x+offset,0,center.z+1.55],0);
       const startPosition=playerController.getState().position.slice();
       const before=traversalSystem.getState().traversalsCompleted;
@@ -1066,7 +1231,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   window.__NAIJA_GAME__=gameApi;
   window.__NAIJA_RPG_UI__?.setVitals(playerController.getState());
 
-  window.addEventListener('pagehide',()=>{fieldEquipment?.destroy?.();unregisterNpcInteractions.forEach(unregister=>unregister());districtNpcSystem.destroy();districtActivity?.destroy?.();districtVehicleTraffic?.destroy?.();stage08N.destroy();stage08P.destroy();policePatrolSystem?.destroy?.();delete window.__NAIJA_FIELD_EQUIPMENT__;delete window.__NAIJA_SURVEILLANCE__;delete window.__NAIJA_NPC_SYSTEM__;delete window.__NAIJA_NPC_SPAR__;delete window.__NAIJA_NPC_REACT__;delete window.__NAIJA_INTERACT__;delete window.__NAIJA_PLAY_HERO_ANIMATION__;delete window.__NAIJA_SET_HERO_FACE__;delete window.__NAIJA_TRAVERSE__;delete window.__NAIJA_COMPANION_COMMAND__;delete window.__NAIJA_VEHICLE_ENTER__;delete window.__NAIJA_VEHICLE_EXIT__;worldLighting.destroy();vehicleSystem?.destroy?.();companionSystem.destroy();pedestrianSystem.destroy();playerPhysics.cleanup?.();vfxSystem.destroy();audioSystem.destroy();npcVoiceSystem.destroy();delete window.__NAIJA_STAGE08F_PROFILE__;stage08FProfiler.destroy();playerController.destroy();},{once:true});
+  window.addEventListener('pagehide',()=>{pulseCasterSystem.destroy();delete window.__NAIJA_PULSE__;fieldEquipment?.destroy?.();unregisterNpcInteractions.forEach(unregister=>unregister());districtNpcSystem.destroy();districtActivity?.destroy?.();districtVehicleTraffic?.destroy?.();stage08N.destroy();stage08P.destroy();stage08R.destroy();policePatrolSystem?.destroy?.();delete window.__NAIJA_FIELD_EQUIPMENT__;delete window.__NAIJA_SURVEILLANCE__;delete window.__NAIJA_NPC_SYSTEM__;delete window.__NAIJA_NPC_REACT__;delete window.__NAIJA_INTERACT__;delete window.__NAIJA_PLAY_HERO_ANIMATION__;delete window.__NAIJA_SET_HERO_FACE__;delete window.__NAIJA_TRAVERSE__;delete window.__NAIJA_COMPANION_COMMAND__;delete window.__NAIJA_VEHICLE_ENTER__;delete window.__NAIJA_VEHICLE_EXIT__;worldLighting.destroy();vehicleSystem?.destroy?.();companionSystem.destroy();pedestrianSystem.destroy();playerPhysics.cleanup?.();vfxSystem.destroy();audioSystem.destroy();npcVoiceSystem.destroy();delete window.__NAIJA_STAGE08F_PROFILE__;stage08FProfiler.destroy();playerController.destroy();},{once:true});
   // Stage 08Q: batch only verified static opaque box meshes inside 48m spatial cells.
   // PlayCanvas further splits each cell by material/shader/layer/shadow and mesh-size compatibility.
   const stage08QBatching=(()=>{
@@ -1108,9 +1273,20 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
   })();
   // Apply the initial 4.8k-component shadow classification once while the loading screen is active.
   worldLighting.applyInitialShadowPolicy();
+  const { startCityIntro } = await import('./game-intro.js');
+  window.__NAIJA_RPG_PAUSED__ = true;
   app.start();
   window.__NAIJA_RPG_UI__?.finishLoading?.();
-  statusLabel.textContent='Ready — Stage 09 parkour, city life and physics';
+  statusLabel.textContent='Opening Naija City…';
+  const introVideoUrl = new URL('assets/intro/naija-city-motor-hub-intro.mp4', publicBase).href;
+  const cityIntro = startCityIntro({
+    videoUrl: introVideoUrl,
+    onFinish: () => {
+      window.__NAIJA_RPG_PAUSED__ = false;
+      statusLabel.textContent='Ready — Stage 09 parkour, city life and physics';
+    }
+  });
+  window.__NAIJA_GAME_INTRO__ = cityIntro;
   const loadOptionalNpc=async()=>{
     // Respect Android/browser Data Saver. Procedural pedestrians remain active
     // and the character download is skipped entirely on a metered connection.
@@ -1126,7 +1302,7 @@ export async function startGame({ statusLabel, perfToggle, perfPanel, assetStatu
       });
       pedestrianSystem.setHeroCharacter?.(hero01NpcCharacter);
       companionSystem.setHeroCharacter?.(hero01NpcCharacter);
-      if(assetStatusLabel)assetStatusLabel.textContent='Ara 3D Gen Female Executive · Hero 01 city NPC streamed in';
+      if(assetStatusLabel)assetStatusLabel.textContent='The Gangster · Hero 01 city NPC streamed in';
     }catch(error){
       console.warn('Optional Hero 01 city NPC model could not load:',error);
     }

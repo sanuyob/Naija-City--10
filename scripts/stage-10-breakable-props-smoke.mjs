@@ -13,12 +13,22 @@ try {
     await delay(350);
   }
   if (!ready) throw new Error('Vite server did not become ready');
-  browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader'] });
+  browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader'] });
   const page = await browser.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin + '?smoke=breakable-props', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__NAIJA_GAME__?.ready && window.__NAIJA_GAME__?.getVehicleState?.()?.modelReady, null, { timeout: 120000 });
+  try {
+    await page.waitForFunction(() => window.__NAIJA_GAME__?.ready && window.__NAIJA_GAME__?.getVehicleState?.()?.modelReady, null, { timeout: 120000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      gameReady: window.__NAIJA_GAME__?.ready,
+      playerCharacterReady: window.__NAIJA_GAME__?.playerCharacterReady,
+      vehicle: window.__NAIJA_GAME__?.getVehicleState?.(),
+      paused: window.__NAIJA_RPG_PAUSED__
+    }));
+    throw new Error('Breakable-prop browser scene did not become ready: ' + JSON.stringify({ diagnostic, errors, error: error.message }));
+  }
 
   const before = await page.evaluate(() => {
     const stage = window.__NAIJA_GAME__?.stage08C;
@@ -43,7 +53,11 @@ try {
     window.__NAIJA_GAME__.debugSetVehiclePositionForSmoke([-25.4, 0.94, -140], 0);
     window.__NAIJA_GAME__.debugSetVehicleInputForSmoke(0, true, false);
   });
-  const drive = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(120, null, 0.05));
+  let drive = null;
+  for (let frame = 0; frame < 120; frame += 10) {
+    drive = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(10, null, 0.05));
+    if (drive.vehicle?.breakableProps?.destroyed > 0) break;
+  }
   await page.evaluate(() => window.__NAIJA_GAME__.debugClearVehicleInputForSmoke());
   const afterImpact = await page.evaluate(() => ({
     state: window.__NAIJA_GAME__?.getVehicleState?.(),
@@ -73,6 +87,28 @@ try {
       afterContinuation.state.position[2] <= afterImpact.state.position[2] + 0.1) {
     throw new Error('The destroyed prop produced repeat events or the vehicle remained stuck: ' + JSON.stringify({ afterImpact: afterImpact.state, afterContinuation, impactEffects, destroyedCount, continuation }));
   }
+  const lifetime = await page.evaluate(() => window.__NAIJA_GAME__.debugAdvanceVehicleForSmoke(100, null, 0.05));
+  const afterLifetime = await page.evaluate(() => window.__NAIJA_GAME__.getVehicleState().breakableProps);
+  const impactEvent = afterImpact.state.breakableProps.lastBreakageEvent;
+  const effectPoolReturned = impactEvent?.debrisCount > 0
+    ? afterLifetime.debrisPooled >= 1
+    : impactEvent?.lod === 'low' && afterLifetime.debrisBodiesAllocated === 0;
+  if (afterImpact.state.breakableProps.debrisActive > 12 ||
+      afterImpact.state.breakableProps.debrisBodiesAllocated > 36 ||
+      afterLifetime.debrisActive !== 0 || !effectPoolReturned ||
+      afterLifetime.debrisBodiesAllocated > 36) {
+    throw new Error('Environmental debris exceeded its budget or did not return to the pool: ' + JSON.stringify({ afterImpact: afterImpact.state.breakableProps, afterLifetime, lifetime }));
+  }
+  const restoredId = destroyed[0]?.id;
+  const restored = await page.evaluate(id => window.__NAIJA_GAME__.debugRestoreEnvironmentalPropForSmoke(id), restoredId);
+  const restoredState = await page.evaluate(id => ({
+    state: window.__NAIJA_GAME__.getVehicleState().breakableProps,
+    prop: window.__NAIJA_GAME__.stage08C.collisionProxies.find(item => item.id === id)
+  }), restoredId);
+  if (!restored || restoredState.prop?.visualEntity?.enabled === false ||
+      restoredState.state.active !== afterLifetime.active + 1) {
+    throw new Error('A temporary scenery break did not restore its static prop and collider: ' + JSON.stringify({ restored, restoredState }));
+  }
   if (errors.length) throw new Error('Browser errors: ' + JSON.stringify(errors));
   console.log(JSON.stringify({
     result: 'PASS',
@@ -80,10 +116,14 @@ try {
     firstImpactDestroyed: destroyed.slice(0, 1),
     destroyedCount,
     collisionVfxParticles: impactEffects,
+    debrisLod: impactEvent?.lod || null,
+    debrisFragmentsSpawned: impactEvent?.debrisCount ?? null,
     vehicleContinuedAfterImpact: true,
     vehiclePositionAfterImpact: afterImpact.state.position,
     vehiclePositionAfterContinuation: afterContinuation.state.position,
     duplicateDestroyOrVfxEvents: false,
+    debrisPool: { activeAfterImpact: afterImpact.state.breakableProps.debrisActive, pooledAfterLifetime: afterLifetime.debrisPooled, allocatedMaximum: afterLifetime.debrisBodiesAllocated },
+    staticPropRestored: restored,
     browserErrors: errors
   }, null, 2));
 } finally {

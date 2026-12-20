@@ -1,7 +1,7 @@
 import * as pc from 'playcanvas';
 
 const DISTRICTS = {
-  alimosho: { label: 'Alimosho', center: [-250, 390], half: [92, 82], description: 'Rooming-house streets, roadside market, bus interchange and open storm drainage.' },
+  alimosho: { label: 'Alimosho', center: [-3300, 390], legacyCenter: [-250, 390], half: [2500, 2500], description: 'Five-kilometre Alimosho neighbourhood tile with dense market and transport corridors, mixed-use frontages, rooming houses and lower-density family-house edges.' },
   lekki: { label: 'Lekki', center: [250, 270], half: [92, 78], description: 'Gated modern estates, mixed-use frontage, coastal wetlands and retention drainage.' },
   victoriaIsland: { label: 'Victoria Island', center: [250, 45], half: [90, 74], description: 'Commercial towers, hotels, converted older homes, landscaped streets and plazas.' },
   ekoAtlantic: { label: 'Eko Atlantic', center: [500, 45], half: [112, 78], description: 'Planned waterfront blocks, sheet-pile canal walls, bridge spans, marina edge and rock-armoured sea defence.' },
@@ -120,7 +120,7 @@ export function createStage08LDistrictRollout({ app, box, material, lowMemoryDev
   }
 
   function addGround(key, width, depth) {
-    const [x, z] = DISTRICTS[key].center;
+    const [x, z] = DISTRICTS[key].legacyCenter || DISTRICTS[key].center;
     add(key, 'ground-pad', [x, -0.36, z], [width, 0.5, depth], m.grass);
     groundColliders.push({
       id: 'stage08l-ground-' + key,
@@ -212,7 +212,7 @@ export function createStage08LDistrictRollout({ app, box, material, lowMemoryDev
   // ALIMOSHO — rooming-house rows, independent shopfronts and a crowded
   // neighbourhood market/transport interchange, with drains kept behind kerbs.
   {
-    const key = 'alimosho', [cx, cz] = DISTRICTS[key].center;
+    const key = 'alimosho', [cx, cz] = DISTRICTS[key].legacyCenter || DISTRICTS[key].center;
     addGround(key, 170, 154);
     roadBetween(key, 'market-spine', [cx - 82, cz], [cx + 82, cz], 12);
     roadBetween(key, 'residential-link', [cx, cz - 72], [cx, cz + 72], 10);
@@ -450,7 +450,8 @@ export function createStage08LDistrictRollout({ app, box, material, lowMemoryDev
     { owner: 'lekki', name: 'ikeja-east', start: [83, 320], end: [168, 270], width: 13, surface: 'asphalt' },
     { owner: 'victoriaIsland', name: 'island', start: [83, 205], end: [250, 45], width: 13, surface: 'asphalt' },
     { owner: 'ekoAtlantic', name: 'eko-grid', start: [335, 45], end: [405, 45], width: 16, surface: 'asphalt' },
-    { owner: 'ekiti', name: 'upland-north', start: [-250, 472], end: [-250, 562], width: 9, surface: 'laterite' }
+    { owner: 'ekiti', name: 'upland-north', start: [-250, 472], end: [-250, 562], width: 9, surface: 'laterite' },
+    { owner: 'alimosho', name: 'five-kilometre-tile-gateway', start: [-800, 390], end: [-250, 390], width: 12, surface: 'asphalt' }
   ];
   for (const link of links) {
     roadBetween(link.owner, link.name + '-connector', link.start, link.end, link.width, link.surface);
@@ -462,9 +463,11 @@ export function createStage08LDistrictRollout({ app, box, material, lowMemoryDev
     const vectorArray = playerPosition?.toArray?.();
     const p = Array.isArray(playerPosition) ? playerPosition : ArrayBuffer.isView(playerPosition) ? Array.from(playerPosition) : Array.isArray(vectorArray) ? vectorArray : [playerPosition?.x || 0, playerPosition?.y || 0, playerPosition?.z || 0];
     for (const [key, spec] of Object.entries(DISTRICTS)) {
-      const distance = Math.hypot(Number(p[0] || 0) - spec.center[0], Number(p[2] || 0) - spec.center[1]);
+      const anchors = key === 'alimosho' && spec.legacyCenter ? [spec.center, spec.legacyCenter] : [spec.center];
+      const distance = Math.min(...anchors.map(([x, z]) => Math.hypot(Number(p[0] || 0) - x, Number(p[2] || 0) - z)));
       const root = districtRoots[key];
-      root.enabled = key === remoteDistrictKey || distance <= activationRadius + (root.enabled ? 60 : 0);
+      const districtRadius = key === 'alimosho' ? 3650 : activationRadius;
+      root.enabled = key === remoteDistrictKey || distance <= districtRadius + (root.enabled ? 120 : 0);
     }
   }
   update([0, 0, 0]);
@@ -484,9 +487,9 @@ export function createStage08LDistrictRollout({ app, box, material, lowMemoryDev
     counts,
     roads,
     roadNetwork: {
-      interDistrictConnectors: 5,
+      interDistrictConnectors: 6,
       connectedToExistingIkejaCorridor: true,
-      localRoadSegments: roads.length - 5,
+      localRoadSegments: roads.length - 6,
       roadSurfaceColliders: roads.length,
       groundZones: Object.keys(DISTRICTS).length
     },
@@ -503,7 +506,8 @@ export function createStage08LDistrictRollout({ app, box, material, lowMemoryDev
     liveTrafficAdded: true,
     liveNpcAdded: false,
     features: [
-      'Alimosho rooming-house blocks, independent shops, roadside market, bus terminal, open drainage and overhead utilities',
+      'Alimosho 5km district: 269 streamed building placements across dense market/transit corridors, medium residential bands and lower-density family-house areas; retains the older gateway cluster and links it to the new tile',
+      'Representative Alimosho roads, open drainage, retention/green polygons and market anchors from the reviewed Plannr masterplan',
       'Lekki gated estate, modern villas/apartments, wetland retention and mangrove buffer',
       'Victoria Island office/hospitality skyline, converted bungalow, landscaped boulevard and plaza',
       'Eko Atlantic sheet-pile canal, two bridges, marina pontoons, promenade and rock-armoured seawall',

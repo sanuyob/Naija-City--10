@@ -1,3 +1,5 @@
+import { inferEnvironmentalMaterialFamily } from './material-physics-registry.js';
+
 // Stage 08C: static Nigerian street infrastructure and roadside environment.
 // Keep assets procedural, shared-material and spatially batched. No animated traffic or NPCs here.
 export function createStage08CStreetInfrastructure({ app, box, material }) {
@@ -161,17 +163,20 @@ export function createStage08CStreetInfrastructure({ app, box, material }) {
     }
   }
 
-  const solidName = /(?:main-road-kerb|distributor-kerb|cross-street-kerb|utility-pole|streetlight-pole|road-sign-post|bus-shelter-post|bus-stop-pole|park-bench-seat|park-bench-back|park-bin-body|park-planter-edge|roadside-stall-support|roadside-stall-leg|roadside-litter-bin|pedestrian-bollard)/;
-  const breakableName = /(?:roadside-litter-bin|pedestrian-bollard)$/;
+  const solidName = /(?:main-road-kerb|distributor-kerb|cross-street-kerb|utility-pole|streetlight-pole|road-sign-post|bus-shelter-post|bus-shelter-side-panel|bus-shelter-bench|bus-stop-pole|bus-stop-sign|park-bench-seat|park-bench-back|park-bin-body|park-bin-lid|park-planter-edge|park-planter-fill|roadside-stall-counter|roadside-stall-support|roadside-stall-canopy|roadside-stall-leg|roadside-litter-bin|pedestrian-bollard)/;
+  const breakableName = /(?:bus-shelter-post|bus-shelter-side-panel|bus-shelter-bench|bus-stop-pole|bus-stop-sign|park-bench-seat|park-bench-back|park-bin-body|park-bin-lid|park-planter-edge|park-planter-fill|roadside-stall-counter|roadside-stall-support|roadside-stall-canopy|roadside-stall-leg|roadside-litter-bin|pedestrian-bollard)$/;
   const collisionProxies = (app.root.findByTag('stage08c-street-detail') || [])
     .filter(entity => solidName.test(entity.name))
     .map(entity => {
       const p = entity.getPosition(), size = entity.getLocalScale(), r = entity.getEulerAngles();
       return { id: entity.name + '-' + entity.getGuid(), position: [p.x,p.y,p.z],
         halfExtents: [Math.abs(size.x)/2,Math.abs(size.y)/2,Math.abs(size.z)/2],
+        staticGeometry: true,
         rotationY: r.y, source: 'stage08c-street-infrastructure',
         breakable: breakableName.test(entity.name),
         breakableKind: breakableName.test(entity.name) ? entity.name.replace('stage08c-', '') : null,
+        environmentClass: breakableName.test(entity.name) ? 'street-furniture' : null,
+        materialFamily: inferEnvironmentalMaterialFamily(entity.name),
         visualEntity: breakableName.test(entity.name) ? entity : null };
     });
 

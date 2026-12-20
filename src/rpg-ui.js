@@ -5,7 +5,7 @@ const views = {
   inventory: ['FIELD KIT', 'Inventory', '<div class="tiles"><article><b>01</b><strong>Supplies</strong><small>No items collected</small></article><article><b>02</b><strong>Key items</strong><small>No key items yet</small></article><article><b>03</b><strong>Resources</strong><small>0 collected</small></article><article><b>04</b><strong>Quick slots</strong><small>Tap a slot to select it</small></article></div>'],
   quests: ['JOURNAL', 'Missions', '<div class="mission"><small>MAIN STORY</small><b>A CITY WAKES</b><p>Explore the neighbourhood and learn your way around the city.</p><em>OBJECTIVE · Reach the marked location</em></div><div class="mission"><small>SIDE ACTIVITY</small><b>LOCAL CONNECTIONS</b><p>Meet people and discover places of interest.</p><em>AVAILABLE LATER</em></div>'],
   map: ['CITY NAVIGATION', 'District map', '<div class="map-large"><i></i><b>YOU</b><strong>◆</strong></div><p class="muted" id="map-active-district">YABA DISTRICT · MAP DATA PROTOTYPE</p>'],
-  character: ['PLAYER PROFILE', 'Player', '<div class="profile"><b>AF</b><div><strong>ARA 3D FEMALE</strong><p>Main playable character</p><small>THE_FEMALE_EXECUTIVE · ARA 3D GEN</small></div></div><div class="mission character-import-card"><small>ONLY PLAYABLE CHARACTER</small><b>ARA 3D FEMALE · MAIN PLAYER</b><p>Ara is the only playable character. Hero 01 is a city NPC. The ready-made Female Executive character is bundled from Ara 3D Gen with a game rig and locomotion/parkour animations.</p><p id="player-character-status" role="status">Ara 3D Gen Female Executive · loading built-in character asset…</p></div><div class="stat">Player role <b>MAIN</b></div><div class="stat">Character slot <b>01</b></div>'],
+  character: ['PLAYER PROFILE', 'Player', '<div class="profile"><b>MC</b><div><strong>THE GANGSTER</strong><p>Main playable character</p><small>ARA 3D GEN · THE GANGSTER PRESET</small></div></div><div class="mission character-import-card"><small>MAIN PLAYER · ARA 3D GEN</small><b>THE GANGSTER</b><p>The Gangster is the main visual character. The existing player physics capsule, collisions, movement, third-person camera, parkour, traversal, IK and ragdoll systems remain connected to this rig. Hero 01 remains a separate city NPC.</p><p id="player-character-status" role="status">Loading The Gangster character asset…</p></div><div class="stat">Player role <b>MAIN</b></div><div class="stat">Character slot <b>01</b></div>'],
   settings: ['SYSTEM', 'Settings', '<div class="setting">Data Saver <button data-setting="data-saver" aria-pressed="false">OFF</button></div><p class="muted">Loads nearby buildings first, slows background downloads and skips optional character downloads. Applies the next time you launch the game.</p><div class="setting">HUD visibility <button data-setting="hud" aria-pressed="true">ON</button></div><div class="setting">Reduced motion <button data-setting="motion" aria-pressed="false">OFF</button></div><div class="setting">Large touch controls <button data-setting="touch" aria-pressed="true">ON</button></div><div class="setting">Vehicle controls <button data-setting="vehicle-controls" data-mode="two-handed" aria-pressed="true">TWO-HANDED</button></div><p class="muted">Two-Handed uses left/right steering and separate accelerator/brake buttons. One-Handed uses the movement stick for steering and forward/reverse.</p>'],
   crew: ['CITY CREW', 'Companions', '<div class="mission"><small>ACTIVE ROSTER · MAXIMUM TWO</small><b>TECH SPECIALIST</b><p>Arrives from a district entry point. Follows, holds position and responds to field commands.</p><div class="tiles"><button data-companion-command="Summon" data-companion-id="tech">SUMMON</button><button data-companion-command="Follow" data-companion-id="tech">FOLLOW</button><button data-companion-command="Hold" data-companion-id="tech">HOLD</button><button data-companion-command="Dismiss" data-companion-id="tech">DISMISS</button></div></div><div class="mission"><small>TRANSPORT SUPPORT</small><b>DRIVER</b><p>Second companion slot. Walks in from a separate entry point; no instant teleport.</p><div class="tiles"><button data-companion-command="Summon" data-companion-id="driver">SUMMON</button><button data-companion-command="Regroup" data-companion-id="driver">REGROUP</button><button data-companion-command="RadioCall" data-companion-id="driver">RADIO</button><button data-companion-command="Dismiss" data-companion-id="driver">DISMISS</button></div></div><div class="tiles"><button data-companion-command="PointAhead" data-companion-id="tech">POINT AHEAD</button><button data-companion-command="AssistUp" data-companion-id="tech">ASSIST UP</button></div>']
 };
@@ -37,7 +37,7 @@ export function mountRPGInterface() {
       <button class="menu" data-open="pause" aria-label="Pause game">Ⅱ<small>PAUSE</small></button>
     </header>
     <section class="status" aria-label="Player status">
-      <button type="button" id="equipment-radial-trigger" class="player-status radial-trigger" aria-label="Open Ara equipment radial menu" title="Equipment radial menu"><span class="avatar-mark">A</span><span class="player-status-copy"><b>LVL 01</b><span>ARA FEMALE · MAIN PLAYER</span><small>100 XP TO NEXT LEVEL</small></span><span class="radial-hint">GEAR ◉</span></button>
+      <button type="button" id="equipment-radial-trigger" class="player-status radial-trigger" aria-label="Open equipment radial menu" title="Equipment radial menu"><span class="avatar-mark">A</span><span class="player-status-copy"><b>LVL 01</b><span>THE GANGSTER · MAIN PLAYER</span><small>100 XP TO NEXT LEVEL</small></span><span class="radial-hint">GEAR ◉</span></button>
       <div class="wallet-row"><span>WALLET</span><b id="hud-wallet-value">₦5,000</b><small id="hud-inventory-count">BAG · 0</small></div>
       <label>HEALTH <b id="hud-health-value">100</b><i class="meter"><i id="hud-health-fill" style="width:100%"></i></i></label>
       <label>STAMINA <b id="hud-stamina-value">100</b><i class="meter stamina"><i id="hud-stamina-fill" style="width:100%"></i></i></label>
@@ -59,11 +59,10 @@ export function mountRPGInterface() {
     <div class="touch" aria-label="Mobile game controls">
       <div class="stick" id="move-joystick" role="application" aria-label="Movement joystick"><i id="move-knob"></i><small>MOVE</small></div>
       <div class="actions">
-        <button id="jump-button" aria-label="Jump or climb">↑<small>JUMP</small></button>
+        <button id="jump-button" aria-label="Jump, vault or climb">↑<small>JUMP · CLIMB</small></button>
         <button id="sprint-button" aria-label="Toggle sprint" aria-pressed="false">»<small>SPRINT</small></button>
-        <button id="crouch-button" aria-label="Toggle crouch" aria-pressed="false">↓<small>CROUCH</small></button>
-        <button id="interact-button" aria-label="Interact">◎<small>INTERACT</small></button>
-        <button id="spar-button" aria-label="Friendly sparring">✦<small>SPAR</small></button>
+        <button id="crouch-button" aria-label="Crouch, or slide while sprinting" aria-pressed="false">↓<small>CROUCH · SLIDE</small></button>
+        <button id="interact-button" aria-label="Interact">◎<small>INTERACT</small></button>\n        <button id="pulse-button" aria-label="Fire Nova Pulse">◈<small>NOVA PULSE</small></button>
       </div>
     </div>
     <section class="drone-controls" id="drone-controls" aria-label="Scout drone controls" hidden>
@@ -118,10 +117,13 @@ export function mountRPGInterface() {
         <button id="drive-accelerate" type="button" aria-label="Accelerate">↑<small>ACCELERATE</small></button>
         <button id="drive-brake" type="button" aria-label="Brake or reverse">↓<small>BRAKE / REVERSE</small></button>
       </div>
+      <button id="drive-boost" type="button" aria-label="Activate thruster flight">✦<small id="drive-boost-label">THRUST / FLIGHT</small></button>
+      <button id="drive-jump" type="button" aria-label="KORA normal jump">↑<small id="drive-jump-label">JUMP</small></button>
+      <button id="drive-roll" type="button" aria-label="KORA barrel roll">⟳<small id="drive-roll-label">BARREL ROLL</small></button>
+      <button id="drive-switch" type="button" aria-label="Switch between EkoMotion and KORA">↔<small id="drive-switch-label">KORA A9 GT</small></button>
     </section>
     <div class="loadout-tools" aria-label="Loadout controls">
       <button type="button" data-loadout="gadgets" aria-expanded="false">◈ <span>GADGETS</span></button>
-      <button type="button" data-loadout="weapons" aria-expanded="false">◇ <span>WEAPONS</span></button>
     </div>
     <div class="loadout-tray" id="loadout-tray" hidden>
       <div class="loadout-tray-heading"><b id="loadout-tray-title">GADGETS</b><button type="button" data-loadout-close aria-label="Close loadout">×</button></div>
@@ -133,11 +135,11 @@ export function mountRPGInterface() {
       <button data-slot="3" aria-label="Quick slot 3"><b>3</b><small>EMPTY</small></button>
       <button data-slot="4" aria-label="Quick slot 4"><b>4</b><small>EMPTY</small></button>
     </div>
-    <section class="equipment-radial" id="equipment-radial" aria-label="Ara equipment radial menu" hidden>
+    <section class="equipment-radial" id="equipment-radial" aria-label="Equipment radial menu" hidden>
       <div class="equipment-radial-card">
-        <div class="equipment-radial-heading"><small>ARA · FIELD LOADOUT</small><b>SELECT EQUIPMENT</b><button type="button" data-radial-close aria-label="Close radial menu">×</button></div>
+        <div class="equipment-radial-heading"><small>THE GANGSTER · FIELD LOADOUT</small><b>SELECT EQUIPMENT</b><button type="button" data-radial-close aria-label="Close radial menu">×</button></div>
         <div class="equipment-radial-items" id="equipment-radial-items"></div>
-        <div class="equipment-radial-foot">Tap a gadget to activate it · Weapons are managed separately</div>
+        <div class="equipment-radial-foot">Tap a gadget to activate it</div>
       </div>
     </section>
     <nav class="nav" aria-label="Game menus">
@@ -220,7 +222,7 @@ export function mountRPGInterface() {
   const requirePlayerCharacter = message => {
     characterRequired = true;
     root.classList.add('character-required');
-    root.querySelectorAll('#jump-button,#sprint-button,#crouch-button,#interact-button').forEach(button => { button.disabled = true; });
+    root.querySelectorAll('#jump-button,#sprint-button,#crouch-button,#interact-button,#pulse-button').forEach(button => { button.disabled = true; });
     root.querySelector('#move-joystick')?.setAttribute('aria-disabled', 'true');
     open('character');
     const status = root.querySelector('#player-character-status');
@@ -230,12 +232,12 @@ export function mountRPGInterface() {
   const setPlayerCharacterReady = () => {
     characterRequired = false;
     root.classList.remove('character-required');
-    root.querySelectorAll('#jump-button,#sprint-button,#crouch-button,#interact-button').forEach(button => { button.disabled = false; });
+    root.querySelectorAll('#jump-button,#sprint-button,#crouch-button,#interact-button,#pulse-button').forEach(button => { button.disabled = false; });
     root.querySelector('#move-joystick')?.removeAttribute('aria-disabled');
     return true;
   };
   const close = () => {
-    if (characterRequired) { open('character'); showToast('Install Ara 3D Female before starting gameplay.'); return; }
+    if (characterRequired) { open('character'); showToast('The Gangster must finish loading before gameplay.'); return; }
     paused = false;
     window.__NAIJA_RPG_PAUSED__ = false;
     panel.hidden = true;
@@ -370,11 +372,6 @@ export function mountRPGInterface() {
     if (event.target.closest('#interact-button')) {
       showToast('Checking nearby…');
       window.__NAIJA_INTERACT__?.();
-      return;
-    }
-    if (event.target.closest('#spar-button')) {
-      const result = window.__NAIJA_NPC_SPAR__?.();
-      if (!result?.ok) showToast(result?.reason === 'cooldown' ? 'Sparring cooldown · wait a moment' : 'Move closer to a district NPC to spar');
       return;
     }
     const setting = event.target.closest('[data-setting]');
@@ -655,25 +652,17 @@ export function mountRPGInterface() {
     root.querySelectorAll('[data-loadout]').forEach(button => button.setAttribute('aria-expanded', 'false'));
   }
 
-  function openLoadoutTray(mode) {
-    openLoadoutMode = mode === 'weapons' ? 'weapons' : 'gadgets';
+  function openLoadoutTray() {
+    openLoadoutMode = 'gadgets';
     const tray = root.querySelector('#loadout-tray');
     const title = root.querySelector('#loadout-tray-title');
     const content = root.querySelector('#loadout-tray-content');
     if (!tray || !content) return false;
-    if (title) title.textContent = openLoadoutMode === 'weapons' ? 'WEAPONS LOADOUT' : 'GADGETS LOADOUT';
-    if (openLoadoutMode === 'gadgets') {
-      const items = window.__NAIJA_FIELD_EQUIPMENT__?.getState?.()?.items || [];
-      content.innerHTML = items.length
-        ? items.map(item => '<article class="loadout-row"><span class="loadout-icon">' + escapeMarkup(item.shortName.slice(0, 1)) + '</span><span><b>' + escapeMarkup(item.name) + '</b><small>QTY ' + item.count + ' · ' + escapeMarkup(item.kind) + (item.equipped ? ' · EQUIPPED' : '') + '</small></span><button type="button" data-loadout-activate="' + escapeMarkup(item.id) + '"' + (item.count <= 0 ? ' disabled' : '') + '>USE</button></article>').join('')
-        : '<p class="loadout-note">Field gadgets are loading.</p>';
-    } else {
-      const weaponState = window.__NAIJA_WEAPON_SYSTEM__?.getState?.();
-      const weaponItems = Array.isArray(weaponState?.items) ? weaponState.items : [];
-      content.innerHTML = weaponItems.length
-        ? weaponItems.map(item => '<article class="loadout-row"><span class="loadout-icon">◇</span><span><b>' + escapeMarkup(item.name || item.id || 'Weapon') + '</b><small>' + escapeMarkup(item.description || 'Fictional in-game equipment') + '</small></span></article>').join('')
-        : '<div class="loadout-empty"><b>NO WEAPON ASSETS CONNECTED</b><p>This branch does not currently include a weapon model library or weapon runtime. The tray is ready for the real loadout when those assets are added.</p></div>';
-    }
+    if (title) title.textContent = 'GADGETS LOADOUT';
+    const items = window.__NAIJA_FIELD_EQUIPMENT__?.getState?.()?.items || [];
+    content.innerHTML = items.length
+      ? items.map(item => '<article class="loadout-row"><span class="loadout-icon">' + escapeMarkup(item.shortName.slice(0, 1)) + '</span><span><b>' + escapeMarkup(item.name) + '</b><small>QTY ' + item.count + ' · ' + escapeMarkup(item.kind) + (item.equipped ? ' · EQUIPPED' : '') + '</small></span><button type="button" data-loadout-activate="' + escapeMarkup(item.id) + '"' + (item.count <= 0 ? ' disabled' : '') + '>USE</button></article>').join('')
+      : '<p class="loadout-note">Field gadgets are loading.</p>';
     tray.hidden = false;
     root.querySelectorAll('[data-loadout]').forEach(button => button.setAttribute('aria-expanded', String(button.dataset.loadout === openLoadoutMode)));
     return true;
@@ -694,7 +683,7 @@ export function mountRPGInterface() {
     const items = equipment?.items || [];
     itemsRoot.innerHTML = items.map(item =>
       '<button type="button" class="radial-equipment-item" data-radial-item="' + escapeMarkup(item.id) + '"' + (item.count <= 0 ? ' disabled' : '') + '><span class="radial-item-glyph">' + escapeMarkup(item.shortName.slice(0, 1)) + '</span><b>' + escapeMarkup(item.name) + '</b><small>QTY ' + item.count + (item.equipped ? ' · EQUIPPED' : '') + '</small></button>'
-    ).join('') + '<button type="button" class="radial-equipment-item radial-weapons-item" data-loadout="weapons"><span class="radial-item-glyph">◇</span><b>Weapons</b><small>OPEN LOADOUT TRAY</small></button>';
+    ).join('');
     radial.hidden = false;
     radialMenuOpen = true;
     closeLoadoutTray();
@@ -834,13 +823,41 @@ export function mountRPGInterface() {
     const temp = root.querySelector('#vehicle-temp');
     if (name) name.textContent = String(state.vehicleName || 'Naija City Sedan').toUpperCase();
     const fuel = root.querySelector('#vehicle-fuel');
+    const isKora = state.playerVehicle === 'kora' || state.vehicleName === 'KORA A9 GT';
     if (speed) speed.textContent = Math.round(Math.abs(state.speedKmh || 0)) + ' km/h';
     if (temp) {
-      const temperature = Math.round(state.engineTempC || 77);
-      temp.textContent = 'ENGINE ' + temperature + '°C';
-      temp.dataset.state = temperature > 108 ? 'hot' : temperature > 98 ? 'warm' : 'normal';
+      if (isKora) {
+        temp.textContent = state.flightMode
+          ? 'THRUST ' + Number(state.flightTimeRemaining || 0).toFixed(1) + 's · 700 KM/H'
+          : 'ROAD 320 · BOOST 700 KM/H';
+        temp.dataset.state = state.flightMode ? 'hot' : 'normal';
+      } else {
+        const temperature = Math.round(state.engineTempC || 77);
+        temp.textContent = 'ENGINE ' + temperature + '°C';
+        temp.dataset.state = temperature > 108 ? 'hot' : temperature > 98 ? 'warm' : 'normal';
+      }
     }
     if (fuel) fuel.textContent = 'FUEL ' + Math.round(state.fuelPercent ?? 100) + '%';
+    const boost = root.querySelector('#drive-boost');
+    const boostLabel = root.querySelector('#drive-boost-label');
+    if (boostLabel) {
+      boostLabel.textContent = state.flightMode
+        ? 'FLIGHT ' + Number(state.flightTimeRemaining || 0).toFixed(1) + 's'
+        : Number(state.boostCooldownRemaining || 0) > 0
+          ? 'RECHARGE ' + Number(state.boostCooldownRemaining).toFixed(1) + 's'
+          : state.boostReady ? (isKora ? '700 KM/H READY' : 'LIFT READY') : 'THRUST LOCKED';
+    }
+    if (boost) boost.classList.toggle('flight-active', Boolean(state.flightMode));
+    const jump = root.querySelector('#drive-jump');
+    const jumpLabel = root.querySelector('#drive-jump-label');
+    const roll = root.querySelector('#drive-roll');
+    const rollLabel = root.querySelector('#drive-roll-label');
+    const switchLabel = root.querySelector('#drive-switch-label');
+    if (jump) jump.disabled = !isKora;
+    if (roll) roll.disabled = !isKora;
+    if (jumpLabel) jumpLabel.textContent = state.jumpActive ? 'AIRBORNE' : 'NORMAL JUMP';
+    if (rollLabel) rollLabel.textContent = Number(state.barrelRollRemaining || 0) > 0 ? 'ROLLING' : 'BARREL ROLL';
+    if (switchLabel) switchLabel.textContent = state.switchingVehicle ? 'LOADING…' : isKora ? 'EKO MOTION' : 'KORA A9 GT';
   }
   function setCameraMode(mode) {
     const firstPerson = mode === 'first-person';
@@ -859,7 +876,7 @@ export function mountRPGInterface() {
     stage: 7, ready: true, panels: Object.keys(views), setVitals, setCameraMode, setDistrictLabel, setWorldActivity, setInteractionPrompt, setVehicleMode, setEconomy, showToast, showNpcDialogue, setNpcVoiceEnabled, closeNpcDialogue,
     open, close, requirePlayerCharacter, setPlayerCharacterReady, updateLoading, finishLoading,
     setVehicleControlsMode, getVehicleControlsMode:()=>vehicleControlsMode,
-    setWorldMapData:worldMapUI.setData, setWorldMapPlayerPosition:worldMapUI.setPlayerPosition, getWorldMapState:worldMapUI.getState,
+    setWorldMapData:worldMapUI.setData, setWorldMapRoads:worldMapUI.setRoads, setWorldMapPlayerPosition:worldMapUI.setPlayerPosition, getWorldMapState:worldMapUI.getState,
     isPlayerCharacterRequired: () => characterRequired,
     refreshEquipmentUI,
     setDroneState,

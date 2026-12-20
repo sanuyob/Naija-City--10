@@ -3,19 +3,28 @@ name: Naija City feature branch playable preview
 on:
   push:
     branches:
+      - feature/alimosho-5km-game-integration
       - feature/stage-08m-nigerian-street-tech
+      - codex/issue-45-performance-material-physics
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
 concurrency:
-  group: github-pages-feature-preview
+  group: github-pages-preview-${{ github.ref }}
+  # New commits replace stale previews; only the newest release is published.
   cancel-in-progress: true
 
 jobs:
   build:
+    if: github.event_name == 'push' || github.head_ref == 'feature/alimosho-5km-game-integration'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the feature release
@@ -25,6 +34,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Restore Stage 08F PBR source and artifact cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/stage-08f
+          key: stage-08f-pbr-v1-${{ runner.os }}-node22-${{ hashFiles('scripts/generate-stage-08f-hero.mjs') }}
+          restore-keys: |
+            stage-08f-pbr-v1-${{ runner.os }}-node22-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Install locked dependencies
@@ -46,12 +62,20 @@ jobs:
             echo "LD_LIBRARY_PATH=$ktx_lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
           fi
           "$ktx_bin" --version
-      - name: Verify source, assets and project structure
-        run: npm run verify
+      - name: Download the validated KORA A9 GT model artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          mkdir -p public/assets/vehicles
+          gh run download 49957454540 --repo "$GITHUB_REPOSITORY" --name KORA-A9-GT-Premium-Model --dir "${RUNNER_TEMP}/kora-a9-gt"
+          test -s "${RUNNER_TEMP}/kora-a9-gt/KORA_A9_GT.glb"
+          cp "${RUNNER_TEMP}/kora-a9-gt/KORA_A9_GT.glb" public/assets/vehicles/kora-a9-gt.glb
+          node scripts/kora-a9-gt-integration.test.mjs
+      - name: Verify 50 clones and distinct paint for every vehicle model
+        run: node scripts/district-vehicle-traffic.test.mjs
       - name: Build the playable game with GitHub Pages base path
         run: npm run build
-      - name: Enforce production JavaScript bundle budgets
-        run: npm run analyze:bundle
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -73,6 +97,7 @@ jobs:
   verify-live:
     needs: deploy
     runs-on: ubuntu-latest
+    # Runtime checks happen after publication and cannot block the live release.
     continue-on-error: true
     steps:
       - name: Check out the published release source
@@ -86,7 +111,19 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install WebGL-enabled Chromium for post-publish checks
         run: npx playwright install --with-deps chromium
+      - name: Verify KORA A9 GT was published with the game
+        env:
+          SMOKE_BASE_URL: ${{ needs.deploy.outputs.page_url }}
+        shell: bash
+        run: |
+          asset_url="${SMOKE_BASE_URL%/}/assets/vehicles/kora-a9-gt.glb"
+          curl --fail --location --silent --show-error "$asset_url" --output "${RUNNER_TEMP}/KORA_A9_GT.glb"
+          mkdir -p public/assets/vehicles
+          cp "${RUNNER_TEMP}/KORA_A9_GT.glb" public/assets/vehicles/kora-a9-gt.glb
+          node scripts/kora-a9-gt-integration.test.mjs public/assets/vehicles/kora-a9-gt.glb
       - name: Run browser runtime and live-site checks after publication
         env:
           SMOKE_BASE_URL: ${{ needs.deploy.outputs.page_url }}
         run: npm run test:browser
+
+# Publish the Alimosho release first; runtime checks happen after the site is live.

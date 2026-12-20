@@ -1,33 +1,19 @@
-import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
-import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
+import { NPC_DEFINITIONS } from '../src/npc-roster.js';
+import { startPagesPreview } from './pages-preview-server.mjs';
 
-const port = 4192;
-const origin = `http://127.0.0.1:${port}`;
-const basePath = process.env.GITHUB_ACTIONS === 'true' ? '/Naija-City--10/' : '/';
-const remoteBaseUrl = process.env.SMOKE_BASE_URL?.trim();
-const baseUrl = remoteBaseUrl ? remoteBaseUrl.replace(new RegExp('/+$'), '') + '/' : origin + basePath;
-const server = remoteBaseUrl ? null : spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
+const remoteBaseUrl = process.env.SMOKE_BASE_URL?.trim().replace(/\/+$/, '');
+const preview = remoteBaseUrl ? null : await startPagesPreview({ port: 4192 });
+const baseUrl = remoteBaseUrl ? remoteBaseUrl + '/' : preview.baseUrl;
 let browser;
 try {
-  let ready = false;
-  if (remoteBaseUrl) {
-    const response = await fetch(baseUrl, { cache: 'no-store' });
-    ready = response.ok;
-    if (!ready) throw new Error('Live production page returned HTTP ' + response.status + ' at ' + baseUrl);
-  } else {
-    for (let i = 0; i < 80; i++) {
-      try { const response = await fetch(baseUrl); if (response.ok) { ready = true; break; } } catch {}
-      if (server.exitCode !== null) throw new Error('Vite production preview exited: ' + server.exitCode);
-      await delay(350);
-    }
-    if (!ready) throw new Error('Production preview did not become ready');
-  }
+  const readyResponse = await fetch(baseUrl, { cache: 'no-store' });
+  if (!readyResponse.ok) throw new Error('Production page returned HTTP ' + readyResponse.status + ' at ' + baseUrl);
   const manifest = JSON.parse(await readFile(new URL('../public/assets/npcs/gobkit-cc0/roster/manifest.json', import.meta.url), 'utf8'));
   if (manifest.count !== 64 || manifest.characters.length !== 64) throw new Error('Production NPC manifest does not contain 64 characters.');
   const assetChecks = await Promise.all(manifest.characters.map(async character => {
-    const response = await fetch(`${baseUrl}${character.url}`, { method: 'HEAD' });
+    const response = await fetch(new URL(String(character.url).replace(/^\/+/, ''), baseUrl), { method: 'HEAD' });
     if (!response.ok) throw new Error(`Production roster asset missing: ${character.slug} HTTP ${response.status}`);
     return { file: character.slug + '.glb', bytes: Number(response.headers.get('content-length')) || 0, status: response.status };
   }));
@@ -45,10 +31,13 @@ try {
   if (!camera?.ok) throw new Error('Production build could not open Ekiti CCTV');
   await page.waitForFunction(() => {
     const fleet = window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.();
-    return fleet?.totalVehicles === 50 && fleet.byDistrict?.ekiti?.active === true;
+    return fleet?.totalVehicles === 900 && fleet.byDistrict?.ekiti?.active === true;
   }, null, { timeout: 15000 });
   const ekitiTraffic = await page.evaluate(() => window.__NAIJA_GAME__?.getDistrictVehicleTrafficState?.());
-  if (ekitiTraffic.activeVehicles !== 10 || ekitiTraffic.byDistrict.ekiti.count !== 10) throw new Error('Ekiti district fleet did not stream ten vehicles: ' + JSON.stringify(ekitiTraffic));
+  const ekitiCount = ekitiTraffic.byDistrict.ekiti.count;
+  if (ekitiTraffic.activeVehicles !== ekitiCount || ekitiCount < 128 || ekitiCount > 129) {
+    throw new Error('Ekiti district fleet did not stream its 128–129 vehicle population: ' + JSON.stringify(ekitiTraffic));
+  }
   await page.waitForFunction(() => {
     const state = window.__NAIJA_GAME__?.getNpcPopulationState?.();
     return state?.activeDistrict === 'ekiti' && state.characters?.some(actor => actor.id === 'ekiti-farm-hand' && actor.loaded && actor.visible);
@@ -56,7 +45,12 @@ try {
   const farmerVisual = await page.evaluate(() => window.__NAIJA_NPC_SYSTEM__?.getState?.()?.characters?.find(actor => actor.id === 'ekiti-farm-hand'));
   if (!farmerVisual?.loaded || farmerVisual.outfitRenderParts < 3) throw new Error('Ekiti farmer did not load its rigged garment meshes: ' + JSON.stringify(farmerVisual));
   const farmerInteraction = await page.evaluate(() => window.__NAIJA_NPC_SYSTEM__?.interact?.('ekiti-farm-hand'));
-  const sparring = await page.evaluate(() => window.__NAIJA_NPC_SYSTEM__?.sparNearest?.([-250,0,650]));
+  const nonCombatPolicy = await page.evaluate(() => ({
+    npcSparApi: typeof window.__NAIJA_NPC_SYSTEM__?.sparNearest,
+    legacySparGlobal: typeof window.__NAIJA_NPC_SPAR__,
+    sparButtonCount: document.querySelectorAll('#spar-button').length,
+    sparStateExposed: Object.prototype.hasOwnProperty.call(window.__NAIJA_GAME__?.getNpcPopulationState?.() || {}, 'sparringHits')
+  }));
   await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.closeFeed?.());
   const cleanerCamera = await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.openCamera?.('cctv-alimosho-1'));
   if (!cleanerCamera?.ok) throw new Error('Production build could not activate Alimosho for cleaner outfit verification.');
@@ -77,9 +71,7 @@ try {
     throw new Error('Cleaner did not load the dedicated sanitation geometry: ' + JSON.stringify(cleanerVisual));
   }
   await page.evaluate(() => window.__NAIJA_SURVEILLANCE__?.closeFeed?.());
-  const sparButtonVisible = await page.locator('#spar-button').isVisible();
-  if (!sparButtonVisible) throw new Error('Production mobile SPAR control is missing');
-  const result = await page.evaluate(({ farmerInteraction, farmerVisual, cleanerVisual, alimoshoTraffic }) => {
+  const result = await page.evaluate(({ farmerInteraction, farmerVisual, cleanerVisual, alimoshoTraffic, nonCombatPolicy }) => {
     const npcs = window.__NAIJA_GAME__?.getNpcPopulationState?.();
     const deviceProfile = window.__NAIJA_GAME__?.getStage08FProfile?.();
     return {
@@ -92,6 +84,7 @@ try {
         cleaner: { id: cleanerVisual?.id, style: cleanerVisual?.outfitStyle, renderedGarmentParts: cleanerVisual?.outfitRenderParts }
       },
       interaction: farmerInteraction,
+      nonCombatPolicy,
       deviceProfile: deviceProfile ? {
         sampleCount: deviceProfile.sampleCount,
         renderer: deviceProfile.rendering?.renderer,
@@ -104,15 +97,17 @@ try {
       drawCalls: window.__NAIJA_RENDER_DIAGNOSTICS__?.drawCallCount,
       renderer: window.__NAIJA_RENDER_DIAGNOSTICS__ || null
     };
-  }, { farmerInteraction, farmerVisual, cleanerVisual, alimoshoTraffic });
-  if (!result.gameReady || result.npcs.failedLoads || result.npcs.definitions !== 64 || result.npcs.sparringHits < 1 ||
-      result.vehicleFleets.total !== 50 || result.vehicleFleets.activeAtFinalCheck !== 10 ||
-      !farmerInteraction?.ok || !sparring?.ok || !result.deviceProfile || result.deviceProfile.sampleCount < 1 ||
-      result.deviceProfile.npcDefinitions !== 64 || !result.deviceProfile.canvas[0] || !result.deviceProfile.canvas[1] || errors.length) {
+  }, { farmerInteraction, farmerVisual, cleanerVisual, alimoshoTraffic, nonCombatPolicy });
+  if (!result.gameReady || result.npcs.failedLoads || result.npcs.definitions !== NPC_DEFINITIONS.length ||
+      result.vehicleFleets.total !== 70 || result.vehicleFleets.activeAtFinalCheck !== 10 ||
+      !farmerInteraction?.ok || result.nonCombatPolicy.npcSparApi !== 'undefined' ||
+      result.nonCombatPolicy.legacySparGlobal !== 'undefined' || result.nonCombatPolicy.sparButtonCount !== 0 ||
+      result.nonCombatPolicy.sparStateExposed || !result.deviceProfile || result.deviceProfile.sampleCount < 1 ||
+      result.deviceProfile.npcDefinitions !== NPC_DEFINITIONS.length || !result.deviceProfile.canvas[0] || !result.deviceProfile.canvas[1] || errors.length) {
     throw new Error('Production browser verification failed: ' + JSON.stringify({ result, errors }));
   }
-  console.log(JSON.stringify({ result: 'PASS', target: remoteBaseUrl ? 'live hosted production URL' : 'Vite production dist preview', rosterAssetCount: assetChecks.length, viewport: '844x390 Chromium/SwiftShader touch', assetChecks, farmerInteraction, sparring, sparButtonVisible, browser: result, errors, limitation: 'Software-rendered browser verification; no physical Android device test.' }, null, 2));
+  console.log(JSON.stringify({ result: 'PASS', target: remoteBaseUrl ? 'live hosted production URL' : 'Vite production dist preview', rosterAssetCount: assetChecks.length, viewport: '844x390 Chromium/SwiftShader touch', assetChecks, farmerInteraction, nonCombatPolicy, browser: result, errors, limitation: 'Software-rendered browser verification; no physical Android device test.' }, null, 2));
 } finally {
   await browser?.close();
-  server?.kill('SIGTERM');
+  await preview?.close();
 }

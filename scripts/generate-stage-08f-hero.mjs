@@ -38,6 +38,7 @@ const basisRuntimeFiles = [
 const sources = {
   plaster: {
     id: 'Concrete034',
+    cacheName: 'Concrete034_2K-PNG.zip',
     page: 'https://ambientcg.com/view?id=Concrete034',
     zip: 'https://ambientcg.com/get?file=Concrete034_2K-PNG.zip',
     license: 'CC0-1.0',
@@ -45,6 +46,7 @@ const sources = {
   },
   roofing: {
     id: 'CorrugatedSteel009',
+    cacheName: 'CorrugatedSteel009_2K-PNG.zip',
     page: 'https://ambientcg.com/view?id=CorrugatedSteel009',
     zip: 'https://ambientcg.com/get?file=CorrugatedSteel009_2K-PNG.zip',
     license: 'CC0-1.0',
@@ -52,6 +54,7 @@ const sources = {
   },
   cladding: {
     id: 'PaintedPlaster017',
+    cacheName: 'PaintedPlaster017_2K-PNG.zip',
     page: 'https://ambientcg.com/view?id=PaintedPlaster017',
     zip: 'https://ambientcg.com/get?file=PaintedPlaster017_2K-PNG.zip',
     license: 'CC0-1.0',
@@ -61,6 +64,45 @@ const sources = {
 
 async function exists(path) {
   try { await access(path); return true; } catch { return false; }
+}
+
+const fetchMaxAttempts = 3;
+const fetchBaseDelayMs = 250;
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function describeCause(cause) {
+  return cause instanceof Error ? cause.message : String(cause);
+}
+
+function assetAcquisitionError(url, operation, attempts, cause) {
+  let message = 'Asset acquisition failed: ' + operation + ' (' + url + ') after ' + attempts + '/' + fetchMaxAttempts + ' retries';
+  if (cause) message += '; last error: ' + describeCause(cause);
+  return new Error(message + '. Fix: check DNS/network access for ' + url + ', or restore the asset from the local cache / repository.');
+}
+
+async function fetchWithRetry(url, operation, options = {}) {
+  let lastCause = null;
+  for (let attempt = 1; attempt <= fetchMaxAttempts; attempt++) {
+    let response = null;
+    try {
+      response = await fetch(url, options);
+    } catch (cause) {
+      lastCause = cause;
+    }
+    if (response) {
+      if (response.ok) return response;
+      if (response.status === 429 || response.status >= 500) {
+        lastCause = new Error('HTTP ' + response.status);
+      } else {
+        throw new Error('Asset acquisition failed: ' + operation + ' (' + url + '); HTTP ' + response.status + ' is not retryable. Fix: check the URL and network access for ' + url + '.');
+      }
+    }
+    if (attempt < fetchMaxAttempts) await sleep(fetchBaseDelayMs * 2 ** (attempt - 1));
+  }
+  throw assetAcquisitionError(url, operation, fetchMaxAttempts, lastCause);
 }
 
 function validateBasisRuntimeFile(file, bytes) {
@@ -90,13 +132,10 @@ async function ensureBasisRuntime() {
     }
 
     if (!bytes) {
-      const response = await fetch(file.url, {
+      const response = await fetchWithRetry(file.url, 'download the pinned PlayCanvas v2.24.0 Basis runtime file ' + file.file, {
         redirect: 'follow',
         signal: AbortSignal.timeout(120000)
       });
-      if (!response.ok) {
-        throw new Error('Could not download the pinned PlayCanvas v2.24.0 Basis runtime file ' + file.file + ': HTTP ' + response.status);
-      }
       bytes = new Uint8Array(await response.arrayBuffer());
       validateBasisRuntimeFile(file, bytes);
       await writeFile(cachePath, bytes);
@@ -107,16 +146,29 @@ async function ensureBasisRuntime() {
   }
 }
 
-async function downloadZip(source, cacheName) {
-  const path = join(cacheDir, cacheName);
-  if (await exists(path)) return new Uint8Array(await readFile(path));
-  const response = await fetch(source.zip, { signal: AbortSignal.timeout(180000), redirect: 'follow' });
-  if (!response.ok) throw new Error('PBR source download failed for ' + source.id + ': HTTP ' + response.status);
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length < 100000 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
-    throw new Error('PBR source for ' + source.id + ' did not return a ZIP archive.');
+// Prefer a validated local source cache. On a cache miss, fetch the CC0
+// source with bounded retries and persist it for subsequent offline builds.
+async function loadPbrZip(source) {
+  const path = join(cacheDir, source.cacheName);
+  let bytes;
+  if (await exists(path)) {
+    bytes = new Uint8Array(await readFile(path));
+  } else {
+    const response = await fetchWithRetry(
+      source.zip,
+      'download ambientCG PBR source ' + source.id,
+      { signal: AbortSignal.timeout(180000), redirect: 'follow' }
+    );
+    bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.length < 100000 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+      throw new Error('ambientCG PBR source for ' + source.id + ' did not return a valid ZIP archive: ' + source.zip);
+    }
+    await writeFile(path, bytes);
   }
-  await writeFile(path, bytes);
+  if (bytes.length < 100000 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+    throw new Error('Cached ambientCG PBR source for ' + source.id + ' is not a valid ZIP archive: ' + path +
+      '; source URL: ' + source.zip + '; replace the corrupt cache or remove it to retry the download.');
+  }
   return bytes;
 }
 
@@ -599,12 +651,8 @@ function makeGlb(images) {
   return Buffer.concat([u32(0x46546c67),u32(2),u32(total),u32(jsonChunk.length),u32(0x4e4f534a),jsonChunk,u32(binChunk.length),u32(0x004e4942),binChunk]);
 }
 
-async function buildHeroSource() {
-  const [plasterZip,steelZip,claddingZip]=await Promise.all([
-    downloadZip(sources.plaster,'Concrete034_2K-PNG.zip'),
-    downloadZip(sources.roofing,'CorrugatedSteel009_2K-PNG.zip'),
-    downloadZip(sources.cladding,'PaintedPlaster017_2K-PNG.zip')
-  ]);
+async function buildHeroSource(sourceZips) {
+  const [plasterZip,steelZip,claddingZip]=sourceZips;
   const plasterEntries=unzipPngEntries(plasterZip),steelEntries=unzipPngEntries(steelZip),claddingEntries=unzipPngEntries(claddingZip);
   const plasterColor=readPng(getMap(plasterEntries,'Concrete034',['color'],'base color'),'Concrete034 color');
   const plasterNormalMap=getMap(plasterEntries,'Concrete034',['normalgl','normal'],'normal');
@@ -658,6 +706,10 @@ function compressHero(input, interim, output) {
 await mkdir(cacheDir,{recursive:true});
 await mkdir(buildingDir,{recursive:true});
 await ensureBasisRuntime();
+// The ambientCG PBR sources are cache-only: load and validate them up front so
+// a missing or invalid source fails loudly instead of silently skipping the
+// required generation.
+const sourceZips=await Promise.all(Object.values(sources).map((source)=>loadPbrZip(source)));
 let cached=false;
 if(await exists(outputCache)&&await exists(markerPath)) {
   try {
@@ -668,7 +720,7 @@ if(await exists(outputCache)&&await exists(markerPath)) {
 if(!cached) {
   const sourceGlb=join(cacheDir,'computer-village-plaza.source.glb');
   const interim=join(cacheDir,'computer-village-plaza.uastc.glb');
-  await writeFile(sourceGlb,await buildHeroSource());
+  await writeFile(sourceGlb,await buildHeroSource(sourceZips));
   compressHero(sourceGlb,interim,outputCache);
   await writeFile(markerPath,JSON.stringify({version:cacheVersion,sourceIds:[sources.plaster.id,sources.roofing.id,sources.cladding.id],output:'computer-village-plaza.ktx2.glb'})+'\n');
 }
